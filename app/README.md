@@ -69,6 +69,8 @@ Grenzen der kostenlosen Apple-ID: höchstens **3** selbst installierte Apps glei
 - **Mitgeliefert**: alles aus `decks/` (außer `index.html`), Stand des letzten Builds.
 - **Import-Knopf** in der App (oben rechts) → HTML-Datei auswählen.
 - **Dateien-App**: HTML-Datei → **Teilen** → **Praesi**. Oder die Datei nach **Auf meinem iPad → Praesi** kopieren.
+- **Vom PC per USB-Kabel**: iTunes öffnen → oben links aufs **iPad-Symbol** → **Dateifreigabe** → **Praesi** → HTML-Dateien in die Liste ziehen. Sie stehen dann unter **Importiert**.
+- **Nicht über iCloud Drive vom PC**: Das alte iCloud für Windows (7.x, das Sideloadly braucht) legt dort nur Ordner an und lädt keine Dateien hoch.
 
 Eine Datei mit gleichem Namen ersetzt die alte Version. Löschen: in der Liste nach links wischen.
 

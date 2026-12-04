@@ -1,0 +1,208 @@
+---
+name: praesi-studio
+description: Baut aus nur einem Thema eine komplette, animierte Präsentation mit eigenem Konzept. Recherchiert Fakten mit Quellen passend zum Anlass (oder nutzt mitgegebene Quellen), entscheidet Design und Klick-Aufbau selbst, schreibt Sprechtext (Stichpunkte und ausformuliert) und Rückfragen, baut eine offline lauffähige HTML-Präsentation mit Publikums- und Referentenansicht (für die Praesi-iPad-App, AirPlay, Browser) und Quellenverzeichnis als letzter Folie, prüft sie automatisch per Screenshot und liefert ein PDF für die Lehrkraft. Immer verwenden, wenn jemand eine Präsentation, ein Referat, eine GFS, einen Vortrag, Folien, slides, a presentation oder a talk zu einem Thema möchte, auch wenn nur das Thema genannt wird ("mach mir was zu X für Englisch"), und wenn eine Präsentation aus engine/decks/ verbessert oder neu gestaltet werden soll. Nicht verwenden, wenn ausdrücklich eine PowerPoint-Datei (.pptx) verlangt wird.
+---
+
+# Praesi Studio
+
+Aus einem Thema entsteht die bestmögliche Präsentation, ohne Rückfragen zum Stil. Du entscheidest Konzept, Design und Klick-Aufbau selbst. Maßstab ist `DESIGN.md`, der Geschmack der Person, die du unterstützt. Sie hat diese Regeln Schritt für Schritt beigebracht. Wo diese Anleitung und `DESIGN.md` sich widersprechen, gilt `DESIGN.md`.
+
+Das Ergebnis soll nie nach Vorlage oder KI aussehen. Darum steckt der größte Teil der Arbeit nicht im Code, sondern in der Idee (Schritt 4) und im kritischen Prüfen (Schritt 8).
+
+## 0. Arbeitsumgebung
+
+1. **Projekt suchen.** Gibt es im aktuellen Ordner, einem Elternordner oder unter `%USERPROFILE%\Desktop\praesi-studio` die Dateien `engine/build.py` und `docs/DESIGN.md`? Dann arbeite direkt dort. Die Dateien im Projekt sind die neuesten.
+2. **Sonst Kopie anlegen:** `scripts/engine/` aus diesem Skill-Ordner nach `praesi/engine/` in einen beschreibbaren Arbeitsordner kopieren (auf claude.ai z. B. `/home/claude/praesi/engine/`, nicht in den Ausgabeordner). Doku dann aus `references/`. Dateien, die die Person hochgeladen hat (z. B. Quellen als PDF), liegen auf claude.ai unter `/mnt/user-data/uploads/`.
+3. **Lesen, bevor du anfängst:** `DESIGN.md` komplett, dann `ENGINE.md`. Das ist das Handbuch der Engine: Deck-Format, Ebenen, Baukasten, Prüfung. Sieh dir ein Beispiel-Deck an (`engine/decks/` im Projekt, sonst `references/beispiele/`) und `references/schriften.jpg`.
+4. **Werkzeuge:** Python 3 (nur Standardbibliothek). Für die automatische Prüfung Microsoft Edge, Google Chrome oder Chromium. `check.py` sucht selbst (feste Pfade, `PATH`, Playwright- und Puppeteer-Ordner, `PLAYWRIGHT_BROWSERS_PATH`); eigener Pfad über die Umgebungsvariable `BROWSER`. Installiere nichts, was Geld kosten könnte.
+   - **Kein Browser gefunden** (z. B. auf claude.ai): einmal `pip install playwright` und `python -m playwright install --with-deps chromium` versuchen. Das ist kostenlos, kann aber am gesperrten Netz scheitern.
+   - **Klappt auch das nicht:** Präsentation trotzdem bauen und liefern (`build.py` braucht keinen Browser). Code und Layout besonders sorgfältig prüfen, die Quellen-Datei selbst aus `sources` schreiben und ehrlich sagen, dass keine Bilder geprüft wurden und das PDF fehlt. Das PDF entsteht dann später am PC: HTML-Datei nach `decks/` legen, `python engine/check.py NAME --pdf`.
+
+## 1. Auftrag verstehen
+
+Eingaben: Thema. Optional: Vorgaben der Lehrkraft, Material und Quellen (Dateien, Links, Texte), Partner, Dauer, Sprache, Fach, Anlass.
+
+Fehlt etwas, nimm diese Standards und frag nicht nach:
+- **Dauer:** 10 Minuten
+- **Zielgruppe:** Oberstufen-Kurs plus Lehrkraft
+- **Partner:** keine
+- **Sprache:** aus dem Auftrag ableiten. Ist es Englischunterricht oder ein englisches Thema, dann Englisch auf LK-Niveau, ohne Aussprachehilfen (DESIGN.md).
+- **Quellen-Stufe:** aus Fach und Anlass ableiten (Tabelle in Schritt 2). Sprachfach → `web`, Sachfach → `mixed`.
+
+Frag höchstens einmal, alles gebündelt in einer kurzen Nachricht, und nur nach Dingen, die du wirklich nicht selbst entscheiden kannst:
+- Die Sprache ist unklar und lässt sich nicht ableiten.
+- Vorgaben der Lehrkraft werden erwähnt, aber nicht genannt.
+- Partner werden erwähnt, aber ihre Namen fehlen.
+
+## 2. Recherche mit Quellen
+
+Fakten sind das Fundament. Eine erfundene Zahl macht die ganze Präsentation angreifbar, und die Person steht damit vor der Klasse.
+
+**Quellen passend zum Anlass.** Die Quellen sollen zum Anlass passen, nicht möglichst wissenschaftlich klingen. Eine Englisch-Präsentation mit Fachaufsätzen und Büchern wirkt fremd und ist für Mitschüler und Lehrkraft schwer nachzuprüfen. Lege die Stufe fest und trag sie als `sourceLevel` ins DECK ein:
+
+| Stufe | Anlass | Quellen |
+|---|---|---|
+| `web` | Sprachfächer (Englisch, Französisch, Spanisch, Deutsch …), allgemeine Themen, kurze Referate, Mittelstufe | seriöse Internetquellen: Nachrichtenseiten, offizielle Seiten von Behörden, Organisationen, Museen und Firmen, Online-Lexika. Keine wissenschaftlichen Arbeiten, keine Bücher. Möglichst in der Sprache der Präsentation. |
+| `mixed` | Sachfach-Referat in der Oberstufe (Geschichte, Biologie, Erdkunde, Politik, Informatik …), GFS | wie `web`, dazu amtliche Statistik und Fachportale (z. B. Destatis, Eurostat, bpb). Ein Buch oder eine Studie nur, wenn sie zentral ist. |
+| `academic` | Seminarkurs, Facharbeit, Wettbewerb, Uni, oder ausdrücklich „wissenschaftlich“ verlangt | Fachliteratur, Studien, Bücher; Webseiten nur von Institutionen. |
+
+Im Zweifel die einfachere Stufe. `academic` nur, wenn der Anlass es klar verlangt.
+
+**Mitgegebene Quellen haben Vorrang.** Gibt die Person Links, Dateien, Texte oder Buchtitel mit:
+- Sie sind die Grundlage. Lies sie zuerst und nimm die Fakten vorrangig daraus.
+- Sie kommen vollständig ins Verzeichnis, mit `given: true`, auch wenn sie nicht zur Stufe passen.
+- Ergänze eigene Quellen nur für Aussagen, die sonst unbelegt wären, passend zur Stufe. Nenne in der Antwort, welche du ergänzt hast.
+- „Nur meine Quellen“ heißt: nichts ergänzen. Was sich damit nicht belegen lässt, fällt weg.
+- Lässt sich eine Quelle nicht öffnen (Bezahlschranke, gesperrt), sag das und arbeite mit dem, was die Person dazu geschrieben hat.
+
+**Arbeitsweise:**
+- Suche im Web, wenn das möglich ist. Jede Quelle, die ins Verzeichnis kommt, hast du selbst geöffnet. Titel, Herausgeber, Autor, Datum und Link übernimmst du genau so, wie sie auf der Seite stehen. Nie einen Link raten oder zusammensetzen. Abrufdatum (`accessed`) ist der Tag der Recherche.
+- Wikipedia nur zur Orientierung, nicht ins Verzeichnis, außer die Person erlaubt es.
+- Prüfe, wie aktuell die Daten sind (heutiges Datum beachten), und nenne das Jahr der Daten.
+- Führe eine Faktenliste: Aussage, Zahl, Quelle. Jede Zahl und jedes Zitat auf einer Folie bekommt eine kurze Quellenzeile (`.src`, z. B. „Quelle: Destatis, 2025“). Sie nennt den Herausgeber oder das `short` eines Eintrags im Verzeichnis.
+- Nie Zahlen, Zitate, Datenreihen oder Karten-Umrisse erfinden. Was du nicht belegen kannst, lässt du weg oder kennzeichnest es klar als Schätzung mit Quelle.
+- Politische oder umstrittene Themen: Argumente beider Seiten, neutrale Sprache, keine eigene Wertung.
+- Ohne Webzugang: Sag das, arbeite mit dem Material und gesichertem Wissen und markiere, was die Person nachprüfen sollte.
+
+## 3. Geschichte
+
+- **Kernbotschaft in einem Satz:** Was soll das Publikum am Ende behalten?
+- **Aufbau:** Einstieg mit Haken (überraschende Zahl, Frage, Gegensatz), nicht „Today I'm going to talk about“. Dann 3–5 Abschnitte, die aufeinander aufbauen. Am Ende Rückbezug auf den Einstieg und die Kernbotschaft. Keine leere „Danke“-Folie: Danach kommt nur noch das Quellenverzeichnis, dort bedankt man sich und nimmt Fragen an.
+- **Zeit:** Gesprochen werden etwa 120 Wörter pro Minute, in einer Fremdsprache eher 110. Gesamter Sprechtext ≈ Dauer × 115 Wörter. Ein Klick-Zustand trägt meist 20–60 Sekunden. Für 10 Minuten sind das grob 15–25 Zustände.
+
+## 4. Konzept: die eine Idee, die alles trägt
+
+DESIGN.md verlangt für jede Präsentation ein eigenes Konzept: ein Element, das sich durch die ganze Präsentation zieht und sich verwandelt. Bewegung, die etwas bedeutet. Nichts, was aus dem Nichts erscheint. Das ist der Unterschied zwischen „schön animiert“ und „man versteht es sofort“.
+
+So kommst du dahin:
+1. **Mindestens fünf Ideen sammeln**, abgeleitet aus der Bedeutung des Themas: Welches Bild steckt im Inhalt? Beispiele: Wanderung → Ströme; Ungleichheit → ungleich große Haufen; Wahl → Karte, die zu Anteilen zerfällt; Klima → steigender Pegel; Entwicklung einer Idee → Faden; Spannung zwischen zwei Seiten → zwei Pole, die Punkte anziehen.
+2. **Aussortieren:**
+   - Dekoration: ein Element wandert herum, ohne etwas zu zeigen
+   - Generisches: Zeitstrahl, Aufzählungen, Icon-Raster, zentrierter Titel mit Stichpunkten
+   - Kopien früherer Konzepte (Punkte, Sternbild, Roadtrip, Schrift, Roter Faden). Sie sind nur Beispiele.
+3. **Wählen,** bei welcher Idee das Bild selbst den Inhalt erklärt. Schreib sie in zwei Sätzen als Kommentar oben in die Deck-Datei.
+4. **Auf die Engine übertragen:** Meist trägt eine Hauptebene das Konzept, dazu höchstens eine ruhige Hintergrundebene. Wiederkehrende Begriffe wandern mit `data-id` von Folie zu Folie.
+
+| Inhalt | Darstellung |
+|---|---|
+| Mengen, Menschen, Anteile von Gruppen | `dots`: Einheiten mit `r0` (Fläche passt zur Menge), verschmelzen und teilen |
+| Teil vom Ganzen | `shapes`: `K.pieShapes` → `K.barShapes` (gleiche keys) |
+| Verlauf über Zeit | `shapes` mit `open: true` und `K.chart`, oder `thread`. Keine Zeitstrahl-Optik |
+| Ort, Land, Region | `K.geo` mit echten Koordinaten → `dots` (`K.inside`) oder `shapes` (`pg`) |
+| Weg, Prozess, Ursache → Wirkung | `thread`, Linien zwischen `dots`-Einheiten |
+| Beziehungen, Netzwerk | `dots` mit `lines` |
+| Atmosphäre, Tiefe | `field` und `camera` |
+| Schlüsselbegriff, der wiederkehrt | `data-id`: wandert und verwandelt sich |
+
+Die sechs Klick-Techniken aus DESIGN.md:
+1. **Daneben aufbauen:** neue Einheiten oder Flächen mit `from` lösen sich vom Bestehenden.
+2. **Platz machen und neu skalieren:** gleiche keys, neue Lage und Größe pro Klick (`k => ...`).
+3. **Verwandeln:** dieselben Daten als Raster, Ring, Balken oder Torte.
+4. **Hineinzoomen:** `camera` pro Klick, der Rest wird blass (`a`).
+5. **Anmerkung einzeichnen:** `.draw`-Pfade in `data-step`, Linien in `dots`, Faden-Stücke.
+6. **Fokus wechseln:** Fokusfarbe auf einem Element, Grau auf dem Rest, beim Klick tauschen.
+
+## 5. Design
+
+- **Farben:** Hintergrund, Textfarbe, ein bis zwei Akzente, dazu ein Grau für alles Zurückgenommene. Ruhig, nie grell. Abgeleitet aus der Stimmung des Themas, nicht jedes Mal Blau auf Weiß. Gleiche Farbe = gleiche Bedeutung, durch die ganze Präsentation.
+- **Hintergrund:** hell, dunkel oder farbig, passend zum Konzept.
+- **Schriften:** Eine charaktervolle Überschriften-Schrift plus eine ruhige Text-Schrift aus der Tabelle in ENGINE.md (`references/schriften.jpg` zeigt alle). Nicht immer `display` und `body` nehmen: Das ist der Standard und wird schnell zum Einheitslook.
+- **Größen:**
+  - Überschriften 110–200 px, Schlüsselzahlen bis 300 px
+  - Beschriftungen 36–56 px, Text mindestens 30 px
+  - Quellen 22 px
+- **Raster:** großzügige Ränder (links und rechts etwa 150–200 px), wenige feste Kanten, an denen alles ausgerichtet ist.
+- **Ein Fokus pro Moment:** Das Größte, Hellste oder sich gerade Bewegende ist das, worüber gerade gesprochen wird. Alles andere tritt zurück.
+- **Wenig Text:** ideal höchstens 12 Wörter pro Folie, keine Sätze in Listen. Die Folie ist der Anker, gesprochen wird der Rest.
+
+## 6. Storyboard
+
+Plane vor dem Code jeden Zustand (Folie und Klick):
+- Fokus
+- was sich verwandelt (welche Technik)
+- Text auf der Folie
+- Kern des Sprechtexts
+- Quelle
+
+Schreib das als Kommentar oben in die Deck-Datei. Dann kontrolliere:
+- Stammt jedes neue Element von etwas Sichtbarem ab?
+- Hat jede Bewegung einen Grund?
+- Sehen zwei Folien hintereinander gleich aus?
+- Passt die Zeit?
+
+Warte nicht auf eine Freigabe, sondern baue weiter.
+
+## 7. Bauen
+
+- **Datei:** `engine/decks/NAME.js` und `NAME.css`. NAME ist kurz, klein geschrieben, ASCII, mit Bindestrichen (z. B. `klimawandel`). Aufbau genau nach ENGINE.md.
+- **Sprechtext pro Klick-Zustand** als `{short, long}`:
+  - `short`: 2–4 Stichpunkte zum Draufschauen
+  - `long`: ausformuliert, natürliche gesprochene Sprache auf dem Zielniveau, passend zu dem, was in diesem Moment zu sehen ist
+- **Rückfragen:** 5–8 wahrscheinliche Fragen mit knappen Antworten, auch kritische. Pro Folie (`questions`) oder allgemein.
+- **Quellenverzeichnis:** `sources` als Objekte `{title, site, author, date, url, accessed}` (Buch: `type: 'book'`, `year`, `publisher`; Studie: `type: 'paper'`, `journal`, `doi`; mitgegeben: `given: true`), dazu `sourceLevel` und `"lang"` im `@deck`-Kopf. Daraus baut die Engine automatisch die letzte Folie im Design der Präsentation (ENGINE.md, Abschnitt „Quellenverzeichnis“). Gib ihr mit einer eigenen letzten Folie `{quellen: true, …}` eine ruhige Form des Konzepts, z. B. eine Linie unter der Überschrift, statt die Ebenen einfach parken zu lassen.
+- **Dazu:** `duration`, bei Partnern `speakers` und pro Folie oder Klick `speaker` (Redeanteile fair verteilen).
+- **Layout aus Daten berechnen** (kleine Hilfsfunktionen in der Deck-Datei), statt hunderte Koordinaten von Hand zu setzen. So bleibt alles ausgerichtet und änderbar.
+- **Allgemein Nützliches gehört in die Engine** (`kit.js`, `coreP.js`) und in ENGINE.md, nicht nur in ein Deck. So profitiert jede künftige Präsentation.
+
+## 8. Prüfen und verbessern (mindestens zwei Runden)
+
+1. `python engine/build.py NAME`
+2. `python engine/check.py NAME`: jeden **FEHLER** beheben. **WARNUNGEN** beheben oder bewusst akzeptieren und das in der Antwort begründen.
+3. **Bilder ansehen:** `checks/NAME/uebersicht.jpg` und jeden Zustand `NN-K.jpg`. Beurteile sie wie eine Designerin, nicht wie ein Compiler. Das Prüfskript sieht keine Qualität. Danach verbessern und neu bauen.
+4. **Wichtige Übergänge** mit `--mid` prüfen (Bild mitten in der Bewegung): Verwandeln sich die Dinge glaubwürdig, ohne Knäuel oder Springen?
+5. `checks/NAME/referent.jpg`: Ist das Skript gut lesbar?
+
+Selbstkritik bei jeder Runde:
+- Ist das Konzept auf jeder Folie sichtbar? Bedeutet jedes bewegte Element etwas?
+- Gibt es pro Zustand genau einen klaren Fokus?
+- Erscheint oder verschwindet irgendwo etwas aus dem bzw. ins Nichts?
+- Ist der Text knapp, groß genug, nicht auf Grafik und sauber ausgerichtet?
+- Sind die Farben ruhig, mit genug Kontrast und gleicher Bedeutung für gleiche Farbe?
+- Würde jemand Vorlage oder KI erkennen? Anzeichen: Standard-Icons, Emoji, Verläufe nur als Deko, alle Folien gleich gebaut.
+- Sind Zahlen als Größen sichtbar (nicht nur als Text) und belegt? Passt jede Quellenzeile zu einem Eintrag im Verzeichnis?
+- Quellen-Folie: lesbar, nichts abgeschnitten, passt die Stufe zum Anlass?
+- Passt die Sprechzeit? `check.py` nennt eine Schätzung.
+
+## 9. Liefern
+
+1. `python engine/check.py NAME --pdf` erzeugt `handouts/NAME.pdf` (jede Folie mit ausformuliertem Sprechtext, Rückfragen, Quellen) und `handouts/NAME-quellen.txt`.
+2. Dateien hinlegen (`decks/NAME.html`, das PDF, die Quellen-Datei):
+   - **Am PC:** Sie bleiben in `decks/` und `handouts/`. Nicht in den iCloud-Drive-Ordner kopieren: iCloud für Windows 7.x (die Version, die Sideloadly braucht) legt dort nur Ordner an und lädt keine Dateien hoch.
+   - **Auf claude.ai** (Claude-App auf dem iPad oder im Browser): nach `/mnt/user-data/outputs/` kopieren und in der Antwort als Dateien anbieten.
+3. Kurze Nachricht auf Deutsch, locker und direkt:
+   - das Konzept in zwei Sätzen
+   - welche Dateien wo liegen
+   - so kommt die Präsentation in die Praesi-App:
+     - vom PC per USB-Kabel: iPad anschließen, **iTunes** öffnen, oben links aufs **iPad-Symbol** klicken, links **Dateifreigabe** → **Praesi** wählen und die HTML-Datei in die Liste ziehen. In Praesi steht sie dann unter **Importiert**.
+     - aus der Claude-App: die HTML-Datei antippen, **Herunterladen** (Download) wählen, in der Vorschau, die sich öffnet, aufs Teilen-Symbol tippen und **Praesi** wählen. Fehlt Praesi dort: **In Dateien sichern** → **Auf meinem iPad** → **Praesi** → **Sichern**. In Praesi steht sie dann unter **Importiert**.
+     - im Browser: die HTML-Datei öffnen und **Publikum** oder **Referent** wählen
+   - die geschätzte Sprechzeit
+   - die Quellen-Stufe und welche Quellen du selbst ergänzt hast (bei mitgegebenen Quellen)
+   - was die Person selbst prüfen sollte (Fakten anhand der Quellen)
+   - ehrlich, was ungetestet ist: Alles, was nicht auf dem echten iPad oder Fernseher lief, gilt als ungetestet
+   - Bitte um Rückmeldung nach dem Vortrag
+
+## 10. Lernen
+
+So wird jede Präsentation besser als die letzte:
+- **Rückmeldung in eine allgemeine Regel übersetzen:** Aus Sätzen wie „zu viel los“, „das Verschmelzen war super“ oder „Text zu klein“ wird eine Regel, die für jedes Thema gilt. Trag sie kurz, an der passenden Stelle und im Ton der Datei in `docs/DESIGN.md` im Projekt ein. Zeig in deiner Antwort genau, was du ergänzt hast.
+- **Technische Verbesserungen** kommen in die Engine und in ENGINE.md.
+- **Danach** `python skill/sync.py` ausführen. Das aktualisiert die Skill-Kopie, den installierten Skill und das ZIP.
+- **Ohne Projekt (z. B. auf claude.ai)** kannst du `DESIGN.md` nicht dauerhaft ändern. Schreib die neue Regel dann als kurzen Block „Für DESIGN.md:“ in die Antwort. Die Person gibt sie am PC an Claude Code weiter, danach ist sie in jeder künftigen Präsentation drin.
+
+## Stolpersteine aus der Praxis
+
+- **`dots`:** `n` ist fest für die ganze Präsentation, jede Einheit braucht mindestens ein Teilchen. Gut sind 200–600, fürs iPad höchstens etwa 800.
+- **`thread`:** 1200–2000 Punkte. Stücke in Zeichenreihenfolge, Verbindungsstücke `'pale'`. Verbindungen nicht durch Text führen.
+- **`shapes`:** Gleicher key = Verwandlung. Mehr als etwa 40 Flächen gleichzeitig wird unruhig.
+- **Text:** Ohne `data-in` springt er sofort herein. Gib jedem Text ein `data-in` mit 100–300 ms Abstand. Text gehört ins HTML, nie auf die Zeichenfläche: So bleibt er scharf und die Prüfung sieht ihn.
+- **Offline:** keine externen Adressen für Schriften, Bilder oder Skripte. Bilder über `media` einbetten, nur mit klarer Lizenz (eigene, gemeinfreie, CC) und Nennung in den Quellen.
+- **Karten-Umrisse:** nur aus echten Koordinaten (z. B. Natural Earth), vereinfacht. Lieber keine Karte als eine erfundene.
+- **iPad:** Unschärfe-Effekte und sehr viele Teilchen kosten Leistung. Im Zweifel weniger.
+
+## Dateien in diesem Skill
+
+- `references/DESIGN.md`, `references/ENGINE.md`: Kopien. Im Projekt gelten `docs/DESIGN.md` und `docs/ENGINE.md`.
+- `references/schriften.jpg`: alle verfügbaren Schriften.
+- `references/beispiele/`: fertige Decks (`.js`, `.css`, Übersichtsbild `.jpg`, wenn vorhanden). `kerne/` enthält alte Spezialkerne, nur als Anregung.
+- `scripts/engine/`: Kopie der Engine (`build.py`, `check.py`, `kit.js`, `coreP.js`, `common.js`, `shell.html`, Schriften).

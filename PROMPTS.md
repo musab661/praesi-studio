@@ -58,3 +58,28 @@ praesi-studio/ als oberste Ebene enthalten).
 ---------------------------------------------------------------
 Mach mit dem Skill eine Präsentation zum Thema "[Thema]". Frag mich nur, was
 du wirklich nicht selbst entscheiden kannst.
+
+---------------------------------------------------------------
+## Danach: Präsentation direkt auf dem iPad (Claude-App mit Skill)
+---------------------------------------------------------------
+Einmalig am PC auf claude.ai:
+1. Einstellungen → Funktionen: "Code-Ausführung und Dateierstellung" einschalten
+   (englisch: Settings → Capabilities → "Code execution and file creation",
+   im neuen Layout "Create and edit files").
+2. Anpassen → Skills → "+" → "Skill erstellen" → "Skill hochladen" und
+   skill/praesi-studio-upload.zip auswählen (englisch: Customize → Skills → "+" →
+   "Create skill" → "Upload a skill"). In dieser ZIP liegt SKILL.md direkt auf
+   oberster Ebene, so verlangt es claude.ai. Danach den Schalter beim Skill
+   einschalten.
+Nach jeder Änderung am Skill (python skill/sync.py) den alten Skill dort
+löschen und die neue skill/praesi-studio-upload.zip hochladen.
+
+Dann in der Claude-App auf dem iPad, neuer Chat:
+Mach mit dem Skill praesi-studio eine Präsentation zum Thema "[Thema]".
+Fach: [Fach], Dauer: [Minuten].
+(Optional: Quellen als Datei anhängen oder Links einfügen, dazu
+"nur meine Quellen", wenn nichts ergänzt werden soll. Partner: [Namen].)
+
+Am Ende: HTML-Datei antippen → Herunterladen → in der Vorschau Teilen-Symbol
+→ Praesi. Fehlt Praesi: In Dateien sichern → Auf meinem iPad → Praesi →
+Sichern. In Praesi steht die Präsentation dann unter "Importiert".
