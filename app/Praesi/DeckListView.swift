@@ -586,15 +586,15 @@ final class RootViewController: UIViewController, UIDocumentPickerDelegate {
                 }
                 guard !exporter.cancelled else { return }
                 self.finishExport(exporter)
-                self.closeAlert(alert) { [weak self] in self?.share(file) }
+                self.closeAlert(alert) { self.share(file) }
             } catch {
                 guard !exporter.cancelled, !(error is CancellationError) else { return }
                 self.finishExport(exporter)
-                self.closeAlert(alert) { [weak self] in
+                self.closeAlert(alert) {
                     let failed = UIAlertController(title: "PDF konnte nicht erstellt werden",
                                                    message: error.localizedDescription, preferredStyle: .alert)
                     failed.addAction(UIAlertAction(title: "OK", style: .default))
-                    self?.present(failed, animated: true)
+                    self.present(failed, animated: true)
                 }
             }
         }
