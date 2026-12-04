@@ -3,7 +3,65 @@ const $=s=>document.querySelector(s);
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let poll={h:0,c:24},state={idx:0,step:0},mode=null;
 const stepsOf=i=>Core.slides[i].steps||0;
-const notesOf=(i,k)=>{const n=Core.slides[i].notes;return Array.isArray(n)?(n[k]||n[n.length-1]):n};
+/* Sprechtext pro Folie: Text, Liste pro Klick, oder Objekt {short:'Stichpunkte', long:'ausformuliert', speaker:'Name'} (auch als Listeneintrag) */
+const noteOf=(i,k)=>{const s=Core.slides[i],n=s.notes;let e=Array.isArray(n)?(n[k]??n[n.length-1]):n;if(e==null)e='';if(typeof e==='string')e={long:e};return{short:e.short||'',long:e.long||e.short||'',speaker:e.speaker||s.speaker||''}};
+/* ---- Quellenverzeichnis: immer die letzte Folie ----
+   Core.sources: Text oder {title, site, author, date, url, accessed, type ('web'|'book'|'paper'|'video'|'other'), year, publisher, journal, doi, isbn, short, given}.
+   Hat keine Folie quellen:true, hängt die Engine eine an (bei vielen Quellen mehrere). Eine eigene Folie {quellen:true, …} bekommt die Liste dazu.
+   Beschriftung in der Sprache der Präsentation (<html lang>, im @deck-Kopf "lang"), Farben und Schriften aus den Variablen der Präsentation. */
+const LANG=(document.documentElement.lang||'de').slice(0,2).toLowerCase();
+const QL=(Q=>Q[LANG]||Q.en)({
+  de:{h:'Quellen',acc:'abgerufen am',all:'Alle Links abgerufen am',loc:'de-DE',short:'• Quellen zeigen\n• Danke fürs Zuhören\n• Fragen?',long:'Das sind meine Quellen. Vielen Dank fürs Zuhören! Gibt es noch Fragen?'},
+  en:{h:'Sources',acc:'accessed',all:'All links accessed',loc:'en-GB',short:'• Show the sources\n• Thank you\n• Questions?',long:'These are my sources. Thank you for listening! Do you have any questions?'},
+  fr:{h:'Sources',acc:'consulté le',all:'Liens consultés le',loc:'fr-FR',short:'• Sources\n• Merci\n• Questions ?',long:'Voici mes sources. Merci de votre attention ! Avez-vous des questions ?'},
+  es:{h:'Fuentes',acc:'consultado el',all:'Enlaces consultados el',loc:'es-ES',short:'• Fuentes\n• Gracias\n• ¿Preguntas?',long:'Estas son mis fuentes. ¡Gracias por su atención! ¿Tienen preguntas?'}});
+function qDate(d){const m=String(d||'').match(/^(\d{4})(?:-(\d\d))?(?:-(\d\d))?$/);if(!m)return String(d||'');if(!m[2])return m[1];
+  const o=m[3]?(LANG==='de'?{day:'2-digit',month:'2-digit',year:'numeric'}:{day:'numeric',month:'short',year:'numeric'}):{month:'long',year:'numeric'};
+  try{return new Intl.DateTimeFormat(QL.loc,{...o,timeZone:'UTC'}).format(new Date(Date.UTC(+m[1],+m[2]-1,+(m[3]||1))))}catch(_){return String(d)}}
+/* Link zum Anzeigen: ohne https://, www. und Werbe-Anhänge (utm_ …) */
+function qUrl(u){let s=String(u||'').replace(/^https?:\/\/(www\.)?/i,'');const q=s.indexOf('?');
+  if(q>=0){const keep=s.slice(q+1).split('&').filter(p=>p&&!/^(utm_|fbclid|gclid|mc_)/i.test(p));s=s.slice(0,q)+(keep.length?'?'+keep.join('&'):'')}return s.replace(/\/$/,'')}
+function qEntry(s){if(typeof s==='string')return{main:s,sub:'',meta:'',url:'',acc:''};s=s||{};
+  const type=s.type||(s.url?'web':s.doi||s.journal?'paper':s.publisher||s.isbn?'book':'other'),au=s.author||'',yr=s.year||(s.date?String(s.date).slice(0,4):'');let main,sub;
+  if(s.text){main=s.text;sub=''}
+  else if(type==='book'||type==='paper'){main=(au?au+(yr?' ('+yr+')':'')+': ':'')+(s.title||'');sub=[type==='paper'?s.journal:s.publisher,s.place].filter(Boolean).join(', ')}
+  else{main=s.title||s.site||'';sub=[au&&au!==s.site?au:'',s.site&&s.site!==main?s.site:'',qDate(s.date)].filter(Boolean).join(', ')}
+  const url=s.url||(s.doi?'https://doi.org/'+String(s.doi).replace(/^https?:\/\/(dx\.)?doi\.org\//i,''):'');
+  return{main,sub,meta:url?qUrl(url):s.isbn?'ISBN '+s.isbn:'',url,acc:s.accessed?qDate(s.accessed):''}}
+const qText=e=>[e.main,e.sub,e.url||e.meta].filter(Boolean).join('. ')+(e.url&&e.acc?` (${QL.acc} ${e.acc})`:'');
+/* Aufteilen auf Spalten und Folien. Geschätzt aus der Textlänge (nicht gemessen), damit jedes Gerät dieselbe Folienzahl hat. */
+function qPages(E,per){per=per||99;const H=650,ln=(t,c)=>Math.max(1,Math.ceil(t.length/c)),h=(e,wide)=>ln(e.main,wide?92:42)*37+(e.sub?ln(e.sub,wide?104:47)*31+2:0)+(e.metaT?ln(e.metaT,wide?112:50)*29+4:0)+26;
+  if(E.length<=per&&E.reduce((a,e)=>a+h(e,true),0)<=H)return[{wide:true,cols:[E]}];
+  const pages=[];let cols=[[]],y=0,n=0;
+  for(const e of E){const eh=h(e,false);if(n>=per||(y+eh>H&&cols[cols.length-1].length)){if(n<per&&cols.length<2){cols.push([]);y=0}else{pages.push({wide:false,cols});cols=[[]];y=0;n=0}}cols[cols.length-1].push(e);y+=eh;n++}
+  pages.push({wide:false,cols});
+  /* Seiten mit nur einer Spalte (meist die letzte): breit setzen, wenn es passt */
+  pages.forEach(p=>{if(p.cols.length===1&&p.cols[0].reduce((a,e)=>a+h(e,true),0)<=H)p.wide=true});return pages}
+function quellenHTML(pg,k,n,acc1){const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);let i=0;
+  const ent=e=>`<div class="q-e" data-in="${300+(i++)*90}" data-whole><b class="q-n">${String(e.no).padStart(2,'0')}</b><p class="q-m">${esc(e.main)}</p>${e.sub?`<p class="q-s">${esc(e.sub)}</p>`:''}${e.metaT?`<p class="q-u">${esc(e.metaT)}</p>`:''}</div>`;
+  const cols=pg.cols.map((c,ci)=>`<div class="q-col${pg.wide?' q-wide':''}" style="left:${ci?1000:200}px">${c.map(ent).join('')}</div>`).join('');
+  return`<h2 class="h q-h" data-in="0">${esc(Core.sourcesTitle||QL.h)}${n>1?` <span class="q-p">${k+1}/${n}</span>`:''}</h2>${cols}${acc1?`<p class="q-f" data-in="${300+i*90}">${esc(QL.all+' '+acc1)}</p>`:''}`}
+const QS=(()=>{const L=Core.sources||[];if(!L.length)return[];
+  const E=L.map((s,i)=>Object.assign(qEntry(s),{no:i+1})),accs=[...new Set(E.filter(e=>e.url).map(e=>e.acc))],acc1=accs.length===1&&accs[0]?accs[0]:'';
+  E.forEach(e=>{e.metaT=e.meta+(e.url&&e.acc&&!acc1?` · ${QL.acc} ${e.acc}`:'')});
+  const at=Core.slides.findIndex(s=>s.quellen),li=Math.max(0,(at>=0?at:Core.slides.length)-1),pages=qPages(E,Core.sourcesPerSlide);
+  const sn=Core.sourcesNotes,note=typeof sn==='string'?{long:sn}:sn||{short:QL.short,long:QL.long},sp=Core.slides.length?noteOf(li,stepsOf(li)).speaker:'';
+  /* Schriften für Kerne ohne die Variablen --fd/--fb: aus Core.fonts ("800 100px Mont") */
+  const fam=f=>{const m=String(f||'').match(/(\d{3})?\s*[\d.]+px(?:\/\S+)?\s+(.+)$/);return m?[m[2].replace(/"/g,"'"),m[1]||'']:['','']},[fh,fw]=fam((Core.fonts||[])[0]),[fb]=fam((Core.fonts||[])[1]||(Core.fonts||[])[0]);
+  const fv=(fh?`--q-fh:${fh};`:'')+(fw?`--q-fhw:${fw};`:'')+(fb?`--q-fb:${fb};`:''),idx=[];
+  pages.forEach((pg,k)=>{let s,i;if(!k&&at>=0){s=Core.slides[at];i=at}else{s={quellen:true,auto:true};i=k?idx[k-1]+1:Core.slides.length;Core.slides.splice(i,0,s)}
+    idx.push(i);s.steps=0;s.html=(s.html||'')+`<div class="quellen" style="${fv}">${quellenHTML(pg,k,pages.length,acc1)}</div>`;if(s.notes==null)s.notes={...note,speaker:note.speaker||sp}});
+  return idx})();
+/* Kerne, die keine reinen HTML-Folien zeigen können (eigene Kerne): Quellen-Folie als deckende Ebene über dem Kern */
+if(QS.length&&!Core.htmlSlides){const show0=Core.show.bind(Core),stat0=Core.renderStatic.bind(Core),isQ=i=>!!(Core.slides[i]&&Core.slides[i].quellen),base=Math.max(0,QS[0]-1);
+  const over=(st,i,anim,dir)=>{const old=st.querySelector(':scope>.q-over');if(old&&old._i===i)return;const q=document.createElement('section');q.className='slide q-over';q._i=i;q.innerHTML=Core.slides[i].html||'';st.appendChild(q);
+    if(old){old._gone=true;if(anim&&!reduced)textOut(old,dir);else old.remove()}
+    /* Kern darunter ausblenden, sobald die Ebene deckt (sonst läge sein Text unsichtbar unter der Liste) */
+    const hide=()=>{if(q.isConnected&&!q._gone)st.classList.add('q-on')};
+    if(anim&&!reduced){if(!old)q.animate([{opacity:0},{opacity:1}],{duration:800,easing:'ease-out'}).onfinish=hide;else hide();reveal(q,old?350:450,dir)}else hide()};
+  const off=(st,anim)=>{st.classList.remove('q-on');st.querySelectorAll(':scope>.q-over').forEach(q=>{q._gone=true;if(!anim||reduced){q.remove();return}const a=q.animate([{opacity:1},{opacity:0}],{duration:600,easing:'ease-in',fill:'forwards'});a.onfinish=()=>q.remove()})};
+  Core.show=(st,i,dir,k)=>{if(isQ(i)){over(st,i,true,dir);return null}const was=!!st.querySelector(':scope>.q-over'),key=i+':'+(k||0);off(st,true);if(was&&st._qb===key)return null;st._qb=key;return show0(st,i,dir,k)};
+  Core.renderStatic=(st,i,k)=>{off(st,false);if(isQ(i)){stat0(st,base,stepsOf(base));over(st,i,false);return}stat0(st,i,k)}}
 /* Startposition von außen (App lädt eine Ansicht mitten im Vortrag neu): window.__praesiStart={idx,step,h,c} */
 {const s0=window.__praesiStart;if(s0&&Number.isInteger(s0.idx)&&s0.idx>=0&&s0.idx<Core.slides.length){state={idx:s0.idx,step:Math.min(Math.max(0,s0.step|0),stepsOf(s0.idx))};if(typeof s0.c==='number')poll={c:s0.c,h:Math.max(0,Math.min(s0.c,s0.h|0))}}}
 const stages=new Set();
@@ -12,7 +70,35 @@ function fit(st){const b=st.parentElement;if(!b)return;const s=Math.min(b.client
 function makeStage(box,live){const st=document.createElement('div');st.className='stage';box.appendChild(st);stages.add(st);ro.observe(box);Core.init(st,live);fit(st);return st}
 function fmt(e,v){const d=+(e.dataset.dec||0);return(e.dataset.pre||'')+v.toFixed(d)+(e.dataset.suf||'')}
 function countUp(e,delay,dur){const to=+e.dataset.count;e.textContent=fmt(e,0);setTimeout(()=>{const t0=performance.now();(function g(t){const p=Math.min(1,(t-t0)/(dur||1800));e.textContent=fmt(e,to*(1-Math.pow(1-p,4)));if(p<1)requestAnimationFrame(g)})(t0)},delay)}
-function reveal(el,base,dy){if(reduced)return;el.querySelectorAll('[data-in]').forEach(e=>e.animate([{opacity:0,transform:`translateY(${dy??20}px)`},{opacity:1,transform:'none'}],{duration:1100,delay:(base||0)+(+e.dataset.in),easing:'cubic-bezier(.22,1,.36,1)',fill:'backwards'}))}
+/* ---- Bewegung für alle Kerne ----
+   Federn statt fester Kurven: springF(z) läuft von 0 nach 1, schwingt leicht über und pendelt sich ein (z = Dämpfung, kleiner = mehr Schwung).
+   SPR.* sind dieselben Federn als CSS-Kurven (für Web Animations und CSS-Transitions über var(--spr-soft) usw.). */
+const springF=z=>{const w=6.6/z,wd=w*Math.sqrt(1-z*z);return t=>t>=1?1:t<=0?0:1-Math.exp(-z*w*t)*(Math.cos(wd*t)+z*w/wd*Math.sin(wd*t))};
+const SPR=(()=>{let ok=false;try{document.createElement('div').animate([{opacity:0},{opacity:1}],{duration:1,easing:'linear(0,1)'}).cancel();ok=true}catch(_){}
+  const css=z=>{if(!ok)return'cubic-bezier(.22,1,.36,1)';const f=springF(z);return'linear('+Array.from({length:61},(_,i)=>+f(i/60).toFixed(4)).join(',')+')'};
+  const o={soft:css(.8),bouncy:css(.55),firm:css(.92)};for(const k in o)document.documentElement.style.setProperty('--spr-'+k,o[k]);return o})();
+/* Text fliegt nicht herein, er wird scharf: Wort für Wort, leicht in Richtung der Kamerafahrt (dir 1 vor, -1 zurück, 0 ohne) */
+function words(e){if(e._w)return e._w;const out=[];
+  if(e.dataset.whole!==undefined||e.dataset.count!==undefined||e.querySelector('[data-count],video')){e._w=[e];return e._w}/* data-whole: als Ganzes scharf werden */
+  const walk=n=>[...n.childNodes].forEach(c=>{if(c.nodeType===3){if(!c.textContent.trim())return;const fr=document.createDocumentFragment();c.textContent.split(/(\s+)/).forEach(p=>{if(!p)return;if(/^\s+$/.test(p))fr.appendChild(document.createTextNode(p));else{const s=document.createElement('span');s.className='w';s.textContent=p;fr.appendChild(s);out.push(s)}});c.replaceWith(fr)}
+    else if(c.nodeType===1&&c.namespaceURI==='http://www.w3.org/1999/xhtml'&&c.tagName!=='BR')walk(c)});
+  walk(e);e._w=out.length?out:[e];return e._w}
+function wordsIn(e,delay,dir){if(reduced)return;const ws=words(e),big=ws.length<4;
+  ws.forEach((w,k)=>w.animate([{opacity:0,filter:'blur(16px)',transform:`translateX(${(dir||0)*46}px) scale(${big?1.12:1.06})`},{opacity:1,filter:'blur(0px)',transform:'none'}],{duration:1600,delay:delay+k*55,easing:SPR.soft,fill:'backwards'}))}
+function reveal(el,base,dir){el.querySelectorAll('[data-in]').forEach(e=>{if(!e.parentElement.closest('[data-in]'))wordsIn(e,(base||0)+(+e.dataset.in),dir)})}
+/* Alte Folie: verschwimmt und gleitet gegen die Fahrtrichtung weg */
+function textOut(el,dir,done){if(reduced){el.remove();done&&done();return}
+  const a=el.animate([{opacity:1,filter:'blur(0px)',transform:'none'},{opacity:0,filter:'blur(12px)',transform:`translateX(${-(dir||0)*70}px) scale(.985)`}],{duration:700,easing:'cubic-bezier(.55,0,.8,.2)',fill:'forwards'});a.onfinish=()=>{el.remove();done&&done()}}
+/* Gleiche data-id auf alter und neuer Folie: das Element wandert an seinen neuen Platz und verwandelt sich (Größe, Farbe), statt zu verschwinden.
+   Gibt die neuen Elemente zurück, die so übernommen wurden (sie werden nicht noch einmal eingeblendet). */
+function morph(oldSec,newSec){const kept=new Set();if(!oldSec||!newSec||reduced)return kept;const sc=newSec.parentElement.getBoundingClientRect().width/1920||1;
+  newSec.querySelectorAll('[data-id]').forEach(n=>{if(n.closest('[data-step],[data-until]'))return;const o=oldSec.querySelector(`[data-id="${CSS.escape(n.dataset.id)}"]`);if(!o)return;
+    const hid=o.closest('[data-step],[data-until]');if(hid&&+getComputedStyle(hid).opacity<.05)return;
+    const a=o.getBoundingClientRect(),b=n.getBoundingClientRect();if(!a.width||!b.width)return;const co=getComputedStyle(o),cn=getComputedStyle(n);
+    const s=o.textContent.trim()&&parseFloat(cn.fontSize)?parseFloat(co.fontSize)/parseFloat(cn.fontSize):a.width/b.width;
+    n.animate([{transformOrigin:'0 0',transform:`translate(${(a.left-b.left)/sc}px,${(a.top-b.top)/sc}px) scale(${s})`,color:co.color,opacity:+co.opacity||1},{transformOrigin:'0 0',transform:'none',color:cn.color,opacity:+cn.opacity}],{duration:1300,easing:SPR.soft});
+    o.style.visibility='hidden';kept.add(n)});
+  return kept}
 function finalText(el){el.querySelectorAll('[data-count]').forEach(e=>e.textContent=fmt(e,+e.dataset.count))}
 const nextOf=s=>s.step<stepsOf(s.idx)?{idx:s.idx,step:s.step+1}:s.idx<Core.slides.length-1?{idx:s.idx+1,step:0}:null;
 const prevOf=s=>s.step>0?{idx:s.idx,step:s.step-1}:s.idx>0?{idx:s.idx-1,step:stepsOf(s.idx-1)}:null;
@@ -40,17 +126,29 @@ function renderPres(){
   const i=state.idx,k=state.step,n=nextOf(state);Core.renderStatic(cStage,i,k);
   nStage.querySelectorAll('.endmask').forEach(x=>x.remove());
   if(n)Core.renderStatic(nStage,n.idx,n.step);else{Core.renderStatic(nStage,i,k);const m=document.createElement('div');m.className='endmask';m.textContent='Ende';nStage.appendChild(m)}
-  $('#count').textContent=`Folie ${i+1} von ${Core.slides.length}`+(stepsOf(i)?`, Klick ${k} von ${stepsOf(i)}`:'');$('#notes').textContent=notesOf(i,k);
+  $('#count').textContent=`Folie ${i+1} von ${Core.slides.length}`+(stepsOf(i)?`, Klick ${k} von ${stepsOf(i)}`:'');showNotes(i,k,n);
   $('#pollCtl').style.display=Core.slides[i].poll?'flex':'none';$('#pollH').textContent=poll.h;$('#pollC').textContent=poll.c;
   $('#vidBtn').style.display=Core.video?'':'none';
   document.documentElement.style.setProperty('--nfs',nfs+'px');
 }
+/* Skript: Stichpunkte oder ausformuliert; bei mehreren Vortragenden sieht jeder auf seinem Gerät, wann er dran ist */
+let nShort=true,who='';try{nShort=localStorage.getItem('praesi-nmode')!=='long';who=localStorage.getItem('praesi-who-'+Core.id)||''}catch(_){}
+const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e};
+function showNotes(i,k,n){const N=noteOf(i,k),both=!!(N.short&&N.long&&N.short!==N.long),box=$('#notes'),mine=!who||!N.speaker||who===N.speaker;box.innerHTML='';
+  const mb=$('#nMode');mb.style.display=both?'':'none';mb.textContent=nShort?'Ausformuliert zeigen':'Stichpunkte zeigen';
+  if(N.speaker)box.appendChild(el('div','who'+(mine?'':' other'),!who?N.speaker:mine?'Du bist dran':N.speaker+' spricht'));
+  box.appendChild(el('div','txt'+(mine?'':' dim'),both&&nShort?N.short:N.long));
+  if(who&&n&&!mine&&noteOf(n.idx,n.step).speaker===who)box.appendChild(el('div','who soon','Gleich bist du dran'))}
+function openQA(){const box=$('#qaBox');box.innerHTML='';
+  const part=(title,list)=>{if(!list||!list.length)return;box.appendChild(el('h3','',title));list.forEach(x=>{const d=el('div','qa');d.append(el('b','',x.q),el('p','',x.a));box.appendChild(d)})};
+  part('Zu dieser Folie',Core.slides[state.idx].questions);part('Allgemein',Core.questions);$('#qa').style.display='block'}
 function tick(){const ms=tAcc+(tRun?Date.now()-tStart:0),m=Math.floor(ms/60000),sec=Math.floor(ms/1000)%60;const t=$('#timer');t.textContent=String(m).padStart(2,'0')+':'+String(sec).padStart(2,'0');t.classList.toggle('run',tRun)}
 function toggleTimer(force){const on=force===undefined?!tRun:force;if(on===tRun)return;if(on)tStart=Date.now();else tAcc+=Date.now()-tStart;tRun=on;tick()}
 function setPoll(h,c){c=Math.max(4,Math.min(40,c));poll={c,h:Math.max(0,Math.min(c,h))};renderPres();send({type:'poll',h:poll.h,c:poll.c})}
 function startPresenter(){
   mode='presenter';$('#start').style.display='none';const p=$('#pres');p.style.display='grid';
   cStage=makeStage($('#cur'),false);nStage=makeStage($('#nxt'),false);
+  if(Core.duration>0)$('#pres .top .lbl').textContent='von '+String(Core.duration).padStart(2,'0')+':00';
   renderPres();wake();setInterval(tick,500);setInterval(status,1000);
   $('#next').onclick=()=>{toggleTimer(true);go(nextOf(state))};$('#prev').onclick=()=>go(prevOf(state));
   $('#timer').onclick=()=>toggleTimer();$('#tReset').onclick=()=>{tAcc=0;tStart=Date.now();tick()};
@@ -59,6 +157,12 @@ function startPresenter(){
   $('#hMinus').onclick=()=>setPoll(poll.h-1,poll.c);$('#hPlus').onclick=()=>setPoll(poll.h+1,poll.c);
   $('#cMinus').onclick=()=>setPoll(poll.h,poll.c-1);$('#cPlus').onclick=()=>setPoll(poll.h,poll.c+1);
   $('#ovBtn').onclick=openOverview;$('#over').onclick=e=>{if(e.target.id==='over')$('#over').style.display='none'};
+  $('#nMode').onclick=()=>{nShort=!nShort;try{localStorage.setItem('praesi-nmode',nShort?'short':'long')}catch(_){}renderPres()};
+  if((Core.questions||[]).length||Core.slides.some(s=>(s.questions||[]).length)){$('#qBtn').style.display='';$('#qBtn').onclick=openQA}
+  $('#qa').onclick=e=>{if(e.target.id==='qa'||e.target.id==='qaClose')$('#qa').style.display='none'};
+  const sp=Core.speakers||[],ws=$('#who');if(sp.length){ws.style.display='';ws.append(new Option('Skript: alle',''),...sp.map(s=>new Option('Skript: '+s,s)));ws.value=sp.includes(who)?who:'';who=ws.value;
+    ws.onchange=()=>{who=ws.value;try{localStorage.setItem('praesi-who-'+Core.id,who)}catch(_){}renderPres()}}else who='';
+  renderPres();
   let sx=null;p.addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});
   p.addEventListener('touchend',e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx;sx=null;if(e.target.closest('#notes,button'))return;if(dx<-60){toggleTimer(true);go(nextOf(state))}else if(dx>60)go(prevOf(state))});
   sendState();
@@ -92,3 +196,6 @@ const ready=(document.fonts&&document.fonts.load?Promise.all((Core.fonts||[]).ma
 $('#goAud').onclick=()=>ready.then(startAudience);$('#goPres').onclick=()=>ready.then(startPresenter);
 $('#startHint').textContent=bc?'Zwei Fenster im selben Safari verbinden sich direkt. Andere Geräte brauchen den Server auf deinem PC.':'Dieser Browser kann keine zwei Fenster direkt verbinden.';
 if(location.hash==='#publikum')ready.then(startAudience);else if(location.hash==='#referent')ready.then(startPresenter);
+/* Lesezugang für die automatische Prüfung (engine/check.py) */
+window.__praesi={core:Core,get state(){return{idx:state.idx,step:state.step}},get mode(){return mode},lang:LANG,quellen:QS,sourcesTitle:Core.sourcesTitle||QL.h,
+  sources:()=>(Core.sources||[]).map(s=>{const e=qEntry(s);return{...e,text:qText(e)}})};

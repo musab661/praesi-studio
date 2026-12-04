@@ -50,3 +50,17 @@ $RECYCLE.BIN/
 # ---- Sonstiges ----
 *.log
 *.tmp
+
+# Ergebnisse der automatischen Prüfung (engine/check.py)
+checks/
+
+# Vom Abgleich-Skript erzeugt (python skill/sync.py)
+skill/praesi-studio/scripts/
+skill/praesi-studio/references/DESIGN.md
+skill/praesi-studio/references/ENGINE.md
+skill/praesi-studio/references/beispiele/
+skill/praesi-studio.zip
+# skill/praesi-studio-upload.zip bleibt bewusst im Repo: So kann man sie auch auf dem iPad
+# von GitHub laden und auf claude.ai hochladen.
+# PDFs und Quellenlisten für die Lehrkraft (python engine/check.py NAME --pdf)
+handouts/

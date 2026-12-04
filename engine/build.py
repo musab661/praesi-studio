@@ -1,67 +1,125 @@
-"""Baut alle Präsentationen aus engine/ nach decks/.  Aufruf: python build.py"""
-import base64, os
+"""Baut alle Präsentationen nach decks/.  Aufruf: python build.py   (oder: python build.py NAME  für nur eine)
+
+Neue Präsentationen: engine/decks/NAME.js (+ optional NAME.css). Erste Zeile der .js-Datei:
+  /* @deck {"title": "Titel", "lang": "de", "fonts": ["display", "body"], "media": {"VID": "video.mp4"}} */
+"lang" = Sprache der Präsentation (de, en, fr, es …): Silbentrennung, Beschriftung der Quellen-Folie.
+Gebaut wird daraus: Baukasten (kit.js) + Deck + allgemeiner Kern (coreP.js) + gemeinsamer Teil (common.js).
+Ältere Präsentationen mit eigenem Kern stehen unten in LEGACY."""
+import base64, glob, json, os, re, sys
 H = os.path.dirname(os.path.abspath(__file__))
 A = os.path.join(H, 'assets')
 OUT = os.path.join(H, '..', 'decks')
 b64 = lambda f: base64.b64encode(open(os.path.join(A, f), 'rb').read()).decode()
-def ff(name, f, w='400'):
-    return f'@font-face{{font-family:{name};src:url(data:font/ttf;base64,{b64(f)}) format("truetype");font-weight:{w};font-display:block}}'
+def ff(name, f, w='400', style='normal'):
+    return f'@font-face{{font-family:{name};src:url(data:font/ttf;base64,{b64(f)}) format("truetype");font-weight:{w};font-style:{style};font-display:block}}'
 rd = lambda f: open(os.path.join(H, f), encoding='utf-8').read()
+NL = chr(10)
 shell, common = rd('shell.html'), rd('common.js')
-DB = [ff('Display', 'display.ttf'), ff('Body', 'body.ttf', '100 1000')]
-MO = [ff('Mont', 'montserrat.ttf', '100 900')]
-CSS_DOTS = '''
-:root{--startbg:#fff;--startink:#1B2233}
-.stage{background:#fff}#aud{background:#fff}
+# Schlüssel in "fonts" -> (Familie im CSS, Datei, Stärken, kursive Datei). Eingebettet wird nur, was ein Deck anfordert.
+# Alle Schriften stehen unter der SIL Open Font License (Lizenztexte: engine/assets/fonts/*-OFL.txt).
+FONTS = {
+    'display':   ('Display', 'display.ttf', '400'),                     # Archivo Black: breit, sehr kräftig
+    'body':      ('Body', 'body.ttf', '100 1000'),                      # DM Sans: ruhig, klar (Text)
+    'mont':      ('Mont', 'montserrat.ttf', '100 900'),                 # Montserrat: geometrisch
+    'serif':     ('Serif', 'fonts/InstrumentSerif-Regular.ttf', '400', 'fonts/InstrumentSerif-Italic.ttf'),  # Instrument Serif: elegant, redaktionell (groß)
+    'lora':      ('Lora', 'fonts/Lora-VF.ttf', '400 700', 'fonts/Lora-Italic-VF.ttf'),  # Lora: warme Serifen-Schrift (Text)
+    'grotesk':   ('Grotesk', 'fonts/SpaceGrotesk-VF.ttf', '300 700'),   # Space Grotesk: technisch, eigenwillig
+    'condensed': ('Condensed', 'fonts/Oswald-VF.ttf', '200 700'),       # Oswald: schmal, plakativ, große Zahlen
+    'mono':      ('Mono', 'fonts/JetBrainsMono-VF.ttf', '100 800'),     # JetBrains Mono: Daten, Code, Protokoll
+    'hand':      ('Hand', 'fonts/Caveat-VF.ttf', '400 700'),            # Caveat: Handschrift für Anmerkungen
+    'rounded':   ('Rounded', 'fonts/Nunito-VF.ttf', '200 1000'),        # Nunito: rund, freundlich
+    'syne':      ('Syne', 'fonts/Syne-VF.ttf', '400 800'),              # Syne: kunstvoll, ungewöhnlich (Display)
+    'manrope':   ('Manrope', 'fonts/Manrope-VF.ttf', '200 800'),        # Manrope: modern, sachlich
+}
+def fontface(key):
+    fam, f, w, *it = FONTS[key]
+    return ff(fam, f, w) + (NL + ff(fam, it[0], w, 'italic') if it else '')
+DB, MO = [fontface('display'), fontface('body')], [fontface('mont')]
+# Grundlage für alle Decks mit dem allgemeinen Kern: Bühne, Klick-Elemente, Standard-Textklassen.
+# Farben und Schriften setzt jedes Deck über die Variablen in seiner .css-Datei.
+BASE_P = '''
+:root{--bg:#fff;--ink:#1B2233;--mute:#707B92;--soft:#9AA2B5;--accent:#2E48C9;--fd:Display;--fb:Body;--startbg:var(--bg);--startink:var(--ink)}
+.stage{background:var(--bg)}#aud{background:var(--bg)}
 .pcv{position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:1}
-.disp{font-family:Display,Impact,sans-serif;font-weight:400;line-height:.95;color:#1B2233}
-.lab{font-family:Body,system-ui,sans-serif;font-weight:500;color:#707B92}
-.src{font-family:Body,system-ui,sans-serif;font-size:22px;color:#8A93A8;left:200px;top:1000px}
 .slide>[data-step],.slide>[data-until]{inset:0}
 .slide [data-step]>*,.slide [data-until]>*{position:absolute;margin:0}
-.tag{font-family:Body,system-ui,sans-serif;font-weight:600;font-size:24px;color:#9AA2B5;left:200px;top:70px}
-.hand{font-family:Body,system-ui,sans-serif;font-weight:700;font-style:italic;color:rgb(214,96,72)}'''
+.h{font-family:var(--fd),sans-serif;font-weight:var(--fdw,400);line-height:.95;color:var(--ink)}
+.t{font-family:var(--fb),system-ui,sans-serif;font-weight:500;color:var(--mute);line-height:1.25}
+.src{font-family:var(--fb),system-ui,sans-serif;font-size:22px;color:var(--soft);left:200px;top:1000px}
+.tag{font-family:var(--fb),system-ui,sans-serif;font-weight:600;font-size:24px;color:var(--soft);left:200px;top:70px}
+.hand{font-family:var(--fb),system-ui,sans-serif;font-weight:700;font-style:italic;color:var(--accent)}
+.acc{color:var(--accent)}.ink{color:var(--ink)}'''
 CSS_X = '''
-:root{--startbg:#0E1424;--startink:#E8ECF5}#aud{background:#0E1424}
+:root{--startbg:#0E1424;--startink:#E8ECF5;--bg:#0E1424;--ink:#E8ECF5;--mute:#9AA6C2;--soft:#6E7A98;--accent:#7FE0C2;--fd:Mont;--fdw:800;--fb:Mont}#aud{background:#0E1424}
 .x-stage{background:radial-gradient(ellipse at 60% 40%,#17213A 0%,#0E1424 60%,#0A0F1C 100%)}
 .pcv{position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:1}
 .x-disp{font-family:Mont,sans-serif;font-weight:800;line-height:1;color:#E8ECF5;letter-spacing:-.01em}
 .x-txt{font-family:Mont,sans-serif;font-weight:500;color:#E8ECF5;line-height:1.25}
 .x-src{font-family:Mont,sans-serif;font-size:22px;color:#6E7A98;left:180px;top:1000px}'''
 CSS_Y = '''
-:root{--startbg:#EEF1EC;--startink:#22302C}#aud{background:#EEF1EC}
+:root{--startbg:#EEF1EC;--startink:#22302C;--bg:#EEF1EC;--ink:#22302C;--mute:#5E716B;--soft:#8A9A94;--accent:#E07A5F;--fd:Display;--fb:Body}#aud{background:#EEF1EC}
 .y-stage{background:#EEF1EC}.y-cam{position:absolute;left:0;top:0;transform-origin:0 0}
 .y-base{fill:none;stroke:#D5DCD5;stroke-width:34;stroke-linecap:round}
 .y-road{fill:none;stroke:#33433E;stroke-width:34;stroke-linecap:round}
 .y-mid{fill:none;stroke:#fff;stroke-width:4;stroke-dasharray:26 30;opacity:.75}
 .y-stop{opacity:0;transition:opacity .6s ease}.y-stop.on{opacity:1;transition:opacity 1s ease var(--d,0ms)}.y-stop.past{opacity:.28}
 .y-big{font-family:Display,sans-serif;fill:#22302C}.y-sign{font-family:Body,sans-serif;font-weight:700;fill:#22302C}
-.y-small{font-family:Body,sans-serif;font-weight:500;fill:#5E716B}.y-src{font-family:Body,sans-serif;font-size:24px;fill:#8A9A94}
-.y-gx{transform-box:fill-box;transform-origin:0 50%;transform:scaleX(0);transition:transform 1.1s cubic-bezier(.22,1,.36,1) var(--d,0ms)}
-.y-gy{transform-box:fill-box;transform-origin:50% 100%;transform:scaleY(0);transition:transform 1.2s cubic-bezier(.22,1,.36,1) var(--d,0ms)}
+.y-small{font-family:Body,sans-serif;font-weight:500;fill:#5E716B}.y-src{font-family:Body,sans-serif;font-size:calc(24px / var(--z,1));fill:#8A9A94}
+.y-gx{transform-box:fill-box;transform-origin:0 50%;transform:scaleX(0);transition:transform 1.6s var(--spr-bouncy,cubic-bezier(.22,1,.36,1)) var(--d,0ms)}
+.y-gy{transform-box:fill-box;transform-origin:50% 100%;transform:scaleY(0);transition:transform 1.7s var(--spr-bouncy,cubic-bezier(.22,1,.36,1)) var(--d,0ms)}
+.y-in{transform:scale(.5);transition:transform .6s ease}.on>.y-in{transform:none;transition:transform 1.7s var(--spr-bouncy,cubic-bezier(.22,1,.36,1)) var(--d,0ms)}.past>.y-in{transform:none}
 .on .y-gx,.past .y-gx,.on .y-gy,.past .y-gy{transform:none}
 .y-ring{animation:yr 2.2s ease-out infinite;transform-box:fill-box;transform-origin:center}
 @keyframes yr{from{transform:scale(1);opacity:.8}to{transform:scale(2.8);opacity:0}}
 .y-flag{animation:yf 2.6s ease-in-out infinite;transform-box:fill-box;transform-origin:0 50%}@keyframes yf{50%{transform:scaleX(.8)}}'''
 CSS_Z = '''
-:root{--startbg:#ECEAF4;--startink:#241F3A}#aud{background:#ECEAF4}.z-stage{background:#ECEAF4}
+:root{--startbg:#ECEAF4;--startink:#241F3A;--bg:#ECEAF4;--ink:#241F3A;--mute:#7D7898;--soft:#9C97B5;--accent:#5B45D6;--fd:Mont;--fdw:800;--fb:Mont}#aud{background:#ECEAF4}.z-stage{background:#ECEAF4}
 .z-meas{position:absolute;left:0;top:0;visibility:hidden}
 .z-line{position:absolute;white-space:pre;font-family:Mont,sans-serif;font-weight:800;line-height:1}.z-line span{display:inline-block}
-.z-l{position:absolute;font-family:Mont,sans-serif;font-weight:800;line-height:1;transform-origin:0 0;z-index:2}
-.z-bar{position:absolute;left:0;top:0;width:100px;height:14px;border-radius:7px;background:#5B45D6;transform-origin:0 0;transition:transform 1.4s cubic-bezier(.65,0,.35,1);z-index:1}
+.z-l{position:absolute;font-family:Mont,sans-serif;font-weight:800;line-height:1;transform-origin:0 0;z-index:2;animation:zf 7s ease-in-out infinite;animation-delay:calc(var(--k,0)*-.61s)}
+@keyframes zf{0%,100%{translate:0 0;rotate:0deg}33%{translate:0 -5px;rotate:.6deg}66%{translate:0 3px;rotate:-.5deg}}.instant .z-l{animation:none}
+.z-bar{position:absolute;left:0;top:0;width:100px;height:14px;border-radius:7px;background:#5B45D6;transform-origin:0 0;transition:transform 1.9s var(--spr-bouncy,cubic-bezier(.65,0,.35,1));z-index:1}
 .z-txt{font-family:Mont,sans-serif;font-weight:500;color:#7D7898;line-height:1.25}
 .z-src{font-family:Mont,sans-serif;font-size:22px;color:#9C97B5;left:175px;top:1000px}'''
-DECKS = [  # Dateiname, Titel, Schriften, Kern-Dateien, CSS
-    ('punkte', 'Punkte', DB, ['cfgD.js', 'coreU.js'], CSS_DOTS),
-    ('klick-aufbau', 'Klick-Aufbau und Technik-Test', DB, ['cfgK.js', 'coreU.js'], CSS_DOTS),
-    ('sternbild', 'Sternbild', MO, ['coreX.js'], CSS_X),
-    ('roadtrip', 'Roadtrip', DB, ['coreY.js'], CSS_Y),
-    ('schrift', 'Schrift', MO, ['coreZ.js'], CSS_Z),
+LEGACY = [  # Dateiname, Titel, Sprache, Schriften, Kern-Dateien, CSS  (eigene Kerne, nicht der allgemeine)
+    ('sternbild', 'Sternbild', 'en', MO, ['coreX.js'], CSS_X),
+    ('roadtrip', 'Roadtrip', 'en', DB, ['coreY.js'], CSS_Y),
+    ('schrift', 'Schrift', 'en', MO, ['coreZ.js'], CSS_Z),
 ]
-os.makedirs(OUT, exist_ok=True)
-for name, title, fonts, cores, css in DECKS:
-    h = (shell.replace('__TITLE__', title).replace('__HEADING__', title).replace('__FONTFACES__', '\n'.join(fonts))
-         .replace('__THEME_CSS__', css).replace('__CORE__', '\n'.join(rd(c) for c in cores)).replace('__COMMON__', common))
-    h = h.replace('__VID__', b64('video.mp4'))
-    open(os.path.join(OUT, name + '.html'), 'w', encoding='utf-8', newline='\n').write(h)
+def media_file(f, name):
+    """Bilder/Videos eines Decks: zuerst engine/decks/NAME/, dann engine/assets/."""
+    for p in (os.path.join(H, 'decks', name or '', f), os.path.join(A, f)):
+        if os.path.exists(p): return p
+    sys.exit(f'{name}: Mediendatei {f} nicht gefunden (in engine/decks/{name}/ oder engine/assets/ ablegen)')
+def page(title, fonts, core, css, media=None, name=None, lang='de'):
+    h = (shell.replace('__LANG__', lang).replace('__TITLE__', title).replace('__HEADING__', title).replace('__FONTFACES__', NL.join(fonts))
+         .replace('__THEME_CSS__', css).replace('__CORE__', core).replace('__COMMON__', common))
+    for key, f in (media or {}).items():
+        h = h.replace('__' + key + '__', base64.b64encode(open(media_file(f, name), 'rb').read()).decode())
+    return h
+def write(name, h):
+    open(os.path.join(OUT, name + '.html'), 'w', encoding='utf-8', newline=NL).write(h)
     print(f'{name}.html  {len(h)/1e6:.2f} MB')
+only = sys.argv[1] if len(sys.argv) > 1 else None
+os.makedirs(OUT, exist_ok=True)
+for path in sorted(glob.glob(os.path.join(H, 'decks', '*.js'))):
+    name = os.path.splitext(os.path.basename(path))[0]
+    if only and name != only: continue
+    src = open(path, encoding='utf-8').read()
+    m = re.match(r'\s*/\*\s*@deck\s*(\{.*?\})\s*\*/', src, re.S)
+    if not m: sys.exit(f'{name}.js: erste Zeile muss /* @deck {{...}} */ sein')
+    meta = json.loads(m.group(1))
+    lang = meta.get('lang', 'de')
+    if not re.fullmatch(r'[a-z]{2}(-[A-Z]{2})?', lang): sys.exit(f'{name}.js: "lang" muss ein Sprachcode sein, z. B. "de" oder "en"')
+    cssf = os.path.splitext(path)[0] + '.css'
+    css = BASE_P + (NL + open(cssf, encoding='utf-8').read() if os.path.exists(cssf) else '')
+    bad = [f for f in meta.get('fonts', ['display', 'body']) if f not in FONTS]
+    if bad: sys.exit(f'{name}.js: unbekannte Schrift {bad}. Vorhanden: {", ".join(FONTS)}')
+    fonts = [fontface(f) for f in meta.get('fonts', ['display', 'body'])]
+    # Deck in eigenen Bereich packen: seine Namen (z. B. "state") können nicht mit common.js zusammenstoßen
+    deck = 'const DECK=(()=>{' + NL + src + NL + ';return DECK})();'
+    write(name, page(meta['title'], fonts, NL.join([rd('kit.js'), deck, rd('coreP.js')]), css, meta.get('media'), name, lang))
+for name, title, lang, fonts, cores, css in LEGACY:
+    if only and name != only: continue
+    if not all(os.path.exists(os.path.join(H, c)) for c in cores): continue  # z. B. in der Skill-Kopie ohne alte Kerne
+    write(name, page(title, fonts, NL.join(rd(c) for c in cores), css, {'VID': 'video.mp4'}, None, lang))

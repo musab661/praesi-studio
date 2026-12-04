@@ -1,0 +1,10 @@
+:root{--startbg:#fff;--startink:#1B2233}
+.stage{background:#fff}#aud{background:#fff}
+.pcv{position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:1}
+.disp{font-family:Display,Impact,sans-serif;font-weight:400;line-height:.95;color:#1B2233}
+.lab{font-family:Body,system-ui,sans-serif;font-weight:500;color:#707B92}
+.src{font-family:Body,system-ui,sans-serif;font-size:22px;color:#8A93A8;left:200px;top:1000px}
+.slide>[data-step],.slide>[data-until]{inset:0}
+.slide [data-step]>*,.slide [data-until]>*{position:absolute;margin:0}
+.tag{font-family:Body,system-ui,sans-serif;font-weight:600;font-size:24px;color:#9AA2B5;left:200px;top:70px}
+.hand{font-family:Body,system-ui,sans-serif;font-weight:700;font-style:italic;color:rgb(214,96,72)}

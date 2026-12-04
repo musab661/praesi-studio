@@ -35,12 +35,17 @@ Folien bauen sich per Klick auf (Beispiel: erst ein Graph, ich erkläre, Klick, 
 - Bisherige Konzepte als Beispiele (nicht kopieren): Punkte, die verschmelzen; Sternbilder mit sich zeichnenden Linien; ein Roadtrip, bei dem ein Punkt die Geschichte abfährt; Buchstaben, die sich von Wort zu Wort umbauen.
 
 ## Inhalt
-- Fakten nur mit Quelle. Kleine Quellenangabe direkt bei jeder Info, dazu ein Quellenverzeichnis. Nie Zahlen oder Zitate erfinden.
+- Fakten nur mit Quelle. Nie Zahlen oder Zitate erfinden.
 - Graphen und Diagramme statt typischer Zeitstrahle.
 - Sprechtext pro Folie und pro Klick (Stichpunkte und ausformuliert umschaltbar), mögliche Rückfragen mit Antworten.
 - Englisch auf LK-Niveau, ohne Aussprachehilfen.
 - Keine Elemente, die eine unvorhersehbare Zahl brauchen (z. B. „wie viele Schüler sind heute da“).
 - Bei politischen Themen: ausgewogen, Argumente beider Seiten, keine eigene Wertung.
+
+## Quellen
+- **Jede Präsentation endet mit einem Quellenverzeichnis** als letzter Folie. Dazu steht direkt bei jeder Info eine kleine Quellenangabe.
+- **Die Quellen passen zum Anlass**, sie sollen nicht möglichst wissenschaftlich klingen. Für eine normale Englisch-Präsentation sind das seriöse Internetquellen (Nachrichtenseiten, offizielle Seiten), keine wissenschaftlichen Arbeiten und keine Bücher. Je anspruchsvoller der Anlass (Sachfach-Referat, GFS, Seminarkurs), desto fachlicher dürfen die Quellen sein.
+- **Manchmal gebe ich die Quellen selbst vor.** Dann sind sie die Grundlage. Ergänzt wird nur, was sonst unbelegt wäre, und ich erfahre, was ergänzt wurde.
 
 ## Vortrag
 - Publikum sieht nur die Folien. Referentenansicht: aktuelle Folie, nächster Klick, Skript, Timer, Übersicht.
