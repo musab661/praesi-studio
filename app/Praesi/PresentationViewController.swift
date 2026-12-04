@@ -204,7 +204,11 @@ final class PresentationViewController: UIViewController {
         floatingClose.isHidden = presenter
         containerBelowBar.isActive = false
         containerFullScreen.isActive = false
-        (presenter ? containerBelowBar : containerFullScreen).isActive = true
+        if presenter {
+            containerBelowBar.isActive = true
+        } else {
+            containerFullScreen.isActive = true
+        }
 
         let tvConnected = tvView != nil
         tvLabel.text = tvConnected ? "● Fernseher verbunden" : "● Fernseher getrennt"
