@@ -193,7 +193,7 @@ function audShow(i,step){step=step||0;const dir=aIdx<0?0:(i>aIdx||(i===aIdx&&ste
 function startAudience(){
   mode='audience';$('#start').style.display='none';const a=$('#aud');a.style.display='block';
   aStage=makeStage(a,true);
-  if(Core.video){video=document.createElement('video');video.src=Core.video;video.playsInline=true;video.setAttribute('playsinline','');video.controls=true;video.preload='auto';video.play().then(()=>{video.pause();video.currentTime=0}).catch(()=>{})}
+  if(Core.video){video=document.createElement('video');video.src=Core.video;video.playsInline=true;video.setAttribute('playsinline','');video.controls=true;video.preload='auto';if(!NATIVE)video.play().then(()=>{video.pause();video.currentTime=0}).catch(()=>{})/* Safari-Trick zum Freischalten; die App erlaubt Abspielen ohnehin, dort würde er kurz Ton abspielen */}
   audShow(state.idx,state.step);wake();
   a.addEventListener('click',e=>{if(e.target.closest('video,#fs'))return;e.clientX<innerWidth/3?go(prevOf(state)):go(nextOf(state))});
   let ht;const fsb=$('#fs');const showFs=()=>{fsb.classList.remove('hide');clearTimeout(ht);ht=setTimeout(()=>fsb.classList.add('hide'),3000)};
