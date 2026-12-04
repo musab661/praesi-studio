@@ -1,0 +1,48 @@
+# Design: was eine Präsentation von mir ausmacht
+
+Diese Regeln habe ich Claude Schritt für Schritt beigebracht. Sie gelten für jede Präsentation, egal welches Thema.
+
+## Grundsatz
+- **Die Folien ergänzen das Gesprochene, nicht umgekehrt.** So wenig Text wie möglich. Konzepte werden bildlich gezeigt.
+- Man darf nie erkennen, dass eine KI die Präsentation gemacht hat. Keine Vorlagen-Optik.
+- Claude trifft Design-Entscheidungen **selbst** und fragt mich nicht nach dem Stil. Aus einem Thema soll die bestmögliche Präsentation entstehen.
+
+## Wirkung
+- Angenehm fürs Auge, leicht zu folgen, nicht zu viel los. Keine grellen Farben (kein knallrotes Rot).
+- Hintergrund und Farben frei wählbar: hell, dunkel oder farbig, auch mehr als zwei Farben. „Weiß mit 1–2 Farben“ war nur ein Beispiel für die gewünschte Ruhe, keine Regel.
+- **Immer ein klarer Fokuspunkt** pro Moment: Worauf soll das Publikum gerade schauen?
+
+## Animationen
+- Lebendig, smooth und trotzdem simpel. Keine typischen PowerPoint-Effekte (einfach reinfliegen, einblenden von unten) und keine harten, plötzlichen Wechsel.
+- **Nichts erscheint aus dem Nichts und nichts verschwindet ins Nichts.** Elemente stammen voneinander ab: Wenn aus 100 Punkten 20 werden, verschmelzen je 5 zu einem größeren. Wenn aus wenigen viele werden, teilen sie sich.
+- Ein Element, das sich durch die ganze Präsentation zieht und sich verwandelt, wirkt wie eine durchgehende Folie.
+- Formwechsel, Farbwechsel, Hervorheben und Rest zurücknehmen. Wo es passt: ruhige Dauerbewegung oder interaktive Elemente.
+- Nicht ständig Bewegung. Bewegung hat einen Grund.
+
+## Klick-Aufbau innerhalb einer Folie
+Folien bauen sich per Klick auf (Beispiel: erst ein Graph, ich erkläre, Klick, daneben erscheint der Vergleich). Bewährte Techniken:
+1. Daneben aufbauen (zweiter Graph spaltet sich vom ersten ab)
+2. Platz machen und neu skalieren
+3. Verwandeln (dieselben Daten als Raster, Ring, Balken)
+4. Hineinzoomen (das Wichtige tritt nach vorne, der Rest verschmilzt)
+5. Anmerkung einzeichnen (wie mit einem Stift)
+6. Fokus wechseln („on one hand … on the other“)
+
+## Kreativität
+- **Jede Präsentation bekommt ein eigenes Konzept**: eigenes Design, eigene Symbole, eigene Übergänge, eigener Fokus. Nicht immer Punkte.
+- Unterschiedliche Versionen müssen sich wirklich unterscheiden, nicht nur das Grundobjekt tauschen (Punkt → Zettel → Strich ist zu wenig).
+- Symbole müssen etwas bedeuten. Ein Element, das nur herumwandert, ohne etwas zu zeigen, ist schlecht.
+- Bisherige Konzepte als Beispiele (nicht kopieren): Punkte, die verschmelzen; Sternbilder mit sich zeichnenden Linien; ein Roadtrip, bei dem ein Punkt die Geschichte abfährt; Buchstaben, die sich von Wort zu Wort umbauen.
+
+## Inhalt
+- Fakten nur mit Quelle. Kleine Quellenangabe direkt bei jeder Info, dazu ein Quellenverzeichnis. Nie Zahlen oder Zitate erfinden.
+- Graphen und Diagramme statt typischer Zeitstrahle.
+- Sprechtext pro Folie und pro Klick (Stichpunkte und ausformuliert umschaltbar), mögliche Rückfragen mit Antworten.
+- Englisch auf LK-Niveau, ohne Aussprachehilfen.
+- Keine Elemente, die eine unvorhersehbare Zahl brauchen (z. B. „wie viele Schüler sind heute da“).
+- Bei politischen Themen: ausgewogen, Argumente beider Seiten, keine eigene Wertung.
+
+## Vortrag
+- Publikum sieht nur die Folien. Referentenansicht: aktuelle Folie, nächster Klick, Skript, Timer, Übersicht.
+- Partner sollen ihr eigenes Skript auf ihrem eigenen Gerät sehen können.
+- Für Lehrkräfte: PDF mit Sprechtext unter jeder Folie oder ein Link.

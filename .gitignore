@@ -1,0 +1,50 @@
+# ---- Geheimnisse: nie ins Repo ----
+.env
+.env.*
+*.p12
+*.pem
+*.key
+*.cer
+*.mobileprovision
+*.keychain
+*.keychain-db
+secrets/
+
+# ---- Python ----
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# ---- iPad-App (Xcode / XcodeGen) ----
+# Die .xcodeproj erzeugt XcodeGen aus app/project.yml
+*.xcodeproj/
+*.xcworkspace/
+xcuserdata/
+DerivedData/
+build/
+*.ipa
+*.xcarchive
+*.dSYM/
+*.dSYM.zip
+
+# ---- Windows / macOS ----
+Thumbs.db
+ehthumbs.db
+desktop.ini
+$RECYCLE.BIN/
+.DS_Store
+._*
+
+# ---- Editoren ----
+.vscode/
+.idea/
+*.swp
+*~
+
+# ---- Claude Code: persönliche Einstellungen ----
+.claude/settings.local.json
+
+# ---- Sonstiges ----
+*.log
+*.tmp

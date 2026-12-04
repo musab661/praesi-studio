@@ -1,0 +1,15 @@
+PRAESI STUDIO: SO FÄNGST DU AN
+
+1. VS Code installieren (kostenlos): code.visualstudio.com
+2. In VS Code links auf "Erweiterungen", nach "Claude Code" suchen, installieren
+   und mit deinem Claude-Konto anmelden.
+3. Diese ZIP entpacken, z. B. nach C:\Users\<du>\praesi-studio
+4. In VS Code: Datei > Ordner öffnen > praesi-studio
+5. Claude Code öffnen und Prompt 1 aus PROMPTS.md eingeben.
+
+Ordner:
+  CLAUDE.md     liest Claude Code automatisch: wer du bist, was das Projekt ist
+  docs/         DESIGN (was du willst), ENGINE (Technik), APP (iPad-App)
+  engine/       Quellcode der Präsentationen + build.py
+  decks/        fertige Präsentationen + server.py (zum Vortragen über den PC)
+  PROMPTS.md    die Prompts für Claude Code, in Reihenfolge

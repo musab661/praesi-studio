@@ -1,0 +1,16 @@
+# Textdateien immer mit LF speichern (auch unter Windows), Binärdateien nie anfassen
+* text=auto eol=lf
+
+*.ttf binary
+*.otf binary
+*.woff binary
+*.woff2 binary
+*.mp4 binary
+*.mov binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.pdf binary
+*.zip binary
+*.ipa binary

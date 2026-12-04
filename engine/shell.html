@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>__TITLE__</title>
+<style>
+__FONTFACES__
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#000;color:#fff;font:16px/1.45 system-ui,sans-serif;-webkit-text-size-adjust:100%;touch-action:manipulation;overscroll-behavior:none}
+button{font:inherit;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;overflow:hidden;transform:translate(-50%,-50%)}
+.slide{position:absolute;inset:0;z-index:2}
+.slide>*{position:absolute;margin:0}
+.instant,.instant *{transition:none!important}
+.video-ph{display:grid;place-items:center;background:#e9ebf2;color:#13213F;font:600 60px system-ui,sans-serif}
+.video-slot video{width:100%;height:100%;background:#000;display:block}
+.native #fs{display:none}
+.endmask{position:absolute;inset:0;z-index:9;display:grid;place-items:center;background:rgba(20,22,28,.85);color:#fff;font:700 120px system-ui,sans-serif}
+
+#start{position:fixed;inset:0;display:grid;place-items:center;padding:24px;background:var(--startbg,#fff);color:var(--startink,#13213F)}
+#start .box{max-width:720px;width:100%}
+#start h1{font-size:clamp(34px,6vw,64px);line-height:1;margin:0 0 12px}
+#start p{margin:0 0 28px;opacity:.75;font-size:18px}
+#start .choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+#start button{padding:26px 22px;border:2px solid currentColor;border-radius:18px;text-align:left;background:transparent;color:inherit;font-size:22px;font-weight:700;min-height:120px}
+#start button span{display:block;font-weight:400;font-size:16px;margin-top:6px;opacity:.8}
+#start .hint{margin-top:22px;font-size:15px}
+
+#aud{position:fixed;inset:0;display:none;background:#000}
+#fs{position:fixed;right:14px;bottom:14px;z-index:9;padding:12px 16px;border:0;border-radius:12px;background:rgba(127,127,127,.25);color:#fff;font-size:15px;transition:opacity .4s}
+#fs.hide{opacity:0;pointer-events:none}
+
+#pres{position:fixed;inset:0;display:none;background:#14161c;color:#eef0f6;padding:14px;gap:14px;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;font-family:system-ui,sans-serif}
+#pres .top{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;font-size:17px}
+#pres .count{font-weight:700}
+#timer{font:700 30px/1 system-ui,sans-serif;font-variant-numeric:tabular-nums;background:none;border:0;color:#fff;padding:6px 0}
+#timer.run{color:#9fe0a6}
+.chip{padding:8px 12px;border-radius:999px;background:#262a35;font-size:14px}
+.chip.ok{background:#1f4d2c;color:#c8f5d0}.chip.bad{background:#4d1f22;color:#ffd0d3}
+.tbtn{padding:10px 14px;border:0;border-radius:10px;background:#262a35;color:#fff;font-size:15px;min-height:44px}
+#pres .left{display:grid;grid-template-rows:minmax(0,1fr) auto;gap:12px;min-height:0}
+.mini{position:relative;overflow:hidden;border-radius:10px;background:#000}
+.mini .stage{pointer-events:none}
+#cur{min-height:0}
+#pres .nav{display:grid;grid-template-columns:1fr 2fr;gap:12px}
+#pres .nav button{min-height:88px;border:0;border-radius:16px;font-size:24px;font-weight:700}
+#prev{background:#2b303d;color:#fff}#next{background:#3B4FD8;color:#fff}
+#pres .right{display:grid;grid-template-rows:auto auto minmax(0,1fr);gap:10px;min-height:0}
+#pres .lbl{font-size:14px;color:#9aa3b8}
+#nxt{aspect-ratio:16/9}
+#notes{overflow:auto;background:#1c1f27;border-radius:12px;padding:16px 18px;font-size:var(--nfs,24px);line-height:1.4;white-space:pre-wrap}
+#pres .bottom{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+#pollCtl{display:none;gap:8px;align-items:center;background:#1f3a8a;border-radius:12px;padding:6px 10px;font-size:15px}
+#pollCtl b{min-width:2.2em;text-align:center;font-size:22px}
+#over{position:fixed;inset:0;background:rgba(10,12,16,.96);display:none;overflow:auto;padding:20px;z-index:20}
+#over .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+#over .grid button{border:0;padding:0;background:none;color:#fff;text-align:left}
+#over .grid .mini{aspect-ratio:16/9;margin-bottom:6px}
+@media (orientation:portrait){
+#pres{grid-template-columns:1fr;grid-template-rows:auto auto minmax(0,1fr) auto}
+#pres .left{grid-template-rows:auto auto}#cur{aspect-ratio:16/9}
+#pres .right{grid-template-columns:minmax(0,2fr) minmax(0,3fr);grid-template-rows:auto minmax(0,1fr)}
+#nxt{grid-column:1;grid-row:2;align-self:start}#notes{grid-column:2;grid-row:1/3}}
+/* ---- Theme ---- */
+__THEME_CSS__
+</style>
+</head>
+<body>
+<div id="start">
+  <div class="box">
+    <h1>__HEADING__</h1>
+    <p>Was soll dieses Fenster oder Gerät zeigen?</p>
+    <div class="choices">
+      <button id="goAud">Publikum<span>Nur die Folien. Für Fernseher, Beamer oder gespiegeltes iPad.</span></button>
+      <button id="goPres">Referent<span>Folie, nächste Folie, Skript und Timer. Nur für dich.</span></button>
+    </div>
+    <p class="hint" id="startHint"></p>
+  </div>
+</div>
+<div id="aud"><button id="fs">Vollbild</button></div>
+<div id="pres">
+  <div class="top">
+    <span class="count" id="count"></span>
+    <button id="timer" title="Timer starten oder pausieren">00:00</button>
+    <span class="lbl">von 20:00</span>
+    <span class="chip bad" id="stAud">Publikum: nicht verbunden</span>
+    <span class="chip" id="stWay"></span>
+  </div>
+  <div class="left">
+    <div class="mini" id="cur"></div>
+    <div class="nav"><button id="prev">Zurück</button><button id="next">Weiter</button></div>
+  </div>
+  <div class="right">
+    <div class="lbl">Als Nächstes</div>
+    <div class="mini" id="nxt"></div>
+    <div id="notes"></div>
+  </div>
+  <div class="bottom">
+    <button class="tbtn" id="ovBtn">Übersicht</button>
+    <button class="tbtn" id="vidBtn">Video abspielen/pausieren</button>
+    <button class="tbtn" id="fMinus">Text kleiner</button>
+    <button class="tbtn" id="fPlus">Text größer</button>
+    <button class="tbtn" id="tReset">Timer zurücksetzen</button>
+    <div id="pollCtl">Ja-Stimmen <button class="tbtn" id="hMinus">−</button><b id="pollH">0</b><button class="tbtn" id="hPlus">+</button> Klasse <button class="tbtn" id="cMinus">−</button><b id="pollC">24</b><button class="tbtn" id="cPlus">+</button></div>
+  </div>
+</div>
+<div id="over"><div class="grid" id="ovGrid"></div></div>
+<script>
+{
+__CORE__
+__COMMON__
+}
+</script>
+</body>
+</html>
