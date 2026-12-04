@@ -3,7 +3,8 @@
 Aufruf (im Projektordner):
   python engine/check.py                 alle Präsentationen in decks/
   python engine/check.py punkte          nur diese (mehrere Namen möglich)
-  python engine/check.py punkte --pdf    zusätzlich PDF für die Lehrkraft: handouts/punkte.pdf
+  python engine/check.py punkte --pdf    zusätzlich PDF für die Lehrkraft: handouts/punkte.pdf (nur die Folien, ohne Sprechtext)
+  python engine/check.py punkte --sprechtext   zusätzlich handouts/punkte-sprechtext.pdf (jede Folie mit Sprechtext, Rückfragen, Quellen)
   python engine/check.py punkte --mid    zusätzlich je ein Bild mitten in jeder Bewegung
 
 Ergebnis in checks/NAME/:
@@ -108,8 +109,8 @@ class Browser:
     def pdf(self, url, path):
         """PDF über den eingebauten Druck des Browsers (über die Fernsteuerung lässt Edge nicht drucken)."""
         if os.path.exists(path): os.remove(path)
-        subprocess.run([self.exe, '--headless=new', '--disable-gpu', '--no-pdf-header-footer', '--user-data-dir=' + tempfile.mkdtemp(prefix='praesi-pdf-'),
-                        '--print-to-pdf=' + os.path.abspath(path), url] + self.extra(), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=180)
+        subprocess.run([self.exe, '--headless=new', '--disable-gpu', '--no-pdf-header-footer', '--virtual-time-budget=8000',
+                        '--user-data-dir=' + tempfile.mkdtemp(prefix='praesi-pdf-'), '--print-to-pdf=' + os.path.abspath(path), url] + self.extra(), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=180)
         if not os.path.exists(path) or os.path.getsize(path) < 1000: raise RuntimeError('PDF konnte nicht erstellt werden')
     def close(self): self.proc.kill()
 
@@ -273,8 +274,20 @@ def sheet(b, d, tiles):
     b.size(1968, int(b.js('document.documentElement.scrollHeight') or 1080)); b.wait(0.4)
     b.shot(os.path.join(d, 'uebersicht.jpg')); b.size(1920, 1080)
 
+def slides_pdf(b, name, info):
+    """PDF für die Lehrkraft: nur die Folien, jede fertig aufgebaut auf einer eigenen Seite (16:9), ohne Sprechtext.
+    Druckt die Ansicht #pdf der Präsentation (dieselbe wie „Nur die Folien als PDF“ auf der Startseite). Text bleibt Text (scharf, durchsuchbar)."""
+    os.makedirs(HANDOUTS, exist_ok=True); path = os.path.join(HANDOUTS, name + '.pdf')
+    b.pdf(url_of(os.path.join(DECKS, name + '.html')) + '#pdf', path)
+    pages, want = len(re.findall(rb'/Type\s*/Page[^s]', open(path, 'rb').read())), len(info['slides'])
+    if pages and pages != want: print(f'  WARNUNG: PDF hat {pages} Seiten, die Präsentation {want} Folien (PDF ansehen)')
+    if info['sources']:  # Quellenverzeichnis zusätzlich als Textdatei (zum Abgeben oder Kopieren)
+        open(os.path.join(HANDOUTS, name + '-quellen.txt'), 'w', encoding='utf-8').write(
+            f'{info["qh"]}: {info["title"]}\n\n' + ''.join(f'{i}. {s["text"]}\n' for i, s in enumerate(info['sources'], 1)))
+    return os.path.join('handouts', name + '.pdf')
+
 def handout(b, name, tiles, info):
-    """PDF für die Lehrkraft: jede Folie mit ausformuliertem Sprechtext, danach Rückfragen und Quellen."""
+    """Zum Üben (mit --sprechtext): jede Folie mit ausformuliertem Sprechtext, danach Rückfragen und Quellen."""
     e, d = html.escape, os.path.join(OUT, name)
     mins = info['spoken'] / 130
     sub = [f'{len(info["slides"])} Folien', f'Sprechzeit etwa {int(mins)}:{int(mins % 1 * 60):02d} min']
@@ -296,14 +309,11 @@ def handout(b, name, tiles, info):
            '.n{white-space:pre-wrap}h2{break-before:page;font-size:16pt;margin:0 0 5mm}.q{break-inside:avoid;margin:0 0 5mm}.q b{display:block}'
            '.q i{font-size:9pt;color:#5d6475}.q p{margin:1mm 0 0}li{margin:0 0 2mm;overflow-wrap:anywhere}a{color:#2b4bc4}')
     p = os.path.join(d, 'handout.html'); open(p, 'w', encoding='utf-8').write(f'<!DOCTYPE html><html lang="de"><meta charset="utf-8"><title>{e(info["title"])}</title><style>{css}</style>' + ''.join(parts))
-    os.makedirs(HANDOUTS, exist_ok=True); b.pdf(url_of(p), os.path.join(HANDOUTS, name + '.pdf'))
-    if info['sources']:  # Quellenverzeichnis zusätzlich als Textdatei (zum Abgeben oder Kopieren)
-        open(os.path.join(HANDOUTS, name + '-quellen.txt'), 'w', encoding='utf-8').write(
-            f'{info["qh"]}: {info["title"]}\n\n' + ''.join(f'{i}. {s["text"]}\n' for i, s in enumerate(info['sources'], 1)))
-    return os.path.join('handouts', name + '.pdf')
+    os.makedirs(HANDOUTS, exist_ok=True); b.pdf(url_of(p), os.path.join(HANDOUTS, name + '-sprechtext.pdf'))
+    return os.path.join('handouts', name + '-sprechtext.pdf')
 
 def main():
-    args = [a for a in sys.argv[1:] if not a.startswith('--')]; mid, pdf = '--mid' in sys.argv, '--pdf' in sys.argv
+    args = [a for a in sys.argv[1:] if not a.startswith('--')]; mid, pdf, talk_pdf = '--mid' in sys.argv, '--pdf' in sys.argv, '--sprechtext' in sys.argv
     names = args or sorted(os.path.splitext(f)[0] for f in os.listdir(DECKS) if f.endswith('.html') and f != 'index.html')
     b = Browser(); total = 0
     try:
@@ -316,7 +326,8 @@ def main():
                     + ''.join(f'  {r}\n' for r in uniq))
             os.makedirs(os.path.join(OUT, n), exist_ok=True); open(os.path.join(OUT, n, 'bericht.txt'), 'w', encoding='utf-8').write(text)
             print(text + f'  Bilder: checks/{n}/uebersicht.jpg')
-            if pdf and info: print(f'  PDF für die Lehrkraft: {handout(b, n, tiles, info)}')
+            if pdf and info: print(f'  PDF für die Lehrkraft (nur Folien): {slides_pdf(b, n, info)}')
+            if talk_pdf and info: print(f'  PDF mit Sprechtext (zum Üben): {handout(b, n, tiles, info)}')
     finally:
         b.close()
     sys.exit(1 if total else 0)

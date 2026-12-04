@@ -44,6 +44,7 @@ button{font:inherit;cursor:pointer}
 #start button{padding:26px 22px;border:2px solid currentColor;border-radius:18px;text-align:left;background:transparent;color:inherit;font-size:22px;font-weight:700;min-height:120px}
 #start button span{display:block;font-weight:400;font-size:16px;margin-top:6px;opacity:.8}
 #start .hint{margin-top:22px;font-size:15px}
+#start #goPdf{min-height:0;padding:0;border:0;border-radius:0;font-size:16px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
 
 #aud{position:fixed;inset:0;display:none;background:#000}
 #fs{position:fixed;right:14px;bottom:14px;z-index:9;padding:12px 16px;border:0;border-radius:12px;background:rgba(127,127,127,.25);color:#fff;font-size:15px;transition:opacity .4s}
@@ -80,11 +81,42 @@ button{font:inherit;cursor:pointer}
 #qa{position:fixed;inset:0;background:rgba(10,12,16,.96);display:none;overflow:auto;padding:20px;z-index:21}
 #qa .box{max-width:960px;margin:0 auto}#qa h3{font-size:16px;color:#9aa3b8;margin:22px 0 10px;font-weight:600}
 #qa .qa{background:#1c1f27;border-radius:12px;padding:14px 18px;margin:0 0 10px;font-size:var(--nfs,24px);line-height:1.35}#qa .qa p{margin:6px 0 0;color:#c4cad8}
+/* Nur die Folien (#pdf): jede Folie fertig aufgebaut auf einer eigenen Seite, ohne Sprechtext. Zum Drucken oder als PDF für die Lehrkraft. */
+#pdfv{display:none;min-height:100%;background:#2a2d35;color:#eef0f6;padding:0 16px 24px;font-family:system-ui,sans-serif}
+#pdfv .bar{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;max-width:1280px;margin:0 auto 16px;padding:14px 0;background:#2a2d35}
+#pdfv .bar b{font-size:18px;margin-right:auto}#pdfv .bar span{font-size:14px;color:#aab1c2}
+#pdfv .pw{margin:0 auto 16px;overflow:hidden;border-radius:6px}
+#pdfv .pg{position:relative;width:1280px;height:720px;overflow:hidden;contain:strict;background:#000;transform-origin:0 0}/* contain: sonst zählt Chrome beim Drucken die 1920 px breite Bühne mit und verkleinert alles */
+.native #pdfv .bar{display:none}
+@media print{@page{size:1280px 720px;margin:0}
+html,body{height:auto;background:#fff}#pdfv{padding:0;background:none}#pdfv .bar{display:none}
+#pdfv .pw{width:auto!important;height:auto!important;margin:0;border-radius:0;break-after:page}#pdfv .pw:last-child{break-after:auto}
+#pdfv .pg{transform:none!important}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 @media (orientation:portrait){
 #pres{grid-template-columns:1fr;grid-template-rows:auto auto minmax(0,1fr) auto}
 #pres .left{grid-template-rows:auto auto}#cur{aspect-ratio:16/9}
 #pres .right{grid-template-columns:minmax(0,2fr) minmax(0,3fr);grid-template-rows:auto minmax(0,1fr)}
 #nxt{grid-column:1;grid-row:2;align-self:start}#notes{grid-column:2;grid-row:1/3}}
+/* Handy (z. B. Partner im Browser): Skript groß, Folien klein. Greift nur unter 600 px Breite bzw. 500 px Höhe, also nie am iPad im Vollbild. */
+@media (max-width:600px){
+#pres{padding:10px;gap:8px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto auto}
+#pres .top{font-size:14px;gap:6px 10px}#timer{font-size:24px;padding:2px 0}.chip{padding:5px 10px;font-size:12px}
+#pres .left,#pres .right{display:contents}#pres .right>.lbl{display:none}
+#cur{grid-column:1;grid-row:2;align-self:start;aspect-ratio:16/9}
+#nxt{grid-column:2;grid-row:2;align-self:start}
+#nxt::after{content:'Als Nächstes';position:absolute;left:6px;bottom:6px;z-index:3;padding:2px 8px;border-radius:999px;background:rgba(20,22,28,.8);color:#eef0f6;font-size:11px}
+#notes{grid-column:1/-1;grid-row:3;padding:12px 14px}
+#pres .nav{grid-column:1/-1;grid-row:4}#pres .nav button{min-height:60px;font-size:20px}
+#pres .bottom{grid-row:5;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}#pres .bottom>*{flex:none}
+.tbtn{min-height:40px;padding:8px 12px;font-size:14px}}
+@media (max-height:500px) and (min-width:601px){
+#pres{padding:8px 10px;gap:8px;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr)}
+#pres .top{font-size:13px;gap:4px 10px}#timer{font-size:20px;padding:0}.chip{padding:4px 9px;font-size:12px}
+#pres .left{gap:8px}#pres .nav button{min-height:50px;font-size:18px;border-radius:12px}
+#pres .right{grid-template-rows:minmax(0,1fr)}#pres .right>.lbl,#nxt{display:none}
+#notes{padding:10px 14px}
+#pres .bottom{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}#pres .bottom>*{flex:none}
+.tbtn{min-height:36px;padding:6px 11px;font-size:13px}}
 /* ---- Theme ---- */
 
 :root{--bg:#fff;--ink:#1B2233;--mute:#707B92;--soft:#9AA2B5;--accent:#2E48C9;--fd:Display;--fb:Body;--startbg:var(--bg);--startink:var(--ink)}
@@ -121,9 +153,11 @@ button{font:inherit;cursor:pointer}
       <button id="goPres">Referent<span>Folie, nächste Folie, Skript und Timer. Nur für dich.</span></button>
     </div>
     <p class="hint" id="startHint"></p>
+    <p class="hint"><button id="goPdf">Nur die Folien als PDF, z. B. für die Lehrkraft</button></p>
   </div>
 </div>
 <div id="aud"><button id="fs">Vollbild</button></div>
+<div id="pdfv"><div class="bar"><b id="pdfT"></b><span>Ohne Sprechtext. Im Druckfenster „Als PDF speichern“ wählen.</span><button class="tbtn" id="pdfPrint">Drucken oder als PDF speichern</button></div></div>
 <div id="pres">
   <div class="top">
     <span class="count" id="count"></span>
@@ -704,7 +738,7 @@ function startAudience(){
 
 /* Referent */
 let cStage,nStage,tRun=false,tAcc=0,tStart=0,nfs=24;
-try{nfs=+localStorage.getItem('praesi-nfs')||24}catch(_){}
+try{nfs=+localStorage.getItem('praesi-nfs')||(Math.min(innerWidth,innerHeight)<500?20:24)}catch(_){}
 function renderPres(){
   const i=state.idx,k=state.step,n=nextOf(state);Core.renderStatic(cStage,i,k);
   nStage.querySelectorAll('.endmask').forEach(x=>x.remove());
@@ -748,14 +782,21 @@ function startPresenter(){
   renderPres();
   let sx=null;p.addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});
   p.addEventListener('touchend',e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx;sx=null;if(e.target.closest('#notes,button'))return;if(dx<-60){toggleTimer(true);go(nextOf(state))}else if(dx>60)go(prevOf(state))});
-  sendState();
+  /* Erst fragen, ob schon jemand vorträgt (z. B. Partner kommt mitten im Vortrag dazu). Nur wenn niemand antwortet, gilt der eigene Stand. */
+  send({type:'ask'});setTimeout(()=>{if(!synced)sendState()},700);
 }
+/* Nur die Folien (#pdf): jede Folie fertig aufgebaut auf einer Seite, ohne Sprechtext. Zum Drucken bzw. als PDF für die Lehrkraft (Druckfenster oder engine/check.py --pdf). */
+function startPDF(){
+  mode='pdf';$('#start').style.display='none';const v=$('#pdfv');v.style.display='block';$('#pdfT').textContent=document.title;
+  const pages=Core.slides.map((s,i)=>{const w=el('div','pw'),p=el('div','pg');w.appendChild(p);v.appendChild(w);Core.renderStatic(makeStage(p,false),i,stepsOf(i));return[w,p]});
+  const sc=()=>{const s=Math.min(1,(v.clientWidth-32)/1280);pages.forEach(([w,p])=>{w.style.width=1280*s+'px';w.style.height=720*s+'px';p.style.transform=s<1?`scale(${s})`:''})};
+  sc();addEventListener('resize',sc);$('#pdfPrint').onclick=()=>print()}
 function saveF(){try{localStorage.setItem('praesi-nfs',nfs)}catch(_){}renderPres()}
 function openOverview(){const g=$('#ovGrid');g.innerHTML='';Core.slides.forEach((s,i)=>{const b=document.createElement('button'),m=document.createElement('div');m.className='mini';b.appendChild(m);const l=document.createElement('div');l.textContent='Folie '+(i+1);b.appendChild(l);g.appendChild(b);b.onclick=()=>{$('#over').style.display='none';go({idx:i,step:0})};$('#over').style.display='block';const st=makeStage(m,false);Core.renderStatic(st,i,stepsOf(i))});$('#over').style.display='block';requestAnimationFrame(()=>stages.forEach(fit))}
 
 /* Synchronisation */
 const ID=Math.random().toString(36).slice(2);
-let bc=null,server=false,sseOk=false;const peers={};
+let bc=null,server=false,sseOk=false,synced=false;const peers={};
 const NATIVE=!!(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.praesi);window.__praesiRecv=m=>handle(m);if(NATIVE)document.documentElement.classList.add('native');
 /* In der App läuft alles über die App-Brücke; ein zusätzlicher BroadcastChannel würde Nachrichten doppelt zustellen */
 if(!NATIVE)try{bc=new BroadcastChannel('praesi-'+Core.id);bc.onmessage=e=>handle(e.data)}catch(_){}
@@ -764,21 +805,21 @@ function send(m){m.from=ID;m.deck=Core.id;try{bc&&bc.postMessage(m)}catch(_){}tr
 function sendState(){send({type:'state',idx:state.idx,step:state.step,h:poll.h,c:poll.c})}
 function handle(m){if(!m||m.from===ID||(m.deck&&m.deck!==Core.id))return;
   if((m.type==='state'||m.type==='poll')&&typeof m.c==='number'){const ch=m.h!==poll.h||m.c!==poll.c;poll={h:m.h,c:m.c};if(ch&&mode==='audience'&&Core.pollChanged)Core.pollChanged(aStage);if(ch&&mode==='presenter'&&m.type==='poll')renderPres()}
-  if(m.type==='state'){if(m.idx!==state.idx||(m.step||0)!==state.step)apply({idx:m.idx,step:m.step||0})}
+  if(m.type==='state'){synced=true;if(m.idx!==state.idx||(m.step||0)!==state.step)apply({idx:m.idx,step:m.step||0})}
   else if(m.type==='hello')peers[m.role]=Date.now();
   else if(m.type==='ask'){if(mode==='presenter')sendState()}
   else if(m.type==='video'&&mode==='audience'&&video&&video.isConnected){video.paused?video.play().catch(()=>{}):video.pause()}}
 function apply(s){if(!s||s.idx<0||s.idx>=Core.slides.length)return;state={idx:s.idx,step:Math.min(s.step||0,stepsOf(s.idx))};if(mode==='audience')audShow(state.idx,state.step);if(mode==='presenter')renderPres()}
 function go(s){if(!s)return;apply(s);sendState()}
-setInterval(()=>{if(mode)send({type:'hello',role:mode})},2000);
+setInterval(()=>{if(mode&&mode!=='pdf')send({type:'hello',role:mode})},2000);
 function status(){const ok=Date.now()-(peers.audience||0)<5000,a=$('#stAud');a.textContent='Publikum: '+(ok?'verbunden':'nicht verbunden');a.className='chip '+(ok?'ok':'bad');$('#stWay').textContent='Weg: '+([NATIVE?'App':null,bc&&!NATIVE?'gleiches Safari':null,server?(sseOk?'Server':'Server getrennt'):null].filter(Boolean).join(' + ')||'keine Verbindung')}
 let wl=null;async function wake(){try{wl=await navigator.wakeLock.request('screen')}catch(_){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&mode)wake()});
-document.addEventListener('keydown',e=>{if(!mode)return;if(['ArrowRight','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();if(mode==='presenter')toggleTimer(true);go(nextOf(state))}else if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){e.preventDefault();go(prevOf(state))}});
+document.addEventListener('keydown',e=>{if(!mode||mode==='pdf')return;if(['ArrowRight','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();if(mode==='presenter')toggleTimer(true);go(nextOf(state))}else if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){e.preventDefault();go(prevOf(state))}});
 const ready=(document.fonts&&document.fonts.load?Promise.all((Core.fonts||[]).map(f=>document.fonts.load(f))):Promise.resolve()).catch(()=>{});
-$('#goAud').onclick=()=>ready.then(startAudience);$('#goPres').onclick=()=>ready.then(startPresenter);
+$('#goAud').onclick=()=>ready.then(startAudience);$('#goPres').onclick=()=>ready.then(startPresenter);$('#goPdf').onclick=()=>{history.replaceState(null,'','#pdf');ready.then(startPDF)};
 $('#startHint').textContent=bc?'Zwei Fenster im selben Safari verbinden sich direkt. Andere Geräte brauchen den Server auf deinem PC.':'Dieser Browser kann keine zwei Fenster direkt verbinden.';
-if(location.hash==='#publikum')ready.then(startAudience);else if(location.hash==='#referent')ready.then(startPresenter);
+if(location.hash==='#publikum')ready.then(startAudience);else if(location.hash==='#referent')ready.then(startPresenter);else if(location.hash==='#pdf')ready.then(startPDF);
 /* Lesezugang für die automatische Prüfung (engine/check.py) */
 window.__praesi={core:Core,get state(){return{idx:state.idx,step:state.step}},get mode(){return mode},lang:LANG,quellen:QS,sourcesTitle:Core.sourcesTitle||QL.h,
   sources:()=>(Core.sources||[]).map(s=>{const e=qEntry(s);return{...e,text:qText(e)}})};

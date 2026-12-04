@@ -4,22 +4,47 @@ struct Deck: Identifiable, Hashable {
     let url: URL
     let title: String
     let builtIn: Bool
+    /// Seit wann die Präsentation in der App ist (Import oder erstes Auftauchen)
+    let added: Date
+    /// Zuletzt zum Vortragen geöffnet (nil = noch nie)
+    let lastOpened: Date?
+    /// Änderungsdatum und Größe der Datei (für das Vorschaubild)
+    let modified: Date
+    let size: Int
+
     var id: URL { url }
+    var fileName: String { url.lastPathComponent }
+    /// Schlüssel für gemerkte Angaben (Datum, zuletzt geöffnet)
+    var key: String { (builtIn ? "b:" : "i:") + fileName }
+    /// Schlüssel für das Vorschaubild: ändert sich, sobald sich die Datei ändert
+    var thumbnailKey: String { "\(key)|\(size)|\(Int(modified.timeIntervalSince1970))" }
 }
 
 /// Findet die Präsentationen: mitgelieferte (im App-Bundle, Ordner "decks") und importierte
 /// (im Dokumente-Ordner der App, sichtbar in der Dateien-App unter "Auf meinem iPad → Praesi").
+/// Mitgelieferte lassen sich nicht wirklich löschen (das App-Bundle ist schreibgeschützt):
+/// Die App merkt sich, welche ausgeblendet sind, und kann sie wiederherstellen.
 @MainActor
 final class DeckLibrary: ObservableObject {
     static let shared = DeckLibrary()
 
-    @Published private(set) var builtIn: [Deck] = []
-    @Published private(set) var imported: [Deck] = []
+    /// Alle sichtbaren Präsentationen (unsortiert; sortiert und gefiltert wird in der Ansicht)
+    @Published private(set) var decks: [Deck] = []
+    /// Zahl der ausgeblendeten mitgelieferten Präsentationen
+    @Published private(set) var hiddenCount = 0
     /// Meldung für den Nutzer (Import erfolgreich/fehlgeschlagen)
     @Published var message: String?
 
     private let fm = FileManager.default
+    private let defaults = UserDefaults.standard
+    private var titles: [String: String] = [:]   // "Pfad|Änderungsdatum" → Titel (spart erneutes Lesen)
     var documents: URL { fm.urls(for: .documentDirectory, in: .userDomainMask)[0] }
+
+    private enum Keys {
+        static let added = "deckAdded"
+        static let opened = "deckOpened"
+        static let hidden = "hiddenBuiltInDecks"
+    }
 
     private init() {
         reload()
@@ -27,10 +52,39 @@ final class DeckLibrary: ObservableObject {
 
     func reload() {
         collectInbox()
-        if let dir = Bundle.main.url(forResource: "decks", withExtension: nil) {
-            builtIn = decks(in: dir, builtIn: true)
+        var added = defaults.dictionary(forKey: Keys.added) as? [String: Double] ?? [:]
+        let opened = defaults.dictionary(forKey: Keys.opened) as? [String: Double] ?? [:]
+        let hidden = Set(defaults.stringArray(forKey: Keys.hidden) ?? [])
+
+        var found: [Deck] = []
+        var hiddenFound = 0
+        let sources: [(URL?, Bool)] = [(Bundle.main.url(forResource: "decks", withExtension: nil), true), (documents, false)]
+        for (dir, builtIn) in sources {
+            guard let dir else { continue }
+            for file in htmlFiles(in: dir) {
+                if builtIn && file.url.lastPathComponent.lowercased() == "index.html" { continue }
+                if builtIn && hidden.contains(file.url.lastPathComponent) { hiddenFound += 1; continue }
+                let key = (builtIn ? "b:" : "i:") + file.url.lastPathComponent
+                // Unbekannt: Dateidatum als "hinzugefügt" nehmen (beim Import setzt importDeck "jetzt")
+                if added[key] == nil { added[key] = file.modified.timeIntervalSince1970 }
+                found.append(Deck(url: file.url,
+                                  title: title(of: file.url, modified: file.modified),
+                                  builtIn: builtIn,
+                                  added: Date(timeIntervalSince1970: added[key]!),
+                                  lastOpened: opened[key].map { Date(timeIntervalSince1970: $0) },
+                                  modified: file.modified,
+                                  size: file.size))
+            }
         }
-        imported = decks(in: documents, builtIn: false)
+        // Angaben zu Dateien, die es nicht mehr gibt, vergessen
+        let keys = Set(found.map(\.key))
+        added = added.filter { keys.contains($0.key) || $0.key.hasPrefix("b:") }
+        defaults.set(added, forKey: Keys.added)
+        defaults.set(opened.filter { keys.contains($0.key) || $0.key.hasPrefix("b:") }, forKey: Keys.opened)
+
+        if found != decks { decks = found }
+        if hiddenFound != hiddenCount { hiddenCount = hiddenFound }
+        ThumbnailStore.shared.prune(keeping: Set(found.map(\.thumbnailKey)))
     }
 
     func importDeck(from url: URL) {
@@ -52,6 +106,7 @@ final class DeckLibrary: ObservableObject {
             if replaced { try fm.removeItem(at: destination) }
             try fm.copyItem(at: url, to: destination)
             if url.path.contains("/Inbox/") { try? fm.removeItem(at: url) }
+            setDate(Date(), for: "i:" + destination.lastPathComponent, in: Keys.added)
             message = "„\(Self.title(of: destination))“ wurde \(replaced ? "aktualisiert" : "importiert")."
         } catch {
             message = "Import fehlgeschlagen: \(error.localizedDescription)"
@@ -59,21 +114,57 @@ final class DeckLibrary: ObservableObject {
         reload()
     }
 
-    func delete(_ deck: Deck) {
-        guard !deck.builtIn else { return }
-        try? fm.removeItem(at: deck.url)
+    /// Importierte: Datei löschen. Mitgelieferte: ausblenden (wiederherstellbar).
+    func delete(_ decks: [Deck]) {
+        var hidden = defaults.stringArray(forKey: Keys.hidden) ?? []
+        for deck in decks {
+            if deck.builtIn {
+                if !hidden.contains(deck.fileName) { hidden.append(deck.fileName) }
+            } else {
+                try? fm.removeItem(at: deck.url)
+            }
+        }
+        defaults.set(hidden, forKey: Keys.hidden)
+        reload()
+    }
+
+    /// Alle ausgeblendeten mitgelieferten Präsentationen wieder anzeigen
+    func restoreBuiltIn() {
+        defaults.removeObject(forKey: Keys.hidden)
+        reload()
+    }
+
+    /// Merkt sich, wann eine Präsentation zuletzt geöffnet wurde (für "Zuletzt geöffnet")
+    func markOpened(_ deck: Deck) {
+        setDate(Date(), for: deck.key, in: Keys.opened)
         reload()
     }
 
     // MARK: - Hilfsfunktionen
 
-    private func decks(in dir: URL, builtIn: Bool) -> [Deck] {
-        let urls = (try? fm.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil,
+    private func setDate(_ date: Date, for key: String, in store: String) {
+        var values = defaults.dictionary(forKey: store) as? [String: Double] ?? [:]
+        values[key] = date.timeIntervalSince1970
+        defaults.set(values, forKey: store)
+    }
+
+    private func htmlFiles(in dir: URL) -> [(url: URL, modified: Date, size: Int)] {
+        let keys: [URLResourceKey] = [.contentModificationDateKey, .fileSizeKey, .isRegularFileKey]
+        let urls = (try? fm.contentsOfDirectory(at: dir, includingPropertiesForKeys: keys,
                                                 options: [.skipsHiddenFiles])) ?? []
-        return urls
-            .filter { Self.isHTML($0) && !(builtIn && $0.lastPathComponent.lowercased() == "index.html") }
-            .map { Deck(url: $0, title: Self.title(of: $0), builtIn: builtIn) }
-            .sorted { $0.title.localizedStandardCompare($1.title) == .orderedAscending }
+        return urls.compactMap { url -> (url: URL, modified: Date, size: Int)? in
+            guard Self.isHTML(url), let values = try? url.resourceValues(forKeys: Set(keys)),
+                  values.isRegularFile == true else { return nil }
+            return (url, values.contentModificationDate ?? Date(timeIntervalSince1970: 0), values.fileSize ?? 0)
+        }
+    }
+
+    private func title(of url: URL, modified: Date) -> String {
+        let cacheKey = "\(url.path)|\(modified.timeIntervalSince1970)"
+        if let title = titles[cacheKey] { return title }
+        let title = Self.title(of: url)
+        titles[cacheKey] = title
+        return title
     }
 
     /// Dateien, die das System beim "Öffnen in" in Documents/Inbox ablegt, in den Hauptordner holen
@@ -83,7 +174,9 @@ final class DeckLibrary: ObservableObject {
         for item in items where Self.isHTML(item) {
             let destination = documents.appendingPathComponent(item.lastPathComponent)
             try? fm.removeItem(at: destination)
-            try? fm.moveItem(at: item, to: destination)
+            if (try? fm.moveItem(at: item, to: destination)) != nil {
+                setDate(Date(), for: "i:" + destination.lastPathComponent, in: Keys.added)
+            }
         }
     }
 

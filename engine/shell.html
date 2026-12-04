@@ -43,6 +43,7 @@ button{font:inherit;cursor:pointer}
 #start button{padding:26px 22px;border:2px solid currentColor;border-radius:18px;text-align:left;background:transparent;color:inherit;font-size:22px;font-weight:700;min-height:120px}
 #start button span{display:block;font-weight:400;font-size:16px;margin-top:6px;opacity:.8}
 #start .hint{margin-top:22px;font-size:15px}
+#start #goPdf{min-height:0;padding:0;border:0;border-radius:0;font-size:16px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
 
 #aud{position:fixed;inset:0;display:none;background:#000}
 #fs{position:fixed;right:14px;bottom:14px;z-index:9;padding:12px 16px;border:0;border-radius:12px;background:rgba(127,127,127,.25);color:#fff;font-size:15px;transition:opacity .4s}
@@ -79,11 +80,42 @@ button{font:inherit;cursor:pointer}
 #qa{position:fixed;inset:0;background:rgba(10,12,16,.96);display:none;overflow:auto;padding:20px;z-index:21}
 #qa .box{max-width:960px;margin:0 auto}#qa h3{font-size:16px;color:#9aa3b8;margin:22px 0 10px;font-weight:600}
 #qa .qa{background:#1c1f27;border-radius:12px;padding:14px 18px;margin:0 0 10px;font-size:var(--nfs,24px);line-height:1.35}#qa .qa p{margin:6px 0 0;color:#c4cad8}
+/* Nur die Folien (#pdf): jede Folie fertig aufgebaut auf einer eigenen Seite, ohne Sprechtext. Zum Drucken oder als PDF für die Lehrkraft. */
+#pdfv{display:none;min-height:100%;background:#2a2d35;color:#eef0f6;padding:0 16px 24px;font-family:system-ui,sans-serif}
+#pdfv .bar{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;max-width:1280px;margin:0 auto 16px;padding:14px 0;background:#2a2d35}
+#pdfv .bar b{font-size:18px;margin-right:auto}#pdfv .bar span{font-size:14px;color:#aab1c2}
+#pdfv .pw{margin:0 auto 16px;overflow:hidden;border-radius:6px}
+#pdfv .pg{position:relative;width:1280px;height:720px;overflow:hidden;contain:strict;background:#000;transform-origin:0 0}/* contain: sonst zählt Chrome beim Drucken die 1920 px breite Bühne mit und verkleinert alles */
+.native #pdfv .bar{display:none}
+@media print{@page{size:1280px 720px;margin:0}
+html,body{height:auto;background:#fff}#pdfv{padding:0;background:none}#pdfv .bar{display:none}
+#pdfv .pw{width:auto!important;height:auto!important;margin:0;border-radius:0;break-after:page}#pdfv .pw:last-child{break-after:auto}
+#pdfv .pg{transform:none!important}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 @media (orientation:portrait){
 #pres{grid-template-columns:1fr;grid-template-rows:auto auto minmax(0,1fr) auto}
 #pres .left{grid-template-rows:auto auto}#cur{aspect-ratio:16/9}
 #pres .right{grid-template-columns:minmax(0,2fr) minmax(0,3fr);grid-template-rows:auto minmax(0,1fr)}
 #nxt{grid-column:1;grid-row:2;align-self:start}#notes{grid-column:2;grid-row:1/3}}
+/* Handy (z. B. Partner im Browser): Skript groß, Folien klein. Greift nur unter 600 px Breite bzw. 500 px Höhe, also nie am iPad im Vollbild. */
+@media (max-width:600px){
+#pres{padding:10px;gap:8px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto auto}
+#pres .top{font-size:14px;gap:6px 10px}#timer{font-size:24px;padding:2px 0}.chip{padding:5px 10px;font-size:12px}
+#pres .left,#pres .right{display:contents}#pres .right>.lbl{display:none}
+#cur{grid-column:1;grid-row:2;align-self:start;aspect-ratio:16/9}
+#nxt{grid-column:2;grid-row:2;align-self:start}
+#nxt::after{content:'Als Nächstes';position:absolute;left:6px;bottom:6px;z-index:3;padding:2px 8px;border-radius:999px;background:rgba(20,22,28,.8);color:#eef0f6;font-size:11px}
+#notes{grid-column:1/-1;grid-row:3;padding:12px 14px}
+#pres .nav{grid-column:1/-1;grid-row:4}#pres .nav button{min-height:60px;font-size:20px}
+#pres .bottom{grid-row:5;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}#pres .bottom>*{flex:none}
+.tbtn{min-height:40px;padding:8px 12px;font-size:14px}}
+@media (max-height:500px) and (min-width:601px){
+#pres{padding:8px 10px;gap:8px;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr)}
+#pres .top{font-size:13px;gap:4px 10px}#timer{font-size:20px;padding:0}.chip{padding:4px 9px;font-size:12px}
+#pres .left{gap:8px}#pres .nav button{min-height:50px;font-size:18px;border-radius:12px}
+#pres .right{grid-template-rows:minmax(0,1fr)}#pres .right>.lbl,#nxt{display:none}
+#notes{padding:10px 14px}
+#pres .bottom{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}#pres .bottom>*{flex:none}
+.tbtn{min-height:36px;padding:6px 11px;font-size:13px}}
 /* ---- Theme ---- */
 __THEME_CSS__
 </style>
@@ -98,9 +130,11 @@ __THEME_CSS__
       <button id="goPres">Referent<span>Folie, nächste Folie, Skript und Timer. Nur für dich.</span></button>
     </div>
     <p class="hint" id="startHint"></p>
+    <p class="hint"><button id="goPdf">Nur die Folien als PDF, z. B. für die Lehrkraft</button></p>
   </div>
 </div>
 <div id="aud"><button id="fs">Vollbild</button></div>
+<div id="pdfv"><div class="bar"><b id="pdfT"></b><span>Ohne Sprechtext. Im Druckfenster „Als PDF speichern“ wählen.</span><button class="tbtn" id="pdfPrint">Drucken oder als PDF speichern</button></div></div>
 <div id="pres">
   <div class="top">
     <span class="count" id="count"></span>

@@ -24,6 +24,9 @@
 	<true/>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
+	<!-- Partner-Modus: Ein zweites Gerät im WLAN öffnet die Referentenansicht über den kleinen Server der App -->
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Damit dein Partner die Referentenansicht auf seinem Gerät im selben WLAN öffnen kann.</string>
 	<key>UILaunchScreen</key>
 	<dict/>
 	<key>UISupportedInterfaceOrientations~ipad</key>

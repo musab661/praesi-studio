@@ -18,6 +18,16 @@ Eine eigene iPad-App, mit der ich meine Präsentationen (HTML-Dateien aus `decks
 2. Importieren: HTML-Datei über die Dateien-App oder „Teilen → Praesi“ öffnen; die App speichert sie lokal.
 3. Optional: Liste vom PC-Server laden (Adresse eingeben, z. B. `http://192.168.x.x:8000/`), herunterladen, offline nutzen.
 
+## Übersicht der Präsentationen
+- Raster mit Vorschaubild (erste Folie) oder Liste, Suche (Titel, Dateiname), Sortieren (neueste, älteste, zuletzt geöffnet, Name A–Z/Z–A), Filter (alle, importiert, mitgeliefert).
+- Löschen für alle Präsentationen, auch mehrere auf einmal. Mitgelieferte werden nur ausgeblendet und lassen sich wiederherstellen.
+- PDF für die Lehrkraft: nur die Folien, jede fertig aufgebaut, eine pro Seite (16:9), ohne Sprechtext. Danach Teilen-Menü (Mail, AirDrop, In Dateien sichern).
+
+## Partner
+- Ein Partner sieht die Referentenansicht auf seinem eigenen Gerät (DESIGN.md: „Partner sollen ihr eigenes Skript auf ihrem eigenen Gerät sehen können“).
+- Umsetzung ohne zweite App: Die App startet auf Knopfdruck einen kleinen HTTP-Server (Network-Framework) mit denselben Regeln wie `decks/server.py`. Der Partner scannt einen QR-Code und öffnet die Präsentation im Browser. Die Adresse enthält einen Zugangscode und gilt nur, solange die Präsentation offen ist.
+- Beide Geräte müssen im selben WLAN oder Hotspot sein. Schalter „Partner darf weiterschalten“.
+
 ## Bauen und installieren ohne Mac, ohne Kosten
 - Projekt mit **XcodeGen** (`project.yml`) beschreiben, damit keine Xcode-Projektdatei von Hand nötig ist.
 - **GitHub Actions** auf einem macOS-Runner baut eine **unsignierte IPA** und lädt sie als Artefakt hoch. Öffentliches Repository = kostenlose Standard-Runner. Bei privatem Repository: vorher Freikontingent prüfen und mich fragen.

@@ -50,4 +50,4 @@ Folien bauen sich per Klick auf (Beispiel: erst ein Graph, ich erkläre, Klick, 
 ## Vortrag
 - Publikum sieht nur die Folien. Referentenansicht: aktuelle Folie, nächster Klick, Skript, Timer, Übersicht.
 - Partner sollen ihr eigenes Skript auf ihrem eigenen Gerät sehen können.
-- Für Lehrkräfte: PDF mit Sprechtext unter jeder Folie oder ein Link.
+- Für Lehrkräfte: PDF nur mit den Folien (jede fertig aufgebaut, ohne Sprechtext), damit sie die Präsentation vorher hat. Geht aus der App (lange drücken → „PDF für Lehrkraft“), im Browser („Nur die Folien als PDF“) und mit `check.py --pdf`.

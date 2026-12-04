@@ -1,9 +1,11 @@
+import SwiftUI
 import UIKit
 
 /// Läuft, während eine Präsentation offen ist.
 /// - Mit Fernseher: iPad zeigt die Referentenansicht, der Fernseher die Publikumsansicht.
 /// - Ohne Fernseher: iPad zeigt die Publikumsansicht (tippen = weiter).
-/// Leitet Nachrichten zwischen den beiden Ansichten weiter und merkt sich den Stand,
+/// - Partner (optional): ein zweites Gerät öffnet die Referentenansicht im Browser (PartnerServer).
+/// Leitet Nachrichten zwischen allen Ansichten weiter und merkt sich den Stand,
 /// damit beim An- und Abstecken nichts auf Folie 1 zurückspringt.
 @MainActor
 final class PresentationViewController: UIViewController {
@@ -11,6 +13,8 @@ final class PresentationViewController: UIViewController {
     private var state = DeckState()
     private var iPadView: DeckWebView?
     private var tvView: DeckWebView?
+    /// Partner-Modus, sobald jemand auf „Partner“ getippt hat
+    private var partner: PartnerSession?
     /// UISceneAccessoryRegistration (gibt es erst ab iPadOS 27, daher als AnyObject gespeichert)
     private var accessoryRegistration: AnyObject?
 
@@ -19,6 +23,8 @@ final class PresentationViewController: UIViewController {
     private let titleLabel = UILabel()
     private let tvLabel = UILabel()
     private let showHereButton = UIButton(type: .system)
+    private let partnerButton = UIButton(type: .system)
+    private let floatingPartner = UIButton(type: .system)
     private let endButton = UIButton(type: .system)
     private let floatingClose = UIButton(type: .system)
     private var containerBelowBar: NSLayoutConstraint!
@@ -119,11 +125,49 @@ final class PresentationViewController: UIViewController {
         updateChrome()
     }
 
-    /// Brücke: Nachricht mitlesen und an die jeweils andere Ansicht weitergeben
+    /// Brücke: Nachricht mitlesen und an die jeweils andere Ansicht und die Partner-Geräte weitergeben
     private func route(_ json: String, from sender: DeckWebView) {
         state.update(fromMessage: json)
         let receiver = sender === iPadView ? tvView : iPadView
         if let receiver, receiver !== sender { receiver.deliver(json) }
+        partner?.server.broadcast(json)
+    }
+
+    /// Nachricht von einem Partner-Gerät (vom PartnerServer schon geprüft) an beide Ansichten
+    private func routeFromPartner(_ json: String) {
+        state.update(fromMessage: json)
+        iPadView?.deliver(json)
+        tvView?.deliver(json)
+    }
+
+    // MARK: Partner
+
+    @objc private func showPartner() {
+        let session = partner ?? startPartner()
+        let sheet = UIHostingController(rootView: PartnerSheet(session: session, onDone: { [weak self] in
+            self?.presentedViewController?.dismiss(animated: true)
+        }))
+        sheet.modalPresentationStyle = .formSheet
+        present(sheet, animated: true)
+    }
+
+    private func startPartner() -> PartnerSession {
+        let session = PartnerSession(deckURL: deck.url, currentState: { [weak self] in self?.state ?? DeckState() })
+        session.server.onMessage = { [weak self] json in self?.routeFromPartner(json) }
+        session.onConnectedChange = { [weak self] count in self?.updatePartnerButtons(connected: count) }
+        partner = session
+        return session
+    }
+
+    private func updatePartnerButtons(connected: Int) {
+        var inBar = partnerButton.configuration ?? .gray()
+        inBar.title = connected > 0 ? "Partner: \(connected)" : "Partner"
+        partnerButton.configuration = inBar
+        var floating = floatingPartner.configuration ?? .filled()
+        floating.baseBackgroundColor = connected > 0
+            ? UIColor(red: 0.2, green: 0.55, blue: 0.3, alpha: 0.75)
+            : UIColor(white: 0.5, alpha: 0.35)
+        floatingPartner.configuration = floating
     }
 
     // MARK: Bedienelemente
@@ -153,9 +197,17 @@ final class PresentationViewController: UIViewController {
         endButton.configuration = end
         endButton.addTarget(self, action: #selector(confirmEnd), for: .touchUpInside)
 
+        var partnerConfig = UIButton.Configuration.gray()
+        partnerConfig.title = "Partner"
+        partnerConfig.image = UIImage(systemName: "person.2.fill")
+        partnerConfig.imagePadding = 6
+        partnerButton.configuration = partnerConfig
+        partnerButton.accessibilityHint = "Referentenansicht auf einem zweiten Gerät öffnen"
+        partnerButton.addTarget(self, action: #selector(showPartner), for: .touchUpInside)
+
         let spacer = UIView()
         spacer.setContentHuggingPriority(.init(1), for: .horizontal)
-        let stack = UIStackView(arrangedSubviews: [titleLabel, spacer, tvLabel, showHereButton, endButton])
+        let stack = UIStackView(arrangedSubviews: [titleLabel, spacer, tvLabel, partnerButton, showHereButton, endButton])
         stack.axis = .horizontal
         stack.alignment = .center
         stack.spacing = 14
@@ -172,6 +224,17 @@ final class PresentationViewController: UIViewController {
         floatingClose.addTarget(self, action: #selector(confirmEnd), for: .touchUpInside)
         floatingClose.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(floatingClose)
+
+        var partnerRound = UIButton.Configuration.filled()
+        partnerRound.image = UIImage(systemName: "person.2.fill")
+        partnerRound.cornerStyle = .capsule
+        partnerRound.baseBackgroundColor = UIColor(white: 0.5, alpha: 0.35)
+        partnerRound.baseForegroundColor = .white
+        floatingPartner.configuration = partnerRound
+        floatingPartner.accessibilityLabel = "Partner verbinden"
+        floatingPartner.addTarget(self, action: #selector(showPartner), for: .touchUpInside)
+        floatingPartner.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(floatingPartner)
 
         containerBelowBar = container.topAnchor.constraint(equalTo: bar.bottomAnchor)
         containerFullScreen = container.topAnchor.constraint(equalTo: view.topAnchor)
@@ -194,6 +257,11 @@ final class PresentationViewController: UIViewController {
             floatingClose.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -12),
             floatingClose.widthAnchor.constraint(equalToConstant: 44),
             floatingClose.heightAnchor.constraint(equalToConstant: 44),
+
+            floatingPartner.topAnchor.constraint(equalTo: floatingClose.topAnchor),
+            floatingPartner.trailingAnchor.constraint(equalTo: floatingClose.leadingAnchor, constant: -10),
+            floatingPartner.widthAnchor.constraint(equalToConstant: 44),
+            floatingPartner.heightAnchor.constraint(equalToConstant: 44),
         ])
         updateChrome()
     }
@@ -202,6 +270,7 @@ final class PresentationViewController: UIViewController {
         let presenter = iPadView?.mode == .presenter
         bar.isHidden = !presenter
         floatingClose.isHidden = presenter
+        floatingPartner.isHidden = presenter
         containerBelowBar.isActive = false
         containerFullScreen.isActive = false
         if presenter {
@@ -231,6 +300,8 @@ final class PresentationViewController: UIViewController {
     }
 
     private func end() {
+        partner?.stop()
+        partner = nil
         ExternalDisplay.shared.presentationEnded(self)
         unregisterExternalDisplay()
         tvView = nil

@@ -3,6 +3,7 @@
 Spielt die Präsentationen aus `decks/` ab.
 - **Mit Fernseher** (AirPlay zum Apple TV oder Kabel): Der Fernseher zeigt nur die Folien, das iPad die Referentenansicht (Skript, nächster Klick, Timer, Weiter/Zurück).
 - **Ohne Fernseher**: Das iPad zeigt die Folien. Rechts tippen heißt weiter, im linken Drittel tippen heißt zurück. Das ✕ oben rechts beendet die Präsentation.
+- **Mit Partner**: Ein zweites Gerät (Handy, Tablet, Laptop) zeigt die Referentenansicht im Browser, synchron und mit eigenem Skript (Abschnitt 7).
 
 Die App ist nur ein Abspieler. Wie Präsentationen aussehen und gebaut werden, steht in `docs/DESIGN.md` und in der Engine. Dafür muss die App nicht neu gebaut werden.
 
@@ -72,7 +73,18 @@ Grenzen der kostenlosen Apple-ID: höchstens **3** selbst installierte Apps glei
 - **Vom PC per USB-Kabel**: iTunes öffnen → oben links aufs **iPad-Symbol** → **Dateifreigabe** → **Praesi** → HTML-Dateien in die Liste ziehen. Sie stehen dann unter **Importiert**.
 - **Nicht über iCloud Drive vom PC**: Das alte iCloud für Windows (7.x, das Sideloadly braucht) legt dort nur Ordner an und lädt keine Dateien hoch.
 
-Eine Datei mit gleichem Namen ersetzt die alte Version. Löschen: in der Liste nach links wischen.
+Eine Datei mit gleichem Namen ersetzt die alte Version.
+
+### Übersicht
+
+- **Suchen**: Suchfeld oben, findet Titel und Dateinamen.
+- **Sortieren** (Pfeile oben rechts): Neueste zuerst, Älteste zuerst, Zuletzt geöffnet, Name A–Z, Name Z–A. Die App merkt sich die Wahl.
+- **Filtern**: Alle / Importiert / Mitgeliefert (über der Übersicht).
+- **Raster oder Liste**: ⋯ → Darstellung. Im Raster zeigt jede Karte die erste Folie. Die Vorschaubilder entstehen beim ersten Öffnen der Übersicht nacheinander, das dauert pro Präsentation 1–3 Sekunden.
+- **Löschen**: lange auf eine Präsentation drücken → **Löschen** (in der Liste auch nach links wischen). Mehrere auf einmal: ⋯ → **Auswählen**.
+- **Mitgelieferte** lassen sich auch löschen. Sie sind dann nur ausgeblendet: ⋯ → **Mitgelieferte wiederherstellen** holt sie zurück.
+- **Teilen**: lange drücken → **Teilen …**, z. B. per AirDrop an deinen Partner zum Üben im Browser.
+- **PDF für die Lehrkraft**: lange drücken → **PDF für Lehrkraft**. Nur die Folien, jede fertig aufgebaut, eine pro Seite, ohne Sprechtext. Dauert etwa eine halbe Sekunde pro Folie. Danach öffnet sich das Teilen-Menü: **Mail**, **AirDrop** oder **In Dateien sichern** (z. B. zum Hochladen bei iServ oder Moodle).
 
 ## 6. Vortragen
 
@@ -81,11 +93,31 @@ Eine Datei mit gleichem Namen ersetzt die alte Version. Löschen: in der Liste n
 - Oben in der Referentenansicht steht, ob der Fernseher verbunden ist. Fällt er weg, bleibt die Referentenansicht stehen. Mit **Folien auf dem iPad zeigen** wechselst du auf die Folien.
 - Der Bildschirm geht während einer offenen Präsentation nicht aus.
 
+## 7. Mit Partner vortragen
+
+Dein Partner sieht die Referentenansicht auf seinem eigenen Gerät: Skript, nächste Folie, Timer. Alles bleibt auf derselben Folie. Er braucht keine App, nur einen Browser.
+
+1. iPad und das Gerät deines Partners ins **selbe WLAN** bringen, am besten in den Hotspot deines Handys (Schul-WLANs blockieren so etwas oft).
+2. In Praesi die Präsentation öffnen.
+3. Oben auf **Partner** tippen. Ohne Fernseher ist das der runde Knopf mit den zwei Personen neben dem ✕.
+4. Fragt das iPad, ob Praesi auf das **lokale Netzwerk** zugreifen darf: **Erlauben**.
+5. Dein Partner scannt den QR-Code mit der Kamera und tippt auf den Link. Oder er tippt die Adresse darunter in den Browser (z. B. `http://172.20.10.3:8000/4821/`).
+6. Haben die Folien mehrere Vortragende (`speakers`), wählt er oben **Skript: Name**. Dann sieht er nur sein Skript hervorgehoben und wann er dran ist.
+7. Das Fenster mit **Fertig** schließen. Auf dem Knopf steht dann, wie viele Geräte verbunden sind (z. B. **Partner: 1**).
+
+- **Partner darf weiterschalten** (Schalter im Fenster): an = ihr könnt beide umblättern, aus = er sieht nur mit.
+- Kommt dein Partner mitten im Vortrag dazu oder lädt er die Seite neu, steht er sofort auf der aktuellen Folie. Bei dir springt nichts zurück.
+- Auf seinem Handy die automatische Sperre ausschalten, sonst geht der Bildschirm aus (iPhone: **Einstellungen** → **Anzeige & Helligkeit** → **Automatische Sperre** → **Nie**).
+- Die Adresse gilt nur, solange die Präsentation offen ist. Jede neu geöffnete Präsentation hat einen neuen Code, dann neu scannen.
+
 ## Technik (für später)
 
 - `project.yml`: XcodeGen-Beschreibung. Die `.xcodeproj` erzeugt der Workflow, sie liegt nicht im Repo.
 - `Praesi/PresentationViewController.swift`: Präsentation, Brücke zwischen den beiden Ansichten, Scene Accessory für den Fernseher (ab iPadOS 27).
 - `Praesi/ExternalSceneDelegate.swift`: Fenster auf dem Fernseher.
 - `Praesi/DeckWebView.swift`: WKWebView mit der Brücke aus `docs/ENGINE.md`.
-- `Praesi/DeckLibrary.swift`, `DeckListView.swift`: Liste und Import.
+- `Praesi/DeckLibrary.swift`, `DeckListView.swift`: Übersicht (Suche, Sortieren, Löschen/Ausblenden) und Import.
+- `Praesi/Thumbnails.swift`: Vorschaubilder (unsichtbare WKWebView zeichnet die erste Folie, Cache im Ordner Caches/Vorschaubilder).
+- `Praesi/PDFExport.swift`: PDF für die Lehrkraft (unsichtbare Referentenansicht, jede Folie im Endzustand per `createPDF`, zusammengesetzt mit CoreGraphics).
+- `Praesi/PartnerServer.swift`, `PartnerView.swift`: Partner-Modus. Kleiner HTTP-Server (Network-Framework) mit denselben Regeln wie `decks/server.py`, dazu QR-Code und Fenster.
 - `.github/workflows/ios.yml`: Build. Läuft nur auf `xcode-27`. **Nie** ein `-xlarge`-Label eintragen, das kostet Geld.

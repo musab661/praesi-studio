@@ -7,13 +7,13 @@
 - `engine/coreP.js`: allgemeiner Kern. Ebenen (Punkte, Faden, Flächen, Hintergrund), die sich von Folie zu Folie verwandeln, dazu eine Kamera.
 - `engine/decks/NAME.js` (+ optional `NAME.css`, Medien in `engine/decks/NAME/`): **eine Präsentation = eine Datei.**
 - `engine/build.py` baut alles nach `decks/`: eine HTML-Datei pro Präsentation, Schriften und Medien eingebettet, offline lauffähig.
-- `engine/check.py` klickt Präsentationen automatisch durch, prüft sie, macht Bilder und auf Wunsch das PDF für die Lehrkraft.
+- `engine/check.py` klickt Präsentationen automatisch durch, prüft sie, macht Bilder und auf Wunsch das PDF für die Lehrkraft (nur die Folien).
 - Ältere Präsentationen mit eigenem Kern (Beispiele, nicht für neue Präsentationen): `coreX.js` (Sternbild), `coreY.js` (Roadtrip), `coreZ.js` (Schrift). Sie stehen in `build.py` unter `LEGACY`.
 
 ## Neue Präsentation
 1. `engine/decks/NAME.js` schreiben (Aufbau unten), Farben und Schriften in `engine/decks/NAME.css`.
 2. `python engine/build.py NAME` erzeugt `decks/NAME.html`.
-3. `python engine/check.py NAME` prüft und macht Bilder in `checks/NAME/`. Mit `--pdf` entsteht `handouts/NAME.pdf`.
+3. `python engine/check.py NAME` prüft und macht Bilder in `checks/NAME/`. Mit `--pdf` entsteht `handouts/NAME.pdf` (nur die Folien, für die Lehrkraft).
 4. Bilder ansehen (`checks/NAME/uebersicht.jpg`, einzelne Zustände `01-0.jpg` …), Fehler beheben, wiederholen.
 
 Beispiele: `engine/decks/punkte.js` (Punkte verschmelzen und teilen sich), `roter-faden.js` (ein Faden formt jede Folie), `klick-aufbau.js` (alle Klick-Techniken, Video).
@@ -134,7 +134,8 @@ Alle Ebenen bleiben über die ganze Präsentation bestehen und verwandeln sich. 
 - **FEHLER** (beheben): JavaScript-Fehler, Text ragt aus der Folie, Texte überlappen, kein Quellenverzeichnis, Quellenverzeichnis nicht auf der letzten Folie.
 - **WARNUNG** (Bild ansehen): Text sehr nah am Rand, Schrift unter 22 px, Text liegt auf Grafik, mehr als 30 Wörter, fehlender oder falsch aufgeteilter Sprechtext. Quellen: Titel oder Abrufdatum fehlt, Link ungültig, Buch, Studie oder fehlender Link bei Stufe `web`.
 - **HINWEIS**: Zahl ohne sichtbare Quelle, Quellenzeile passt zu keinem Eintrag im Verzeichnis, sehr kurzer Sprechtext, `sourceLevel` fehlt, Wikipedia als Quelle, doppelter Link.
-- `--pdf`: `handouts/NAME.pdf` für die Lehrkraft (jede Folie mit ausformuliertem Sprechtext, Rückfragen, Quellen) und `handouts/NAME-quellen.txt`. `--mid`: zusätzlich je ein Bild mitten in der Bewegung.
+- `--pdf`: `handouts/NAME.pdf` für die Lehrkraft: nur die Folien, jede fertig aufgebaut auf einer Seite (16:9, 960 × 540 pt), ohne Sprechtext. Gedruckt aus der Ansicht `#pdf`, Text bleibt Text. Dazu `handouts/NAME-quellen.txt`.
+- `--sprechtext`: zusätzlich `handouts/NAME-sprechtext.pdf` zum Üben (jede Folie mit ausformuliertem Sprechtext, Rückfragen, Quellen). `--mid`: zusätzlich je ein Bild mitten in der Bewegung.
 - Was die Prüfung nicht sieht: ob das Konzept gut ist, ob es einen klaren Fokus gibt, ob die Bewegung schön ist. Dafür die Bilder ansehen.
 
 ## Bewegung (gemeinsam in `common.js`)
@@ -163,12 +164,17 @@ Das Quellenverzeichnis legt die Engine bei eigenen Kernen als deckende Ebene üb
 ## Synchronisation (Reihenfolge)
 1. **App** (WKWebView): Nachrichten gehen als JSON-String an `window.webkit.messageHandlers.praesi.postMessage(...)`. Die App reicht sie an die andere Ansicht weiter, indem sie dort `window.__praesiRecv(objekt)` aufruft. In der App ist der BroadcastChannel abgeschaltet (sonst kämen Nachrichten doppelt an).
 2. **Gleiches Safari** (zwei Fenster): BroadcastChannel `praesi-<id>`.
-3. **Server**: `GET sync/ping` → `ok`, `POST sync/msg`, `GET sync/events` (Server-Sent Events). Der Server merkt sich den letzten Stand pro Präsentation.
+3. **Server**: `GET sync/ping` → `ok`, `POST sync/msg`, `GET sync/events` (Server-Sent Events). Der Server merkt sich den letzten Stand pro Präsentation. So arbeiten `decks/server.py` am PC und der Partner-Server der iPad-App (Adresse mit Zugangscode, siehe `docs/APP.md`).
 
 Nachrichten: `{type:'state', idx, step, deck}`, `{type:'hello', role:'audience'|'presenter'}`, `{type:'ask'}`, `{type:'video'}`.
 
+**Dazukommen mitten im Vortrag:** Eine Referentenansicht fragt beim Start zuerst nach dem Stand (`ask`). Ihren eigenen Stand sendet sie nur, wenn nach 0,7 s niemand geantwortet hat. So springt nicht alles auf Folie 1, wenn ein Partner später dazukommt oder neu lädt.
+
 ## Ansicht wählen
 URL-Hash `#publikum` startet direkt die Publikumsansicht, `#referent` die Referentenansicht. Ohne Hash erscheint die Auswahl.
+`#pdf` (auf der Startseite: „Nur die Folien als PDF“) zeigt alle Folien untereinander, jede im Endzustand (`Core.renderStatic` mit dem letzten Klick), ohne Sprechtext. Drucken gibt eine Folie pro Seite (`@page` 1280 × 720 px = 960 × 540 pt). Die Seiten-Boxen haben `contain:strict`, sonst zählt Chrome beim Drucken die 1920 px breite Bühne mit und verkleinert alles. Diese Ansicht sendet und empfängt keine Sync-Nachrichten und reagiert nicht auf Tasten.
+Die App macht ihr PDF anders: Sie lädt `#referent` unsichtbar, schaltet jede Folie über `__praesiRecv` in den Endzustand und erzeugt pro Folie eine Seite. Das klappt auch mit älteren Präsentationen ohne `#pdf`.
+Auf Handys (unter 600 px Breite oder 500 px Höhe) zeigt die Referentenansicht das Skript groß und beide Folien klein. Am iPad im Vollbild greift das nie.
 
 ## Startposition
 Wer eine Ansicht mitten im Vortrag neu lädt (z. B. die App beim An- oder Abstecken des Fernsehers), setzt vor dem Laden der Seite `window.__praesiStart = {idx, step, h, c}` (in der App per `WKUserScript` zu Dokumentbeginn). Die Ansicht startet dann auf dieser Folie bzw. diesem Klick statt auf Folie 1. `h`/`c` sind optional (Umfrage-Werte). Ungültige Werte werden ignoriert.

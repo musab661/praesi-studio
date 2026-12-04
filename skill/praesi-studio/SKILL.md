@@ -165,7 +165,7 @@ Selbstkritik bei jeder Runde:
 
 ## 9. Liefern
 
-1. `python engine/check.py NAME --pdf` erzeugt `handouts/NAME.pdf` (jede Folie mit ausformuliertem Sprechtext, Rückfragen, Quellen) und `handouts/NAME-quellen.txt`.
+1. `python engine/check.py NAME --pdf` erzeugt `handouts/NAME.pdf` für die Lehrkraft (nur die Folien, jede fertig aufgebaut, ohne Sprechtext) und `handouts/NAME-quellen.txt`. Das PDF kurz ansehen: eine Seite pro Folie, nichts abgeschnitten. Eine Version mit Sprechtext zum Üben (`--sprechtext`, `handouts/NAME-sprechtext.pdf`) nur, wenn jemand danach fragt.
 2. Dateien hinlegen (`decks/NAME.html`, das PDF, die Quellen-Datei):
    - **Am PC:** Sie bleiben in `decks/` und `handouts/`. Nicht in den iCloud-Drive-Ordner kopieren: iCloud für Windows 7.x (die Version, die Sideloadly braucht) legt dort nur Ordner an und lädt keine Dateien hoch.
    - **Auf claude.ai** (Claude-App auf dem iPad oder im Browser): nach `/mnt/user-data/outputs/` kopieren und in der Antwort als Dateien anbieten.
@@ -176,6 +176,7 @@ Selbstkritik bei jeder Runde:
      - vom PC per USB-Kabel: iPad anschließen, **iTunes** öffnen, oben links aufs **iPad-Symbol** klicken, links **Dateifreigabe** → **Praesi** wählen und die HTML-Datei in die Liste ziehen. In Praesi steht sie dann unter **Importiert**.
      - aus der Claude-App: die HTML-Datei antippen, **Herunterladen** (Download) wählen, in der Vorschau, die sich öffnet, aufs Teilen-Symbol tippen und **Praesi** wählen. Fehlt Praesi dort: **In Dateien sichern** → **Auf meinem iPad** → **Praesi** → **Sichern**. In Praesi steht sie dann unter **Importiert**.
      - im Browser: die HTML-Datei öffnen und **Publikum** oder **Referent** wählen
+   - das PDF für die Lehrkraft (nur Folien) kann die Person jederzeit auch selbst machen: in der Praesi-App lange auf die Präsentation drücken → **PDF für Lehrkraft**, oder im Browser auf der Startseite **Nur die Folien als PDF**
    - die geschätzte Sprechzeit
    - die Quellen-Stufe und welche Quellen du selbst ergänzt hast (bei mitgegebenen Quellen)
    - was die Person selbst prüfen sollte (Fakten anhand der Quellen)

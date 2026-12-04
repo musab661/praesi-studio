@@ -121,7 +121,7 @@ function startAudience(){
 
 /* Referent */
 let cStage,nStage,tRun=false,tAcc=0,tStart=0,nfs=24;
-try{nfs=+localStorage.getItem('praesi-nfs')||24}catch(_){}
+try{nfs=+localStorage.getItem('praesi-nfs')||(Math.min(innerWidth,innerHeight)<500?20:24)}catch(_){}
 function renderPres(){
   const i=state.idx,k=state.step,n=nextOf(state);Core.renderStatic(cStage,i,k);
   nStage.querySelectorAll('.endmask').forEach(x=>x.remove());
@@ -165,14 +165,21 @@ function startPresenter(){
   renderPres();
   let sx=null;p.addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});
   p.addEventListener('touchend',e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx;sx=null;if(e.target.closest('#notes,button'))return;if(dx<-60){toggleTimer(true);go(nextOf(state))}else if(dx>60)go(prevOf(state))});
-  sendState();
+  /* Erst fragen, ob schon jemand vorträgt (z. B. Partner kommt mitten im Vortrag dazu). Nur wenn niemand antwortet, gilt der eigene Stand. */
+  send({type:'ask'});setTimeout(()=>{if(!synced)sendState()},700);
 }
+/* Nur die Folien (#pdf): jede Folie fertig aufgebaut auf einer Seite, ohne Sprechtext. Zum Drucken bzw. als PDF für die Lehrkraft (Druckfenster oder engine/check.py --pdf). */
+function startPDF(){
+  mode='pdf';$('#start').style.display='none';const v=$('#pdfv');v.style.display='block';$('#pdfT').textContent=document.title;
+  const pages=Core.slides.map((s,i)=>{const w=el('div','pw'),p=el('div','pg');w.appendChild(p);v.appendChild(w);Core.renderStatic(makeStage(p,false),i,stepsOf(i));return[w,p]});
+  const sc=()=>{const s=Math.min(1,(v.clientWidth-32)/1280);pages.forEach(([w,p])=>{w.style.width=1280*s+'px';w.style.height=720*s+'px';p.style.transform=s<1?`scale(${s})`:''})};
+  sc();addEventListener('resize',sc);$('#pdfPrint').onclick=()=>print()}
 function saveF(){try{localStorage.setItem('praesi-nfs',nfs)}catch(_){}renderPres()}
 function openOverview(){const g=$('#ovGrid');g.innerHTML='';Core.slides.forEach((s,i)=>{const b=document.createElement('button'),m=document.createElement('div');m.className='mini';b.appendChild(m);const l=document.createElement('div');l.textContent='Folie '+(i+1);b.appendChild(l);g.appendChild(b);b.onclick=()=>{$('#over').style.display='none';go({idx:i,step:0})};$('#over').style.display='block';const st=makeStage(m,false);Core.renderStatic(st,i,stepsOf(i))});$('#over').style.display='block';requestAnimationFrame(()=>stages.forEach(fit))}
 
 /* Synchronisation */
 const ID=Math.random().toString(36).slice(2);
-let bc=null,server=false,sseOk=false;const peers={};
+let bc=null,server=false,sseOk=false,synced=false;const peers={};
 const NATIVE=!!(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.praesi);window.__praesiRecv=m=>handle(m);if(NATIVE)document.documentElement.classList.add('native');
 /* In der App läuft alles über die App-Brücke; ein zusätzlicher BroadcastChannel würde Nachrichten doppelt zustellen */
 if(!NATIVE)try{bc=new BroadcastChannel('praesi-'+Core.id);bc.onmessage=e=>handle(e.data)}catch(_){}
@@ -181,21 +188,21 @@ function send(m){m.from=ID;m.deck=Core.id;try{bc&&bc.postMessage(m)}catch(_){}tr
 function sendState(){send({type:'state',idx:state.idx,step:state.step,h:poll.h,c:poll.c})}
 function handle(m){if(!m||m.from===ID||(m.deck&&m.deck!==Core.id))return;
   if((m.type==='state'||m.type==='poll')&&typeof m.c==='number'){const ch=m.h!==poll.h||m.c!==poll.c;poll={h:m.h,c:m.c};if(ch&&mode==='audience'&&Core.pollChanged)Core.pollChanged(aStage);if(ch&&mode==='presenter'&&m.type==='poll')renderPres()}
-  if(m.type==='state'){if(m.idx!==state.idx||(m.step||0)!==state.step)apply({idx:m.idx,step:m.step||0})}
+  if(m.type==='state'){synced=true;if(m.idx!==state.idx||(m.step||0)!==state.step)apply({idx:m.idx,step:m.step||0})}
   else if(m.type==='hello')peers[m.role]=Date.now();
   else if(m.type==='ask'){if(mode==='presenter')sendState()}
   else if(m.type==='video'&&mode==='audience'&&video&&video.isConnected){video.paused?video.play().catch(()=>{}):video.pause()}}
 function apply(s){if(!s||s.idx<0||s.idx>=Core.slides.length)return;state={idx:s.idx,step:Math.min(s.step||0,stepsOf(s.idx))};if(mode==='audience')audShow(state.idx,state.step);if(mode==='presenter')renderPres()}
 function go(s){if(!s)return;apply(s);sendState()}
-setInterval(()=>{if(mode)send({type:'hello',role:mode})},2000);
+setInterval(()=>{if(mode&&mode!=='pdf')send({type:'hello',role:mode})},2000);
 function status(){const ok=Date.now()-(peers.audience||0)<5000,a=$('#stAud');a.textContent='Publikum: '+(ok?'verbunden':'nicht verbunden');a.className='chip '+(ok?'ok':'bad');$('#stWay').textContent='Weg: '+([NATIVE?'App':null,bc&&!NATIVE?'gleiches Safari':null,server?(sseOk?'Server':'Server getrennt'):null].filter(Boolean).join(' + ')||'keine Verbindung')}
 let wl=null;async function wake(){try{wl=await navigator.wakeLock.request('screen')}catch(_){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&mode)wake()});
-document.addEventListener('keydown',e=>{if(!mode)return;if(['ArrowRight','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();if(mode==='presenter')toggleTimer(true);go(nextOf(state))}else if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){e.preventDefault();go(prevOf(state))}});
+document.addEventListener('keydown',e=>{if(!mode||mode==='pdf')return;if(['ArrowRight','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();if(mode==='presenter')toggleTimer(true);go(nextOf(state))}else if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){e.preventDefault();go(prevOf(state))}});
 const ready=(document.fonts&&document.fonts.load?Promise.all((Core.fonts||[]).map(f=>document.fonts.load(f))):Promise.resolve()).catch(()=>{});
-$('#goAud').onclick=()=>ready.then(startAudience);$('#goPres').onclick=()=>ready.then(startPresenter);
+$('#goAud').onclick=()=>ready.then(startAudience);$('#goPres').onclick=()=>ready.then(startPresenter);$('#goPdf').onclick=()=>{history.replaceState(null,'','#pdf');ready.then(startPDF)};
 $('#startHint').textContent=bc?'Zwei Fenster im selben Safari verbinden sich direkt. Andere Geräte brauchen den Server auf deinem PC.':'Dieser Browser kann keine zwei Fenster direkt verbinden.';
-if(location.hash==='#publikum')ready.then(startAudience);else if(location.hash==='#referent')ready.then(startPresenter);
+if(location.hash==='#publikum')ready.then(startAudience);else if(location.hash==='#referent')ready.then(startPresenter);else if(location.hash==='#pdf')ready.then(startPDF);
 /* Lesezugang für die automatische Prüfung (engine/check.py) */
 window.__praesi={core:Core,get state(){return{idx:state.idx,step:state.step}},get mode(){return mode},lang:LANG,quellen:QS,sourcesTitle:Core.sourcesTitle||QL.h,
   sources:()=>(Core.sources||[]).map(s=>{const e=qEntry(s);return{...e,text:qText(e)}})};
