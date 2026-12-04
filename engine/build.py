@@ -63,5 +63,5 @@ for name, title, fonts, cores, css in DECKS:
     h = (shell.replace('__TITLE__', title).replace('__HEADING__', title).replace('__FONTFACES__', '\n'.join(fonts))
          .replace('__THEME_CSS__', css).replace('__CORE__', '\n'.join(rd(c) for c in cores)).replace('__COMMON__', common))
     h = h.replace('__VID__', b64('video.mp4'))
-    open(os.path.join(OUT, name + '.html'), 'w', encoding='utf-8').write(h)
+    open(os.path.join(OUT, name + '.html'), 'w', encoding='utf-8', newline='\n').write(h)
     print(f'{name}.html  {len(h)/1e6:.2f} MB')

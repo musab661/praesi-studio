@@ -268,6 +268,8 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let poll={h:0,c:24},state={idx:0,step:0},mode=null;
 const stepsOf=i=>Core.slides[i].steps||0;
 const notesOf=(i,k)=>{const n=Core.slides[i].notes;return Array.isArray(n)?(n[k]||n[n.length-1]):n};
+/* Startposition von außen (App lädt eine Ansicht mitten im Vortrag neu): window.__praesiStart={idx,step,h,c} */
+{const s0=window.__praesiStart;if(s0&&Number.isInteger(s0.idx)&&s0.idx>=0&&s0.idx<Core.slides.length){state={idx:s0.idx,step:Math.min(Math.max(0,s0.step|0),stepsOf(s0.idx))};if(typeof s0.c==='number')poll={c:s0.c,h:Math.max(0,Math.min(s0.c,s0.h|0))}}}
 const stages=new Set();
 const ro=new ResizeObserver(()=>stages.forEach(fit));
 function fit(st){const b=st.parentElement;if(!b)return;const s=Math.min(b.clientWidth/1920,b.clientHeight/1080)||.01;st.style.transform=`translate(-50%,-50%) scale(${s})`;if(st._redraw)st._redraw()}
@@ -331,9 +333,10 @@ function openOverview(){const g=$('#ovGrid');g.innerHTML='';Core.slides.forEach(
 /* Synchronisation */
 const ID=Math.random().toString(36).slice(2);
 let bc=null,server=false,sseOk=false;const peers={};
-try{bc=new BroadcastChannel('praesi-'+Core.id);bc.onmessage=e=>handle(e.data)}catch(_){}
-fetch('sync/ping',{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{if(t.trim()==='ok'){server=true;const es=new EventSource('sync/events');es.onopen=()=>{sseOk=true};es.onerror=()=>{sseOk=false};es.onmessage=e=>{try{handle(JSON.parse(e.data))}catch(_){}}}}).catch(()=>{});
 const NATIVE=!!(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.praesi);window.__praesiRecv=m=>handle(m);if(NATIVE)document.documentElement.classList.add('native');
+/* In der App läuft alles über die App-Brücke; ein zusätzlicher BroadcastChannel würde Nachrichten doppelt zustellen */
+if(!NATIVE)try{bc=new BroadcastChannel('praesi-'+Core.id);bc.onmessage=e=>handle(e.data)}catch(_){}
+fetch('sync/ping',{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{if(t.trim()==='ok'){server=true;const es=new EventSource('sync/events');es.onopen=()=>{sseOk=true};es.onerror=()=>{sseOk=false};es.onmessage=e=>{try{handle(JSON.parse(e.data))}catch(_){}}}}).catch(()=>{});
 function send(m){m.from=ID;m.deck=Core.id;try{bc&&bc.postMessage(m)}catch(_){}try{if(NATIVE)window.webkit.messageHandlers.praesi.postMessage(JSON.stringify(m))}catch(_){}if(server)fetch('sync/msg',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(m)}).catch(()=>{})}
 function sendState(){send({type:'state',idx:state.idx,step:state.step,h:poll.h,c:poll.c})}
 function handle(m){if(!m||m.from===ID||(m.deck&&m.deck!==Core.id))return;
