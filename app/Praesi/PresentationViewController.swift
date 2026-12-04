@@ -1,0 +1,258 @@
+import UIKit
+
+/// Läuft, während eine Präsentation offen ist.
+/// - Mit Fernseher: iPad zeigt die Referentenansicht, der Fernseher die Publikumsansicht.
+/// - Ohne Fernseher: iPad zeigt die Publikumsansicht (tippen = weiter).
+/// Leitet Nachrichten zwischen den beiden Ansichten weiter und merkt sich den Stand,
+/// damit beim An- und Abstecken nichts auf Folie 1 zurückspringt.
+@MainActor
+final class PresentationViewController: UIViewController {
+    private let deck: Deck
+    private var state = DeckState()
+    private var iPadView: DeckWebView?
+    private var tvView: DeckWebView?
+    /// UISceneAccessoryRegistration (gibt es erst ab iPadOS 27, daher als AnyObject gespeichert)
+    private var accessoryRegistration: AnyObject?
+
+    private let container = UIView()
+    private let bar = UIView()
+    private let titleLabel = UILabel()
+    private let tvLabel = UILabel()
+    private let showHereButton = UIButton(type: .system)
+    private let endButton = UIButton(type: .system)
+    private let floatingClose = UIButton(type: .system)
+    private var containerBelowBar: NSLayoutConstraint!
+    private var containerFullScreen: NSLayoutConstraint!
+
+    init(deck: Deck) {
+        self.deck = deck
+        super.init(nibName: nil, bundle: nil)
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) { fatalError("init(coder:) wird nicht benutzt") }
+
+    // MARK: Lebenszyklus
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        view.backgroundColor = .black
+        setUpChrome()
+        registerExternalDisplay()
+        ExternalDisplay.shared.presentationStarted(self)
+        if iPadView == nil { loadIPad(.audience) }
+    }
+
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        UIApplication.shared.isIdleTimerDisabled = true   // Bildschirm bleibt während des Vortrags an
+    }
+
+    override func viewDidDisappear(_ animated: Bool) {
+        super.viewDidDisappear(animated)
+        UIApplication.shared.isIdleTimerDisabled = false
+    }
+
+    override var prefersStatusBarHidden: Bool { true }
+    override var prefersHomeIndicatorAutoHidden: Bool { true }
+    override var preferredScreenEdgesDeferringSystemGestures: UIRectEdge { .bottom }
+
+    // MARK: Fernseher anmelden
+
+    private func registerExternalDisplay() {
+        if #available(iOS 27.0, *) {
+            // Ab iPadOS 27 bekommt die App die Fernseher-Szene nur, wenn sie einen Scene Accessory registriert.
+            // Konfiguration komplett im Code (die Variante über einen Namen aus der Info.plist macht laut
+            // Apple-Forum Probleme).
+            let config = UISceneConfiguration(name: nil, sessionRole: .windowExternalDisplayNonInteractive)
+            config.delegateClass = ExternalSceneDelegate.self
+            let accessory = UISceneAccessory.externalNonInteractive(sceneConfiguration: config)
+            accessoryRegistration = registerSceneAccessory(accessory)
+        }
+        // Bis iPadOS 26: Das System verbindet die Szene von selbst (AppDelegate), nichts zu tun.
+    }
+
+    private func unregisterExternalDisplay() {
+        if #available(iOS 27.0, *), let registration = accessoryRegistration as? UISceneAccessoryRegistration {
+            unregisterSceneAccessory(registration)
+        }
+        accessoryRegistration = nil
+    }
+
+    func externalDisplayConnected(_ scene: ExternalSceneDelegate) {
+        let tv = makeView(.audience)
+        tvView = tv
+        scene.show(AudienceViewController(content: tv))
+        if iPadView?.mode != .presenter { loadIPad(.presenter) }
+        updateChrome()
+    }
+
+    func externalDisplayDisconnected() {
+        tvView = nil
+        // Die Referentenansicht bleibt (z. B. falls AirPlay kurz aussetzt). Wer will, tippt
+        // "Folien auf dem iPad zeigen".
+        updateChrome()
+    }
+
+    // MARK: Ansichten
+
+    private func makeView(_ mode: DeckWebView.Mode) -> DeckWebView {
+        let deckView = DeckWebView(deckURL: deck.url, mode: mode, start: state)
+        deckView.onMessage = { [weak self, weak deckView] json in
+            guard let self, let deckView else { return }
+            self.route(json, from: deckView)
+        }
+        deckView.onCrash = { [weak self, weak deckView] in
+            guard let self, let deckView else { return }
+            deckView.reload(start: self.state)
+        }
+        return deckView
+    }
+
+    private func loadIPad(_ mode: DeckWebView.Mode) {
+        iPadView?.removeFromSuperview()
+        let deckView = makeView(mode)
+        deckView.frame = container.bounds
+        deckView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        container.addSubview(deckView)
+        iPadView = deckView
+        updateChrome()
+    }
+
+    /// Brücke: Nachricht mitlesen und an die jeweils andere Ansicht weitergeben
+    private func route(_ json: String, from sender: DeckWebView) {
+        state.update(fromMessage: json)
+        let receiver = sender === iPadView ? tvView : iPadView
+        if let receiver, receiver !== sender { receiver.deliver(json) }
+    }
+
+    // MARK: Bedienelemente
+
+    private func setUpChrome() {
+        container.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(container)
+
+        bar.backgroundColor = UIColor(red: 0.08, green: 0.086, blue: 0.11, alpha: 1)   // wie die Referentenansicht
+        bar.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(bar)
+
+        titleLabel.text = deck.title
+        titleLabel.textColor = .white
+        titleLabel.font = .preferredFont(forTextStyle: .headline)
+        titleLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+
+        tvLabel.font = .preferredFont(forTextStyle: .subheadline)
+
+        var showHere = UIButton.Configuration.tinted()
+        showHere.title = "Folien auf dem iPad zeigen"
+        showHereButton.configuration = showHere
+        showHereButton.addTarget(self, action: #selector(showSlidesHere), for: .touchUpInside)
+
+        var end = UIButton.Configuration.gray()
+        end.title = "Beenden"
+        endButton.configuration = end
+        endButton.addTarget(self, action: #selector(confirmEnd), for: .touchUpInside)
+
+        let spacer = UIView()
+        spacer.setContentHuggingPriority(.init(1), for: .horizontal)
+        let stack = UIStackView(arrangedSubviews: [titleLabel, spacer, tvLabel, showHereButton, endButton])
+        stack.axis = .horizontal
+        stack.alignment = .center
+        stack.spacing = 14
+        stack.translatesAutoresizingMaskIntoConstraints = false
+        bar.addSubview(stack)
+
+        var close = UIButton.Configuration.filled()
+        close.image = UIImage(systemName: "xmark")
+        close.cornerStyle = .capsule
+        close.baseBackgroundColor = UIColor(white: 0.5, alpha: 0.35)
+        close.baseForegroundColor = .white
+        floatingClose.configuration = close
+        floatingClose.accessibilityLabel = "Präsentation beenden"
+        floatingClose.addTarget(self, action: #selector(confirmEnd), for: .touchUpInside)
+        floatingClose.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(floatingClose)
+
+        containerBelowBar = container.topAnchor.constraint(equalTo: bar.bottomAnchor)
+        containerFullScreen = container.topAnchor.constraint(equalTo: view.topAnchor)
+        NSLayoutConstraint.activate([
+            bar.topAnchor.constraint(equalTo: view.topAnchor),
+            bar.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            bar.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            bar.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 52),
+
+            stack.leadingAnchor.constraint(equalTo: bar.safeAreaLayoutGuide.leadingAnchor, constant: 16),
+            stack.trailingAnchor.constraint(equalTo: bar.safeAreaLayoutGuide.trailingAnchor, constant: -16),
+            stack.bottomAnchor.constraint(equalTo: bar.bottomAnchor),
+            stack.heightAnchor.constraint(equalToConstant: 52),
+
+            container.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            container.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            container.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+
+            floatingClose.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 12),
+            floatingClose.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -12),
+            floatingClose.widthAnchor.constraint(equalToConstant: 44),
+            floatingClose.heightAnchor.constraint(equalToConstant: 44),
+        ])
+        updateChrome()
+    }
+
+    private func updateChrome() {
+        let presenter = iPadView?.mode == .presenter
+        bar.isHidden = !presenter
+        floatingClose.isHidden = presenter
+        containerBelowBar.isActive = false
+        containerFullScreen.isActive = false
+        (presenter ? containerBelowBar : containerFullScreen).isActive = true
+
+        let tvConnected = tvView != nil
+        tvLabel.text = tvConnected ? "● Fernseher verbunden" : "● Fernseher getrennt"
+        tvLabel.textColor = tvConnected
+            ? UIColor(red: 0.62, green: 0.88, blue: 0.65, alpha: 1)
+            : UIColor(red: 1.0, green: 0.7, blue: 0.7, alpha: 1)
+        showHereButton.isHidden = !(presenter && !tvConnected)
+        setNeedsStatusBarAppearanceUpdate()
+    }
+
+    @objc private func showSlidesHere() {
+        loadIPad(.audience)
+    }
+
+    @objc private func confirmEnd() {
+        let alert = UIAlertController(title: "Präsentation beenden?", message: nil, preferredStyle: .alert)
+        alert.addAction(UIAlertAction(title: "Abbrechen", style: .cancel))
+        alert.addAction(UIAlertAction(title: "Beenden", style: .destructive) { [weak self] _ in self?.end() })
+        present(alert, animated: true)
+    }
+
+    private func end() {
+        ExternalDisplay.shared.presentationEnded(self)
+        unregisterExternalDisplay()
+        tvView = nil
+        dismiss(animated: true)
+    }
+}
+
+/// Inhalt des Fernsehers: nur die Publikumsansicht, bildschirmfüllend.
+final class AudienceViewController: UIViewController {
+    private let content: UIView
+
+    init(content: UIView) {
+        self.content = content
+        super.init(nibName: nil, bundle: nil)
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) { fatalError("init(coder:) wird nicht benutzt") }
+
+    override func loadView() {
+        view = UIView()
+        view.backgroundColor = .black
+        content.frame = view.bounds
+        content.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        view.addSubview(content)
+    }
+
+    override var prefersStatusBarHidden: Bool { true }
+}

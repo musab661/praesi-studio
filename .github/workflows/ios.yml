@@ -1,0 +1,82 @@
+name: iPad-App bauen
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "app/**"
+      - "decks/**"
+      - ".github/workflows/ios.yml"
+  workflow_dispatch:   # von Hand starten: Actions → "iPad-App bauen" → "Run workflow"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    # Standard-Runner mit Xcode 27: für öffentliche Repos kostenlos.
+    # NIEMALS "xcode-27-xlarge" o. ä. verwenden, das kostet auch bei öffentlichen Repos Geld.
+    runs-on: xcode-27
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Xcode- und SDK-Version
+        run: |
+          sw_vers
+          xcodebuild -version
+          xcodebuild -showsdks
+
+      - name: XcodeGen installieren
+        run: brew install xcodegen
+
+      - name: Xcode-Projekt erzeugen
+        working-directory: app
+        run: xcodegen generate
+
+      - name: App bauen (unsigniert)
+        working-directory: app
+        run: |
+          set -o pipefail
+          xcodebuild build \
+            -project Praesi.xcodeproj \
+            -scheme Praesi \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            | tee build.log | grep -E "error:|warning:|BUILD (SUCCEEDED|FAILED)" || true
+          test -d build/Build/Products/Release-iphoneos/Praesi.app
+
+      - name: IPA packen
+        working-directory: app
+        run: |
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/Praesi.app Payload/
+          echo "Mitgelieferte Präsentationen:"
+          ls -la Payload/Praesi.app/decks
+          /usr/libexec/PlistBuddy -c "Print :MinimumOSVersion" -c "Print :DTSDKName" -c "Print :DTXcode" Payload/Praesi.app/Info.plist
+          zip -qry Praesi.ipa Payload
+          ls -la Praesi.ipa
+
+      - name: Build-Log hochladen (bei Fehlern)
+        if: failure()
+        uses: actions/upload-artifact@v5
+        with:
+          name: build-log
+          path: app/build.log
+          retention-days: 7
+
+      - name: IPA hochladen
+        uses: actions/upload-artifact@v5
+        with:
+          name: Praesi-ipa
+          path: app/Praesi.ipa
+          retention-days: 7

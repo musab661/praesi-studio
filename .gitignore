@@ -27,6 +27,8 @@ build/
 *.xcarchive
 *.dSYM/
 *.dSYM.zip
+Payload/
+app/build.log
 
 # ---- Windows / macOS ----
 Thumbs.db
