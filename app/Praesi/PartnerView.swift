@@ -10,6 +10,8 @@ final class PartnerSession: ObservableObject {
     let server: PartnerServer
     /// Fertige Adressen zum Öffnen im Browser (meist genau eine: das WLAN)
     @Published private(set) var addresses: [String] = []
+    /// iPhone-Hotspot, in dem sich Geräte nicht erreichen (nur 192.0.0.x, kein IPv6)
+    @Published private(set) var isolated = false
     @Published private(set) var connected = 0
     @Published private(set) var running = false
     @Published private(set) var problem: String?
@@ -29,6 +31,7 @@ final class PartnerSession: ObservableObject {
 
     func refresh() {
         var newAddresses = addresses
+        var newIsolated = false
         var newRunning = false
         var newProblem: String?
         switch server.status {
@@ -36,12 +39,15 @@ final class PartnerSession: ObservableObject {
             break
         case .running(let port):
             newRunning = true
-            newAddresses = PartnerServer.localAddresses().map { "http://\($0):\(port)/\(server.code)/" }
+            let network = PartnerServer.localNetwork()
+            newAddresses = network.hosts.map { "http://\($0):\(port)/\(server.code)/" }
+            newIsolated = network.isolated
         case .failed(let text):
             newProblem = text
         }
         // Nur bei echten Änderungen veröffentlichen (sonst zeichnet SwiftUI ständig neu)
         if newAddresses != addresses { addresses = newAddresses }
+        if newIsolated != isolated { isolated = newIsolated }
         if newRunning != running { running = newRunning }
         if newProblem != problem { problem = newProblem }
         if server.connectedDevices != connected {
@@ -106,13 +112,21 @@ struct PartnerSheet: View {
                     .background(.white, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
                     .accessibilityLabel("QR-Code mit der Adresse")
                 Text(address)
-                    .font(.title3.monospaced().weight(.semibold))
+                    .font(address.count > 34 ? .body.monospaced().weight(.semibold) : .title3.monospaced().weight(.semibold))
                     .textSelection(.enabled)
                     .multilineTextAlignment(.center)
+                if let link = URL(string: address + "#referent") {
+                    // Lange IPv6-Adressen tippt niemand ab: Link per AirDrop, Nachricht usw. schicken
+                    ShareLink(item: link) {
+                        Label("Link senden, z. B. per AirDrop", systemImage: "square.and.arrow.up")
+                    }
+                }
                 ForEach(session.addresses.dropFirst(), id: \.self) { other in
                     Text("Falls das nicht klappt: \(other)")
                         .font(.footnote.monospaced())
                         .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center)
+                        .textSelection(.enabled)
                 }
                 Label(connectedText, systemImage: session.connected > 0 ? "checkmark.circle.fill" : "circle.dotted")
                     .foregroundStyle(session.connected > 0 ? Color.green : Color.secondary)
@@ -128,6 +142,10 @@ struct PartnerSheet: View {
                 .padding(14)
                 .background(Color.secondary.opacity(0.12), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
             }
+        } else if session.isolated {
+            Label("In diesem iPhone-Hotspot können sich Geräte gerade nicht direkt erreichen (ab iOS 18 geht das dort nur über IPv6, und der Hotspot hat gerade kein IPv6). Nimm ein anderes WLAN, z. B. das WLAN zu Hause oder einen Android-Hotspot.",
+                  systemImage: "wifi.exclamationmark")
+                .foregroundStyle(.orange)
         } else {
             Label("Das iPad ist mit keinem WLAN verbunden. Verbinde das iPad und das Gerät deines Partners mit demselben WLAN oder Hotspot.",
                   systemImage: "wifi.exclamationmark")
@@ -147,7 +165,7 @@ struct PartnerSheet: View {
         VStack(alignment: .leading, spacing: 12) {
             Text("So geht’s").font(.headline)
             step(1, "Beide Geräte ins selbe WLAN oder in denselben Hotspot, z. B. den Hotspot deines Handys.")
-            step(2, "Dein Partner scannt den Code mit der Kamera und tippt auf den Link. Oder er gibt die Adresse im Browser ein.")
+            step(2, "Dein Partner scannt den Code mit der Kamera und tippt auf den Link. Oder du schickst ihm den Link per AirDrop.")
             step(3, "Haben die Folien mehrere Vortragende, wählt er oben „Skript: Name“. Dann sieht er, wann er dran ist.")
             step(4, "Tipp: Auf seinem Handy die automatische Sperre ausschalten, sonst geht der Bildschirm aus (iPhone: Einstellungen → Anzeige & Helligkeit → Automatische Sperre → Nie).")
             Text("Dieses Fenster kannst du schließen. Die Verbindung bleibt, bis du die Präsentation beendest.")

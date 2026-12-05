@@ -101,7 +101,7 @@ Dein Partner sieht die Referentenansicht auf seinem eigenen Gerät: Skript, näc
 2. In Praesi die Präsentation öffnen.
 3. Oben auf **Partner** tippen. Ohne Fernseher ist das der runde Knopf mit den zwei Personen neben dem ✕.
 4. Fragt das iPad, ob Praesi auf das **lokale Netzwerk** zugreifen darf: **Erlauben**.
-5. Dein Partner scannt den QR-Code mit der Kamera und tippt auf den Link. Oder er tippt die Adresse darunter in den Browser (z. B. `http://172.20.10.3:8000/4821/`).
+5. Dein Partner scannt den QR-Code mit der Kamera und tippt auf den Link. Oder du tippst auf **Link senden, z. B. per AirDrop** und schickst ihm den Link.
 6. Haben die Folien mehrere Vortragende (`speakers`), wählt er oben **Skript: Name**. Dann sieht er nur sein Skript hervorgehoben und wann er dran ist.
 7. Das Fenster mit **Fertig** schließen. Auf dem Knopf steht dann, wie viele Geräte verbunden sind (z. B. **Partner: 1**).
 
@@ -109,6 +109,7 @@ Dein Partner sieht die Referentenansicht auf seinem eigenen Gerät: Skript, näc
 - Kommt dein Partner mitten im Vortrag dazu oder lädt er die Seite neu, steht er sofort auf der aktuellen Folie. Bei dir springt nichts zurück.
 - Auf seinem Handy die automatische Sperre ausschalten, sonst geht der Bildschirm aus (iPhone: **Einstellungen** → **Anzeige & Helligkeit** → **Automatische Sperre** → **Nie**).
 - Die Adresse gilt nur, solange die Präsentation offen ist. Jede neu geöffnete Präsentation hat einen neuen Code, dann neu scannen.
+- **iPhone-Hotspot:** Ab iOS 18 bekommen dort alle Geräte dieselbe IPv4-Adresse (192.0.0.2) und erreichen sich nur über IPv6. Die App nimmt deshalb im Hotspot automatisch die IPv6-Adresse (die lange mit eckigen Klammern, z. B. `http://[2a01:598:…]:8000/4821/`). Zeigt das Fenster eine Warnung, hat der Hotspot gerade kein IPv6: dann ein anderes WLAN nehmen.
 
 ## Technik (für später)
 

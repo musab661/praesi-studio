@@ -99,28 +99,54 @@ class Handler(SimpleHTTPRequestHandler):
 
 
 def local_ips():
-    ips = set()
-    try:
-        s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-        s.connect(("10.255.255.255", 1))
-        ips.add(s.getsockname()[0])
-        s.close()
-    except OSError:
-        pass
-    try:
-        for info in socket.getaddrinfo(socket.gethostname(), None, socket.AF_INET):
-            ips.add(info[4][0])
-    except OSError:
-        pass
-    return sorted(ip for ip in ips if not ip.startswith("127."))
+    """Adressen dieses Rechners für andere Geräte, die beste zuerst.
+
+    iPhone-Hotspot ab iOS 18: Jedes Gerät bekommt dieselbe IPv4-Adresse 192.0.0.2, Geräte erreichen sich
+    untereinander nur über IPv6. Deshalb fallen 192.0.0.x weg und IPv6-Adressen kommen dazu (in eckigen Klammern)."""
+    v4, v6 = set(), set()
+    probes = [(socket.AF_INET, ("10.255.255.255", 1), v4), (socket.AF_INET6, ("2001:db8::1", 1), v6)]
+    for family, target, found in probes:  # über welche Adresse ginge Verkehr nach draußen? (sendet nichts)
+        try:
+            s = socket.socket(family, socket.SOCK_DGRAM)
+            s.connect(target)
+            found.add(s.getsockname()[0])
+            s.close()
+        except OSError:
+            pass
+    for family, found in ((socket.AF_INET, v4), (socket.AF_INET6, v6)):
+        try:
+            for info in socket.getaddrinfo(socket.gethostname(), None, family):
+                found.add(info[4][0])
+        except OSError:
+            pass
+    good4 = sorted(ip for ip in v4 if not ip.startswith(("127.", "169.254.", "192.0.0.")))
+    good6 = sorted(ip for ip in v6 if "%" not in ip and (ip[:1] in "23" or ip[:2].lower() in ("fc", "fd")))
+    return good4 + [f"[{ip}]" for ip in good6[:2]]
+
+
+class DualStackServer(ThreadingHTTPServer):
+    """Nimmt IPv4 und IPv6 an (IPv6 braucht man im iPhone-Hotspot ab iOS 18)."""
+    address_family = socket.AF_INET6
+
+    def server_bind(self):
+        try:
+            self.socket.setsockopt(socket.IPPROTO_IPV6, socket.IPV6_V6ONLY, 0)
+        except (AttributeError, OSError):
+            pass
+        super().server_bind()
 
 
 if __name__ == "__main__":
-    server = ThreadingHTTPServer(("0.0.0.0", PORT), Handler)
+    try:
+        server = DualStackServer(("::", PORT), Handler)
+    except OSError:  # Rechner ohne IPv6
+        server = ThreadingHTTPServer(("0.0.0.0", PORT), Handler)
     server.daemon_threads = True
     print("Server läuft. Öffne auf dem iPad (oder Handy) im selben Netz oder über WireGuard:")
     for ip in local_ips() or ["<IP-dieses-Rechners>"]:
         print(f"   http://{ip}:{PORT}/")
+    if any(ip.startswith("[") for ip in local_ips()):
+        print("Im iPhone-Hotspot klappt meist nur die Adresse mit eckigen Klammern (IPv6).")
     print("Beenden mit Strg+C.")
     try:
         server.serve_forever()

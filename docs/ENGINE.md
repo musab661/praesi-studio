@@ -164,7 +164,7 @@ Das Quellenverzeichnis legt die Engine bei eigenen Kernen als deckende Ebene üb
 ## Synchronisation (Reihenfolge)
 1. **App** (WKWebView): Nachrichten gehen als JSON-String an `window.webkit.messageHandlers.praesi.postMessage(...)`. Die App reicht sie an die andere Ansicht weiter, indem sie dort `window.__praesiRecv(objekt)` aufruft. In der App ist der BroadcastChannel abgeschaltet (sonst kämen Nachrichten doppelt an).
 2. **Gleiches Safari** (zwei Fenster): BroadcastChannel `praesi-<id>`.
-3. **Server**: `GET sync/ping` → `ok`, `POST sync/msg`, `GET sync/events` (Server-Sent Events). Der Server merkt sich den letzten Stand pro Präsentation. So arbeiten `decks/server.py` am PC und der Partner-Server der iPad-App (Adresse mit Zugangscode, siehe `docs/APP.md`).
+3. **Server**: `GET sync/ping` → `ok`, `POST sync/msg`, `GET sync/events` (Server-Sent Events). Der Server merkt sich den letzten Stand pro Präsentation. Die Server nehmen IPv4 und IPv6 an (im iPhone-Hotspot ab iOS 18 erreichen sich Geräte nur über IPv6). So arbeiten `decks/server.py` am PC und der Partner-Server der iPad-App (Adresse mit Zugangscode, siehe `docs/APP.md`).
 
 Nachrichten: `{type:'state', idx, step, deck}`, `{type:'hello', role:'audience'|'presenter'}`, `{type:'ask'}`, `{type:'video'}`.
 

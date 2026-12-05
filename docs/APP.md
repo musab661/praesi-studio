@@ -27,6 +27,7 @@ Eine eigene iPad-App, mit der ich meine Präsentationen (HTML-Dateien aus `decks
 - Ein Partner sieht die Referentenansicht auf seinem eigenen Gerät (DESIGN.md: „Partner sollen ihr eigenes Skript auf ihrem eigenen Gerät sehen können“).
 - Umsetzung ohne zweite App: Die App startet auf Knopfdruck einen kleinen HTTP-Server (Network-Framework) mit denselben Regeln wie `decks/server.py`. Der Partner scannt einen QR-Code und öffnet die Präsentation im Browser. Die Adresse enthält einen Zugangscode und gilt nur, solange die Präsentation offen ist.
 - Beide Geräte müssen im selben WLAN oder Hotspot sein. Schalter „Partner darf weiterschalten“.
+- Adresse im QR-Code: zuerst eine normale IPv4-Adresse, sonst IPv6. Grund: Im iPhone-Hotspot ab iOS 18 haben alle Geräte die IPv4-Adresse 192.0.0.2 und erreichen sich nur über IPv6 (Apple Developer Forums, Thread 773086). 192.0.0.x, 169.254.x und fe80:: werden nie angezeigt.
 
 ## Bauen und installieren ohne Mac, ohne Kosten
 - Projekt mit **XcodeGen** (`project.yml`) beschreiben, damit keine Xcode-Projektdatei von Hand nötig ist.

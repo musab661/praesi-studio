@@ -94,28 +94,70 @@ final class PartnerServer {
         sendToEventClients("data: \(Self.oneLine(json))\n\n")
     }
 
-    /// Adressen, unter denen andere Geräte das iPad erreichen (WLAN, Hotspot, Netzwerkadapter)
-    static func localAddresses() -> [String] {
-        var found: [(name: String, ip: String)] = []
+    /// Wie das iPad im WLAN erreichbar ist
+    struct LocalNetwork: Equatable {
+        /// Host-Teil der Adresse, beste zuerst: "192.168.1.20" oder "[2a01:598:…]" (IPv6 in eckigen Klammern)
+        var hosts: [String] = []
+        /// Nur eine Adresse 192.0.0.x gefunden und keine IPv6-Adresse: iPhone-Hotspot, in dem Geräte sich nicht erreichen
+        var isolated = false
+    }
+
+    /// Adressen des iPads im WLAN, die beste zuerst.
+    ///
+    /// iPhone-Hotspot ab iOS 18: Jedes Gerät bekommt dieselbe IPv4-Adresse 192.0.0.2, und Geräte erreichen sich
+    /// untereinander nur über IPv6 (Apple Developer Forums, Thread 773086). Mit http://192.0.0.2 landet das Handy
+    /// des Partners bei sich selbst („nicht mit dem Internet verbunden“). Deshalb: eine normale IPv4-Adresse zuerst
+    /// (WLAN zu Hause oder in der Schule, Android-Hotspot), sonst die IPv6-Adresse des WLANs.
+    /// Weg fallen 192.0.0.x, 169.254.x (keine echte Verbindung) und IPv6 fe80:: (gilt nur an einem Anschluss, das kann kein Browser).
+    static func localNetwork() -> LocalNetwork {
+        var found: [(rank: Int, name: String, order: Int, host: String)] = []
+        var hotspotIPv4 = false
         var list: UnsafeMutablePointer<ifaddrs>?
-        guard getifaddrs(&list) == 0, let first = list else { return [] }
+        guard getifaddrs(&list) == 0, let first = list else { return LocalNetwork() }
         defer { freeifaddrs(list) }
         for pointer in sequence(first: first, next: { $0.pointee.ifa_next }) {
             let entry = pointer.pointee
             let flags = Int32(truncatingIfNeeded: entry.ifa_flags)
-            guard let address = entry.ifa_addr, address.pointee.sa_family == UInt8(AF_INET),
+            guard let address = entry.ifa_addr,
                   flags & IFF_UP != 0, flags & IFF_RUNNING != 0, flags & IFF_LOOPBACK == 0 else { continue }
+            let family = Int32(address.pointee.sa_family)
+            guard family == AF_INET || family == AF_INET6 else { continue }
             let name = String(cString: entry.ifa_name)
             guard name.hasPrefix("en") || name.hasPrefix("bridge") else { continue }
             var host = [CChar](repeating: 0, count: Int(NI_MAXHOST))
-            if getnameinfo(address, socklen_t(address.pointee.sa_len), &host, socklen_t(host.count),
-                           nil, 0, NI_NUMERICHOST) == 0 {
-                let ip = String(cString: host)
-                if !ip.hasPrefix("169.254.") { found.append((name, ip)) }   // 169.254 = keine echte Verbindung
+            guard getnameinfo(address, socklen_t(address.pointee.sa_len), &host, socklen_t(host.count),
+                              nil, 0, NI_NUMERICHOST) == 0 else { continue }
+            let ip = String(cString: host)
+            let wifi = name == "en0"   // WLAN
+            if family == AF_INET {
+                if ip.hasPrefix("169.254.") { continue }
+                if ip.hasPrefix("192.0.0.") { hotspotIPv4 = true; continue }
+                found.append((wifi ? 0 : 2, name, found.count, ip))
+            } else {
+                // Nur weltweite (2…, 3…) und private (fc…, fd…) IPv6-Adressen
+                let lower = ip.lowercased()
+                guard !lower.contains("%"), let digit = lower.first,
+                      digit == "2" || digit == "3" || lower.hasPrefix("fc") || lower.hasPrefix("fd") else { continue }
+                found.append((wifi ? 1 : 3, name, found.count, "[\(ip)]"))
             }
         }
-        // en0 (WLAN) zuerst
-        return found.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }.map(\.ip)
+        let ranked = found.sorted {
+            if $0.rank != $1.rank { return $0.rank < $1.rank }
+            if $0.name != $1.name { return $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+            return $0.order < $1.order
+        }
+        // Höchstens zwei IPv6-Adressen (iOS hat oft mehrere gleichzeitig), insgesamt höchstens drei
+        var hosts: [String] = []
+        var ipv6 = 0
+        for entry in ranked where !hosts.contains(entry.host) {
+            if entry.host.hasPrefix("[") {
+                if ipv6 >= 2 { continue }
+                ipv6 += 1
+            }
+            hosts.append(entry.host)
+            if hosts.count == 3 { break }
+        }
+        return LocalNetwork(hosts: hosts, isolated: hosts.isEmpty && hotspotIPv4)
     }
 
     // MARK: - Lauschen
