@@ -479,6 +479,7 @@ private struct HelpSheet: View {
                 Section("Vortragen") {
                     Label("Apple TV: Kontrollzentrum öffnen, „Bildschirmsynchronisierung“ antippen und das Apple TV wählen. Oder ein Kabel anstecken. Dann die Präsentation öffnen.", systemImage: "tv")
                     Label("Der Fernseher zeigt nur die Folien, das iPad die Referentenansicht. Ohne Fernseher zeigt das iPad die Folien: rechts tippen für weiter, im linken Drittel für zurück.", systemImage: "ipad.landscape")
+                    Label("Referentenansicht ohne Fernseher, z. B. zum Üben: oben rechts auf den runden Knopf mit dem Zettel tippen. Zurück mit „Folien auf dem iPad zeigen“. Die App merkt sich deine Wahl. Sobald du den Bildschirm teilst, zeigt der Fernseher trotzdem automatisch nur die Folien.", systemImage: "note.text")
                     Label("Partner: In der Präsentation oben auf „Partner“ tippen (ohne Fernseher: runder Knopf neben dem X). Dein Partner scannt den QR-Code und sieht die Referentenansicht auf seinem Handy, mit seinem eigenen Skript.", systemImage: "person.2")
                 }
                 Section("Präsentationen") {

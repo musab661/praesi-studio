@@ -3,6 +3,7 @@
 Spielt die Präsentationen aus `decks/` ab.
 - **Mit Fernseher** (AirPlay zum Apple TV oder Kabel): Der Fernseher zeigt nur die Folien, das iPad die Referentenansicht (Skript, nächster Klick, Timer, Weiter/Zurück).
 - **Ohne Fernseher**: Das iPad zeigt die Folien. Rechts tippen heißt weiter, im linken Drittel tippen heißt zurück. Das ✕ oben rechts beendet die Präsentation.
+- **Referentenansicht ohne Fernseher** (z. B. zum Üben): oben rechts auf den runden Knopf mit dem Zettel tippen. Zurück mit **Folien auf dem iPad zeigen**. Die App merkt sich deine Wahl für die nächste Präsentation. Sobald du den Bildschirm mit einem Fernseher teilst, zeigt der Fernseher trotzdem automatisch nur die Folien und das iPad die Referentenansicht.
 - **Mit Partner**: Ein zweites Gerät (Handy, Tablet, Laptop) zeigt die Referentenansicht im Browser, synchron und mit eigenem Skript (Abschnitt 7).
 
 Die App ist nur ein Abspieler. Wie Präsentationen aussehen und gebaut werden, steht in `docs/DESIGN.md` und in der Engine. Dafür muss die App nicht neu gebaut werden.
@@ -91,6 +92,7 @@ Eine Datei mit gleichem Namen ersetzt die alte Version.
 - **Apple TV**: Kontrollzentrum öffnen → **Bildschirmsynchronisierung** → Apple TV wählen. Dann in Praesi die Präsentation öffnen.
 - **Kabel** (USB-C auf HDMI): anstecken, Präsentation öffnen.
 - Oben in der Referentenansicht steht, ob der Fernseher verbunden ist. Fällt er weg, bleibt die Referentenansicht stehen. Mit **Folien auf dem iPad zeigen** wechselst du auf die Folien.
+- Sicherheitsnetz: Wird der Bildschirm gespiegelt, ohne dass die App den Fernseher als eigenen Bildschirm bekommt, wechselt das iPad nach 1,5 Sekunden von selbst auf die Folien. So sieht das Publikum nie dein Skript. Das passiert auch bei einer Bildschirmaufnahme.
 - Der Bildschirm geht während einer offenen Präsentation nicht aus.
 
 ## 7. Mit Partner vortragen

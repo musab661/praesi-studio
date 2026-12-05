@@ -4,6 +4,7 @@
 Eine eigene iPad-App, mit der ich meine Präsentationen (HTML-Dateien aus `decks/`) vortrage:
 - **Externer Bildschirm** (AirPlay zum Apple TV oder Kabel): zeigt nur die Publikumsansicht, bildschirmfüllend.
 - **iPad**: zeigt die Referentenansicht (Skript, nächster Klick, Timer, Weiter/Zurück).
+- **Ohne Fernseher**: Folien oder, per Knopf, die Referentenansicht (die Wahl wird gemerkt). Sobald der Bildschirm geteilt wird, gilt automatisch die Aufteilung oben. Wird gespiegelt, ohne dass die App den externen Bildschirm bekommt (`sceneCaptureState` aktiv), wechselt das iPad nach 1,5 s auf die Folien, damit das Publikum nie das Skript sieht.
 - Ohne externen Bildschirm: Publikumsansicht auf dem iPad, Weiterschalten per Tippen.
 
 ## Technik
