@@ -135,7 +135,7 @@ const ownerOf=n=>{for(let x=n.parentElement;x&&x!==st;x=x.parentElement){if(x.na
   const p=getComputedStyle(x).position;if((p==='absolute'||p==='fixed')&&!x.classList.contains('w'))return x}return n.parentElement};
 const scaleOf=e=>{if(e.namespaceURI===SVG){const m=e.getScreenCTM();return m?Math.hypot(m.a,m.b)/sc:1}const w=e.offsetWidth;return w?e.getBoundingClientRect().width/w/sc:1};
 const own=new Map(),tw=document.createTreeWalker(st,NodeFilter.SHOW_TEXT);
-for(let n;(n=tw.nextNode());){const p=n.parentElement;if(!n.textContent.trim()||!p||p.closest('script,style,video'))continue;const o=ownerOf(n);own.has(o)?own.get(o).push(n):own.set(o,[n])}
+for(let n;(n=tw.nextNode());){const p=n.parentElement;if(!n.textContent.trim()||!p||p.closest('script,style,video,[data-fx-copy]'))continue;const o=ownerOf(n);own.has(o)?own.get(o).push(n):own.set(o,[n])}
 const rg=document.createRange(),items=[],mc=document.createElement('canvas').getContext('2d');
 /* Sichtbare Buchstaben statt Schrift-Box: Platz für Ober- und Unterlängen abziehen, den dieser Text nicht nutzt */
 const ink=(p,t)=>{const c=getComputedStyle(p);mc.font=`${c.fontStyle} ${c.fontWeight} ${c.fontSize} ${c.fontFamily}`;const m=mc.measureText(t);

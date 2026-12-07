@@ -314,10 +314,10 @@ const SPR=(()=>{let ok=false;try{document.createElement('div').animate([{opacity
   const css=z=>{if(!ok)return'cubic-bezier(.22,1,.36,1)';const f=springF(z);return'linear('+Array.from({length:61},(_,i)=>+f(i/60).toFixed(4)).join(',')+')'};
   const o={soft:css(.8),bouncy:css(.55),firm:css(.92)};for(const k in o)document.documentElement.style.setProperty('--spr-'+k,o[k]);return o})();
 /* Text fliegt nicht herein, er wird scharf: Wort für Wort, leicht in Richtung der Kamerafahrt (dir 1 vor, -1 zurück, 0 ohne) */
-function words(e){if(e._w)return e._w;const out=[];
+function words(e){if(e._w)return e._w;const out=[];if(e.dataset.fx!==undefined){e._w=[];return e._w}/* Effekte (fx.js) erscheinen selbst */
   if(e.dataset.whole!==undefined||e.dataset.count!==undefined||e.querySelector('[data-count],video')){e._w=[e];return e._w}/* data-whole: als Ganzes scharf werden */
   const walk=n=>[...n.childNodes].forEach(c=>{if(c.nodeType===3){if(!c.textContent.trim())return;const fr=document.createDocumentFragment();c.textContent.split(/(\s+)/).forEach(p=>{if(!p)return;if(/^\s+$/.test(p))fr.appendChild(document.createTextNode(p));else{const s=document.createElement('span');s.className='w';s.textContent=p;fr.appendChild(s);out.push(s)}});c.replaceWith(fr)}
-    else if(c.nodeType===1&&c.namespaceURI==='http://www.w3.org/1999/xhtml'&&c.tagName!=='BR')walk(c)});
+    else if(c.nodeType===1&&c.namespaceURI==='http://www.w3.org/1999/xhtml'&&c.tagName!=='BR'&&c.dataset.fx===undefined)walk(c)});
   walk(e);e._w=out.length?out:[e];return e._w}
 function wordsIn(e,delay,dir){if(reduced)return;const ws=words(e),big=ws.length<4;
   ws.forEach((w,k)=>w.animate([{opacity:0,filter:'blur(16px)',transform:`translateX(${(dir||0)*46}px) scale(${big?1.12:1.06})`},{opacity:1,filter:'blur(0px)',transform:'none'}],{duration:1600,delay:delay+k*55,easing:SPR.soft,fill:'backwards'}))}

@@ -19,6 +19,13 @@ Diese Regeln habe ich Claude Schritt für Schritt beigebracht. Sie gelten für j
 - Formwechsel, Farbwechsel, Hervorheben und Rest zurücknehmen. Wo es passt: ruhige Dauerbewegung oder interaktive Elemente.
 - Nicht ständig Bewegung. Bewegung hat einen Grund.
 
+## Leitobjekt (in jeder Präsentation)
+- **Jede Präsentation hat ein Leitobjekt:** einen Gegenstand, der zum Thema und Kontext passt und konstant durch die ganze Präsentation da ist und animiert wird. Beispiele: ein heiliges Buch bei Religion (öffnet sich, blättert um, leuchtet), ein DNA-Strang bei Genetik (dreht sich, öffnet sich, mutiert), ein Globus bei Globalisierung, eine Waage bei einer Abwägung, ein Baum bei Wachstum oder Natur, eine Sanduhr bei Zeit und Geschichte.
+- Das Objekt **spielt mit**: Es reagiert auf den Inhalt jeder Folie (blättert zum nächsten Kapitel, zoomt auf ein Land, kippt bei einem Argument), statt nur Deko in der Ecke zu sein. Es wandert, wenn der Text Platz braucht, und bleibt dabei dasselbe Objekt.
+- Passt kein fertiges Objekt, bekommt die Präsentation ein eigenes (Herz, Zahnrad, Rakete, Glühbirne …).
+- Dazu Effekte direkt auf der Folie, wo sie etwas bedeuten: Text, der sich selbst tippt und korrigiert, eine Fallblatt-Anzeige, ein Zählwerk, Buchstaben, die sich zu einem neuen Wort umbauen, Karten, die sich umdrehen, ein Spotlight, das den Blick lenkt.
+- Schriften passend zum Thema wählen (Fraktur für Gutenberg, Schreibmaschine für Akten, Kreide für Schule, römische Inschrift für die Antike), aber immer gut lesbar.
+
 ## Klick-Aufbau innerhalb einer Folie
 Folien bauen sich per Klick auf (Beispiel: erst ein Graph, ich erkläre, Klick, daneben erscheint der Vergleich). Bewährte Techniken:
 1. Daneben aufbauen (zweiter Graph spaltet sich vom ersten ab)
@@ -32,7 +39,7 @@ Folien bauen sich per Klick auf (Beispiel: erst ein Graph, ich erkläre, Klick, 
 - **Jede Präsentation bekommt ein eigenes Konzept**: eigenes Design, eigene Symbole, eigene Übergänge, eigener Fokus. Nicht immer Punkte.
 - Unterschiedliche Versionen müssen sich wirklich unterscheiden, nicht nur das Grundobjekt tauschen (Punkt → Zettel → Strich ist zu wenig).
 - Symbole müssen etwas bedeuten. Ein Element, das nur herumwandert, ohne etwas zu zeigen, ist schlecht.
-- Bisherige Konzepte als Beispiele (nicht kopieren): Punkte, die verschmelzen; Sternbilder mit sich zeichnenden Linien; ein Roadtrip, bei dem ein Punkt die Geschichte abfährt; Buchstaben, die sich von Wort zu Wort umbauen.
+- Bisherige Konzepte als Beispiele (nicht kopieren): Punkte, die verschmelzen; Sternbilder mit sich zeichnenden Linien; ein Roadtrip, bei dem ein Punkt die Geschichte abfährt; Buchstaben, die sich von Wort zu Wort umbauen; ein Buch, das sich öffnet und umblättert; ein DNA-Strang, der sich teilt.
 
 ## Inhalt
 - Fakten nur mit Quelle. Nie Zahlen oder Zitate erfinden.

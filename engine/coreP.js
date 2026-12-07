@@ -6,6 +6,7 @@
    - thread: ein Faden aus gleichmäßig verteilten Punkten, der in jede Form gezogen wird.
    - shapes: Flächen und Linien (Kreise, Balken, Tortenstücke, Länder, Blobs), die sich ineinander verwandeln.
    - field:  ruhige Hintergrund-Teilchen (Sterne, Staub), die sich mit der Kamera bewegen (Tiefe).
+   - object: ein Leitobjekt zum Thema (Buch, DNA, Globus, Waage, Baum, Sanduhr oder ein eigenes), das sich verwandelt.
    Pro Folie: je Ebene eine Form (Wert oder Funktion des Klicks k). Fehlt sie, parkt die Ebene (layer.park).
    Außerdem optional: camera ({x,y,z} oder k => ...), dyn (Bewegung während der Folie), order (Reihenfolge). */
 const Core=(()=>{
@@ -167,17 +168,46 @@ paint(g,S,L,t,T,stat){for(const q of S.items){if(q.a<=.01)continue;const n=q.x.l
     if(q.st>.05){g.strokeStyle=K.css(q.open?q.c:q.sc);g.lineWidth=q.st;g.lineJoin='round';g.lineCap='round';g.stroke()}}g.globalAlpha=1},
 stat(S,id,L,i,k){S.items=shapesOf(id,L,i,k).map(f=>({key:f.key,x:Float32Array.from(f.P,p=>p[0]),y:Float32Array.from(f.P,p=>p[1]),c:f.c,a:f.a,open:f.open,st:f.stroke,sc:f.sc,ph:0}))}
 };
-const TYPES={dots:Dots,thread:Thread,field:Field,shapes:Shapes};
+/* ---------- object: ein Leitobjekt (Buch, DNA, Globus … aus OBJ in objects.js oder eigenes mit draw), das über alle Folien bleibt ----------
+   Pro Folie ein Zustand {feld: wert} (oder k => {...}). Fehlt er, behält das Objekt den Zustand der letzten Folie, die einen hatte.
+   'park' = L.park. Zahlen, Zahlenlisten und Farben gleiten mit Federn, alles andere wechselt in der Mitte der Bewegung.
+   Sonderfelder im Zustand: _d (Verzögerung in s), _dur (Dauer in s). ease pro Feld: 'spring', 'soft', 'bouncy', 'eio', 'out', 'linear', 'step'
+   oder {e: 'eio', d: 0.4, dur: 1.2} (eigene Verzögerung und Dauer, z. B. erst öffnen, dann blättern). */
+function objDef(L){if(L._def)return L._def;const lib=L.obj?OBJ[L.obj]:null;if(L.obj&&!lib)throw new Error('Unbekanntes Objekt "'+L.obj+'". Vorhanden: '+Object.keys(OBJ).join(', '));
+  if(!lib&&!L.draw)throw new Error('Ebene vom Typ object braucht obj (z. B. "book") oder draw');
+  return L._def={state:Object.assign({},lib&&lib.state,L.state),ease:Object.assign({},lib&&lib.ease,L.ease),draw:L.draw||lib.draw,init:L.init||(lib&&lib.init),dur:L.dur??(lib&&lib.dur)??1.6}}
+const normV=v=>typeof v==='string'&&/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(v)?K.rgb(v):Array.isArray(v)?v.map(normV):v;
+const prepObj=new Map();
+function objTarget(id,L,i,k){const key=id+':'+i+':'+k;if(prepObj.has(key))return prepObj.get(key);const d=objDef(L);
+  let j=i,kk=k;while(j>=0&&SL[j][id]===undefined){j--;if(j>=0)kk=SL[j].steps||0}
+  let raw=j>=0?val(SL[j][id],kk):(L.park||{});if(raw==='park')raw=L.park||{a:0};
+  const src=Object.assign({},d.state,raw),out={};for(const f in src)out[f]=normV(src[f]);prepObj.set(key,out);return out}
+let EASE=null;
+function easeOf(es){EASE=EASE||{spring:springF(.78),soft:springF(.9),bouncy:springF(.5),eio:K.eio,out:K.eout,linear:x=>x,step:x=>x<1?0:1};const n=es&&typeof es==='object'?es.e:es;return typeof n==='function'?n:EASE[n]||EASE.spring}
+const lerpV=(a,b,e)=>typeof a==='number'&&typeof b==='number'?a+(b-a)*e:Array.isArray(a)&&Array.isArray(b)&&a.length===b.length?a.map((x,j)=>lerpV(x,b[j],e)):e<.5?a:b;
+const cloneV=v=>Array.isArray(v)?v.map(cloneV):v;
+const Obj={
+init(st,id,L){const d=objDef(L);return{cur:null,from:null,to:null,mem:d.init?d.init(L):{},k:0,i:0,dt:0}},
+show(st,S,id,L,i,k){const to=objTarget(id,L,i,k);S.from=S.cur?Object.fromEntries(Object.entries(S.cur).map(([a,v])=>[a,cloneV(v)])):null;S.to=to;S.k=k;S.i=i;
+  if(!S.cur)S.cur=Object.fromEntries(Object.entries(to).map(([a,v])=>[a,cloneV(v)]))},
+update(st,S,id,L,s,t,T,dt){const d=objDef(L),to=S.to,fr=S.from;if(!to)return;S.dt=dt;
+  if(!fr||reduced){for(const f in to)S.cur[f]=to[f];return}
+  for(const f in to){const es=d.ease[f],o=es&&typeof es==='object'?es:null,dl=(to._d||0)+(o&&o.d||0),du=(o&&o.dur)||to._dur||d.dur;
+    S.cur[f]=lerpV(f in fr?fr[f]:to[f],to[f],easeOf(es)(K.clamp((t-dl)/du)))}},
+paint(g,S,L,t,T,stat,cam){if(!S.cur)return;const d=objDef(L);g.save();try{d.draw(g,S.cur,stat?0:T,{t:stat?60:t,dt:stat?0:S.dt,k:S.k,i:S.i,stat,mem:S.mem,cam,L,to:S.to})}finally{g.restore();g.globalAlpha=1}},
+stat(S,id,L,i,k){const d=objDef(L);S.to=objTarget(id,L,i,k);S.cur={...S.to};S.from=null;S.k=k;S.i=i;if(!S.mem)S.mem=d.init?d.init(L):{}}
+};
+const TYPES={dots:Dots,thread:Thread,field:Field,shapes:Shapes,object:Obj};
 
 /* ---------- Text und Klick-Elemente ---------- */
 function stepVis(el,k,anim){el.querySelectorAll('[data-step],[data-until]').forEach(e=>{const a=+(e.dataset.step||0),u=e.dataset.until!==undefined?+e.dataset.until:99,on=k>=a&&k<u,was=e._on;e._on=on;
   if(!anim||reduced){e.style.opacity=on?1:0;e.querySelectorAll('.draw').forEach(d=>d.style.strokeDashoffset=0);if(on)[e,...e.querySelectorAll('[data-count]')].forEach(c=>{if(c.dataset&&c.dataset.count!==undefined)c.textContent=fmt(c,+c.dataset.count)});return}
   if(on===was)return;const dl=+(e.dataset.in||250);
-  if(on){e.style.opacity=1;e.animate([{opacity:0},{opacity:1}],{duration:400,delay:dl,fill:'backwards'});wordsIn(e,dl,0);
+  if(on){e.style.opacity=1;e.animate([{opacity:0},{opacity:1}],{duration:400,delay:dl,fill:'backwards'});wordsIn(e,dl,0);FX.appear(e,dl,true);
     e.querySelectorAll('.draw').forEach(d=>d.animate([{strokeDashoffset:1},{strokeDashoffset:0}],{duration:1100,delay:dl+200,easing:'cubic-bezier(.65,0,.35,1)',fill:'backwards'}));
     [e,...e.querySelectorAll('[data-count]')].forEach(c=>{if(c.dataset&&c.dataset.count!==undefined)countUp(c,dl)})}
   else{const x=e.animate([{opacity:1,filter:'blur(0px)'},{opacity:0,filter:'blur(10px)'}],{duration:550,easing:'cubic-bezier(.55,0,.8,.2)',fill:'forwards'});x.onfinish=()=>{x.cancel();e.style.opacity=e._on?1:0}}})}
-function buildSec(i){const el=document.createElement('section');el.className='slide';el.innerHTML=SL[i].html||'';return el}
+function buildSec(i){const el=document.createElement('section');el.className='slide';el.innerHTML=SL[i].html||'';FX.mount(el);return el}
 
 /* ---------- Zeichnen ---------- */
 function sizeCanvas(c){const k=c.parentElement.getBoundingClientRect().width/1920||.2,f=Math.max(.35,Math.min(2,k*(devicePixelRatio||1)));const W=Math.round(1920*f);if(c.width!==W){c.width=W;c.height=Math.round(1080*f)}return f}
@@ -201,19 +231,19 @@ init(st,live){if(D.stageClass)st.classList.add(D.stageClass);const c=document.cr
       paintAll(st,t,T,false)}
     requestAnimationFrame(loop)};
   requestAnimationFrame(loop)},
-renderStatic(st,i,k){k=k||0;st.querySelectorAll('.slide').forEach(x=>x.remove());const el=buildSec(i);el.querySelectorAll('.video-slot').forEach(v=>{v.classList.add('video-ph');v.textContent='Video'});st.appendChild(el);finalText(el);stepVis(el,k,false);
+renderStatic(st,i,k){k=k||0;st.querySelectorAll('.slide').forEach(x=>x.remove());const el=buildSec(i);el.querySelectorAll('.video-slot').forEach(v=>{v.classList.add('video-ph');v.textContent='Video'});st.appendChild(el);finalText(el);stepVis(el,k,false);FX.set(el,k,false);
   const cam=camOf(SL[i],k);st._cam={...cam,vx:0,vy:0,vz:0};
   for(const[id,L]of LAY){if(!st._L[id])st._L[id]=L.type==='field'?TYPES.field.init(st,id,L):{};TYPES[L.type].stat(st._L[id],id,L,i,k)}
   st._static=()=>paintAll(st,60,0,true);st._static()},
 show(st,i,dir,k){k=k||0;const same=st._i===i,first=st._i<0,old=st._sec,now=performance.now();st._i=i;st._t0=now;st._camT=camOf(SL[i],k);
   if(first)Object.assign(st._cam,st._camT);
   for(const[id,L]of LAY)TYPES[L.type].show(st,st._L[id],id,L,i,k,dir,first,same,now);
-  if(same){stepVis(st._sec,k,true);return st._sec}
+  if(same){stepVis(st._sec,k,true);FX.set(st._sec,k,true,dir);return st._sec}
   const el=buildSec(i);st.appendChild(el);st._sec=el;const base=first?900:550;
   /* Elemente mit gleicher data-id wandern von der alten Folie herüber, statt neu zu erscheinen */
   const kept=morph(old,el),isKept=e=>{for(const m of kept)if(m===e||m.contains(e))return true;return false};
   el.querySelectorAll('[data-in]:not([data-step]):not([data-until])').forEach(e=>{if(!e.parentElement.closest('[data-in]')&&!isKept(e))wordsIn(e,base+(+e.dataset.in),dir)});
-  stepVis(el,0,false);if(k>0)stepVis(el,k,false);
+  stepVis(el,0,false);if(k>0)stepVis(el,k,false);FX.set(el,k,false);FX.appear(el,base,dir>=0&&k===0,true);
   if(dir>=0&&!reduced)el.querySelectorAll('[data-count]').forEach(e=>{if(isKept(e))e.textContent=fmt(e,+e.dataset.count);else if(!e.closest('[data-step],[data-until]'))countUp(e,base+(+e.dataset.in||0))});else finalText(el);
   if(old)textOut(old,dir);
   return el}

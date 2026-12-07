@@ -4,7 +4,10 @@
 - `engine/shell.html`: Grundgerüst mit Start, Publikums- und Referentenansicht.
 - `engine/common.js`: gemeinsamer Teil für alle Präsentationen: Bewegung von Text, Referentenansicht (Skript, Timer, Übersicht, Rückfragen), Klick-Schritte, Synchronisation.
 - `engine/kit.js`: Baukasten `K`. Farben, Formen, Diagramm-Bausteine, Karten, themenunabhängig.
-- `engine/coreP.js`: allgemeiner Kern. Ebenen (Punkte, Faden, Flächen, Hintergrund), die sich von Folie zu Folie verwandeln, dazu eine Kamera.
+- `engine/coreP.js`: allgemeiner Kern. Ebenen (Punkte, Faden, Flächen, Hintergrund, Leitobjekt), die sich von Folie zu Folie verwandeln, dazu eine Kamera.
+- `engine/objects.js`: Leitobjekte (Buch, DNA, Globus, Waage, Baum, Sanduhr), 3D-Hilfen `O3`, Weltkarte `K.world`.
+- `engine/fx.js` + `engine/fx.css`: Effekte auf der Folie (Schreibmaschine, Fallblatt, Zählwerk, Buchstaben-Umbau, Karte, Spotlight).
+- `engine/assets/world.js`: Ländergrenzen aller Staaten (Natural Earth 1:110 Mio., gemeinfrei). Wird nur eingebettet, wenn ein Deck `K.world(` oder `obj: 'globe'` benutzt.
 - `engine/decks/NAME.js` (+ optional `NAME.css`, Medien in `engine/decks/NAME/`): **eine Präsentation = eine Datei.**
 - `engine/build.py` baut alles nach `decks/`: eine HTML-Datei pro Präsentation, Schriften und Medien eingebettet, offline lauffähig.
 - `engine/check.py` klickt Präsentationen automatisch durch, prüft sie, macht Bilder und auf Wunsch das PDF für die Lehrkraft (nur die Folien).
@@ -16,7 +19,7 @@
 3. `python engine/check.py NAME` prüft und macht Bilder in `checks/NAME/`. Mit `--pdf` entsteht `handouts/NAME.pdf` (nur die Folien, für die Lehrkraft).
 4. Bilder ansehen (`checks/NAME/uebersicht.jpg`, einzelne Zustände `01-0.jpg` …), Fehler beheben, wiederholen.
 
-Beispiele: `engine/decks/punkte.js` (Punkte verschmelzen und teilen sich), `roter-faden.js` (ein Faden formt jede Folie), `klick-aufbau.js` (alle Klick-Techniken, Video).
+Beispiele: `engine/decks/leitobjekte.js` (alle Leitobjekte, ein eigenes Objekt, alle Effekte), `punkte.js` (Punkte verschmelzen und teilen sich), `roter-faden.js` (ein Faden formt jede Folie), `klick-aufbau.js` (alle Klick-Techniken, Video).
 
 ### Deck-Datei
 ```js
@@ -35,7 +38,7 @@ const DECK = {
   video: 'data:video/mp4;base64,__VID__'       // optional, Platz auf der Folie: <div class="video-slot" style="…">
 };
 ```
-- Erste Zeile ist immer der `@deck`-Kopf (JSON). `lang` ist die Sprache der Präsentation (`de`, `en`, `fr`, `es` …, Standard `de`): Sie steuert die Beschriftung der Quellen-Folie und die Silbentrennung. `fonts` sind Schlüssel aus `FONTS` in `build.py`. Eingebettet wird nur, was angefordert ist (jede Schrift macht die Datei größer: 70–400 KB). Alle stehen unter der SIL Open Font License.
+- Erste Zeile ist immer der `@deck`-Kopf (JSON). `lang` ist die Sprache der Präsentation (`de`, `en`, `fr`, `es` …, Standard `de`): Sie steuert die Beschriftung der Quellen-Folie und die Silbentrennung. `fonts` sind Schlüssel aus `FONTS` in `build.py`. Eingebettet wird nur, was angefordert ist (jede Schrift macht die Datei größer: 15–400 KB). Alle stehen unter der SIL Open Font License oder Apache 2.0 (frei nutzbar). Die neueren (ab `playfair`) sind auf lateinische Schrift mit Griechisch und Sonderzeichen verkleinert (WOFF2). Schriften mit „nur groß“ taugen für Überschriften und Zahlen, nicht für Fließtext.
 
 | Schlüssel | Familie im CSS | Schrift | Stärken | Charakter |
 |---|---|---|---|---|
@@ -51,8 +54,29 @@ const DECK = {
 | `rounded` | `Rounded` | Nunito | 200–1000 | rund, freundlich |
 | `syne` | `Syne` | Syne | 400–800 | kunstvoll, ungewöhnlich (ß sieht eigen aus) |
 | `manrope` | `Manrope` | Manrope | 200–800 | modern, sachlich |
+| `playfair` | `Playfair` | Playfair Display | 400–900 + kursiv | hoher Kontrast, edel: Geschichte, Kultur, Magazin |
+| `garamond` | `Garamond` | EB Garamond | 400–800 + kursiv | klassische Buchschrift: Literatur, Religion, Philosophie, Zitate |
+| `bebas` | `Bebas` | Bebas Neue | 400 | schmale Großbuchstaben: Plakat, Sport, große Zahlen |
+| `typewriter` | `Typewriter` | Special Elite | 400 | Schreibmaschine: Akten, Krimi, Zeitgeschichte (Apache) |
+| `marker` | `Marker` | Permanent Marker | 400 | Filzstift: Protest, Notizen, Jugend (Apache) |
+| `chalk` | `Chalk` | Cabin Sketch | 400, 700 | wie mit Kreide: Schule, Erklären |
+| `script` | `Script` | Dancing Script | 400–700 | Schreibschrift: Briefe, Einladung, Romantik |
+| `pixel` | `Pixel` | Press Start 2P | 400 | Pixel: Videospiele, Computergeschichte (nur groß, sparsam) |
+| `terminal` | `Terminal` | VT323 | 400 | alter Bildschirm: Hacker, Daten, 80er |
+| `roman` | `Roman` | Cinzel | 400–900 | römische Inschrift (nur Großbuchstaben): Antike, Recht |
+| `fraktur` | `Fraktur` | UnifrakturMaguntia | 400 | Fraktur: Gutenberg, Mittelalter, Reformation (nur kurze historische Titel) |
+| `wide` | `Wide` | Unbounded | 200–900 | sehr breit, futuristisch: Technik, Raumfahrt, Sport |
+| `fatface` | `Fatface` | Abril Fatface | 400 | fette Schlagzeile: Zeitung, Mode (nur groß) |
+| `slab` | `Slab` | Bitter | 100–900 + kursiv | robuste Serifen: Zeitung, Bericht (auch Text) |
+| `bricolage` | `Bricolage` | Bricolage Grotesque | 200–800 | modern, ausdrucksstark: Kultur, Kreatives |
+| `comic` | `Comic` | Bangers | 400 | Comic, Pop-Art (nur Großbuchstaben, nur groß) |
+| `stencil` | `Stencil` | Stardos Stencil | 400, 700 | Schablone: Militär, Industrie, Protest |
+| `deco` | `Deco` | Poiret One | 400 | Art déco, 1920er (dünn, nur groß) |
+| `western` | `Western` | Rye | 400 | Wilder Westen, Zirkus (nur groß) |
+| `neon` | `Neon` | Monoton | 400 | Neonröhren, 80er, Retro (nur groß) |
+| `arabic` | `Arabic` | Amiri | 400, 700 | arabische Schrift (Naskh) mit lateinischer: Islam, Koran-Zitate, Arabisch |
 
-  Neue Schrift: Datei (OFL) nach `engine/assets/fonts/`, Lizenztext daneben, Eintrag in `FONTS`.
+  Neue Schrift: Datei (OFL oder Apache, am besten WOFF2) nach `engine/assets/fonts/`, Lizenztext daneben, Eintrag in `FONTS`.
 - `media`: Platzhalter `__FOTO__` wird durch die Datei in Base64 ersetzt, z. B. `<img src="data:image/jpeg;base64,__FOTO__" style="…">`. Dateien liegen in `engine/decks/NAME/` oder `engine/assets/`.
 - Die Datei läuft in einem eigenen Bereich. Eigene Hilfsfunktionen und Konstanten sind erlaubt und stoßen nicht mit der Engine zusammen.
 
@@ -87,6 +111,15 @@ Jedes Element der obersten Ebene ist absolut positioniert (`left`, `top` in px a
 - Video: `<div class="video-slot" data-in="400" style="left:…;top:…;width:…;height:…"></div>` und `video` im DECK.
 - `data-whole` (zusammen mit `data-in`): Der Block wird als Ganzes scharf statt Wort für Wort (für längere Texte, z. B. Listen).
 
+### Effekte auf der Folie (`data-fx`, aus `fx.js`)
+Text und Elemente, die sich selbst verwandeln. `data-v` = Zustände, getrennt mit `|`. Zustand 0 gilt, sobald das Element sichtbar ist, jeder weitere kommt mit einem Klick (gezählt ab dem Klick, an dem das Element erscheint, also ab `data-step` des umgebenden Behälters). Eigene Klicks: `data-at="1,3"` (ab Klick 1 Zustand 1, ab Klick 3 Zustand 2). Mit `data-in` läuft beim Erscheinen eine Einleitung (nur vorwärts auf Klick 0, sonst wird es weich scharf). Rückwärts springt alles ohne Bewegung zurück. Im Ruhezustand ist alles schlichtes HTML, darum sehen Vorschau, PDF und Prüfung den echten Text. Bei reduzierter Bewegung erscheinen nur die Endzustände.
+- **`type`** Schreibmaschine: `<h1 class="h" data-fx="type" data-in="200" data-v="Erst das|Dann das">`. Tippt mit leicht unregelmäßigem Tempo und Pausen nach Satzzeichen, löscht beim Wechsel bis zum gemeinsamen Anfang. `data-mode="strike"`: Das Alte wird durchgestrichen und bleibt stehen, das Neue wird dahinter getippt (Irrtum → Korrektur). `data-speed` = Zeichen pro Sekunde (16).
+- **`flap`** Fallblatt-Anzeige wie am Bahnhof: `<div data-fx="flap" data-len="8" data-v="BERLIN|NEW YORK">`. Jedes Feld klappt über Zufallsbuchstaben zum neuen Zeichen. Farben: `--flap-bg`, `--flap-ink`, Feldgröße `--flap-w`, `--flap-h`, Abstand `--flap-gap`, Schriftgröße über `font-size` des Elements oder Behälters. `data-speed` = ms pro Blatt (90).
+- **`roll`** Zählwerk: `<p data-fx="roll" data-in="300" data-v="60|3.600|86.400">`. Ziffern rollen wie ein Kilometerzähler (die Einerstellen drehen extra Runden), Punkte, Kommas und Text bleiben stehen. Für große Zahlen `font-variant-numeric: lining-nums` setzen, wenn die Schrift Mediävalziffern hat (z. B. Playfair).
+- **`letters`** Buchstaben-Umbau: `<p data-fx="letters" data-v="Minute|Stunde">`. Gleiche Buchstaben wandern im Bogen an ihren neuen Platz, neue spalten sich vom nächstgelegenen ab, übrige verschwinden. Ideal für Anagramme und Begriffe, die sich wandeln (Wort für Wort, eine Zeile).
+- **`flip`** Karte dreht sich um: `<div data-fx="flip" data-at="1" style="left:…;top:…;width:280px;height:380px"><div class="karte">Vorne</div><div class="karte">Hinten</div></div>`. Kinder = Seiten (erste vorne, beliebig viele). Feste Breite und Höhe nötig. `data-dir="x"` kippt nach oben statt zur Seite, `data-delay` = ms Versatz (für mehrere Karten nacheinander).
+- **`spot`** Spotlight über der ganzen Folie: `<div data-fx="spot" data-v="off|1070,520,260|1390,520,260" data-dim=".55"></div>` (x, y, Radius in Bühnen-Pixeln oder `off`). Das Licht gleitet mit Feder von Ziel zu Ziel, der Rest wird abgedunkelt. `data-color="12,14,22"` = Farbe der Abdunkelung (RGB). Lenkt den Blick auf ein Detail eines Bildes, einer Karte oder einer Grafik.
+
 ### Quellenverzeichnis (letzte Folie)
 Jede Präsentation endet mit ihren Quellen. Aus `sources` baut die Engine automatisch die letzte Folie, im Design der Präsentation: Farben aus `--ink`, `--mute`, `--soft`, `--accent`, Schriften aus `--fd`/`--fb` (darum diese Variablen in `NAME.css` immer setzen), Überschrift in der Sprache aus `lang` („Quellen“, „Sources“ …). Bei vielen Quellen entstehen zwei Spalten und mehrere Folien („Quellen 1/2“).
 - Ein Eintrag ist ein Objekt (oder einfach ein Text):
@@ -118,13 +151,27 @@ Alle Ebenen bleiben über die ganze Präsentation bestehen und verwandeln sich. 
 - Form pro Folie: Liste `{key, pts, c, a, stroke, sc, open, from}`. Gleicher `key` = dieselbe Fläche verwandelt sich. Neue Flächen wachsen aus `from` (oder der nächstgelegenen) heraus. Wegfallende verschmelzen mit der nächstgelegenen. `open: true` = Linie statt Fläche. Ecken bleiben exakt.
 - Beispiel Torte → Balken: `K.pieShapes(werte, …)` und `K.barShapes(werte, …)` erzeugen dieselben keys.
 
+**`object`** (Leitobjekt): ein Gegenstand zum Thema, der durch die ganze Präsentation bleibt und sich verwandelt (heiliges Buch bei Religion, DNA bei Genetik, Globus bei Globalisierung). Siehe auch `docs/DESIGN.md`.
+- Ebene: `buch: {type: 'object', obj: 'book', state: {…Startwerte}, park: {…}}`. Pro Folie ein Zustand (Wert oder `k => ({…})`), z. B. `buch: k => ({open: 1, page: k})`. Nur die genannten Felder ändern sich.
+- **Hält an:** Eine Folie ohne Eintrag behält den Zustand der letzten Folie mit Eintrag (das Objekt bleibt einfach da). `'park'` setzt den `park`-Zustand (z. B. `{a: 0}` oder aus dem Bild geschoben).
+- Bewegung: Zahlen, Zahlenlisten und Farben (`'#hex'`) gleiten mit Federn, alles andere (Texte, Listen von Ländern) springt in der Mitte um. `_dur: 2.6` = Dauer in Sekunden für diesen Wechsel, `_d: 0.4` = Verzögerung. Pro Feld eine eigene Kurve: `ease: {tilt: 'bouncy'}` in der Ebene (`'spring'`, `'soft'`, `'bouncy'`, `'eio'`, `'out'`, `'linear'`, `'step'` oder `{e, d, dur}`).
+- Fertige Objekte (`obj`), Felder mit Standardwerten in `engine/objects.js`:
+  - `book` Buch: `x, y, w, h, scale, open` (0 zu, 1 offen), `page` (wie viele Blätter umgeschlagen sind, Zwischenwerte = Blatt in der Luft, biegt sich), `leaves, pitch, yaw, roll` (Drehung im Raum in Grad), `glow` (Lichtschein mit Strahlen), `motes` (schwebende Lichtpunkte), `shadow, thick, cover, paper, edge, ink, gold, title, font, style` (`'text'`, `'verse'` zweispaltig mit Versnummern, `'none'`), `bg` (Hintergrundfarbe, für Kanten). Eigener Seiteninhalt: in der Ebene `pageDraw(g, n, w, h, s)` (Seite n, 0 = Innenseite des Deckels; `OBJ.book.text(g, n, w, h, farbe, stil)` zeichnet Textzeilen) und `coverDraw(g, w, h, s)`.
+  - `helix` DNA: `x, y, len, r, ang` (Neigung), `pitch` (Länge einer Windung), `turn, spin` (Drehung pro Sekunde), `w, unzip` (0 → 1 öffnet wie ein Reißverschluss), `rep` (0 → 1 neue Stränge, zwei Helices), `gap, hl: [von, bis]` (Abschnitt hervorheben, 0–1), `mut` (Position einer Mutation, −1 = keine), `bend, dim, fade, labels` (Buchstaben A/T/G/C, für die Kamera nah dran), `seq, seed`, Farben `c1, c2, cA, cT, cG, cC, mutc, bg`.
+  - `globe` Globus mit echten Grenzen: `x, y, r` (größer = heranzoomen), `lon, lat` (Blickmitte), `spin` (Grad pro Sekunde), `hl: ['DEU', 'Frankreich']` (Länder leuchten auf), `pts: [[lon, lat], …]` (Orte), `arcs: [[lon1, lat1, lon2, lat2], …]` (Bögen), `arcp` (0 → 1 zeichnet die Bögen), Farben `sea, land, line, hlc, ptc, arcc`, `grid, glow, shade`.
+  - `scale` Waage: `x, y, w, h, tilt` (Grad, negativ = links schwerer, schwingt nach), `l, r` (Gewichte in den Schalen, neue fallen hinein), `sway, scale`, Farben `c, pan, lw, rw`.
+  - `tree` Baum: `x, y, h, grow` (0 → 1 wächst), `leaf, fall` (0 → 1 Blätter segeln zu Boden), `wind, roots, fruit, ground, seed, depth`, Farben `c, lc, lc2` (Herbst: Farben ändern), `fc, gc`.
+  - `hourglass` Sanduhr: `x, y, h, w, down` (Anteil Sand unten, dazwischen rinnt er sichtbar), `flip` (wie oft umgedreht, dreht mit Schwung), `run` (rinnt auch im Stillstand), Farben `glass, frame, sand`.
+- **Eigenes Objekt** (wenn kein fertiges passt, z. B. Herz, Zahnrad, Rakete, Glühbirne): `{type: 'object', state: {…Startwerte}, draw(g, s, T, o) {…}, ease: {…}, park: {…}}`. `g` = Canvas-Kontext (Bühne 1920 × 1080), `s` = aktueller Zustand (Farben als `[r, g, b]`, mit `K.css(c, alpha)` zu CSS), `T` = laufende Zeit in Sekunden (für Dauerbewegung wie Pulsieren, Drehen), `o = {t, dt, k, i, stat, mem}` (`stat`: Vorschau ohne Bewegung, dann T = 0; `mem`: eigener Speicher, bleibt erhalten). Beispiel: `heart` in `leitobjekte.js`.
+- 3D-Hilfen für eigene Objekte: `O3.cam(pitch, yaw, roll, f)` → Projektion `p(x, y, z)` → `[x, y, Tiefe]`, `O3.warp(g, bild, punkt, nu, nv)` (Bild verzerrt auf eine gebogene Fläche legen), `O3.poly`, `O3.canvas(w, h)`.
+
 **`field`**: ruhige Hintergrund-Teilchen (Sterne, Staub), die mit der Kamera Tiefe zeigen. Optionen: `n`, `color`, `alpha`, `size [min, max]`, `parallax`, `twinkle` (false = aus), `seed`. Keine Form pro Folie.
 
 ### Baukasten K
 - Farben: `K.rgb('#hex')`, `K.mix(a, b, t)`, `K.css(c, alpha)`.
 - Zeit und Zufall: `K.clamp`, `K.eio` (weich rein und raus), `K.eout`, `K.rng(seed)`, `K.rank(n, seed)`, `K.pulse(t, len, amt)`, `K.after(t, at, d)`, `K.drift(T, x, y, a)`.
 - Geometrie: `K.arc(cx, cy, rx, ry, a0, a1, n)`, `K.circle(cx, cy, r)`, `K.wave(x0, x1, y, amp, len, ph)`, `K.chart(werte, x, y, w, h, lo, hi)` (Kurvenpunkte), `K.resample(P, n)`, `K.move(pts, dx, dy, s, cx, cy)`, `K.inPoly(x, y, pg)`.
-- Karten: `K.geo(lonlat, x, y, w, h, align)` → `{pg, at(lon, lat), x, y, w, h}` (Umriss aus Längen-/Breitengraden). Umrisse nie erfinden, sondern aus echten Koordinaten.
+- Karten: `K.geo(lonlat, x, y, w, h, align)` → `{pg, at(lon, lat), x, y, w, h}` (Umriss aus Längen-/Breitengraden). Umrisse nie erfinden, sondern aus echten Koordinaten. `K.world('Frankreich')` (deutscher oder englischer Name oder Code wie `'FRA'`) → `{code, de, en, rings, main}`: echter Umriss jedes Staates (`main` = größte Fläche als `[[lon, lat], …]`, passt direkt in `K.geo`).
 - Einheiten für `dots`: `K.grid(n, x, y, cols, abstand, r, f)`, `K.stack(n, cx, unten, cols, abstand, r, c)`, `K.ringOf(n, cx, cy, R, r, f)`, `K.along(P, n, r, c)`, `K.inside(pg, n, r, c)`, `K.bars(werte, einheit, x0, unten, lücke, cols, abstand, r, farben)`, `K.fill(pg, n)`, `K.textPts(text, größe, cx, cy, max, font)`.
 - Faden-Stücke: `K.scribble`, `K.circleFill`, `K.disc(cx, cy, r, gefüllt)`, `K.box(x0, y0, x1, y1, gefüllt)`, `K.curl(cx, cy)`, `K.glyphs(text, x, y, s)` (Ziffern, ? % . - + als Linien), `K.glyphWidth`.
 - Umrisse für `shapes`: `K.rect(x, y, w, h, radius)`, `K.pie(cx, cy, r, a0, a1, rInnen)`, `K.ngon(n, cx, cy, r)`, `K.star(cx, cy, r1, r2, n)`, `K.blob(cx, cy, r, seed, amp)`, `K.pieShapes(werte, cx, cy, r, farben, {keys, inner, start})`, `K.barShapes(werte, x, unten, breite, lücke, maxHöhe, farben, {keys, max, radius, horizontal})`.

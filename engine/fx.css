@@ -1,0 +1,18 @@
+/* Effekte auf der Folie (engine/fx.js) */
+.fx-type{white-space:pre-wrap}.fx-caret{display:inline-block;width:.07em;height:1em;margin-left:.04em;vertical-align:-.12em;background:currentColor;animation:fxcar 1s steps(1) infinite}
+@keyframes fxcar{50%{opacity:0}}
+.fx-struck{text-decoration:none;background:linear-gradient(currentColor,currentColor) 0 58%/100% .07em no-repeat;opacity:.5}
+.fx-striking{animation:fxstr .6s cubic-bezier(.6,0,.3,1) both}@keyframes fxstr{from{background-size:0 .07em;opacity:1}to{background-size:100% .07em;opacity:.5}}
+.fx-flap{display:flex;gap:var(--flap-gap,.08em);white-space:nowrap;line-height:1}
+.fx-cell{position:relative;display:inline-block;width:var(--flap-w,.74em);height:var(--flap-h,1.2em);border-radius:.08em;background:var(--flap-bg,#1E2129);color:var(--flap-ink,#F3F0E8);perspective:4em;box-shadow:0 .04em .1em rgba(0,0,0,.25)}
+.fx-cell>b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:inherit;line-height:1}
+.fx-cell::after{content:'';position:absolute;left:0;right:0;top:50%;height:.03em;background:rgba(0,0,0,.45);z-index:3}
+.fx-h{position:absolute;left:0;right:0;height:50%;overflow:hidden;background:var(--flap-bg,#1E2129);backface-visibility:hidden;-webkit-backface-visibility:hidden;font-style:normal}
+.fx-h>b{position:absolute;left:0;right:0;height:200%;display:flex;align-items:center;justify-content:center;font-weight:inherit;line-height:1}
+.fx-u{top:0;border-radius:.08em .08em 0 0;transform-origin:50% 100%}.fx-d{bottom:0;border-radius:0 0 .08em .08em;transform-origin:50% 0}.fx-d>b{top:-100%}
+.fx-leaf,.fx-leaf2{z-index:2}
+.fx-roll{white-space:pre;font-variant-numeric:tabular-nums}.fx-col{display:inline-block;overflow:hidden;vertical-align:top}.fx-strip{display:block}.fx-strip>span{display:block;text-align:center}
+.fx-letters{white-space:pre}.fx-m{white-space:pre}.fx-lay{position:absolute;left:0;top:0;width:0;height:0}.fx-lay>.fx-l{position:absolute;white-space:pre;will-change:transform}
+.fx-flip{perspective:1800px}.fx-fi{position:absolute;inset:0;transform-style:preserve-3d}
+.fx-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-sizing:border-box}
+.fx-spot{position:absolute;left:0;top:0;width:1920px;height:1080px;pointer-events:none;z-index:6}

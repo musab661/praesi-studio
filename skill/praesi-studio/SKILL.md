@@ -81,7 +81,8 @@ So kommst du dahin:
    - Generisches: Zeitstrahl, Aufzählungen, Icon-Raster, zentrierter Titel mit Stichpunkten
    - Kopien früherer Konzepte (Punkte, Sternbild, Roadtrip, Schrift, Roter Faden). Sie sind nur Beispiele.
 3. **Wählen,** bei welcher Idee das Bild selbst den Inhalt erklärt. Schreib sie in zwei Sätzen als Kommentar oben in die Deck-Datei.
-4. **Auf die Engine übertragen:** Meist trägt eine Hauptebene das Konzept, dazu höchstens eine ruhige Hintergrundebene. Wiederkehrende Begriffe wandern mit `data-id` von Folie zu Folie.
+4. **Leitobjekt wählen (Pflicht, DESIGN.md):** ein Gegenstand, der zum Thema und Kontext passt und durch die ganze Präsentation da ist und mitspielt. Fertig in der Engine (Ebene `type: 'object'`, ENGINE.md): `book` (Religion, Literatur, Geschichte, Recht: öffnet sich, blättert um, leuchtet), `helix` (Genetik, Biologie, Medizin: dreht sich, öffnet sich, verdoppelt sich, mutiert), `globe` (Globalisierung, Migration, Klima, Handel: dreht, zoomt auf Länder, zeichnet Bögen), `scale` (Abwägung, Ethik, Gerechtigkeit, Pro/Contra), `tree` (Wachstum, Natur, Familie, Evolution: wächst, Herbst, Wurzeln), `hourglass` (Zeit, Geschichte, Fristen). Passt keins, zeichne ein eigenes Objekt mit `draw(g, s, T, o)` (Herz, Zahnrad, Rakete, Glühbirne, Münze, Atom …). Plane pro Folie, was das Objekt tut: Es reagiert auf den Inhalt (blättert zum nächsten Kapitel, zoomt auf das Land, kippt beim Argument) und rückt beiseite, wenn Text oder Grafik Platz brauchen (kleiner, an den Rand, blasser), statt zu verschwinden. Eine Folie ohne Eintrag behält den letzten Zustand.
+5. **Auf die Engine übertragen:** Das Leitobjekt trägt die Präsentation, Daten zeigen `dots`, `shapes` oder `thread` daneben, dazu höchstens eine ruhige Hintergrundebene. Wiederkehrende Begriffe wandern mit `data-id` von Folie zu Folie. Effekte auf der Folie (`data-fx`, ENGINE.md) setzt du gezielt ein, wo sie etwas bedeuten: `type` mit `data-mode="strike"` für Irrtum → Korrektur oder Mythos → Fakt, `flap` für Orte, Ziele, Jahreszahlen, `roll` für Zahlen, die wachsen, `letters` für Begriffe, die sich wandeln (Anagramme, Wortgeschichte), `flip` für Frage → Antwort oder Vorher → Nachher, `spot` für ein Detail in einem Bild oder einer Karte. Pro Präsentation zwei bis drei verschiedene Effekte reichen, sonst wird es unruhig.
 
 | Inhalt | Darstellung |
 |---|---|
@@ -93,6 +94,10 @@ So kommst du dahin:
 | Beziehungen, Netzwerk | `dots` mit `lines` |
 | Atmosphäre, Tiefe | `field` und `camera` |
 | Schlüsselbegriff, der wiederkehrt | `data-id`: wandert und verwandelt sich |
+| Thema mit einem typischen Gegenstand | Leitobjekt `type: 'object'` (fertig oder eigenes `draw`) |
+| Irrtum → Korrektur, Begriff wandelt sich | `data-fx="type"` mit `data-mode="strike"`, `data-fx="letters"` |
+| Zahl wächst, Ort oder Jahr wechselt | `data-fx="roll"`, `data-fx="flap"` |
+| Frage → Antwort, Detail zeigen | `data-fx="flip"`, `data-fx="spot"` |
 
 Die sechs Klick-Techniken aus DESIGN.md:
 1. **Daneben aufbauen:** neue Einheiten oder Flächen mit `from` lösen sich vom Bestehenden.
@@ -106,7 +111,7 @@ Die sechs Klick-Techniken aus DESIGN.md:
 
 - **Farben:** Hintergrund, Textfarbe, ein bis zwei Akzente, dazu ein Grau für alles Zurückgenommene. Ruhig, nie grell. Abgeleitet aus der Stimmung des Themas, nicht jedes Mal Blau auf Weiß. Gleiche Farbe = gleiche Bedeutung, durch die ganze Präsentation.
 - **Hintergrund:** hell, dunkel oder farbig, passend zum Konzept.
-- **Schriften:** Eine charaktervolle Überschriften-Schrift plus eine ruhige Text-Schrift aus der Tabelle in ENGINE.md (`references/schriften.jpg` zeigt alle). Nicht immer `display` und `body` nehmen: Das ist der Standard und wird schnell zum Einheitslook.
+- **Schriften:** Eine charaktervolle Überschriften-Schrift plus eine ruhige Text-Schrift aus der Tabelle in ENGINE.md (`references/schriften.jpg` zeigt alle 33). Wähle nach Thema und Epoche: `garamond`/`playfair` für Religion, Literatur, Geschichte; `fraktur` für Gutenberg und Mittelalter (nur kurze Titel); `roman` für die Antike; `typewriter` für Akten und Zeitgeschichte; `chalk` für Schule; `pixel`/`terminal` für Computer; `wide` für Technik und Raumfahrt; `arabic` für arabische Zitate. Schriften mit „nur groß“ nie für Fließtext. Nicht immer `display` und `body` nehmen: Das ist der Standard und wird schnell zum Einheitslook.
 - **Größen:**
   - Überschriften 110–200 px, Schlüsselzahlen bis 300 px
   - Beschriftungen 36–56 px, Text mindestens 30 px
@@ -198,8 +203,10 @@ So wird jede Präsentation besser als die letzte:
 - **`shapes`:** Gleicher key = Verwandlung. Mehr als etwa 40 Flächen gleichzeitig wird unruhig.
 - **Text:** Ohne `data-in` springt er sofort herein. Gib jedem Text ein `data-in` mit 100–300 ms Abstand. Text gehört ins HTML, nie auf die Zeichenfläche: So bleibt er scharf und die Prüfung sieht ihn.
 - **Offline:** keine externen Adressen für Schriften, Bilder oder Skripte. Bilder über `media` einbetten, nur mit klarer Lizenz (eigene, gemeinfreie, CC) und Nennung in den Quellen.
-- **Karten-Umrisse:** nur aus echten Koordinaten (z. B. Natural Earth), vereinfacht. Lieber keine Karte als eine erfundene.
-- **iPad:** Unschärfe-Effekte und sehr viele Teilchen kosten Leistung. Im Zweifel weniger.
+- **Karten-Umrisse:** nur aus echten Koordinaten. Die Engine hat alle Staaten eingebaut: `K.world('Frankreich').main` für `K.geo`/`shapes`, `hl: ['FRA']` beim Globus. Natural Earth dann im Quellenverzeichnis nennen. Lieber keine Karte als eine erfundene.
+- **Leitobjekt:** Es darf Text nie verdecken. Plane seinen Platz pro Folie (meist rechte Hälfte, x 1250–1400) und schieb es kleiner an den Rand, wenn eine Folie Platz braucht. Für Farben `bg` auf die Hintergrundfarbe setzen. Prüfe es mit `check.py --mid` auch mitten in der Bewegung.
+- **Effekte (`data-fx`):** Ein Effekt-Element mit `data-in` braucht keinen weiteren Text daneben im selben Element. `flip` braucht feste Breite und Höhe. Das Spotlight dunkelt auch den Text ab: Lass den Satz, über den du sprichst, im Licht, oder setz das Licht erst, wenn der Text gelesen ist.
+- **iPad:** Unschärfe-Effekte und sehr viele Teilchen kosten Leistung. Im Zweifel weniger. Höchstens ein aufwendiges Leitobjekt gleichzeitig sichtbar (andere parken mit `a: 0`).
 
 ## Dateien in diesem Skill
 

@@ -3,7 +3,7 @@
 Neue Präsentationen: engine/decks/NAME.js (+ optional NAME.css). Erste Zeile der .js-Datei:
   /* @deck {"title": "Titel", "lang": "de", "fonts": ["display", "body"], "media": {"VID": "video.mp4"}} */
 "lang" = Sprache der Präsentation (de, en, fr, es …): Silbentrennung, Beschriftung der Quellen-Folie.
-Gebaut wird daraus: Baukasten (kit.js) + Deck + allgemeiner Kern (coreP.js) + gemeinsamer Teil (common.js).
+Gebaut wird daraus: Baukasten (kit.js) + [Weltkarte] + Leitobjekte (objects.js) + Effekte (fx.js, fx.css) + Deck + allgemeiner Kern (coreP.js) + gemeinsamer Teil (common.js).
 Ältere Präsentationen mit eigenem Kern stehen unten in LEGACY."""
 import base64, glob, json, os, re, sys
 H = os.path.dirname(os.path.abspath(__file__))
@@ -11,28 +11,56 @@ A = os.path.join(H, 'assets')
 OUT = os.path.join(H, '..', 'decks')
 b64 = lambda f: base64.b64encode(open(os.path.join(A, f), 'rb').read()).decode()
 def ff(name, f, w='400', style='normal'):
-    return f'@font-face{{font-family:{name};src:url(data:font/ttf;base64,{b64(f)}) format("truetype");font-weight:{w};font-style:{style};font-display:block}}'
+    kind = 'woff2' if f.endswith('.woff2') else 'ttf'
+    fmt = 'woff2' if kind == 'woff2' else 'truetype'
+    return f'@font-face{{font-family:{name};src:url(data:font/{kind};base64,{b64(f)}) format("{fmt}");font-weight:{w};font-style:{style};font-display:block}}'
 rd = lambda f: open(os.path.join(H, f), encoding='utf-8').read()
 NL = chr(10)
 shell, common = rd('shell.html'), rd('common.js')
-# Schlüssel in "fonts" -> (Familie im CSS, Datei, Stärken, kursive Datei). Eingebettet wird nur, was ein Deck anfordert.
-# Alle Schriften stehen unter der SIL Open Font License (Lizenztexte: engine/assets/fonts/*-OFL.txt).
+# Schlüssel in "fonts" -> (Familie im CSS, Datei, Stärken, kursive Datei) oder (Familie, [(Datei, Stärken, Stil), ...]).
+# Eingebettet wird nur, was ein Deck anfordert. Lizenzen: SIL Open Font License oder Apache 2.0 (engine/assets/fonts/*-OFL.txt, *-APACHE.txt).
+# Die neueren Schriften sind auf lateinische Schrift (mit Griechisch und Sonderzeichen) verkleinert und als WOFF2 gespeichert.
+F = 'fonts/'
 FONTS = {
     'display':   ('Display', 'display.ttf', '400'),                     # Archivo Black: breit, sehr kräftig
     'body':      ('Body', 'body.ttf', '100 1000'),                      # DM Sans: ruhig, klar (Text)
     'mont':      ('Mont', 'montserrat.ttf', '100 900'),                 # Montserrat: geometrisch
-    'serif':     ('Serif', 'fonts/InstrumentSerif-Regular.ttf', '400', 'fonts/InstrumentSerif-Italic.ttf'),  # Instrument Serif: elegant, redaktionell (groß)
-    'lora':      ('Lora', 'fonts/Lora-VF.ttf', '400 700', 'fonts/Lora-Italic-VF.ttf'),  # Lora: warme Serifen-Schrift (Text)
-    'grotesk':   ('Grotesk', 'fonts/SpaceGrotesk-VF.ttf', '300 700'),   # Space Grotesk: technisch, eigenwillig
-    'condensed': ('Condensed', 'fonts/Oswald-VF.ttf', '200 700'),       # Oswald: schmal, plakativ, große Zahlen
-    'mono':      ('Mono', 'fonts/JetBrainsMono-VF.ttf', '100 800'),     # JetBrains Mono: Daten, Code, Protokoll
-    'hand':      ('Hand', 'fonts/Caveat-VF.ttf', '400 700'),            # Caveat: Handschrift für Anmerkungen
-    'rounded':   ('Rounded', 'fonts/Nunito-VF.ttf', '200 1000'),        # Nunito: rund, freundlich
-    'syne':      ('Syne', 'fonts/Syne-VF.ttf', '400 800'),              # Syne: kunstvoll, ungewöhnlich (Display)
-    'manrope':   ('Manrope', 'fonts/Manrope-VF.ttf', '200 800'),        # Manrope: modern, sachlich
+    'serif':     ('Serif', F + 'InstrumentSerif-Regular.ttf', '400', F + 'InstrumentSerif-Italic.ttf'),  # Instrument Serif: elegant, redaktionell (groß)
+    'lora':      ('Lora', F + 'Lora-VF.ttf', '400 700', F + 'Lora-Italic-VF.ttf'),  # Lora: warme Serifen-Schrift (Text)
+    'grotesk':   ('Grotesk', F + 'SpaceGrotesk-VF.ttf', '300 700'),   # Space Grotesk: technisch, eigenwillig
+    'condensed': ('Condensed', F + 'Oswald-VF.ttf', '200 700'),       # Oswald: schmal, plakativ, große Zahlen
+    'mono':      ('Mono', F + 'JetBrainsMono-VF.ttf', '100 800'),     # JetBrains Mono: Daten, Code, Protokoll
+    'hand':      ('Hand', F + 'Caveat-VF.ttf', '400 700'),            # Caveat: Handschrift für Anmerkungen
+    'rounded':   ('Rounded', F + 'Nunito-VF.ttf', '200 1000'),        # Nunito: rund, freundlich
+    'syne':      ('Syne', F + 'Syne-VF.ttf', '400 800'),              # Syne: kunstvoll, ungewöhnlich (Display)
+    'manrope':   ('Manrope', F + 'Manrope-VF.ttf', '200 800'),        # Manrope: modern, sachlich
+    # --- neu (WOFF2, verkleinert) ---
+    'playfair':  ('Playfair', F + 'PlayfairDisplay-VF.woff2', '400 900', F + 'PlayfairDisplay-Italic-VF.woff2'),  # Playfair Display: hoher Kontrast, edel, Magazin, Geschichte
+    'garamond':  ('Garamond', F + 'EBGaramond-VF.woff2', '400 800', F + 'EBGaramond-Italic-VF.woff2'),  # EB Garamond: klassische Buchschrift, Literatur, Religion, Zitate
+    'bebas':     ('Bebas', F + 'BebasNeue-Regular.woff2', '400'),                 # Bebas Neue: schmale Großbuchstaben, Plakat, große Zahlen
+    'typewriter':('Typewriter', F + 'SpecialElite-Regular.woff2', '400'),         # Special Elite: Schreibmaschine mit Farbspuren, Akten, Krimi, Zeitgeschichte
+    'marker':    ('Marker', F + 'PermanentMarker-Regular.woff2', '400'),          # Permanent Marker: Filzstift, Protest, Notizen
+    'chalk':     ('Chalk', [(F + 'CabinSketch-Regular.woff2', '400', 'normal'), (F + 'CabinSketch-Bold.woff2', '700', 'normal')]),  # Cabin Sketch: wie mit Kreide skizziert, Schule
+    'script':    ('Script', F + 'DancingScript-VF.woff2', '400 700'),             # Dancing Script: geschwungene Schreibschrift, Briefe, Einladungen
+    'pixel':     ('Pixel', F + 'PressStart2P-Regular.woff2', '400'),              # Press Start 2P: Pixel, Videospiele, Computergeschichte (wirkt groß, sparsam)
+    'terminal':  ('Terminal', F + 'VT323-Regular.woff2', '400'),                  # VT323: alter Bildschirm, Hacker, Daten
+    'roman':     ('Roman', F + 'Cinzel-VF.woff2', '400 900'),                     # Cinzel: römische Inschrift (nur Großbuchstaben), Antike, Recht, Denkmal
+    'fraktur':   ('Fraktur', F + 'UnifrakturMaguntia-Book.woff2', '400'),         # UnifrakturMaguntia: Fraktur, Gutenberg, Mittelalter (nur für historische Titel)
+    'wide':      ('Wide', F + 'Unbounded-VF.woff2', '200 900'),                   # Unbounded: sehr breit, futuristisch, Technik, Sport
+    'fatface':   ('Fatface', F + 'AbrilFatface-Regular.woff2', '400'),            # Abril Fatface: fette Didone, Titelseite, Mode
+    'slab':      ('Slab', F + 'Bitter-VF.woff2', '100 900', F + 'Bitter-Italic-VF.woff2'),  # Bitter: Serifenbetonte Schrift, Zeitung, robust
+    'bricolage': ('Bricolage', F + 'BricolageGrotesque-VF.woff2', '200 800'),     # Bricolage Grotesque: modern, ausdrucksstark
+    'comic':     ('Comic', F + 'Bangers-Regular.woff2', '400'),                   # Bangers: Comic, Pop-Art (nur Großbuchstaben)
+    'stencil':   ('Stencil', [(F + 'StardosStencil-Regular.woff2', '400', 'normal'), (F + 'StardosStencil-Bold.woff2', '700', 'normal')]),  # Stardos Stencil: Schablone, Militär, Industrie, Protest
+    'deco':      ('Deco', F + 'PoiretOne-Regular.woff2', '400'),                  # Poiret One: Art déco, 1920er (dünn, nur groß verwenden)
+    'western':   ('Western', F + 'Rye-Regular.woff2', '400'),                     # Rye: Wilder Westen, Americana, Zirkus
+    'neon':      ('Neon', F + 'Monoton-Regular.woff2', '400'),                    # Monoton: Neonröhren, 80er, Retro (nur groß)
+    'arabic':    ('Arabic', [(F + 'Amiri-Regular.woff2', '400', 'normal'), (F + 'Amiri-Bold.woff2', '700', 'normal')]),  # Amiri: klassisches arabisches Naskh (mit lateinischer Schrift), Zitate
 }
 def fontface(key):
-    fam, f, w, *it = FONTS[key]
+    fam, f, *rest = FONTS[key]
+    if isinstance(f, list): return NL.join(ff(fam, file, w, st) for file, w, st in f)
+    w, *it = rest
     return ff(fam, f, w) + (NL + ff(fam, it[0], w, 'italic') if it else '')
 DB, MO = [fontface('display'), fontface('body')], [fontface('mont')]
 # Grundlage für alle Decks mit dem allgemeinen Kern: Bühne, Klick-Elemente, Standard-Textklassen.
@@ -112,13 +140,15 @@ for path in sorted(glob.glob(os.path.join(H, 'decks', '*.js'))):
     lang = meta.get('lang', 'de')
     if not re.fullmatch(r'[a-z]{2}(-[A-Z]{2})?', lang): sys.exit(f'{name}.js: "lang" muss ein Sprachcode sein, z. B. "de" oder "en"')
     cssf = os.path.splitext(path)[0] + '.css'
-    css = BASE_P + (NL + open(cssf, encoding='utf-8').read() if os.path.exists(cssf) else '')
+    css = BASE_P + NL + rd('fx.css') + (NL + open(cssf, encoding='utf-8').read() if os.path.exists(cssf) else '')
     bad = [f for f in meta.get('fonts', ['display', 'body']) if f not in FONTS]
     if bad: sys.exit(f'{name}.js: unbekannte Schrift {bad}. Vorhanden: {", ".join(FONTS)}')
     fonts = [fontface(f) for f in meta.get('fonts', ['display', 'body'])]
     # Deck in eigenen Bereich packen: seine Namen (z. B. "state") können nicht mit common.js zusammenstoßen
     deck = 'const DECK=(()=>{' + NL + src + NL + ';return DECK})();'
-    write(name, page(meta['title'], fonts, NL.join([rd('kit.js'), deck, rd('coreP.js')]), css, meta.get('media'), name, lang))
+    # Weltkarte (60 KB) nur, wenn die Präsentation sie braucht (Globus oder K.world)
+    world = [open(os.path.join(A, 'world.js'), encoding='utf-8').read()] if re.search(r"K\.world\(|obj\s*:\s*['\"]globe", src) else []
+    write(name, page(meta['title'], fonts, NL.join([rd('kit.js')] + world + [rd('objects.js'), rd('fx.js'), deck, rd('coreP.js')]), css, meta.get('media'), name, lang))
 for name, title, lang, fonts, cores, css in LEGACY:
     if only and name != only: continue
     if not all(os.path.exists(os.path.join(H, c)) for c in cores): continue  # z. B. in der Skill-Kopie ohne alte Kerne

@@ -1,0 +1,16 @@
+:root{--bg:#F5F2EB;--ink:#1F2433;--mute:#6B7080;--soft:#9A9890;--accent:#9C4A3C;--fd:Playfair;--fdw:600;--fb:Body;--startbg:#F5F2EB;--startink:#1F2433}
+.lo-stage{background:radial-gradient(ellipse at 70% 45%,#FBF9F4 0%,#F5F2EB 55%,#ECE7DC 100%)}
+
+/* Fallblatt-Tafel */
+.lo-board{padding:34px 40px 30px;border-radius:18px;background:#14161C;box-shadow:0 30px 60px -20px rgba(20,22,28,.5);font-family:Body,sans-serif;font-weight:700;--flap-bg:#23262F;--flap-ink:#F4D27A}
+.lo-bl{position:static!important;display:flex;gap:0;margin:0 0 14px;font-size:22px;letter-spacing:.14em;text-transform:uppercase;color:#8A8F9C}
+.lo-bl span:first-child{width:296px}.lo-row{display:flex;gap:40px;font-size:58px}
+/* Zählwerk */
+.lo-num{font-size:200px;line-height:1;font-variant-numeric:lining-nums tabular-nums;color:var(--accent)}
+.lo-unit{font-size:46px;color:var(--ink)}
+/* Karten */
+.lo-card{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;border-radius:22px;background:#1F2433;color:#F5F2EB;font-family:Body,sans-serif;box-shadow:0 26px 50px -22px rgba(31,36,51,.55)}
+.lo-card b{font-family:Playfair,serif;font-weight:600;font-size:120px;line-height:1;color:#D9B26A}
+.lo-card span{font-size:32px;font-weight:600;text-align:center;padding:0 20px}
+.lo-back{background:#F9F6EF;color:#1F2433;border:3px solid #1F2433}
+.lo-back span:first-child{font-family:Playfair,serif;font-size:44px;color:var(--accent)}.lo-back i{font-style:normal;font-size:40px;color:#9A9890}
