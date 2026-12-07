@@ -1,0 +1,5 @@
+/* @style {"fonts": ["garamond", "body"], "preload": ["400 100px Garamond"]} */
+/* Zen: Reispapier, viel Leerraum, Tusche-Schwarz, ein Siegelrot. Passt zu: Japan, Philosophie, Achtsamkeit, Religion, Kunst */
+:root{--bg:#F5F1E8;--ink:#1A1A1A;--mute:#5C5952;--soft:#A6A196;--accent:#B5382C;--fd:Garamond;--fdw:400;--fb:Body;--startbg:#F5F1E8;--startink:#1A1A1A}
+.stage{background:var(--noise),radial-gradient(circle at 1760px 930px,#B5382C 0 26px,transparent 27px),var(--bg);background-blend-mode:soft-light,normal,normal}
+.h{letter-spacing:.01em;font-weight:400}.t{font-weight:400}

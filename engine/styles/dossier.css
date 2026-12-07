@@ -1,0 +1,5 @@
+/* @style {"fonts": ["typewriter", "body"], "preload": ["400 100px Typewriter"]} */
+/* Akte: Manila-Papier, Schreibmaschine, roter Stempel, Büroklammer-Gefühl. Passt zu: Kalter Krieg, Spionage, Kriminalfälle, Geheimdienste, Ermittlungen */
+:root{--bg:#E9DDBF;--ink:#2A2620;--mute:#5A5244;--soft:#968A71;--accent:#A6403A;--stamp:#A6403A;--fd:Typewriter;--fdw:400;--fb:Typewriter;--startbg:#E9DDBF;--startink:#2A2620;--redact:#1C1A17}
+.stage{background:var(--noise),linear-gradient(90deg,rgba(0,0,0,.05) 0 60px,transparent 60px),var(--bg);background-blend-mode:multiply,normal,normal}
+.t{font-weight:400;color:var(--ink)}.tag{font-family:Typewriter,monospace;text-transform:uppercase;letter-spacing:.2em;color:var(--accent)}

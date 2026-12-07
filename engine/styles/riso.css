@@ -1,0 +1,5 @@
+/* @style {"fonts": ["bricolage", "body"], "preload": ["800 100px Bricolage"]} */
+/* Risografie: Papier, zwei Druckfarben (Pink, Blau), Körnung, leicht versetzt. Passt zu: Jugendkultur, Kunst, Musik, Kreatives, Aktivismus */
+:root{--bg:#F3EEE4;--ink:#24304F;--mute:#4D587A;--soft:#9C9AA6;--accent:#E0607E;--accent2:#2E6FA8;--duo-light:#E8738F;--duo-dark:#2E6FA8;--fd:Bricolage;--fdw:800;--fb:Body;--startbg:#F3EEE4;--startink:#24304F}
+.stage{background:var(--noise),var(--bg);background-blend-mode:multiply}
+.h{text-shadow:4px 3px 0 color-mix(in srgb,var(--accent) 55%,transparent)}

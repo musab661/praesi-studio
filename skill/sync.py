@@ -9,13 +9,13 @@ Aufruf (im Projektordner):  python skill/sync.py
    - skill/praesi-studio.zip (oberste Ebene: Ordner praesi-studio/, das übliche Skill-Format)
 
 Nach jeder Änderung an docs/DESIGN.md, docs/ENGINE.md oder der Engine einmal ausführen.
-SKILL.md und references/schriften.jpg werden nicht überschrieben (die pflegt man direkt in skill/praesi-studio/)."""
+SKILL.md, references/schriften.jpg und references/styles.jpg werden nicht überschrieben (die pflegt man direkt in skill/praesi-studio/)."""
 import os, shutil, sys, zipfile
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 SK = os.path.join(ROOT, 'skill', 'praesi-studio')
 J = os.path.join
-ENGINE = ['shell.html', 'common.js', 'kit.js', 'objects.js', 'fx.js', 'fx.css', 'coreP.js', 'build.py', 'check.py']
+ENGINE = ['shell.html', 'common.js', 'kit.js', 'objects.js', 'objects2.js', 'fx.js', 'fx.css', 'fx2.js', 'fx2.css', 'looks.css', 'coreP.js', 'build.py', 'check.py']
 FONTS = ['display.ttf', 'body.ttf', 'montserrat.ttf', 'world.js']  # world.js: Ländergrenzen für Globus und K.world
 OLD_CORES = ['coreX.js', 'coreY.js', 'coreZ.js']
 
@@ -29,13 +29,14 @@ def main():
     eng = J(SK, 'scripts', 'engine')
     for f in ENGINE: copy(J(ROOT, 'engine', f), eng)
     for f in FONTS: copy(J(ROOT, 'engine', 'assets', f), J(eng, 'assets'))
+    shutil.copytree(J(ROOT, 'engine', 'styles'), J(eng, 'styles'), dirs_exist_ok=True)
     fdir = J(ROOT, 'engine', 'assets', 'fonts')
     for f in sorted(os.listdir(fdir)): copy(J(fdir, f), J(eng, 'assets', 'fonts'))
     os.makedirs(J(eng, 'decks'), exist_ok=True)
     open(J(eng, 'decks', 'LIESMICH.txt'), 'w', encoding='utf-8').write(
         'Hier entstehen neue Präsentationen: NAME.js (+ NAME.css, Medien in NAME/).\n'
         'Fertige Beispiele: references/beispiele/ im Skill-Ordner.\n')
-    for f in ('DESIGN.md', 'ENGINE.md'): copy(J(ROOT, 'docs', f), J(SK, 'references'))
+    for f in ('DESIGN.md', 'KATALOG.md', 'ENGINE.md'): copy(J(ROOT, 'docs', f), J(SK, 'references'))
     bsp = J(SK, 'references', 'beispiele')
     for f in sorted(os.listdir(J(ROOT, 'engine', 'decks'))):
         if f.endswith(('.js', '.css')):

@@ -1,0 +1,4 @@
+/* @style {"fonts": ["rounded"], "preload": ["800 100px Rounded"]} */
+/* Pastell: weiche Farben, runde freundliche Schrift, viel Wärme. Passt zu: Biologie Mittelstufe, Psychologie, Kindheit, Gesundheit, Soziales */
+:root{--bg:#FAF4EF;--ink:#33304A;--mute:#6B6782;--soft:#ABA6BE;--accent:#E58C8A;--accent2:#8CC0B0;--accent3:#B5A6E0;--fd:Rounded;--fdw:800;--fb:Rounded;--startbg:#FAF4EF;--startink:#33304A}
+.stage{background:radial-gradient(circle at 92% 12%,rgba(181,166,224,.3) 0 180px,transparent 181px),radial-gradient(circle at 6% 94%,rgba(140,192,176,.3) 0 220px,transparent 221px),var(--bg)}

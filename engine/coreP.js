@@ -218,7 +218,7 @@ function paintAll(st,t,T,stat){const c=st._cv,f=sizeCanvas(c),g=c.getContext('2d
 
 return{id:D.id,fonts:D.fonts,slides:SL,video:D.video,speakers:D.speakers,questions:D.questions,duration:D.duration,htmlSlides:true,
   sources:D.sources,sourceLevel:D.sourceLevel,sourcesTitle:D.sourcesTitle,sourcesNotes:D.sourcesNotes,sourcesPerSlide:D.sourcesPerSlide,
-init(st,live){if(D.stageClass)st.classList.add(D.stageClass);const c=document.createElement('canvas');c.className='pcv';st.appendChild(c);st._cv=c;st._L={};st._cam={x:960,y:540,z:1,vx:0,vy:0,vz:0};st._i=-1;
+init(st,live){if(D.stageClass)st.classList.add(...String(D.stageClass).split(/\s+/).filter(Boolean));const c=document.createElement('canvas');c.className='pcv';st.appendChild(c);st._cv=c;st._L={};st._cam={x:960,y:540,z:1,vx:0,vy:0,vz:0};st._i=-1;
   st._redraw=()=>{if(st._static)st._static()};
   if(!live)return;
   for(const[id,L]of LAY)st._L[id]=TYPES[L.type].init(st,id,L);

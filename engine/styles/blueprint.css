@@ -1,0 +1,5 @@
+/* @style {"fonts": ["grotesk", "mono"], "preload": ["600 100px Grotesk"]} */
+/* Blaupause: tiefes Blau mit Raster, weiße Linien, technische Schrift. Passt zu: Ingenieurwesen, Erfindungen, Architektur, Informatik, Pläne */
+:root{--bg:#1D4677;--ink:#F2F6FB;--mute:#B9CBE3;--soft:#7E9CC4;--accent:#F2C14E;--fd:Grotesk;--fdw:600;--fb:Mono;--startbg:#1D4677;--startink:#F2F6FB;--bg-line:rgba(255,255,255,.1);--link:#B9CBE3}
+.stage{background:linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px) 0 0/30px 30px,linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px) 0 0/30px 30px,linear-gradient(rgba(255,255,255,.14) 2px,transparent 2px) 0 0/150px 150px,linear-gradient(90deg,rgba(255,255,255,.14) 2px,transparent 2px) 0 0/150px 150px,var(--bg)}
+.tag{font-family:Mono,monospace;text-transform:uppercase;letter-spacing:.2em}

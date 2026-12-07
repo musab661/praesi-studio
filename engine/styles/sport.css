@@ -1,0 +1,5 @@
+/* @style {"fonts": ["bebas", "condensed", "body"], "preload": ["400 100px Bebas", "600 100px Condensed"]} */
+/* Sport-Übertragung: dunkel, schmale Großbuchstaben, schräge Kanten, kräftige Akzente. Passt zu: Sport, Olympia, Wettbewerb, Rekorde, Fußball */
+:root{--bg:#14171F;--ink:#F3F4F7;--mute:#AEB4C2;--soft:#6C7486;--accent:#E8A33D;--accent2:#3FA7A0;--fd:Bebas;--fdw:400;--fb:Condensed;--startbg:#14171F;--startink:#F3F4F7}
+.stage{background:linear-gradient(115deg,transparent 0 62%,rgba(232,163,61,.12) 62% 70%,transparent 70% 72%,rgba(232,163,61,.06) 72% 76%,transparent 76%),var(--bg)}
+.h{letter-spacing:.01em;line-height:.88}.tag{font-family:Condensed,sans-serif;font-weight:600;text-transform:uppercase;letter-spacing:.2em;color:var(--accent)}

@@ -1,0 +1,4 @@
+/* @style {"fonts": ["mono"], "preload": ["700 100px Mono"]} */
+/* Minimal Mono: Schwarz auf Weiß, alles in Monospace, nur eine Akzentfarbe. Passt zu: Informatik, Daten, KI, Mathematik, Logik */
+:root{--bg:#FAFAF8;--ink:#121212;--mute:#555;--soft:#9A9A9A;--accent:#2F5BEA;--fd:Mono;--fdw:700;--fb:Mono;--startbg:#FAFAF8;--startink:#121212}
+.h{letter-spacing:-.05em}.t{font-weight:400}.tag::before{content:'// '}

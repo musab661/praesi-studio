@@ -1,0 +1,5 @@
+/* @style {"fonts": ["fatface", "slab"], "preload": ["400 100px Fatface", "500 40px Slab"]} */
+/* Zeitung: Zeitungspapier, fette Schlagzeile, Spaltenlinien, schwarz mit wenig Rot. Passt zu: Zeitgeschichte, Medien, Pressefreiheit, Nachrichten, Propaganda */
+:root{--bg:#ECE9E1;--ink:#16161A;--mute:#45454B;--soft:#8B8A86;--accent:#A33A2F;--fd:Fatface;--fdw:400;--fb:Slab;--startbg:#ECE9E1;--startink:#16161A}
+.stage{background:linear-gradient(#16161A,#16161A) 170px 104px/1580px 4px no-repeat,linear-gradient(#16161A,#16161A) 170px 112px/1580px 1px no-repeat,var(--noise),var(--bg);background-blend-mode:normal,normal,multiply,normal}
+.tag{font-family:Slab,serif;font-weight:800;text-transform:uppercase;letter-spacing:.3em;color:var(--ink);top:62px}.t{font-family:Slab,serif;font-weight:400}

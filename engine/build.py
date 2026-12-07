@@ -140,15 +140,24 @@ for path in sorted(glob.glob(os.path.join(H, 'decks', '*.js'))):
     lang = meta.get('lang', 'de')
     if not re.fullmatch(r'[a-z]{2}(-[A-Z]{2})?', lang): sys.exit(f'{name}.js: "lang" muss ein Sprachcode sein, z. B. "de" oder "en"')
     cssf = os.path.splitext(path)[0] + '.css'
-    css = BASE_P + NL + rd('fx.css') + (NL + open(cssf, encoding='utf-8').read() if os.path.exists(cssf) else '')
-    bad = [f for f in meta.get('fonts', ['display', 'body']) if f not in FONTS]
+    # Design-Style (engine/styles/NAME.css): Farben, Schriften, Hintergrund. Das Deck-CSS kommt danach und darf alles überschreiben.
+    style_css, style_fonts, style_pre = '', [], []
+    if meta.get('style'):
+        sf = os.path.join(H, 'styles', meta['style'] + '.css')
+        if not os.path.exists(sf): sys.exit(f'{name}.js: unbekannter Style "{meta["style"]}". Vorhanden: {", ".join(sorted(os.path.splitext(f)[0] for f in os.listdir(os.path.join(H, "styles"))))}')
+        style_css = open(sf, encoding='utf-8').read()
+        sm = re.match(r'\s*/\*\s*@style\s*(\{.*?\})\s*\*/', style_css, re.S)
+        if sm: sj = json.loads(sm.group(1)); style_fonts, style_pre = sj.get('fonts', []), sj.get('preload', [])
+    css = BASE_P + NL + rd('fx.css') + NL + rd('fx2.css') + NL + rd('looks.css') + NL + style_css + (NL + open(cssf, encoding='utf-8').read() if os.path.exists(cssf) else '')
+    want = list(dict.fromkeys(meta.get('fonts', [] if style_fonts else ['display', 'body']) + style_fonts))
+    bad = [f for f in want if f not in FONTS]
     if bad: sys.exit(f'{name}.js: unbekannte Schrift {bad}. Vorhanden: {", ".join(FONTS)}')
-    fonts = [fontface(f) for f in meta.get('fonts', ['display', 'body'])]
+    fonts = [fontface(f) for f in want]
     # Deck in eigenen Bereich packen: seine Namen (z. B. "state") können nicht mit common.js zusammenstoßen
-    deck = 'const DECK=(()=>{' + NL + src + NL + ';return DECK})();'
+    deck = 'const DECK=(()=>{' + NL + src + NL + ';return DECK})();' + (NL + 'DECK.fonts=(DECK.fonts||[]).concat(' + json.dumps(style_pre) + ');' if style_pre else '')
     # Weltkarte (60 KB) nur, wenn die Präsentation sie braucht (Globus oder K.world)
     world = [open(os.path.join(A, 'world.js'), encoding='utf-8').read()] if re.search(r"K\.world\(|obj\s*:\s*['\"]globe", src) else []
-    write(name, page(meta['title'], fonts, NL.join([rd('kit.js')] + world + [rd('objects.js'), rd('fx.js'), deck, rd('coreP.js')]), css, meta.get('media'), name, lang))
+    write(name, page(meta['title'], fonts, NL.join([rd('kit.js')] + world + [rd('objects.js'), rd('objects2.js'), rd('fx.js'), rd('fx2.js'), deck, rd('coreP.js')]), css, meta.get('media'), name, lang))
 for name, title, lang, fonts, cores, css in LEGACY:
     if only and name != only: continue
     if not all(os.path.exists(os.path.join(H, c)) for c in cores): continue  # z. B. in der Skill-Kopie ohne alte Kerne

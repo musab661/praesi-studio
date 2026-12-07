@@ -1,0 +1,5 @@
+/* @style {"fonts": ["terminal", "mono"], "preload": ["400 100px Terminal", "500 40px Mono"]} */
+/* Terminal: Schwarz, Phosphorgrün, alte Bildschirmschrift, Zeilenlinien. Passt zu: Hacker, Computergeschichte, Cybersicherheit, Internet, Programmieren */
+:root{--bg:#0B100D;--ink:#B7F5C4;--mute:#7FC491;--soft:#4C7A58;--accent:#E8F27A;--fd:Terminal;--fdw:400;--fb:Mono;--startbg:#0B100D;--startink:#B7F5C4}
+.stage{background:repeating-linear-gradient(0deg,rgba(0,0,0,.25) 0 2px,transparent 2px 4px),radial-gradient(ellipse at center,#122019 0%,#0B100D 75%)}
+.h,.t{text-shadow:0 0 10px rgba(120,240,150,.35)}.tag::before{content:'> '}
