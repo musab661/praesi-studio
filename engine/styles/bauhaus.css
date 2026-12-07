@@ -1,0 +1,5 @@
+/* @style {"fonts": ["mont", "body"], "preload": ["800 100px Mont"]} */
+/* Bauhaus: Ocker, Ziegelrot, Blau auf Creme, geometrische Formen, kräftige Grotesk. Passt zu: Kunst, Design, Architektur, Moderne, Geometrie, Schule der 1920er */
+:root{--bg:#EFE8DA;--ink:#1D1D1F;--mute:#55534E;--soft:#9A958A;--accent:#C2462F;--accent2:#2F5DA8;--accent3:#E1A93B;--fd:Mont;--fdw:800;--fb:Mont;--startbg:#EFE8DA;--startink:#1D1D1F}
+.stage{background:radial-gradient(circle at 1780px 150px,var(--accent3) 0 90px,transparent 91px),linear-gradient(var(--accent2),var(--accent2)) 1700px 940px/140px 140px no-repeat,var(--bg)}
+.h{text-transform:uppercase;letter-spacing:-.02em}.tag{color:var(--accent);font-weight:800;text-transform:uppercase}

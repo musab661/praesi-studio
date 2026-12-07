@@ -1,0 +1,5 @@
+/* @style {"fonts": ["comic", "rounded"], "preload": ["400 100px Comic"]} */
+/* Pop-Art: Creme, Rasterpunkte, Comic-Schrift für Titel, dicke Konturen. Passt zu: Comics, Popkultur, Werbung, Superhelden, Jugend */
+:root{--bg:#FBF1DC;--ink:#1C1C22;--mute:#3E3E46;--soft:#8C8578;--accent:#D9483B;--accent2:#2E73B8;--fd:Comic;--fdw:400;--fb:Rounded;--startbg:#FBF1DC;--startink:#1C1C22}
+.stage{background:radial-gradient(circle,rgba(217,72,59,.18) 3px,transparent 3.6px) 0 0/22px 22px,var(--bg)}
+.h{letter-spacing:.02em;-webkit-text-stroke:0;text-shadow:5px 5px 0 #1C1C22;color:var(--accent)}.t{font-weight:700;color:var(--ink)}

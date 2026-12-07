@@ -1,0 +1,5 @@
+/* @style {"fonts": ["mono", "grotesk"], "preload": ["800 100px Mono"]} */
+/* Brutalistisch: rohes Grau, schwarze Kästen, Monospace, gelbe Markierung, keine Rundungen. Passt zu: Technik, Internet, Protest, Architektur, Kritik am System */
+:root{--bg:#E4E3DF;--ink:#0E0E0E;--mute:#3D3D3D;--soft:#7A7A76;--accent:#0E0E0E;--mark:#F2D541;--fd:Mono;--fdw:800;--fb:Grotesk;--startbg:#E4E3DF;--startink:#0E0E0E}
+.h{text-transform:uppercase;letter-spacing:-.04em}.tag{font-family:Mono,monospace;background:#0E0E0E;color:#E4E3DF;padding:6px 12px;font-size:22px}
+.stage{background:linear-gradient(#0E0E0E,#0E0E0E) 0 0/100% 8px no-repeat,var(--bg)}

@@ -1,0 +1,5 @@
+/* @style {"fonts": ["garamond", "manrope"], "preload": ["500 100px Garamond", "500 40px Manrope"]} */
+/* Museum: dunkle Galeriewand, Lichtkegel, klassische Buchschrift, kleine Etiketten. Passt zu: Kunstgeschichte, Antike, Archäologie, Biografien, Kulturerbe */
+:root{--bg:#1E1F22;--ink:#F1ECE2;--mute:#B6AEA0;--soft:#7D776D;--accent:#C9A45C;--fd:Garamond;--fdw:500;--fb:Manrope;--startbg:#1E1F22;--startink:#F1ECE2}
+.stage{background:radial-gradient(ellipse 60% 70% at 66% 42%,#34353A 0%,#1E1F22 70%)}
+.tag{font-family:Manrope,sans-serif;text-transform:uppercase;letter-spacing:.3em;font-size:20px}.h{font-weight:500}

@@ -1,0 +1,4 @@
+/* @style {"fonts": ["rounded", "body"], "preload": ["900 100px Rounded"]} */
+/* 70er: Orange, Braun, Senf, runde fette Schrift, Sonnenstrahlen. Passt zu: Popkultur, Musikgeschichte, Ölkrise, Hippies, Konsum */
+:root{--bg:#F2E3C6;--ink:#3B2416;--mute:#6B4A33;--soft:#A88A68;--accent:#D2652D;--accent2:#E2A93B;--fd:Rounded;--fdw:900;--fb:Rounded;--startbg:#F2E3C6;--startink:#3B2416}
+.stage{background:repeating-conic-gradient(from 0deg at 50% 125%,rgba(210,101,45,.07) 0 6deg,transparent 6deg 12deg),var(--bg)}.h{letter-spacing:-.02em}

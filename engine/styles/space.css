@@ -1,0 +1,4 @@
+/* @style {"fonts": ["wide", "manrope"], "preload": ["600 100px Wide"]} */
+/* Weltraum: tiefes Blau-Schwarz, Nebelschimmer, breite futuristische Schrift (gut mit Ebene field). Passt zu: Raumfahrt, Astronomie, Science-Fiction, Physik, Zukunft */
+:root{--bg:#0B0F1E;--ink:#EDF1FB;--mute:#A3ADC9;--soft:#69739A;--accent:#8FB8F2;--accent2:#E6B86A;--fd:Wide;--fdw:600;--fb:Manrope;--startbg:#0B0F1E;--startink:#EDF1FB}
+.stage{background:radial-gradient(ellipse at 70% 30%,rgba(90,110,180,.25),transparent 55%),radial-gradient(ellipse at 20% 85%,rgba(150,90,160,.18),transparent 50%),var(--bg)}

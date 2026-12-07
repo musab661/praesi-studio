@@ -1,0 +1,5 @@
+/* @style {"fonts": ["grotesk", "body"], "preload": ["700 100px Grotesk"]} */
+/* Schweizer Stil: Weiß, Schwarz, ein Rot, strenges Raster, große linksbündige Schrift. Passt zu: Politik, Design, Architektur, Statistik, alles Sachliche */
+:root{--bg:#F6F5F1;--ink:#111214;--mute:#55585F;--soft:#9A9CA0;--accent:#D2452F;--fd:Grotesk;--fdw:700;--fb:Body;--startbg:#F6F5F1;--startink:#111214}
+.stage{background:linear-gradient(90deg,transparent 169px,rgba(0,0,0,.08) 169px 171px,transparent 171px),var(--bg)}
+.h{letter-spacing:-.035em;line-height:.9}.tag{text-transform:uppercase;letter-spacing:.18em;color:var(--accent);font-weight:700}

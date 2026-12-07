@@ -1,0 +1,5 @@
+/* @style {"fonts": ["deco", "playfair", "body"], "preload": ["400 100px Deco", "600 100px Playfair"]} */
+/* Art déco: Schwarz und Gold, schlanke Großbuchstaben, feine Goldlinien. Passt zu: 1920er, Gatsby, Weimarer Republik, Luxus, Kino */
+:root{--bg:#121214;--ink:#F3EBDA;--mute:#BDB39F;--soft:#80786A;--accent:#C9A45C;--fd:Playfair;--fdw:600;--fb:Body;--startbg:#121214;--startink:#F3EBDA}
+.stage{background:linear-gradient(#C9A45C,#C9A45C) 60px 60px/1800px 2px no-repeat,linear-gradient(#C9A45C,#C9A45C) 60px 1018px/1800px 2px no-repeat,linear-gradient(#C9A45C,#C9A45C) 60px 60px/2px 960px no-repeat,linear-gradient(#C9A45C,#C9A45C) 1858px 60px/2px 960px no-repeat,var(--bg)}
+.tag{font-family:Deco,sans-serif;font-size:28px;letter-spacing:.35em;text-transform:uppercase;color:var(--accent)}

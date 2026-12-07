@@ -7,6 +7,11 @@
 - `engine/coreP.js`: allgemeiner Kern. Ebenen (Punkte, Faden, Flächen, Hintergrund, Leitobjekt), die sich von Folie zu Folie verwandeln, dazu eine Kamera.
 - `engine/objects.js`: Leitobjekte (Buch, DNA, Globus, Waage, Baum, Sanduhr), 3D-Hilfen `O3`, Weltkarte `K.world`.
 - `engine/fx.js` + `engine/fx.css`: Effekte auf der Folie (Schreibmaschine, Fallblatt, Zählwerk, Buchstaben-Umbau, Karte, Spotlight).
+- `engine/fx2.js` + `engine/fx2.css`: 34 weitere Effekte (Text, Anmerken, Daten, Bild, Ablauf), siehe „Mehr Effekte“.
+- `engine/objects2.js`: 19 weitere Leitobjekte (Zahnräder, Rakete, Glühbirne, Atom, Münzen …), siehe „Mehr Leitobjekte“.
+- `engine/looks.css`: Bild-Behandlungen (`img-*`) und Hintergründe (`bg-*`), siehe „Looks“.
+- `engine/styles/NAME.css`: 26 komplette Design-Styles (Farben, Schriften, Hintergrund), im Deck mit `"style": "NAME"`. Übersicht: `skill/praesi-studio/references/styles.jpg`.
+- `docs/KATALOG.md`: **welcher Baustein wofür**: Konzepte, Layouts, Auswahlregeln. Vor jeder neuen Präsentation lesen.
 - `engine/assets/world.js`: Ländergrenzen aller Staaten (Natural Earth 1:110 Mio., gemeinfrei). Wird nur eingebettet, wenn ein Deck `K.world(` oder `obj: 'globe'` benutzt.
 - `engine/decks/NAME.js` (+ optional `NAME.css`, Medien in `engine/decks/NAME/`): **eine Präsentation = eine Datei.**
 - `engine/build.py` baut alles nach `decks/`: eine HTML-Datei pro Präsentation, Schriften und Medien eingebettet, offline lauffähig.
@@ -19,7 +24,7 @@
 3. `python engine/check.py NAME` prüft und macht Bilder in `checks/NAME/`. Mit `--pdf` entsteht `handouts/NAME.pdf` (nur die Folien, für die Lehrkraft).
 4. Bilder ansehen (`checks/NAME/uebersicht.jpg`, einzelne Zustände `01-0.jpg` …), Fehler beheben, wiederholen.
 
-Beispiele: `engine/decks/leitobjekte.js` (alle Leitobjekte, ein eigenes Objekt, alle Effekte), `punkte.js` (Punkte verschmelzen und teilen sich), `roter-faden.js` (ein Faden formt jede Folie), `klick-aufbau.js` (alle Klick-Techniken, Video).
+Beispiele: `engine/decks/leitobjekte.js` (alle Leitobjekte, ein eigenes Objekt, alle Effekte), `leitobjekte2.js` (die 19 neuen Leitobjekte), `effekte.js` (die 34 neuen Effekte), `looks.js` (Bild-Behandlungen und Hintergründe), `punkte.js` (Punkte verschmelzen und teilen sich), `roter-faden.js` (ein Faden formt jede Folie), `klick-aufbau.js` (alle Klick-Techniken, Video).
 
 ### Deck-Datei
 ```js
@@ -27,7 +32,7 @@ Beispiele: `engine/decks/leitobjekte.js` (alle Leitobjekte, ein eigenes Objekt, 
 const DECK = {
   id: 'abc',                                   // kurz und eindeutig (Kanal für die Synchronisation)
   fonts: ['400 100px Display', '500 40px Body'], // vor dem Start laden (CSS-Kurzform)
-  stageClass: 'meine-buehne',                  // optional: CSS-Klasse der Bühne (z. B. Hintergrundverlauf)
+  stageClass: 'meine-buehne bg-grid',          // optional: CSS-Klassen der Bühne (Hintergrundverlauf, bg-* aus looks.css)
   layers: { ... },                             // Grafik-Ebenen, Reihenfolge = Zeichenreihenfolge (erste ganz unten)
   slides: [ ... ],
   duration: 10,                                // Vortragsdauer in Minuten (Timer zeigt "von 10:00")
@@ -38,7 +43,7 @@ const DECK = {
   video: 'data:video/mp4;base64,__VID__'       // optional, Platz auf der Folie: <div class="video-slot" style="…">
 };
 ```
-- Erste Zeile ist immer der `@deck`-Kopf (JSON). `lang` ist die Sprache der Präsentation (`de`, `en`, `fr`, `es` …, Standard `de`): Sie steuert die Beschriftung der Quellen-Folie und die Silbentrennung. `fonts` sind Schlüssel aus `FONTS` in `build.py`. Eingebettet wird nur, was angefordert ist (jede Schrift macht die Datei größer: 15–400 KB). Alle stehen unter der SIL Open Font License oder Apache 2.0 (frei nutzbar). Die neueren (ab `playfair`) sind auf lateinische Schrift mit Griechisch und Sonderzeichen verkleinert (WOFF2). Schriften mit „nur groß“ taugen für Überschriften und Zahlen, nicht für Fließtext.
+- Erste Zeile ist immer der `@deck`-Kopf (JSON). `"style": "museum"` lädt einen Design-Style aus `engine/styles/` samt seiner Schriften (Liste in „Design-Styles“). Eigene `fonts` kommen dazu, `NAME.css` überschreibt den Style. `lang` ist die Sprache der Präsentation (`de`, `en`, `fr`, `es` …, Standard `de`): Sie steuert die Beschriftung der Quellen-Folie und die Silbentrennung. `fonts` sind Schlüssel aus `FONTS` in `build.py`. Eingebettet wird nur, was angefordert ist (jede Schrift macht die Datei größer: 15–400 KB). Alle stehen unter der SIL Open Font License oder Apache 2.0 (frei nutzbar). Die neueren (ab `playfair`) sind auf lateinische Schrift mit Griechisch und Sonderzeichen verkleinert (WOFF2). Schriften mit „nur groß“ taugen für Überschriften und Zahlen, nicht für Fließtext.
 
 | Schlüssel | Familie im CSS | Schrift | Stärken | Charakter |
 |---|---|---|---|---|
@@ -119,6 +124,88 @@ Text und Elemente, die sich selbst verwandeln. `data-v` = Zustände, getrennt mi
 - **`letters`** Buchstaben-Umbau: `<p data-fx="letters" data-v="Minute|Stunde">`. Gleiche Buchstaben wandern im Bogen an ihren neuen Platz, neue spalten sich vom nächstgelegenen ab, übrige verschwinden. Ideal für Anagramme und Begriffe, die sich wandeln (Wort für Wort, eine Zeile).
 - **`flip`** Karte dreht sich um: `<div data-fx="flip" data-at="1" style="left:…;top:…;width:280px;height:380px"><div class="karte">Vorne</div><div class="karte">Hinten</div></div>`. Kinder = Seiten (erste vorne, beliebig viele). Feste Breite und Höhe nötig. `data-dir="x"` kippt nach oben statt zur Seite, `data-delay` = ms Versatz (für mehrere Karten nacheinander).
 - **`spot`** Spotlight über der ganzen Folie: `<div data-fx="spot" data-v="off|1070,520,260|1390,520,260" data-dim=".55"></div>` (x, y, Radius in Bühnen-Pixeln oder `off`). Das Licht gleitet mit Feder von Ziel zu Ziel, der Rest wird abgedunkelt. `data-color="12,14,22"` = Farbe der Abdunkelung (RGB). Lenkt den Blick auf ein Detail eines Bildes, einer Karte oder einer Grafik.
+
+### Mehr Effekte (`data-fx`, aus `fx2.js`)
+Gleiche Regeln wie oben: Zustände in `data-v` (mit `|`) oder als Kinder, ein Klick = ein Zustand, `data-at` für eigene Klicks, `data-in` für die Einleitung. Rückwärts ohne Bewegung. Effekte mit Bild, Grafik oder SVG brauchen eine **feste Breite und Höhe** im `style`. Beispiele für alle: `engine/decks/effekte.js`.
+
+**Text**
+- **`scramble`** Zufallszeichen werden zu Text (Code, Geheimnis, Daten): `<p data-fx="scramble" data-in="300" data-v="ENIGMA|GEKNACKT">`. Am besten mit `mono`. `data-chars` = Zeichenvorrat, `data-speed` = ms (1500).
+- **`slot`** ein Wort im Satz rollt wie ein Spielautomat: `Wir brauchen <span data-fx="slot" data-v="Energie|Wasser|Zeit">Energie</span>.`
+- **`words`** Wörter stellen sich um (Satzbau, Formel, Reihenfolge): `data-v="Gestern habe ich gelernt|Ich habe gestern gelernt"`. Gleiche Wörter wandern, eine Zeile.
+- **`glitch`** kurzes digitales Flackern beim Wechsel (Fake News, Fehler). Sparsam, höchstens einmal pro Präsentation.
+- **`write`** Text schreibt sich wie von Hand (mit `hand`, `script`, `chalk`, `marker`), eine Zeile.
+- **`neon`** Leuchtschrift flackert an (mit `neon`-Schrift, auf dunklem Grund). Farbe = `color`.
+- **`fill`** Schrift füllt sich wie ein Gefäß: `<p data-fx="fill" data-v="20|71">71%</p>` (Prozent). Farbe `--fill-c`.
+
+**Anmerken**
+- **`mark`** Wörter in `<mark>` werden Klick für Klick markiert. `data-shape` am Element oder am einzelnen `<mark>`: `highlight` (Textmarker, Standard), `underline`, `circle` (eingekreist), `box`, `strike`. Farbe `--mark`.
+- **`redact`** geschwärzte Akte: `<mark>` ist schwarz und wird aufgedeckt. `data-mode="cover"` schwärzt nacheinander (Zensur). Farbe `--redact`.
+- **`stamp`** Stempel knallt auf die Folie: `<p data-fx="stamp" data-v="|ABGELEHNT|ANERKANNT">` (leer = noch kein Stempel), `data-rot` = Drehung. Farbe `--stamp`.
+- **`focus`** Kinder = Punkte. Zustand 0 alle gleich, dann je Klick einer im Fokus, Rest tritt zurück („on the one hand … on the other“). Farbe `--focus`.
+- **`check`** Kinder = Punkte, je Klick ein gezeichneter Haken.
+- **`link`** Linien zwischen Elementen mit `data-node`: `<svg data-fx="link" data-v="a>b, a>c|c-d"></svg>` (`>` mit Pfeil, `-` ohne; jeder Zustand fügt Linien hinzu). Für Begriffsnetze, Ursache → Wirkung. `data-curve` = Biegung, Farbe `--link`.
+- **`ping`** pulsierende Orte auf Bild oder Karte: `data-v="300,400|1050,330; 700,620"` (Pixel im Element, `;` trennt Orte). Kinder mit `class="fx-pl"` werden als Beschriftung daneben gesetzt. Farbe `--ping`.
+
+**Daten**
+- **`meter`** Tacho mit federndem Zeiger: `data-v="22|87"`, `data-min`, `data-max`, `data-suf`. Größe der Zahl über `font-size` (≈ 0,22 × font-size).
+- **`ring`** Prozent-Ring mit Zahl: `data-v="38|64"` (quadratisch, Zahl über `font-size`).
+- **`waffle`** 100 Kästchen, n gefüllt: `data-v="23|61"`, `data-n`, `data-cols`. Farben `--waffle-on`, `--waffle-off`.
+- **`race`** Balken-Rennen: Kinder `<div data-v="12|30|55" data-c="#hex">Name</div>`, sortieren sich nach Wert um. `data-row` (Zeilenhöhe), `data-max`, `data-suf`, `data-dec`, Breite der Namen `--rc-l`.
+- **`tally`** Strichliste: `data-v="4|13"`. Größe über `font-size`, Farbe über `color`.
+- **`clock`** Uhr: `data-v="10:10|11:55"`, Zeiger drehen vorwärts. `data-num="roman"` oder `"none"`.
+- **`calendar`** Abreißkalender: `data-v="9 NOV 1989|3 OKT 1990"` (erstes Wort groß, Rest oben). Größe der Zahl über `font-size`, Farben `--cal-head`, `--cal-paper`.
+- **`chat`** Nachrichtenverlauf: Kinder `<p>`, eigene `<p class="me">`. Zustand 0 = erste Nachricht, je Klick die nächste mit Tipp-Punkten. Farben `--chat-them`, `--chat-me`.
+
+**Bild** (erstes Kind = `<img>` oder ein anderes Element)
+- **`compare`** Vorher/Nachher-Schieber: zwei Kinder, `data-v="100|50|0"` = Lage der Trennlinie in %.
+- **`lens`** Lupe: `data-v="off|640,200,150,2.4"` (x, y, Radius, Zoom in Pixeln im Element).
+- **`pan`** Kamerafahrt über ein Bild (Ken Burns): `data-v=".5,.5,1|.72,.3,2.2"` (Bildmitte 0–1, Zoom). `data-drift` = leises Weiterzoomen.
+- **`develop`** Foto entwickelt sich wie ein Polaroid (0 blass, 1 fertig). Schön mit `img-polaroid`.
+- **`colorize`** Schwarzweiß wird mit einer Lichtkante farbig (damals → heute).
+- **`tiles`** Bild zerfällt in Kacheln: `data-v="0|1"`, `data-grid="8x5"`. Mit `data-in` setzt es sich beim Erscheinen zusammen.
+- **`pixel`** verpixeln oder scharf: `data-v="1|36"` (Pixelgröße).
+
+**Ablauf**
+- **`signal`** laufende Kurve: `data-kind="ecg|sine|noise"`, `data-v="62|140,1.2|0"` (pro Minute, optional Ausschlag; 0 = Nulllinie). Läuft dauerhaft (nur sichtbar, nie bei „Bewegung reduzieren“). Farbe `--signal`.
+- **`route`** Weg zeichnet sich mit wanderndem Punkt: `<svg data-fx="route" data-v="0|.45|1" viewBox="0 0 1920 1080" style="left:0;top:0;width:1920px;height:1080px"><path d="…"/></svg>`. Farbe `--route`.
+- **`fan`** Kartenstapel: Kinder mit fester Breite und Höhe, `data-v="stack|fan|row"`.
+
+### Mehr Leitobjekte (aus `objects2.js`)
+Wie die fertigen Objekte: `{type: 'object', obj: 'NAME', state: {…}, park: {a: 0}}`. Listen (`stacks`, `shells`) auf allen Folien gleich lang lassen. Die Objekte zeichnen keinen Text, Zahlen und Namen kommen als HTML daneben. Beispiele: `engine/decks/leitobjekte2.js`.
+- `gears` Zahnräder: `size, n` (1–4 Räder, neue wachsen aus dem Eingriff), `turn, spin, jam` (0 → 1 blockiert), Farben `c1–c4, hub`.
+- `rocket` Rakete: `size, rot, thrust` (Flamme), `lift` (Höhe in px), `trail` (Rauch), Farben `c, c2, win, flame, smoke`.
+- `bulb` Glühbirne: `size, glow, rays, flick` (Flackern), Farben `c, glass, base, wire`.
+- `atom` Atom: `size, shells` (z. B. `[2,8,1]`), `p` (Protonen), `spin, excite` (Elektron springt), `split` (Kernspaltung), `hl` (Schale), Farben `cp, cn, ce, orb`.
+- `coins` Münzen: `size, stacks` (Münzen je Stapel), `gap, flip` (Münzwurf), Farben `c, edge`.
+- `compass` Kompass: `size, dir` (Grad), `wobble, letters` (`'N,O,S,W'`), Farben `c, ink, face, ring`.
+- `candle` Kerze: `size, burn` (0 → 1), `lit` (1/0, aus = Rauch), `wind`, Farben `c, flame, smoke`.
+- `orbit` Sonnensystem: `scale, n` (Planeten 0–8), `focus` (0 = Merkur), `tilt, spin`, Farben `sun, orb`. Nicht maßstabsgetreu (im Vortrag sagen).
+- `skyline` Stadt: `w, n, grow, lights, seed`, Farben `c, c2, win`. `y` = Boden.
+- `vessel` Gefäß mit Pegel: `size, level` (0–1), `wave, marks, bubbles`, Farben `c, glass`.
+- `battery` Batterie: `size, charge` (unter 0,16 blinkt sie), `seg, bolt` (lädt), Farben `c, full, low`.
+- `lock` Schloss: `size, open, key` (Schlüssel kommt und dreht), `glow`, Farben `c, dark`.
+- `domino` Dominosteine: `w, n, size, fall` (0 → 1 nacheinander), `hl` (ein Stein farbig), Farben `c, dot, hc`. `y` = Boden.
+- `mountain` Berg mit Weg: `w, h, prog` (Aufstieg), `flag, snow`, Farben `c, c2, path, snowc`. `y` = Boden.
+- `quill` Feder schreibt: `w, lines, write` (0 → 1), `pot` (Tintenfass), Farben `ink, feather, vane`.
+- `thermo` Thermometer: `h, temp, lo, hi`, Farben `cold, hot, glass`.
+- `heart` Herz: `size, bpm` (0 = steht), `ecg` (Linie), `crack` (bricht), Farbe `c`.
+- `chain` Kette: `w, n, at` (welches Glied), `brk` (bricht), `sway`, Farben `c, hc`.
+- `cloud` Wolke: `size, rain, storm` (dunkel, Blitze), `sun`, Farben `c, dark, sunc, drop`.
+
+### Looks: Bild-Behandlungen und Hintergründe (aus `looks.css`)
+Bild: `<div class="img-duotone" data-in="200" style="left:…;top:…;width:…;height:…"><img src="data:image/jpeg;base64,__FOTO__"></div>`. Klassen lassen sich kombinieren (`img-mono img-grain img-vignette`). Übersicht: `engine/decks/looks.js`.
+- Farbe: `img-duotone` (zwei Farben `--duo-light`, `--duo-dark`), `img-mono`, `img-sepia`, `img-tint` (Akzentfarbe), `img-blueprint`, `img-riso` (zwei Druckfarben, versetzt)
+- Struktur: `img-halftone` (Rasterpunkte), `img-grain` (Körnung), `img-vignette`, `img-crt` (alter Bildschirm)
+- Form: `img-circle`, `img-arch` (Bogen), `img-blob` (organisch), `img-round`, `img-fade-left`, `img-fade-right`, `img-fade-bottom` (Bild läuft in den Hintergrund aus), `img-torn` (gerissener Rand)
+- Rahmen: `img-polaroid` (`--tilt`), `img-museum` (Passepartout, Goldrahmen), `img-tape` (Klebestreifen), `img-sticker` (für freigestellte PNG), `img-window` (Browserfenster, für Screenshots), `img-phone` (Handy, für Social Media; hochkant)
+
+Hintergrund: `stageClass: 'bg-grid'` (mehrere mit Leerzeichen) oder als Fläche in einer Folie. Farben aus `--bg`, Linien `--bg-line`.
+`bg-paper`, `bg-grid` (Karopapier), `bg-dots`, `bg-lines` (Heft mit Rand, `--bg-margin`), `bg-blueprint`, `bg-chalk`, `bg-newsprint`, `bg-topo` (Höhenlinien), `bg-mesh` (weiche Farbflecken, `--accent2`), `bg-glow`, `bg-linen`, `bg-sunburst`, `bg-stripes`, `bg-split` (`--split`, `--bg2`), `bg-halftone`, `bg-kraft` (Packpapier), `bg-space`.
+Alles ist statisches CSS und kostet auf dem iPad praktisch keine Leistung.
+
+### Design-Styles (`"style"` im `@deck`-Kopf)
+Ein Style setzt Farben (`--bg`, `--ink`, `--mute`, `--soft`, `--accent`, oft `--accent2`), Schriften und Hintergrund und lädt seine Schriften selbst. `NAME.css` des Decks kommt danach und darf alles ändern (z. B. nur `--accent`). Übersichtsbild: `skill/praesi-studio/references/styles.jpg`. Wann welcher passt: `docs/KATALOG.md`.
+`swiss`, `editorial`, `bauhaus`, `brutalist`, `blueprint`, `chalkboard`, `newspaper`, `dossier`, `museum`, `riso`, `neon`, `botanical`, `mono`, `retro70`, `deco`, `comic`, `terminal`, `datajournal`, `zen`, `science`, `manuscript`, `sport`, `pastel`, `luxury`, `kraft`, `space`.
 
 ### Quellenverzeichnis (letzte Folie)
 Jede Präsentation endet mit ihren Quellen. Aus `sources` baut die Engine automatisch die letzte Folie, im Design der Präsentation: Farben aus `--ink`, `--mute`, `--soft`, `--accent`, Schriften aus `--fd`/`--fb` (darum diese Variablen in `NAME.css` immer setzen), Überschrift in der Sprache aus `lang` („Quellen“, „Sources“ …). Bei vielen Quellen entstehen zwei Spalten und mehrere Folien („Quellen 1/2“).

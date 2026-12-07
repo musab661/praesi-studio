@@ -1,0 +1,4 @@
+/* @style {"fonts": ["marker", "body"], "preload": ["400 100px Marker"]} */
+/* Pappe und Marker: Packpapier, Filzstift, Klebeband (DIY, Protest, Umwelt). Passt zu: Klimaprotest, Upcycling, Graswurzelbewegungen, Bürgerrechte, Do it yourself */
+:root{--bg:#C6A378;--ink:#22201C;--mute:#3F3830;--soft:#6E5D46;--accent:#F4F1EA;--mark:rgba(244,241,234,.6);--fd:Marker;--fdw:400;--fb:Body;--startbg:#C6A378;--startink:#22201C}
+.stage{background:var(--noise),linear-gradient(160deg,#CDAA7F,#B89065);background-blend-mode:multiply}.t{color:var(--ink);font-weight:600}

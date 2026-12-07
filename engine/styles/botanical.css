@@ -1,0 +1,4 @@
+/* @style {"fonts": ["lora", "body"], "preload": ["600 100px Lora"]} */
+/* Botanisch: Salbei und Creme, warme Serifen, natürliche Ruhe. Passt zu: Biologie, Ökologie, Ernährung, Gesundheit, Nachhaltigkeit */
+:root{--bg:#EEF0E6;--ink:#24321F;--mute:#55654E;--soft:#97A28E;--accent:#7A8F4E;--accent2:#C47F4A;--fd:Lora;--fdw:600;--fb:Body;--startbg:#EEF0E6;--startink:#24321F}
+.stage{background:radial-gradient(ellipse at 90% 100%,rgba(122,143,78,.16),transparent 45%),radial-gradient(ellipse at 0% 0%,rgba(196,127,74,.08),transparent 40%),var(--bg)}.h{font-style:italic}

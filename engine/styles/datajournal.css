@@ -1,0 +1,5 @@
+/* @style {"fonts": ["playfair", "manrope"], "preload": ["700 100px Playfair", "500 40px Manrope"]} */
+/* Datenjournalismus: warmes Hellgrau, Serifen-Überschrift, sachliche Grotesk, Blau und Orange für Daten. Passt zu: Wirtschaft, Wahlen, Umfragen, Klima-Daten, Gesellschaft in Zahlen */
+:root{--bg:#F4F2EE;--ink:#1D2433;--mute:#586074;--soft:#9DA2AE;--accent:#2F6FB0;--accent2:#E08A3C;--fd:Playfair;--fdw:700;--fb:Manrope;--startbg:#F4F2EE;--startink:#1D2433}
+.tag{font-family:Manrope,sans-serif;font-weight:800;text-transform:uppercase;letter-spacing:.14em;color:var(--accent2);font-size:22px}
+.src{font-style:italic}.h{font-variant-numeric:lining-nums}

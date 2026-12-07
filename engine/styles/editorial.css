@@ -1,0 +1,6 @@
+/* @style {"fonts": ["serif", "lora", "body"], "preload": ["400 100px Serif", "500 40px Lora"]} */
+/* Magazin: gebrochenes Weiß, elegante Serifen-Überschrift, feine Linien, viel Luft. Passt zu: Literatur, Kultur, Gesellschaft, Porträts, Reportage */
+:root{--bg:#F7F3EC;--ink:#1E1B18;--mute:#5E5750;--soft:#A39A8E;--accent:#9C3D2E;--fd:Serif;--fdw:400;--fb:Body;--startbg:#F7F3EC;--startink:#1E1B18}
+.h{letter-spacing:-.01em;line-height:.95}.h em,.h i{font-style:italic;color:var(--accent)}
+.tag{font-family:Lora,serif;font-style:italic;font-weight:500;font-size:28px;letter-spacing:0}
+.stage{background:linear-gradient(var(--ink),var(--ink)) 200px 118px/1520px 1.5px no-repeat,var(--bg)}

@@ -1,0 +1,5 @@
+/* @style {"fonts": ["wide", "body", "neon"], "preload": ["700 100px Wide"]} */
+/* Neon-Nacht: Nachtblau, gedämpfte Leuchtfarben, breite Schrift. Passt zu: Nachtleben, Großstadt, 80er, Gaming, Cyberpunk, Musik */
+:root{--bg:#111426;--ink:#EEF0FA;--mute:#A5ABC9;--soft:#6C7396;--accent:#F08FB4;--accent2:#6FD3D6;--fd:Wide;--fdw:700;--fb:Body;--startbg:#111426;--startink:#EEF0FA}
+.stage{background:radial-gradient(ellipse at 80% 20%,rgba(240,143,180,.12),transparent 50%),radial-gradient(ellipse at 15% 90%,rgba(111,211,214,.1),transparent 50%),var(--bg)}
+.h .acc,.acc{text-shadow:0 0 18px color-mix(in srgb,var(--accent) 60%,transparent)}

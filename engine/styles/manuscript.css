@@ -1,0 +1,5 @@
+/* @style {"fonts": ["fraktur", "garamond"], "preload": ["400 100px Fraktur", "500 40px Garamond"]} */
+/* Handschrift des Mittelalters: Pergament, Fraktur-Titel, rote Initialen. Passt zu: Mittelalter, Reformation, Gutenberg, Klöster, Kreuzzüge */
+:root{--bg:#EFE3C8;--ink:#2A2016;--mute:#5B4A36;--soft:#9C8A6C;--accent:#9E2F23;--gold:#B8913E;--fd:Fraktur;--fdw:400;--fb:Garamond;--startbg:#EFE3C8;--startink:#2A2016}
+.stage{background:radial-gradient(ellipse at center,transparent 55%,rgba(90,60,25,.25) 100%),var(--noise),var(--bg);background-blend-mode:normal,multiply,normal}
+.t{font-size:1.06em;font-weight:500;color:var(--mute)}.t::first-letter{color:var(--accent);font-size:1.6em;font-weight:700}

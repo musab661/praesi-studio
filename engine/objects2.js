@@ -1,0 +1,249 @@
+/* ===== Mehr Leitobjekte (Teil 2) =====
+   Gleiche Regeln wie engine/objects.js: Ebene {type:'object', obj:'NAME', state:{…}}, pro Folie ein Zustand.
+   Zahlen, Zahlenlisten und Farben gleiten, Listen müssen auf allen Folien gleich lang sein (z. B. stacks:[3,0,0]).
+   Alle Objekte: x, y (Mitte bzw. Fußpunkt), a (Deckkraft), meist size oder scale. Farben als '#hex'.
+   Text gehört nie auf die Zeichenfläche (HTML daneben), darum zeichnen die Objekte keine Beschriftungen. */
+(()=>{const TAU=Math.PI*2,C=K.css,cl=K.clamp,mix=K.mix,sm=O3.smooth;
+const rr=(g,x,y,w,h,r)=>{g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()};
+const glow=(g,x,y,r,c,a)=>{if(a<=.01)return;const gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,C(c,.55*a));gr.addColorStop(1,C(c,0));g.fillStyle=gr;g.beginPath();g.arc(x,y,r,0,TAU);g.fill()};
+const begin=(g,s)=>{const a=cl(s.a);if(a<.01)return false;g.globalAlpha=a;return true};
+
+/* ---------------- Zahnräder: Technik, Wirtschaft, System, Zusammenarbeit ----------------
+   n = sichtbare Räder (1–4, ein neues wächst aus dem Eingriffspunkt), turn = Umdrehungen (Klick-Fortschritt),
+   spin = Dauerdrehung pro Sekunde, jam 0 → 1 = blockiert (Stillstand, ruckelt) */
+OBJ.gears={dur:1.8,state:{x:960,y:540,size:170,n:3,turn:0,spin:.08,jam:0,c1:'#3E4A5C',c2:'#C77D3A',c3:'#7C8B9C',c4:'#5C7A6B',hub:'#F4F1EA',a:1},ease:{turn:'eio'},
+draw(g,s,T,o){if(!begin(g,s))return;const R=[1,.62,.46,.72].map(k=>k*s.size),ang=[0,-.5,.75,2.2];const P=[[0,0]];
+  for(let i=1;i<4;i++){const d=R[i-1]+R[i]+s.size*.06;P.push([P[i-1][0]+Math.cos(ang[i])*d,P[i-1][1]+Math.sin(ang[i])*d])}
+  const base=s.turn*TAU+T*s.spin*TAU*(1-s.jam),sh=s.jam*Math.sin(T*38)*.035,cols=[s.c1,s.c2,s.c3,s.c4];
+  const cx=s.x-(P[Math.max(0,Math.min(3,Math.round(s.n)-1))][0])*.35,cy=s.y-(P[Math.max(0,Math.min(3,Math.round(s.n)-1))][1])*.35;
+  for(let i=0;i<4;i++){const v=sm(cl(s.n-i));if(v<.01)continue;const r=R[i]*v,teeth=Math.max(8,Math.round(R[i]/11)),rot=(i%2?-1:1)*(base+sh)*(R[0]/R[i])+(i%2?Math.PI/teeth:0);
+    const px=cx+P[i][0],py=cy+P[i][1];g.save();g.translate(px,py);g.rotate(rot);g.fillStyle=C(cols[i]);g.beginPath();
+    for(let k=0;k<teeth;k++){const a0=k/teeth*TAU,w=TAU/teeth;[[a0,.84],[a0+w*.12,1],[a0+w*.45,1],[a0+w*.57,.84]].forEach(([a,f],j)=>{const x=Math.cos(a)*r*f,y=Math.sin(a)*r*f;k||j?g.lineTo(x,y):g.moveTo(x,y)})}
+    g.closePath();g.fill();g.fillStyle=C(mix(cols[i],[255,255,255],.12));g.beginPath();g.arc(0,0,r*.66,0,TAU);g.fill();
+    g.fillStyle=C(cols[i]);for(let k=0;k<5;k++){g.beginPath();g.arc(Math.cos(k/5*TAU)*r*.4,Math.sin(k/5*TAU)*r*.4,r*.12,0,TAU);g.fill()}
+    g.fillStyle=C(s.hub);g.beginPath();g.arc(0,0,r*.14,0,TAU);g.fill();g.restore()}
+  g.globalAlpha=1}};
+
+/* ---------------- Rakete: Raumfahrt, Start-up, Wachstum, Fortschritt ----------------
+   thrust 0 → 1 = Flamme, lift = Höhe in px (steigt), rot = Neigung (Grad), trail 0 → 1 = Rauchspur */
+OBJ.rocket={dur:2,state:{x:1350,y:640,size:110,rot:0,thrust:0,lift:0,trail:0,c:'#ECE8DE',c2:'#C0584A',win:'#3E6FA8',flame:'#F2B544',smoke:'#C9C6BE',a:1},ease:{lift:'eio'},
+draw(g,s,T,o){if(!begin(g,s))return;const z=s.size,y0=s.y-s.lift,shake=s.thrust>.5&&!o.stat?Math.sin(T*55)*(s.thrust-.5)*3:0;
+  if(s.trail>.01){const r=K.rng(5);for(let i=0;i<26;i++){const ph=(T*.5+r())%1,yy=y0+z*1.4+ph*(s.lift+z*2.5),xx=s.x+(r()-.5)*z*.5*(1+ph*2)+Math.sin(T+i)*6;g.globalAlpha=cl(s.a)*s.trail*(1-ph)*.55;g.fillStyle=C(s.smoke);g.beginPath();g.arc(xx,yy,z*(.2+ph*.5),0,TAU);g.fill()}g.globalAlpha=cl(s.a)}
+  g.save();g.translate(s.x+shake,y0);g.rotate(s.rot*Math.PI/180);
+  if(s.thrust>.01){const L=z*(.8+.9*s.thrust)*(o.stat?1:1+.12*Math.sin(T*31)+.06*Math.sin(T*47));glow(g,0,z*1.35,z*1.4*s.thrust,s.flame,s.thrust);
+    const gr=g.createLinearGradient(0,z*1.15,0,z*1.15+L);gr.addColorStop(0,C([255,250,230],.95));gr.addColorStop(.35,C(s.flame,.9));gr.addColorStop(1,C(s.c2,0));g.fillStyle=gr;
+    g.beginPath();g.moveTo(-z*.22,z*1.15);g.quadraticCurveTo(-z*.2,z*1.15+L*.5,0,z*1.15+L);g.quadraticCurveTo(z*.2,z*1.15+L*.5,z*.22,z*1.15);g.fill()}
+  g.fillStyle=C(s.c2);[-1,1].forEach(d=>{g.beginPath();g.moveTo(d*z*.32,z*.35);g.lineTo(d*z*.72,z*1.05);g.lineTo(d*z*.66,z*1.25);g.lineTo(d*z*.3,z*1.02);g.fill()});
+  g.fillStyle=C(s.c);g.beginPath();g.moveTo(0,-z*1.55);g.bezierCurveTo(z*.55,-z*1.05,z*.42,z*.6,z*.3,z*1.15);g.lineTo(-z*.3,z*1.15);g.bezierCurveTo(-z*.42,z*.6,-z*.55,-z*1.05,0,-z*1.55);g.fill();
+  g.fillStyle=C(mix(s.c,[0,0,0],.12));g.beginPath();g.moveTo(z*.1,-z*1.4);g.bezierCurveTo(z*.52,-z*.9,z*.4,z*.6,z*.3,z*1.15);g.lineTo(z*.12,z*1.15);g.bezierCurveTo(z*.22,z*.5,z*.3,-z*.8,z*.1,-z*1.4);g.fill();
+  g.fillStyle=C(s.c2);g.beginPath();g.moveTo(0,-z*1.55);g.bezierCurveTo(z*.3,-z*1.3,z*.42,-z*1.05,z*.45,-z*.85);g.lineTo(-z*.45,-z*.85);g.bezierCurveTo(-z*.42,-z*1.05,-z*.3,-z*1.3,0,-z*1.55);g.fill();
+  g.fillStyle=C(mix(s.c,[0,0,0],.3));g.beginPath();g.arc(0,-z*.3,z*.24,0,TAU);g.fill();g.fillStyle=C(s.win);g.beginPath();g.arc(0,-z*.3,z*.18,0,TAU);g.fill();
+  g.fillStyle='rgba(255,255,255,.45)';g.beginPath();g.arc(-z*.06,-z*.36,z*.06,0,TAU);g.fill();g.fillStyle=C(s.c2);g.fillRect(-z*.3,z*1.08,z*.6,z*.1);g.restore();g.globalAlpha=1}};
+
+/* ---------------- Glühbirne: Idee, Erfindung, Energie, Aufklärung ----------------
+   glow 0 → 1 = leuchtet, rays 0 → 1 = Strahlen, flick = Flackern (unsicher, Stromausfall) */
+OBJ.bulb={dur:1.4,state:{x:1350,y:500,size:150,glow:0,rays:0,flick:0,c:'#F2C14E',glass:'#E4E1DA',base:'#8A8F99',wire:'#5A5F6A',a:1},
+draw(g,s,T,o){if(!begin(g,s))return;const z=s.size,fl=o.stat?1:1-s.flick*(Math.sin(T*23)>.6||Math.sin(T*7.1)>.85?.8:0),G=cl(s.glow)*fl;g.save();g.translate(s.x,s.y);
+  glow(g,0,-z*.15,z*3.2,s.c,G*.85);
+  if(s.rays>.01){g.strokeStyle=C(s.c,.7*s.rays*fl);g.lineWidth=z*.05;g.lineCap='round';const r0=z*1.3,r1=z*(1.3+.55*s.rays);for(let i=0;i<12;i++){const a=i/12*TAU+T*.08;g.beginPath();g.moveTo(Math.cos(a)*r0,-z*.15+Math.sin(a)*r0);g.lineTo(Math.cos(a)*r1,-z*.15+Math.sin(a)*r1);g.stroke()}}
+  g.fillStyle=C(mix(s.glass,s.c,G*.75),.92);g.beginPath();g.arc(0,-z*.15,z,Math.PI*.78,Math.PI*2.22);g.bezierCurveTo(z*.62,z*.6,z*.38,z*.75,z*.36,z*1.05);g.lineTo(-z*.36,z*1.05);g.bezierCurveTo(-z*.38,z*.75,-z*.62,z*.6,Math.cos(Math.PI*.78)*z,-z*.15+Math.sin(Math.PI*.78)*z);g.fill();
+  g.strokeStyle=C(mix(s.wire,[255,240,200],G));g.lineWidth=z*.035;g.beginPath();g.moveTo(-z*.14,z*1.0);g.lineTo(-z*.2,-z*.05);for(let i=0;i<=8;i++)g.lineTo(-z*.2+i*z*.05,-z*.05+(i%2?-z*.1:0));g.lineTo(z*.14,z*1.0);g.stroke();
+  if(G>.05){g.shadowColor=C(s.c);g.shadowBlur=z*.3*G;g.stroke();g.shadowBlur=0}
+  g.fillStyle='rgba(255,255,255,.5)';g.beginPath();g.ellipse(-z*.45,-z*.55,z*.12,z*.28,.5,0,TAU);g.fill();
+  for(let i=0;i<4;i++){g.fillStyle=C(i%2?mix(s.base,[255,255,255],.25):s.base);rr(g,-z*.4+i*z*.02,z*1.05+i*z*.14,z*.8-i*z*.04,z*.14,z*.05);g.fill()}
+  g.fillStyle=C(mix(s.base,[0,0,0],.3));g.beginPath();g.arc(0,z*1.62,z*.12,0,Math.PI);g.fill();g.restore();g.globalAlpha=1}};
+
+/* ---------------- Atom: Chemie, Physik, Kernkraft, Wissenschaft ----------------
+   shells = Elektronen je Schale (Liste, z. B. [2,8,1]), p = Protonen (Kern), excite 0 → 1 = ein Elektron springt nach außen,
+   split 0 → 1 = Kernspaltung, hl = hervorgehobene Schale (−1 keine) */
+OBJ.atom={dur:1.8,state:{x:1350,y:540,size:330,shells:[2,8,1],p:11,spin:.35,excite:0,split:0,hl:-1,cp:'#C0584A',cn:'#8C93A8',ce:'#2F6F8F',orb:'#9AA2B5',bg:'#ffffff',a:1},
+draw(g,s,T,o){if(!begin(g,s))return;const z=s.size,ns=s.shells.length,al=cl(s.a);g.save();g.translate(s.x,s.y);
+  const Rs=i=>z*(.32+.68*(i+1)/ns);
+  for(let i=0;i<ns;i++){const on=s.shells[i]>.05;if(!on)continue;g.strokeStyle=C(s.hl===i?s.ce:s.orb,s.hl>=0&&s.hl!==i?.25:.55);g.lineWidth=s.hl===i?4:2;g.beginPath();g.arc(0,0,Rs(i),0,TAU);g.stroke();
+    const n=Math.round(s.shells[i]),last=i===ns-1;for(let k=0;k<n;k++){let r=Rs(i);const ex=last&&k===0?sm(cl(s.excite)):0;r+=ex*z*.32;
+      const a=k/n*TAU+T*s.spin/(i+1)+i;const ex2=ex>0?ex:0;g.globalAlpha=al*(s.hl>=0&&s.hl!==i?.35:1);if(ex2)glow(g,Math.cos(a)*r,Math.sin(a)*r,z*.12,s.ce,ex2);
+      g.fillStyle=C(s.ce);g.beginPath();g.arc(Math.cos(a)*r,Math.sin(a)*r,z*.035,0,TAU);g.fill();g.globalAlpha=al}
+    if(last&&s.excite>.01){g.setLineDash([6,8]);g.strokeStyle=C(s.ce,.4*s.excite);g.beginPath();g.arc(0,0,Rs(i)+z*.32,0,TAU);g.stroke();g.setLineDash([])}}
+  const N=Math.max(1,Math.round(s.p))*2,br=z*.042,sp=sm(cl(s.split));if(sp>.01)glow(g,0,0,z*.6*Math.sin(sp*Math.PI),[255,230,170],1);
+  for(let i=0;i<N;i++){const r=br*1.05*Math.sqrt(i),a=i*2.39996,x=Math.cos(a)*r,y=Math.sin(a)*r,side=x<0?-1:1;g.fillStyle=C(i%2?s.cn:s.cp);g.beginPath();g.arc(x+side*sp*z*.3,y,br,0,TAU);g.fill();
+    g.fillStyle='rgba(255,255,255,.25)';g.beginPath();g.arc(x+side*sp*z*.3-br*.3,y-br*.3,br*.35,0,TAU);g.fill()}
+  if(sp>.01)for(let k=0;k<3;k++){const a=-1.2+k*1.2,d=sp*z*.9;g.fillStyle=C(s.cn);g.beginPath();g.arc(Math.cos(a)*d,Math.sin(a)*d*.8,br,0,TAU);g.fill()}
+  g.restore();g.globalAlpha=1}};
+
+/* ---------------- Münzen: Geld, Wirtschaft, Ungleichheit, Steuern ----------------
+   stacks = Münzen je Stapel (Liste, gleiche Länge auf allen Folien), flip 0 → 1 = eine Münze dreht sich darüber (Zufall, Wette) */
+OBJ.coins={dur:1.6,state:{x:1300,y:820,size:90,stacks:[6],gap:1.6,flip:0,c:'#D4A84A',edge:'#A9802F',a:1},
+draw(g,s,T,o){if(!begin(g,s))return;const z=s.size,n=s.stacks.length,h=z*.17,coin=(x,y,sx=1)=>{const w=z/2*Math.abs(sx);g.fillStyle=C(s.edge);g.beginPath();g.ellipse(x,y+h*.5,w,z*.17,0,0,TAU);g.fill();g.fillRect(x-w,y,2*w,h*.5);
+    g.fillStyle=C(sx<0?mix(s.c,[0,0,0],.15):s.c);g.beginPath();g.ellipse(x,y,w,z*.17,0,0,TAU);g.fill();g.strokeStyle=C(s.edge,.6);g.lineWidth=2;g.beginPath();g.ellipse(x,y,w*.72,z*.12,0,0,TAU);g.stroke()};
+  for(let j=0;j<n;j++){const v=Math.max(0,s.stacks[j]),full=Math.floor(v+1e-6),fr=v-full,x=s.x+(j-(n-1)/2)*z*s.gap;
+    for(let k=0;k<full;k++)coin(x+Math.sin(k*1.7+j)*z*.03,s.y-k*h);if(fr>.02){const drop=(1-fr)*z*2.2;g.globalAlpha=cl(s.a)*sm(fr*1.4);coin(x,s.y-full*h-drop);g.globalAlpha=cl(s.a)}}
+  if(s.flip>.01){const tot=Math.max(...s.stacks),y=s.y-tot*h-z*1.2-Math.abs(Math.sin(T*2))*z*.4*(o.stat?0:1);g.globalAlpha=cl(s.a)*s.flip;coin(s.x,y,o.stat?1:Math.cos(T*6));g.globalAlpha=cl(s.a)}
+  g.globalAlpha=1}};
+
+/* ---------------- Kompass: Orientierung, Entdeckung, Richtung, Werte ----------------
+   dir = Richtung der Nadel in Grad (0 = Norden), wobble = Zittern, letters = Himmelsrichtungen ('N,O,S,W' oder 'N,E,S,W') */
+OBJ.compass={dur:2.2,state:{x:1350,y:540,size:230,dir:0,wobble:1,letters:'N,O,S,W',c:'#C0584A',ink:'#2B3140',face:'#F6F2E9',ring:'#B08D57',a:1},ease:{dir:'bouncy'},
+draw(g,s,T,o){if(!begin(g,s))return;const z=s.size;g.save();g.translate(s.x,s.y);
+  g.fillStyle=C(s.ring);g.beginPath();g.arc(0,0,z*1.08,0,TAU);g.fill();g.fillStyle=C(s.face);g.beginPath();g.arc(0,0,z,0,TAU);g.fill();
+  g.strokeStyle=C(s.ink,.6);for(let i=0;i<72;i++){const a=i/72*TAU,L=i%18===0?.14:i%9===0?.09:.05;g.lineWidth=i%9===0?2.5:1.2;g.beginPath();g.moveTo(Math.sin(a)*z*.93,-Math.cos(a)*z*.93);g.lineTo(Math.sin(a)*z*(.93-L),-Math.cos(a)*z*(.93-L));g.stroke()}
+  g.fillStyle=C(s.ink,.08);for(let i=0;i<8;i++){const a=i/8*TAU,L=i%2?.45:.7;g.beginPath();g.moveTo(0,0);g.lineTo(Math.sin(a-.12)*z*.14,-Math.cos(a-.12)*z*.14);g.lineTo(Math.sin(a)*z*L,-Math.cos(a)*z*L);g.lineTo(Math.sin(a+.12)*z*.14,-Math.cos(a+.12)*z*.14);g.fill()}
+  const L=String(s.letters).split(',');g.fillStyle=C(s.ink);g.font=`700 ${Math.round(z*.15)}px ${getComputedStyle(document.documentElement).getPropertyValue('--fd')||'serif'}, serif`;g.textAlign='center';g.textBaseline='middle';
+  L.forEach((t,i)=>{const a=i/4*TAU;g.fillStyle=i?C(s.ink):C(s.c);g.fillText(t,Math.sin(a)*z*.66,-Math.cos(a)*z*.66)});
+  const d=(s.dir+(o.stat?0:s.wobble*(Math.sin(T*1.7)*2.2+Math.sin(T*3.1)*.8)))*Math.PI/180;g.rotate(d);
+  g.fillStyle=C(s.c);g.beginPath();g.moveTo(0,-z*.78);g.lineTo(z*.09,0);g.lineTo(-z*.09,0);g.fill();g.fillStyle=C(s.ink);g.beginPath();g.moveTo(0,z*.78);g.lineTo(z*.09,0);g.lineTo(-z*.09,0);g.fill();
+  g.fillStyle=C(s.ring);g.beginPath();g.arc(0,0,z*.06,0,TAU);g.fill();g.restore();
+  g.fillStyle='rgba(255,255,255,.18)';g.beginPath();g.ellipse(s.x-z*.35,s.y-z*.45,z*.35,z*.16,-.6,0,TAU);g.fill();g.globalAlpha=1}};
+
+/* ---------------- Kerze: Erinnerung, Zeit, Religion, Hoffnung ----------------
+   burn 0 → 1 = brennt herunter, lit 1/0 = Flamme an/aus (aus: Rauch steigt), wind = Flackern */
+OBJ.candle={dur:1.8,state:{x:1350,y:860,size:80,burn:0,lit:1,wind:.3,c:'#F1EBDD',flame:'#F2B544',smoke:'#9A9890',a:1},
+draw(g,s,T,o){if(!begin(g,s))return;const z=s.size,H=z*4.6*(1-cl(s.burn)*.82),top=s.y-H,al=cl(s.a);
+  g.fillStyle=C(mix(s.c,[0,0,0],.08));g.beginPath();g.ellipse(s.x,s.y,z*1.2,z*.25,0,0,TAU);g.fill();
+  const gr=g.createLinearGradient(s.x-z/2,0,s.x+z/2,0);gr.addColorStop(0,C(mix(s.c,[0,0,0],.12)));gr.addColorStop(.4,C(s.c));gr.addColorStop(1,C(mix(s.c,[0,0,0],.18)));g.fillStyle=gr;
+  g.beginPath();g.moveTo(s.x-z/2,s.y);g.lineTo(s.x-z/2,top+z*.1);g.quadraticCurveTo(s.x,top-z*.08,s.x+z/2,top+z*.1);g.lineTo(s.x+z/2,s.y);g.fill();
+  g.fillStyle=C(s.c);g.beginPath();g.moveTo(s.x+z*.18,top+z*.05);g.quadraticCurveTo(s.x+z*.26,top+z*.6,s.x+z*.2,top+z*.75);g.arc(s.x+z*.2,top+z*.75,z*.06,0,Math.PI);g.fill();
+  g.strokeStyle='#3a332b';g.lineWidth=3;g.beginPath();g.moveTo(s.x,top);g.lineTo(s.x+Math.sin(T)*1,top-z*.25);g.stroke();
+  const L=cl(s.lit);if(L>.01){const sw=o.stat?0:(Math.sin(T*3.3)*.6+Math.sin(T*7.7)*.4)*(.15+s.wind),fh=z*1.1*L*(o.stat?1:1+.06*Math.sin(T*9));glow(g,s.x,top-z*.6,z*3,s.flame,L*.9);
+    g.save();g.translate(s.x,top-z*.2);g.rotate(sw*.12);const fg=g.createLinearGradient(0,0,0,-fh);fg.addColorStop(0,C([90,120,200],.7*L));fg.addColorStop(.25,C(s.flame,L));fg.addColorStop(1,C([255,245,220],.2*L));
+    g.fillStyle=fg;g.beginPath();g.moveTo(0,z*.05);g.bezierCurveTo(z*.32,-fh*.2,z*.18+sw*z*.3,-fh*.7,sw*z*.4,-fh);g.bezierCurveTo(-z*.18+sw*z*.3,-fh*.7,-z*.32,-fh*.2,0,z*.05);g.fill();g.restore()}
+  if(L<.6&&!o.stat){g.strokeStyle=C(s.smoke,.45*(1-L/.6)*al);g.lineWidth=3;g.beginPath();for(let i=0;i<40;i++){const yy=top-z*.25-i*z*.09,xx=s.x+Math.sin(i*.35-T*2)*i*.7;i?g.lineTo(xx,yy):g.moveTo(xx,yy)}g.stroke()}
+  g.globalAlpha=1}};
+
+/* ---------------- Sonnensystem: Raumfahrt, Physik, Weltbild, Größenordnungen ----------------
+   n = sichtbare Planeten (0–8, von innen), focus = Planet im Fokus (0 = Merkur … 7 = Neptun, −1 keiner), scale = Zoom,
+   tilt = Neigung der Bahnen (0.2 flach … 1 von oben), spin = Tempo. Abstände und Größen sind nicht maßstabsgetreu (so sagen!) */
+OBJ.orbit={dur:2,state:{x:960,y:560,scale:1,n:8,focus:-1,tilt:.35,spin:.25,sun:'#F2B544',orb:'#9AA2B5',a:1},
+draw(g,s,T,o){if(!begin(g,s))return;const z=s.scale,al=cl(s.a),cols=['#A9A49B','#D9B77E','#4F8FB8','#C0684A','#C9A27C','#D8C08E','#8FC1C9','#5470B8'],rad=[7,11,12,9,30,25,18,17];
+  const P=[];for(let i=0;i<8;i++){const R=(110+i*62)*z,v=sm(cl(s.n-i)),a=i*1.9+T*s.spin*1.6/Math.pow(1+i*.6,1.5);if(v<.01)continue;
+    g.strokeStyle=C(s.orb,(s.focus>=0&&s.focus!==i?.18:.4)*v);g.lineWidth=s.focus===i?3:1.5;g.beginPath();g.ellipse(s.x,s.y,R,R*s.tilt,0,0,TAU);g.stroke();P.push({i,x:s.x+Math.cos(a)*R,y:s.y+Math.sin(a)*R*s.tilt,r:rad[i]*z*v*(s.focus===i?1.6:1),d:Math.sin(a)})}
+  const sun=()=>{glow(g,s.x,s.y,70*z*2.4,s.sun,1);g.fillStyle=C(s.sun);g.beginPath();g.arc(s.x,s.y,52*z,0,TAU);g.fill()};
+  P.sort((a,b)=>a.d-b.d);let drawn=false;P.forEach(p=>{if(p.d>0&&!drawn){sun();drawn=true}g.globalAlpha=al*(s.focus>=0&&s.focus!==p.i?.35:1);if(s.focus===p.i)glow(g,p.x,p.y,p.r*3,cols[p.i],.8);
+    g.fillStyle=cols[p.i];g.beginPath();g.arc(p.x,p.y,p.r,0,TAU);g.fill();if(p.i===5){g.strokeStyle=C(cols[5],.8);g.lineWidth=3*z;g.beginPath();g.ellipse(p.x,p.y,p.r*2,p.r*.6,-.3,0,TAU);g.stroke()}
+    g.fillStyle='rgba(0,0,0,.25)';g.beginPath();g.arc(p.x+p.r*.3,p.y+p.r*.2,p.r*.85,-.8,2.4);g.fill();g.globalAlpha=al});if(!drawn)sun();g.globalAlpha=1}};
+
+/* ---------------- Skyline: Stadt, Urbanisierung, Industrie, Wohnen ----------------
+   y = Boden, w = Breite, grow 0 → 1 = Häuser wachsen (von links), lights 0 → 1 = Fenster leuchten, n = Zahl der Häuser */
+OBJ.skyline={dur:2.2,state:{x:1300,y:900,w:900,n:14,grow:1,lights:0,seed:5,c:'#3A4254',c2:'#6A7388',win:'#F2C14E',a:1},ease:{grow:'eio'},
+draw(g,s,T,o){if(!begin(g,s))return;const r=K.rng(s.seed),n=Math.round(s.n),B=[];let x=s.x-s.w/2;const bw=s.w/n;
+  for(let i=0;i<n;i++){const w=bw*(.7+r()*.5),h=(.25+r()*.75)*s.w*.45*(i%5===2?1.3:1),back=r()<.35;B.push({x:x+(bw-w)/2+(back?bw*.3:0),w,h:back?h*1.2:h,back,i,rk:r()});x+=bw}
+  [true,false].forEach(bk=>B.filter(b=>b.back===bk).forEach(b=>{const gv=sm(cl(s.grow*1.6-b.i/n*.6)),h=b.h*gv;if(h<1)return;g.fillStyle=C(bk?s.c2:s.c);g.fillRect(b.x,s.y-h,b.w,h);
+    if(!bk&&b.h>s.w*.38){g.fillRect(b.x+b.w/2-2,s.y-h-30*gv,4,30*gv)}
+    if(s.lights>.01&&!bk){const cw=b.w/4;for(let yy=s.y-h+14;yy<s.y-20;yy+=26)for(let k=0;k<3;k++){const q=((b.i*31+k*7+Math.round(yy)*3)%97)/97;if(q<s.lights){g.fillStyle=C(s.win,.85);g.fillRect(b.x+cw*(k+.6),yy,cw*.55,12)}}}}));
+  g.globalAlpha=1}};
+
+/* ---------------- Gefäß mit Pegel: Ressourcen, Klima, Chemie, Anteil ----------------
+   level 0 → 1 = Füllstand (schwappt beim Ändern), marks = Skala, bubbles 0 → 1 = Bläschen (Reaktion, Kochen) */
+OBJ.vessel={dur:2,state:{x:1350,y:560,size:200,level:.5,wave:1,marks:1,bubbles:0,c:'#4F8FB8',glass:'#9AA2B5',a:1},
+draw(g,s,T,o){if(!begin(g,s))return;const z=s.size,W=z,H=z*1.7,x0=s.x-W/2,y0=s.y-H/2,lv=cl(s.level),slosh=o.stat?0:Math.min(1,Math.abs((o.to&&o.to.level||lv)-lv)*4+.15)*s.wave;
+  const ly=y0+H-(H-12)*lv-6;g.save();g.beginPath();g.moveTo(x0,y0);g.lineTo(x0+W*.04,y0+H-14);g.quadraticCurveTo(x0+W*.05,y0+H,x0+W*.16,y0+H);g.lineTo(x0+W*.84,y0+H);g.quadraticCurveTo(x0+W*.95,y0+H,x0+W*.96,y0+H-14);g.lineTo(x0+W,y0);g.closePath();g.clip();
+  if(lv>.005){g.fillStyle=C(s.c,.82);g.beginPath();g.moveTo(x0-5,y0+H+5);for(let x=x0-5;x<=x0+W+5;x+=6){g.lineTo(x,ly+Math.sin((x-x0)/W*TAU*1.2+T*2.2)*7*slosh+Math.sin((x-x0)/W*TAU*2.7-T*3.1)*3*slosh)}g.lineTo(x0+W+5,y0+H+5);g.fill();
+    g.fillStyle=C(mix(s.c,[255,255,255],.35),.5);g.fillRect(x0,ly+4,W,5);
+    if(s.bubbles>.01&&!o.stat){const r=K.rng(3);for(let i=0;i<22;i++){const ph=(T*(.3+r()*.4)+r())%1,bx=x0+W*(.12+r()*.76)+Math.sin(T*3+i)*4,by=y0+H-ph*(y0+H-ly);g.strokeStyle=C([255,255,255],.6*s.bubbles);g.lineWidth=2;g.beginPath();g.arc(bx,by,3+r()*6,0,TAU);g.stroke()}}}
+  g.restore();g.strokeStyle=C(s.glass);g.lineWidth=5;g.lineJoin='round';g.beginPath();g.moveTo(x0-12,y0-8);g.lineTo(x0,y0);g.lineTo(x0+W*.04,y0+H-14);g.quadraticCurveTo(x0+W*.05,y0+H,x0+W*.16,y0+H);g.lineTo(x0+W*.84,y0+H);g.quadraticCurveTo(x0+W*.95,y0+H,x0+W*.96,y0+H-14);g.lineTo(x0+W,y0);g.stroke();
+  if(s.marks>.01){g.strokeStyle=C(s.glass,s.marks);g.lineWidth=2.5;for(let i=1;i<10;i++){const yy=y0+H-6-(H-12)*i/10;g.beginPath();g.moveTo(x0+W*.06,yy);g.lineTo(x0+W*(i%5?.14:.24),yy);g.stroke()}}
+  g.fillStyle='rgba(255,255,255,.35)';g.fillRect(x0+W*.8,y0+H*.12,W*.05,H*.6);g.globalAlpha=1}};
+
+/* ---------------- Batterie: Energie, Kraft, Erschöpfung, E-Mobilität ----------------
+   charge 0 → 1 (Farbe wechselt von rot nach grün, unter 15 % blinkt sie), bolt 0 → 1 = Blitz (lädt) */
+OBJ.battery={dur:1.6,state:{x:1350,y:540,size:140,charge:1,seg:5,bolt:0,c:'#2B3140',full:'#5FA883',low:'#C0584A',a:1},
+draw(g,s,T,o){if(!begin(g,s))return;const z=s.size,W=z*2.5,H=z,x0=s.x-W/2,y0=s.y-H/2,ch=cl(s.charge),n=Math.round(s.seg),col=mix(s.low,s.full,sm(cl((ch-.1)/.6)));
+  const blink=ch<.16&&!o.stat?(Math.sin(T*6)>0?1:.35):1;g.strokeStyle=C(s.c);g.lineWidth=z*.08;rr(g,x0,y0,W,H,z*.16);g.stroke();g.fillStyle=C(s.c);rr(g,x0+W+z*.04,s.y-H*.22,z*.16,H*.44,z*.05);g.fill();
+  const pad=z*.12,iw=W-pad*2,sw=(iw-(n-1)*z*.06)/n;g.globalAlpha=cl(s.a)*blink;for(let i=0;i<n;i++){const f=cl(ch*n-i);if(f<=0)continue;g.fillStyle=C(col);rr(g,x0+pad+i*(sw+z*.06),y0+pad,sw*f,H-pad*2,z*.05);g.fill()}
+  g.globalAlpha=cl(s.a);if(s.bolt>.01){const b=s.bolt;g.save();g.translate(s.x,s.y);g.scale(b,b);glow(g,0,0,z*.9,[255,240,180],.6);g.fillStyle='#fff';g.strokeStyle=C(s.c);g.lineWidth=z*.05;
+    g.beginPath();g.moveTo(z*.1,-z*.52);g.lineTo(-z*.28,z*.06);g.lineTo(-z*.02,z*.06);g.lineTo(-z*.12,z*.52);g.lineTo(z*.28,-z*.08);g.lineTo(z*.02,-z*.08);g.closePath();g.fill();g.stroke();g.restore()}g.globalAlpha=1}};
+
+/* ---------------- Schloss: Sicherheit, Datenschutz, Freiheit, Geheimnis ----------------
+   open 0 → 1 = Bügel springt auf, key 0 → 1 = Schlüssel kommt und dreht sich, glow = Lichtschein */
+OBJ.lock={dur:1.6,state:{x:1350,y:560,size:150,open:0,key:0,glow:0,c:'#C9A44C',dark:'#2B3140',a:1},ease:{open:'bouncy'},
+draw(g,s,T,o){if(!begin(g,s))return;const z=s.size,op=s.open;g.save();g.translate(s.x,s.y);glow(g,0,0,z*2.2,s.c,s.glow);
+  g.save();g.translate(z*.42,-z*.35-op*z*.45);g.rotate(-op*.5);g.strokeStyle=C(mix(s.c,[0,0,0],.25));g.lineWidth=z*.2;g.lineCap='butt';g.beginPath();g.moveTo(-z*.84,z*.1+op*z*.0);g.lineTo(-z*.84,-z*.25);g.arc(-z*.42,-z*.25,z*.42,Math.PI,0);g.lineTo(0,z*.1);g.stroke();g.restore();
+  const gr=g.createLinearGradient(0,-z*.4,0,z*.8);gr.addColorStop(0,C(mix(s.c,[255,255,255],.2)));gr.addColorStop(1,C(mix(s.c,[0,0,0],.15)));g.fillStyle=gr;rr(g,-z*.7,-z*.4,z*1.4,z*1.2,z*.18);g.fill();
+  g.fillStyle=C(s.dark);g.beginPath();g.arc(0,z*.08,z*.13,0,TAU);g.fill();g.beginPath();g.moveTo(-z*.06,z*.12);g.lineTo(z*.06,z*.12);g.lineTo(z*.09,z*.42);g.lineTo(-z*.09,z*.42);g.fill();
+  if(s.key>.01){const k=cl(s.key),slide=sm(cl(k*1.6)),turn=sm(cl((k-.6)/.4)),dx=(1-slide)*z*1.8;g.save();g.translate(dx,z*.2);g.scale(Math.cos(turn*Math.PI*.38),1);g.globalAlpha=cl(s.a)*sm(cl(k*3));
+    g.fillStyle=C(mix(s.c,[255,255,255],.4));g.strokeStyle=C(s.dark);g.lineWidth=3;g.beginPath();g.arc(z*.55,0,z*.18,0,TAU);g.fill();g.stroke();g.fillRect(0,-z*.04,z*.4,z*.08);g.fillRect(z*.06,z*.04,z*.06,z*.08);g.fillRect(z*.18,z*.04,z*.05,z*.12);g.restore()}
+  g.restore();g.globalAlpha=1}};
+
+/* ---------------- Dominosteine: Ursache und Wirkung, Kettenreaktion, Kipppunkt ----------------
+   fall 0 → 1 = Steine fallen nacheinander (Zwischenwerte: nur die ersten), n = Zahl, w = Breite der Reihe, y = Boden */
+OBJ.domino={dur:2.6,state:{x:1250,y:820,w:1000,n:10,size:150,fall:0,c:'#2B3140',dot:'#F4F1EA',hl:-1,hc:'#C0584A',a:1},ease:{fall:'linear'},
+draw(g,s,T,o){if(!begin(g,s))return;const n=Math.round(s.n),H=s.size,Wd=H*.36,sp=s.w/(n-.4),x0=s.x-s.w/2,lean=Math.atan2(sp-Wd,H)*0,maxA=Math.acos(Math.min(1,(sp-Wd)/H));
+  for(let i=0;i<n;i++){const p=cl(s.fall*(n+1)-i),last=i===n-1,A=(last?Math.PI/2:Math.PI/2-maxA)*sm(p);g.save();g.translate(x0+i*sp+Wd,s.y);g.rotate(A);g.fillStyle=C(i===s.hl?s.hc:s.c);rr(g,-Wd,-H,Wd,H,6);g.fill();
+    g.fillStyle=C(s.dot);g.fillRect(-Wd*.85,-H/2-1,Wd*.7,2);const pip=(px,py)=>{g.beginPath();g.arc(-Wd/2+px*Wd*.25,py,Wd*.09,0,TAU);g.fill()};pip(0,-H*.75);pip(-1,-H*.3);pip(1,-H*.2);g.restore()}
+  g.globalAlpha=1}};
+
+/* ---------------- Berg mit Weg: Ziel, Fortschritt, Herausforderung, Lebensweg ----------------
+   prog 0 → 1 = Kletterer auf dem Weg nach oben, flag 0 → 1 = Fahne auf dem Gipfel, snow = Schneekappe */
+OBJ.mountain={dur:2.4,state:{x:1300,y:900,w:900,h:560,prog:0,flag:0,snow:1,c:'#5E6E73',c2:'#8C9AA0',path:'#C0584A',snowc:'#F4F1EA',a:1},ease:{prog:'eio'},
+draw(g,s,T,o){if(!begin(g,s))return;const W=s.w,H=s.h,x0=s.x-W/2,pk=[s.x+W*.08,s.y-H];
+  const prof=[[x0,s.y],[x0+W*.18,s.y-H*.35],[x0+W*.3,s.y-H*.3],[x0+W*.45,s.y-H*.72],[pk[0],pk[1]],[x0+W*.72,s.y-H*.62],[x0+W*.82,s.y-H*.45],[x0+W,s.y]];
+  g.fillStyle=C(s.c2);g.beginPath();g.moveTo(x0+W*.55,s.y);g.lineTo(x0+W*.85,s.y-H*.55);g.lineTo(x0+W*1.08,s.y);g.fill();
+  g.fillStyle=C(s.c);g.beginPath();prof.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.fill();
+  if(s.snow>.01){g.fillStyle=C(s.snowc,s.snow);g.beginPath();g.moveTo(pk[0],pk[1]);g.lineTo(pk[0]+W*.09,pk[1]+H*.2);g.lineTo(pk[0]+W*.04,pk[1]+H*.16);g.lineTo(pk[0]-W*.01,pk[1]+H*.23);g.lineTo(pk[0]-W*.05,pk[1]+H*.15);g.lineTo(pk[0]-W*.1,pk[1]+H*.2);g.closePath();g.fill()}
+  const path=K.resample([[x0+W*.12,s.y-6],[x0+W*.35,s.y-H*.2],[x0+W*.25,s.y-H*.32],[x0+W*.44,s.y-H*.5],[x0+W*.38,s.y-H*.62],[x0+W*.5,s.y-H*.8],[pk[0]-6,pk[1]+10]],120);
+  g.setLineDash([4,10]);g.strokeStyle=C(s.snowc,.55);g.lineWidth=3;g.beginPath();path.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke();g.setLineDash([]);
+  const m=Math.round(cl(s.prog)*(path.length-1));if(m>0){g.strokeStyle=C(s.path);g.lineWidth=5;g.lineCap='round';g.beginPath();for(let i=0;i<=m;i++)i?g.lineTo(path[i][0],path[i][1]):g.moveTo(path[i][0],path[i][1]);g.stroke()}
+  if(s.prog>.005){const p=path[m];glow(g,p[0],p[1],30,s.path,.8);g.fillStyle=C(s.path);g.beginPath();g.arc(p[0],p[1],9,0,TAU);g.fill()}
+  if(s.flag>.01){const f=sm(cl(s.flag)),ph=80*f,fx=pk[0],fy=pk[1];g.strokeStyle=C(mix(s.c,[0,0,0],.4));g.lineWidth=4;g.beginPath();g.moveTo(fx,fy);g.lineTo(fx,fy-ph);g.stroke();
+    g.fillStyle=C(s.path);g.beginPath();g.moveTo(fx,fy-ph);for(let i=0;i<=10;i++)g.lineTo(fx+i*5*f,fy-ph+Math.sin(i*.6-T*4)*3*f+i*.2);for(let i=10;i>=0;i--)g.lineTo(fx+i*5*f,fy-ph+28*f+Math.sin(i*.6-T*4)*3*f-i*.6);g.fill()}
+  g.globalAlpha=1}};
+
+/* ---------------- Feder schreibt: Literatur, Geschichte, Verträge, Verfassung ----------------
+   write 0 → 1 = Zeilen schreiben sich (Schnörkel, kein lesbarer Text), lines = Zahl der Zeilen, w = Breite, pot = Tintenfass */
+OBJ.quill={dur:2.6,state:{x:1300,y:440,w:520,lines:4,write:0,pot:1,ink:'#2B3140',feather:'#EDE6D6',vane:'#C9BFA8',a:1},ease:{write:'linear'},
+draw(g,s,T,o){if(!begin(g,s))return;const n=Math.max(1,Math.round(s.lines)),lh=70,x0=s.x-s.w/2,y0=s.y-(n-1)*lh/2,wr=cl(s.write)*n;let tip=[x0,y0];
+  g.strokeStyle=C(s.ink);g.lineWidth=3;g.lineCap='round';g.lineJoin='round';
+  for(let l=0;l<n;l++){const f=cl(wr-l);if(f<=0)continue;const r=K.rng(l*13+5),len=s.w*(l===n-1?.62:1),N=Math.round(160*f);g.beginPath();let px,py;const fr=[r()*3,r()*3,r()*3];
+    for(let i=0;i<=N;i++){const t=i/160,x=x0+t*len,u=t*len/22;const y=y0+l*lh-Math.abs(Math.sin(u*1.1+fr[0]))*14*(.6+.4*Math.sin(u*.37+fr[1]))+Math.sin(u*2.3+fr[2])*4;px=x+Math.cos(u*3.1)*5;py=y;i?g.lineTo(px,py):g.moveTo(px,py)}g.stroke();if(f<1||l===Math.floor(wr))tip=[px,py]}
+  if(s.write<.002)tip=[x0,y0];const bob=o.stat?0:Math.sin(T*9)*3*(s.write>0&&s.write<1?1:0);g.save();g.translate(tip[0],tip[1]+bob);g.rotate(-.55);
+  g.fillStyle=C(s.feather);g.beginPath();g.moveTo(0,0);g.bezierCurveTo(30,-60,60,-200,20,-330);g.bezierCurveTo(-10,-220,-6,-90,0,0);g.fill();
+  g.fillStyle=C(s.vane,.7);g.beginPath();g.moveTo(4,-40);g.bezierCurveTo(40,-120,46,-230,20,-330);g.lineTo(16,-300);g.bezierCurveTo(30,-200,26,-110,4,-40);g.fill();
+  g.strokeStyle=C(mix(s.feather,[0,0,0],.35));g.lineWidth=2;g.beginPath();g.moveTo(0,0);g.quadraticCurveTo(18,-160,20,-330);g.stroke();g.fillStyle=C(s.ink);g.beginPath();g.moveTo(0,0);g.lineTo(-3,-18);g.lineTo(4,-18);g.fill();g.restore();
+  if(s.pot>.01){const px=x0-110,py=y0+(n-1)*lh+60;g.globalAlpha=cl(s.a)*s.pot;g.fillStyle=C(s.ink);rr(g,px-40,py-50,80,60,12);g.fill();g.fillStyle=C(mix(s.ink,[255,255,255],.2));g.fillRect(px-22,py-62,44,14);g.globalAlpha=cl(s.a)}
+  g.globalAlpha=1}};
+
+/* ---------------- Thermometer: Klima, Fieber, Stimmung, Konflikt ----------------
+   temp = Wert zwischen lo und hi, Farbe wechselt von kalt nach heiß. Skala ohne Zahlen (Zahlen als HTML daneben) */
+OBJ.thermo={dur:2,state:{x:1400,y:540,h:560,temp:15,lo:-10,hi:40,cold:'#4F8FB8',hot:'#C0584A',glass:'#9AA2B5',a:1},ease:{temp:'eio'},
+draw(g,s,T,o){if(!begin(g,s))return;const H=s.h,w=H*.08,f=cl((s.temp-s.lo)/(s.hi-s.lo)),col=mix(s.cold,s.hot,f),top=s.y-H/2,bot=s.y+H/2-w*1.4;
+  g.fillStyle='rgba(255,255,255,.75)';rr(g,s.x-w/2,top,w,H-w,w/2);g.fill();g.beginPath();g.arc(s.x,bot,w*1.25,0,TAU);g.fill();
+  const lvl=bot-(bot-top-w*.6)*f;g.fillStyle=C(col);rr(g,s.x-w*.26,lvl,w*.52,bot-lvl,w*.26);g.fill();g.beginPath();g.arc(s.x,bot,w*.95,0,TAU);g.fill();
+  g.strokeStyle=C(s.glass);g.lineWidth=4;rr(g,s.x-w/2,top,w,H-w,w/2);g.stroke();g.beginPath();g.arc(s.x,bot,w*1.25,0,TAU);g.stroke();
+  g.strokeStyle=C(s.glass);g.lineWidth=2.5;for(let i=0;i<=10;i++){const yy=bot-(bot-top-w*.6)*i/10;g.beginPath();g.moveTo(s.x+w*.7,yy);g.lineTo(s.x+w*(i%5?1.1:1.5),yy);g.stroke()}
+  g.fillStyle='rgba(255,255,255,.55)';g.fillRect(s.x-w*.32,top+w*.6,w*.12,H*.6);g.globalAlpha=1}};
+
+/* ---------------- Herz: Gesundheit, Gefühle, Medizin, Leben ----------------
+   bpm = Schläge pro Minute, ecg 0/1 = EKG-Linie darunter, crack 0 → 1 = Herz bricht in zwei Hälften */
+OBJ.heart={dur:1.6,state:{x:1350,y:480,size:200,bpm:62,ecg:1,crack:0,c:'#C0584A',a:1},
+draw(g,s,T,o){if(!begin(g,s))return;const beat=t=>{const p=(t*s.bpm/60)%1;return Math.exp(-(((p-.1)/.05)**2))+.5*Math.exp(-(((p-.3)/.06)**2))};
+  const b=o.stat||s.bpm<=0?0:beat(T)*(1-s.crack),k=s.size*(1+.07*b),cr=sm(cl(s.crack));
+  const half=side=>{g.save();g.translate(s.x+side*cr*s.size*.18,s.y+cr*s.size*.06);g.rotate(side*cr*.18);g.scale(k/100,k/100);g.fillStyle=C(s.c);g.beginPath();g.moveTo(0,30);
+    if(side<0){g.bezierCurveTo(-10,18,-55,-5,-55,-38);g.bezierCurveTo(-55,-62,-28,-75,0,-48)}else{g.bezierCurveTo(10,18,55,-5,55,-38);g.bezierCurveTo(55,-62,28,-75,0,-48)}
+    if(cr>.01){g.lineTo(-side*6,-30);g.lineTo(side*5,-12);g.lineTo(-side*4,6)}g.closePath();g.fill();if(side<0){g.fillStyle='rgba(255,255,255,.25)';g.beginPath();g.ellipse(-28,-45,12,7,-.6,0,TAU);g.fill()}g.restore()};
+  half(-1);half(1);
+  if(s.ecg>.01){const x0=s.x-420,x1=s.x+420,y=s.y+s.size*1.1;g.strokeStyle=C(s.c,.85*s.ecg);g.lineWidth=4;g.lineJoin='round';g.beginPath();
+    for(let x=x0;x<=x1;x+=3){const tt=T-(x1-x)/420,ph=(tt*s.bpm/60)%1,fade=cl((x-x0)/120)*cl((x1-x)/120),on=o.stat||s.bpm<=0?0:1;const yy=y-70*(Math.exp(-(((ph-.1)/.015)**2))-.3*Math.exp(-(((ph-.13)/.015)**2)))*fade*on;x===x0?g.moveTo(x,yy):g.lineTo(x,yy)}g.stroke()}
+  g.globalAlpha=1}};
+
+/* ---------------- Kette: Freiheit, Abhängigkeit, Lieferkette, Zusammenhalt ----------------
+   brk 0 → 1 = ein Glied bricht (at = welches), die Enden fallen auseinander, n = Zahl der Glieder, w = Länge */
+OBJ.chain={dur:2,state:{x:960,y:540,w:1100,n:11,at:5,brk:0,sway:1,c:'#8C93A8',hc:'#C0584A',a:1},ease:{brk:'bouncy'},
+draw(g,s,T,o){if(!begin(g,s))return;const n=Math.round(s.n),L=s.w/n,x0=s.x-s.w/2+L/2,b=cl(s.brk),at=Math.round(s.at);
+  for(let i=0;i<n;i++){const side=i<at?-1:i>at?1:0,dist=Math.abs(i-at),off=side*b*60,drop=side?b*dist*dist*1.6:0,sw=o.stat?0:Math.sin(T*1.2+i*.5)*3*s.sway;const cx=x0+i*L+off,cy=s.y+drop+sw;
+    g.save();g.translate(cx,cy);g.rotate(side*b*.05*dist);g.strokeStyle=C(i===at&&b>0?s.hc:s.c);g.lineWidth=L*.13;
+    if(i%2===0){if(i===at&&b>.01){[-1,1].forEach(d=>{g.save();g.translate(d*b*30,b*20);g.rotate(d*b*.6);g.beginPath();g.ellipse(0,0,L*.62,L*.32,0,d<0?Math.PI*.6:-Math.PI*.4,d<0?Math.PI*1.4:Math.PI*.4);g.stroke();g.restore()})}
+      else{g.beginPath();g.ellipse(0,0,L*.62,L*.32,0,0,TAU);g.stroke()}}
+    else{if(i===at&&b>.01){[-1,1].forEach(d=>{g.beginPath();g.moveTo(d*(L*.15+b*30),-L*.08);g.lineTo(d*(L*.6+b*30),-L*.08);g.stroke()})}else{g.beginPath();g.moveTo(-L*.6,0);g.lineTo(L*.6,0);g.stroke()}}
+    g.restore()}
+  g.globalAlpha=1}};
+
+/* ---------------- Wolke: Wetter, Klima, Stimmung, Krise ----------------
+   rain 0 → 1 = Regen, storm 0 → 1 = dunkel mit Blitzen, sun 0 → 1 = Sonne kommt dahinter hervor */
+OBJ.cloud={dur:1.8,state:{x:1350,y:420,size:1,rain:0,storm:0,sun:0,c:'#E3E6EC',dark:'#6E7686',sunc:'#F2B544',drop:'#6E9CD6',a:1},
+draw(g,s,T,o){if(!begin(g,s))return;const z=s.size,al=cl(s.a),st=cl(s.storm);g.save();g.translate(s.x,s.y);g.scale(z,z);
+  if(s.sun>.01){const sx=130,sy=-70-60*s.sun;glow(g,sx,sy,260,s.sunc,s.sun);g.fillStyle=C(s.sunc,s.sun);g.beginPath();g.arc(sx,sy,90,0,TAU);g.fill();
+    g.strokeStyle=C(s.sunc,s.sun*.8);g.lineWidth=8;g.lineCap='round';for(let i=0;i<10;i++){const a=i/10*TAU+T*.1;g.beginPath();g.moveTo(sx+Math.cos(a)*115,sy+Math.sin(a)*115);g.lineTo(sx+Math.cos(a)*150,sy+Math.sin(a)*150);g.stroke()}}
+  if(s.rain>.01&&!o.stat){const r=K.rng(7);g.strokeStyle=C(s.drop,.75*s.rain);g.lineWidth=4;g.lineCap='round';for(let i=0;i<Math.round(46*s.rain);i++){const x=-200+r()*400,ph=(T*(1.3+r()*.5)+r())%1,y=40+ph*420;g.beginPath();g.moveTo(x-ph*20,y);g.lineTo(x-ph*20-8,y+28);g.stroke()}}
+  const fl=!o.stat&&st>.5&&(T*1.3%3.1)<.12;if(fl){g.fillStyle=C([255,255,240],.9);g.beginPath();g.moveTo(10,40);g.lineTo(-40,170);g.lineTo(0,170);g.lineTo(-30,300);g.lineTo(60,140);g.lineTo(20,140);g.lineTo(50,40);g.fill()}
+  const col=mix(s.c,s.dark,st),dr=o.stat?0:Math.sin(T*.4)*6;g.fillStyle=C(col);[[-130,10,90],[-50,-50,120],[70,-30,105],[150,20,80],[0,30,110]].forEach(([x,y,r])=>{g.beginPath();g.arc(x+dr,y,r,0,TAU);g.fill()});
+  g.fillStyle=C(mix(col,[0,0,0],.08));g.fillRect(-220+dr,30,440,70);g.beginPath();g.arc(-220+dr,65,35,0,TAU);g.arc(220+dr,65,35,0,TAU);g.fill();g.restore();g.globalAlpha=al;g.globalAlpha=1}};
+})();

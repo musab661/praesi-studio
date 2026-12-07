@@ -1,0 +1,4 @@
+/* @style {"fonts": ["slab", "body"], "preload": ["700 100px Slab"]} */
+/* Fachzeitschrift: Weiß, robuste Serifen, Abbildungs-Etiketten, kühles Blau. Passt zu: Biologie, Chemie, Physik, Medizin, Studien vorstellen */
+:root{--bg:#FBFBFA;--ink:#1A2230;--mute:#4F5A6B;--soft:#98A0AC;--accent:#2B5C8F;--accent2:#C0584A;--fd:Slab;--fdw:700;--fb:Body;--startbg:#FBFBFA;--startink:#1A2230}
+.tag{font-family:Body,sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:var(--accent)}.tag::before{content:'Abb. · '}

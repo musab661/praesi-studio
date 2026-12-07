@@ -1,0 +1,4 @@
+/* @style {"fonts": ["playfair", "manrope"], "preload": ["500 100px Playfair"]} */
+/* Dunkler Luxus: fast Schwarz, Champagner-Akzent, kursive Serifen. Passt zu: Mode, Marken, Wirtschaft, Kunstmarkt, Monarchie */
+:root{--bg:#0F0E0D;--ink:#F2EDE4;--mute:#B4ACA0;--soft:#756E64;--accent:#D8BE8A;--fd:Playfair;--fdw:500;--fb:Manrope;--startbg:#0F0E0D;--startink:#F2EDE4}
+.stage{background:radial-gradient(ellipse at 75% 30%,#1E1B17 0%,#0F0E0D 65%)}.h{font-style:italic}.tag{letter-spacing:.32em;text-transform:uppercase;font-weight:500}
