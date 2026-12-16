@@ -17,3 +17,6 @@
 .j-onimg{color:#fff!important;text-shadow:0 2px 18px rgba(0,0,0,.45)}
 .j-race{color:var(--ink)}
 .j-num.fx-fill{color:transparent}
+
+/* Leitobjekt links: Inhalt nach rechts versetzt */
+.j-shift{position:absolute;left:780px;top:0;width:1140px;height:1080px}.j-shift>*{position:absolute;margin:0}.j-shift>[data-step],.j-shift>[data-until]{inset:0}

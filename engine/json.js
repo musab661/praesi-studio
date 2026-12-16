@@ -8,8 +8,8 @@ const LAYOUTS=['title','number','text','big','quote','question','compare','cards
 /* ---------- Text ---------- */
 const esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
 /* kleine Auszeichnung: **Akzent**, ==Markierung== (für fx "mark"), Zeilenumbruch \n */
-const md=t=>esc(t).replace(/\*\*(.+?)\*\*/g,'<span class="acc">$1</span>').replace(/==(.+?)==/g,'<mark>$1</mark>').replace(/\n/g,'<br>');
-const plain=t=>String(t??'').replace(/\*\*|==/g,'');
+const md=t=>esc(t).replace(/\*\*(.+?)\*\*/g,'<span class="acc">$1</span>').replace(/==(.+?)==/g,'<mark>$1</mark>').replace(/\[\[(.+?)\]\]/g,(m,a)=>`<span data-fx="slot" data-v="${a}">${a.split('|')[0]}</span>`).replace(/\n/g,'<br>');
+const plain=t=>String(t??'').replace(/\[\[(.+?)\]\]/g,(m,a)=>a.split('|').reduce((x,y)=>y.length>x.length?y:x,'')).replace(/\*\*|==/g,'');
 /* Schriftgröße schätzen, damit Text in w Pixel Breite auf höchstens `lines` Zeilen passt (cw = mittlere Zeichenbreite in em) */
 function fit(t,w,max,min,lines,cw){cw=cw||.55;const s=plain(t),parts=s.split('\n'),n=Math.max(1,...parts.map(p=>p.length)),word=Math.max(1,...s.split(/\s+/).map(x=>x.length));
   const L=Math.max(1,lines-(parts.length-1));return Math.round(Math.max(min,Math.min(max,w*L/(n*cw)*.92,w/(word*cw)*.95)))}
@@ -20,6 +20,7 @@ function tx(v){if(v==null||v==='')return null;if(typeof v!=='object'||Array.isAr
     for(const k of['mode','speed','len','dir','shape','chars','dim','suf','pre','dec','min','max','n','cols','rot','kind','num','grid'])if(v[k]!=null)o.attrs+=` data-${k}="${esc(v[k])}"`;
     if(v.at)o.attrs+=` data-at="${esc([].concat(v.at).join(','))}"`;
     o.steps=v.at?[].concat(v.at).length:Math.max(0,vs.length-1);if(v.fx==='mark'||v.fx==='redact')o.steps=Math.max(o.steps,(String(o.text).match(/==/g)||[]).length/2)}
+  const sl=!v.fx&&String(o.text).match(/\[\[(.+?)\]\]/g);if(sl)o.steps=Math.max(...sl.map(x=>x.split('|').length-1));
   return o}
 let D=0;const at=()=>` data-in="${(D+=180)-180}"`;
 const box=(x,y,w,extra)=>`left:${x}px;top:${y}px`+(w?`;width:${w}px`:'')+(extra?';'+extra:'');
@@ -90,7 +91,7 @@ function image(s,o,spec){const src=imgSrc(s.img,spec),look=s.look||spec.imageLoo
 function stage(s){const t=s.text||s.title;return t?{html:el('p','t ink',t,box(X,900,1100,`font-size:${fit(t,1100,52,34,1,.5)}px`))}:{html:''}}
 function custom(s){return{html:s.html||'',steps:s.steps||0}}
 const BUILD={title,number,text,big,quote,question,compare,cards,chart,image,stage,custom};
-function imgSrc(k,spec){if(!k)return'';if(/^data:|^https?:/.test(k))return k;const f=(spec.media||{})[k]||'',ext=(f.split('.').pop()||'jpg').toLowerCase();
+function imgSrc(k,spec){if(!k)return'';if(/^data:|^https?:/.test(k))return k;const f=(spec.media||{})[k]||'';if(/^data:|^https?:/.test(f))return f;const ext=(f.split('.').pop()||'jpg').toLowerCase();
   const mime={png:'image/png',webp:'image/webp',gif:'image/gif',svg:'image/svg+xml'}[ext]||'image/jpeg';return `data:${mime};base64,__${k}__`}
 /* ---------- Leitobjekt ---------- */
 function objLayer(spec){const o=spec.object;if(!o)return null;const name=o.obj;if(!OBJ[name])throw new Error('Unbekanntes Leitobjekt "'+name+'". Vorhanden: '+Object.keys(OBJ).join(', '));
@@ -107,7 +108,10 @@ function fromJSON(spec){if(typeof spec==='string')spec=JSON.parse(spec);
   const ol=objLayer(spec),B=ol&&ol._B,slides=[];let cur=ol?Object.assign({},ol.state,{a:1}):null,lastPlace=null,prevWhere=null;
   spec.slides.forEach((s,i)=>{const lay=s.layout||(s.html?'custom':'text');if(!BUILD[lay])throw new Error(`Folie ${i+1}: unbekannte Vorlage "${lay}". Vorhanden: ${LAYOUTS.join(', ')}`);
     D=0;const pl=s.place!==undefined?s.place:DEFAULT_PLACE[lay],withObj=!!(ol&&pl&&(PLACES[pl]||typeof pl==='object')&&['right','left'].includes(typeof pl==='object'?pl.at||'right':pl)&&!(PLACES[pl]&&PLACES[pl].a===0));
-    const r=BUILD[lay](s,withObj,spec)||{};let html=(r.html||'')+common(s),steps=Math.max(r.steps||0,s.steps||0);
+    const r=BUILD[lay](s,withObj,spec)||{};let html=(r.html||'')+common(s);
+    /* Leitobjekt links: der ganze Inhalt rückt nach rechts, statt auf dem Objekt zu liegen */
+    if(withObj&&(pl==='left'||pl.at==='left'))html=`<div class="j-shift">${html}</div>`;
+    let steps=Math.max(r.steps||0,s.steps||0);
     const out={html,notes:s.notes,questions:s.questions,speaker:s.speaker};
     if(ol){const ps=[].concat(s.obj||[]);steps=Math.max(steps,ps.length-1);const where=pl||lastPlace||'right';lastPlace=where;
       const states=[];const moved=JSON.stringify(where)!==JSON.stringify(prevWhere);prevWhere=where;for(let k=0;k<=Math.max(0,ps.length-1);k++){cur=Object.assign({},cur,placeState(where,B),ps[k]||{});delete cur._d;delete cur._dur;if(k===0&&moved&&i>0){cur._d=.3;cur._dur=1.2}if(!(ps[k]&&'a' in ps[k])&&!(PLACES[where]&&PLACES[where].a===0)&&!(typeof where==='object'&&where.a!=null))cur.a=ps[k]&&ps[k].a!=null?ps[k].a:(cur.a===0?1:cur.a);states.push(Object.assign({},cur))}
