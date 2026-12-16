@@ -617,7 +617,7 @@ final class RootViewController: UIViewController, UIDocumentPickerDelegate {
     }
 
     private func showImporter() {
-        let picker = UIDocumentPickerViewController(forOpeningContentTypes: [.html], asCopy: true)
+        let picker = UIDocumentPickerViewController(forOpeningContentTypes: [.html, .json], asCopy: true)
         picker.allowsMultipleSelection = true
         picker.delegate = self
         present(picker, animated: true)

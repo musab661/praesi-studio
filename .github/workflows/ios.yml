@@ -6,6 +6,7 @@ on:
     paths:
       - "app/**"
       - "decks/**"
+      - "engine/**"
       - ".github/workflows/ios.yml"
   workflow_dispatch:   # von Hand starten: Actions → "iPad-App bauen" → "Run workflow"
 
@@ -30,6 +31,9 @@ jobs:
           sw_vers
           xcodebuild -version
           xcodebuild -showsdks
+
+      - name: Abspieler für JSON-Präsentationen erzeugen
+        run: python3 engine/build.py --player
 
       - name: XcodeGen installieren
         run: brew install xcodegen

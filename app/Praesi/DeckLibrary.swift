@@ -52,6 +52,7 @@ final class DeckLibrary: ObservableObject {
 
     func reload() {
         collectInbox()
+        convertLooseJSON()
         var added = defaults.dictionary(forKey: Keys.added) as? [String: Double] ?? [:]
         let opened = defaults.dictionary(forKey: Keys.opened) as? [String: Double] ?? [:]
         let hidden = Set(defaults.stringArray(forKey: Keys.hidden) ?? [])
@@ -91,8 +92,18 @@ final class DeckLibrary: ObservableObject {
         let access = url.startAccessingSecurityScopedResource()
         defer { if access { url.stopAccessingSecurityScopedResource() } }
 
+        if Self.isJSON(url) {
+            if let deck = convertJSON(at: url) {
+                if url.path.contains("/Inbox/") || url.deletingLastPathComponent().standardizedFileURL.path == documents.standardizedFileURL.path {
+                    try? fm.removeItem(at: url)
+                }
+                message = "„\(deck.title)“ wurde \(deck.replaced ? "aktualisiert" : "importiert")."
+            }
+            reload()
+            return
+        }
         guard Self.isHTML(url) else {
-            message = "„\(url.lastPathComponent)“ ist keine HTML-Datei."
+            message = "„\(url.lastPathComponent)“ ist weder eine HTML- noch eine JSON-Präsentation."
             return
         }
         // Liegt schon in unserem Ordner (z. B. aus der Dateien-App heraus geöffnet)
@@ -171,13 +182,54 @@ final class DeckLibrary: ObservableObject {
     private func collectInbox() {
         let inbox = documents.appendingPathComponent("Inbox")
         guard let items = try? fm.contentsOfDirectory(at: inbox, includingPropertiesForKeys: nil) else { return }
-        for item in items where Self.isHTML(item) {
+        for item in items where Self.isHTML(item) || Self.isJSON(item) {
             let destination = documents.appendingPathComponent(item.lastPathComponent)
             try? fm.removeItem(at: destination)
             if (try? fm.moveItem(at: item, to: destination)) != nil {
                 setDate(Date(), for: "i:" + destination.lastPathComponent, in: Keys.added)
             }
         }
+    }
+
+    // MARK: - JSON-Präsentationen
+
+    /// JSON-Dateien, die neben dem Import im Ordner der App liegen (Dateien-App, iTunes, Inbox), in HTML verwandeln.
+    /// Klappt es, wird die JSON-Datei gelöscht (sonst käme eine gelöschte Präsentation beim nächsten Mal wieder).
+    /// Klappt es nicht, bleibt sie liegen und die Meldung erscheint einmal.
+    private var failedJSON: Set<String> = []
+
+    private func convertLooseJSON() {
+        let keys: [URLResourceKey] = [.contentModificationDateKey]
+        let urls = (try? fm.contentsOfDirectory(at: documents, includingPropertiesForKeys: keys, options: [.skipsHiddenFiles])) ?? []
+        for url in urls where Self.isJSON(url) {
+            let stamp = "\(url.lastPathComponent)|\((try? url.resourceValues(forKeys: Set(keys)).contentModificationDate?.timeIntervalSince1970) ?? 0)"
+            if failedJSON.contains(stamp) { continue }
+            if convertJSON(at: url) != nil {
+                try? fm.removeItem(at: url)
+            } else {
+                failedJSON.insert(stamp)
+            }
+        }
+    }
+
+    /// Macht aus einer JSON-Präsentation eine HTML-Datei gleichen Namens im Ordner der App. nil = Fehler (steht in `message`).
+    @discardableResult
+    private func convertJSON(at url: URL) -> (title: String, replaced: Bool)? {
+        do {
+            let result = try JSONDeckBuilder.build(fromJSON: Data(contentsOf: url))
+            let destination = documents.appendingPathComponent(url.deletingPathExtension().lastPathComponent + ".html")
+            let replaced = fm.fileExists(atPath: destination.path)
+            try result.html.write(to: destination, atomically: true, encoding: .utf8)
+            setDate(Date(), for: "i:" + destination.lastPathComponent, in: Keys.added)
+            return (result.title, replaced)
+        } catch {
+            message = "„\(url.lastPathComponent)“ ließ sich nicht öffnen:\n\(error.localizedDescription)"
+            return nil
+        }
+    }
+
+    private static func isJSON(_ url: URL) -> Bool {
+        url.pathExtension.lowercased() == "json"
     }
 
     private static func isHTML(_ url: URL) -> Bool {
