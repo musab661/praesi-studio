@@ -13,12 +13,15 @@
 - `engine/styles/NAME.css`: 26 komplette Design-Styles (Farben, Schriften, Hintergrund), im Deck mit `"style": "NAME"`. Übersicht: `skill/praesi-studio/references/styles.jpg`.
 - `docs/KATALOG.md`: **welcher Baustein wofür**: Konzepte, Layouts, Auswahlregeln. Vor jeder neuen Präsentation lesen.
 - `engine/assets/world.js`: Ländergrenzen aller Staaten (Natural Earth 1:110 Mio., gemeinfrei). Wird nur eingebettet, wenn ein Deck `K.world(` oder `obj: 'globe'` benutzt.
-- `engine/decks/NAME.js` (+ optional `NAME.css`, Medien in `engine/decks/NAME/`): **eine Präsentation = eine Datei.**
+- `engine/json.js` + `engine/json.css`: **JSON-Decks** (Format in `docs/JSON.md`): Folienvorlagen, die aus reinen Daten eine Präsentation bauen. **Neue Präsentationen entstehen so.**
+- `engine/decks/NAME.js` (+ optional `NAME.css`, Medien in `engine/decks/NAME/`): eine Präsentation als Code (nur noch für Sonderfälle, die JSON nicht kann). Neu: `engine/decks/NAME.json`.
 - `engine/build.py` baut alles nach `decks/`: eine HTML-Datei pro Präsentation, Schriften und Medien eingebettet, offline lauffähig.
 - `engine/check.py` klickt Präsentationen automatisch durch, prüft sie, macht Bilder und auf Wunsch das PDF für die Lehrkraft (nur die Folien).
 - Ältere Präsentationen mit eigenem Kern (Beispiele, nicht für neue Präsentationen): `coreX.js` (Sternbild), `coreY.js` (Roadtrip), `coreZ.js` (Schrift). Sie stehen in `build.py` unter `LEGACY`.
 
 ## Neue Präsentation
+**Standard ist jetzt JSON:** `engine/decks/NAME.json` nach `docs/JSON.md`, dann Schritte 2–4. Das Folgende beschreibt Decks als Code.
+
 1. `engine/decks/NAME.js` schreiben (Aufbau unten), Farben und Schriften in `engine/decks/NAME.css`.
 2. `python engine/build.py NAME` erzeugt `decks/NAME.html`.
 3. `python engine/check.py NAME` prüft und macht Bilder in `checks/NAME/`. Mit `--pdf` entsteht `handouts/NAME.pdf` (nur die Folien, für die Lehrkraft).

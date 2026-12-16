@@ -1,0 +1,241 @@
+{
+ "format": "stagelo-deck/1",
+ "title": "Vorlagen im JSON-Format",
+ "lang": "de",
+ "style": "editorial",
+ "duration": 6,
+ "sourceLevel": "web",
+ "concept": "Eine Glühbirne geht Folie für Folie heller an: Mit jeder Vorlage wird klarer, wie wenig die KI noch schreiben muss.",
+ "object": {
+  "obj": "bulb",
+  "state": {
+   "glow": 0,
+   "rays": 0
+  }
+ },
+ "sources": [
+  {
+   "title": "praesi-studio: Engine und JSON-Format",
+   "site": "GitHub",
+   "url": "https://github.com/musab661/praesi-studio",
+   "accessed": "2026-12-16",
+   "short": "praesi-studio"
+  }
+ ],
+ "questions": [
+  {
+   "q": "Kann man mit JSON noch eigene Ideen umsetzen?",
+   "a": "Ja: Die Vorlage custom nimmt beliebiges HTML, und jedes Textfeld kann Effekte bekommen."
+  }
+ ],
+ "slides": [
+  {
+   "layout": "title",
+   "tag": "Stagelo",
+   "title": "Folien als **Daten**",
+   "sub": "Die KI füllt nur noch aus, die Engine gestaltet.",
+   "obj": {
+    "glow": 0.15
+   },
+   "notes": {
+    "short": "• JSON statt Code\n• KI schreibt nur Inhalt",
+    "long": "Bisher musste die KI jede Präsentation als Programm schreiben. Jetzt beschreibt sie nur noch, was auf den Folien steht, und die Engine baut den Rest. So wird jede Präsentation schneller fertig."
+   }
+  },
+  {
+   "layout": "number",
+   "value": {
+    "text": "12",
+    "fx": "roll",
+    "v": [
+     "40",
+     "12"
+    ]
+   },
+   "label": "Vorlagen statt Code von Hand",
+   "src": "Quelle: praesi-studio, 2026",
+   "obj": [
+    {
+     "glow": 0.3
+    },
+    {
+     "glow": 0.45,
+     "rays": 0.3
+    }
+   ],
+   "notes": [
+    {
+     "short": "• früher: Code",
+     "long": "Früher hat die KI vierzig Minuten und mehr an einer Präsentation geschrieben."
+    },
+    {
+     "short": "• jetzt: 12 Vorlagen",
+     "long": "Jetzt wählt sie aus zwölf Vorlagen und füllt sie nur noch aus."
+    }
+   ]
+  },
+  {
+   "layout": "text",
+   "title": "Was die KI noch schreibt",
+   "points": [
+    "Text und Zahlen",
+    "Sprechtext pro Klick",
+    "Quellen",
+    "Zustände des Leitobjekts"
+   ],
+   "obj": {
+    "glow": 0.5
+   },
+   "notes": [
+    {
+     "short": "• Text und Zahlen",
+     "long": "Was bleibt eigentlich noch für die KI? Zuerst der Text und die Zahlen, also der eigentliche Inhalt."
+    },
+    {
+     "short": "• Sprechtext",
+     "long": "Dazu der Sprechtext für jeden einzelnen Klick, als Stichpunkte und ausformuliert."
+    },
+    {
+     "short": "• Quellen",
+     "long": "Außerdem die Quellen, aus denen die Engine das Verzeichnis am Ende baut."
+    },
+    {
+     "short": "• Leitobjekt",
+     "long": "Und zuletzt, was das Leitobjekt auf jeder Folie tut, zum Beispiel wie hell die Glühbirne leuchtet."
+    }
+   ]
+  },
+  {
+   "layout": "big",
+   "text": "Das Leitobjekt rückt **selbst** in die Mitte.",
+   "obj": {
+    "glow": 0.8,
+    "rays": 0.8
+   },
+   "notes": {
+    "short": "• Platz automatisch",
+    "long": "Wo das Leitobjekt steht und wie groß es ist, berechnet die Engine aus der Vorlage. Hier steht es groß in der Mitte."
+   }
+  },
+  {
+   "layout": "compare",
+   "title": "Vorher und nachher",
+   "left": {
+    "head": "Code",
+    "text": "Jede Position, jede Größe, jede Animation von Hand."
+   },
+   "right": {
+    "head": "JSON",
+    "text": "Nur Inhalt. Raster, Größen und Klicks rechnet die Engine."
+   },
+   "obj": {
+    "glow": 0.6,
+    "rays": 0.4
+   },
+   "notes": [
+    {
+     "short": "• zwei Spalten",
+     "long": "Hier sieht man einen Vergleich in zwei Spalten, erst beide gleichberechtigt."
+    },
+    {
+     "short": "• Code",
+     "long": "Links: Früher musste die KI jede Position, jede Größe und jede Animation von Hand schreiben."
+    },
+    {
+     "short": "• JSON",
+     "long": "Rechts: Heute schreibt sie nur noch den Inhalt, den Rest rechnet die Engine."
+    }
+   ]
+  },
+  {
+   "layout": "chart",
+   "title": "Weniger zu schreiben",
+   "suf": " KB",
+   "bars": [
+    {
+     "label": "Deck als Code",
+     "value": 12,
+     "hl": true
+    },
+    {
+     "label": "Deck als JSON",
+     "value": [
+      12,
+      5
+     ]
+    }
+   ],
+   "src": "Quelle: praesi-studio, 2026",
+   "notes": [
+    {
+     "short": "• Code ≈ 12 KB",
+     "long": "Ein Deck als Code ist ungefähr zwölf Kilobyte groß, und das muss die KI komplett schreiben."
+    },
+    {
+     "short": "• JSON ≈ 5 KB",
+     "long": "Als JSON sind es ungefähr fünf Kilobyte, also weniger als die Hälfte. Das spart Zeit bei jeder Präsentation."
+    }
+   ]
+  },
+  {
+   "layout": "cards",
+   "title": "Drei Wege, Text zu bewegen",
+   "cards": [
+    {
+     "head": "type",
+     "text": "tippt und korrigiert"
+    },
+    {
+     "head": "roll",
+     "text": "Zahlen rollen hoch"
+    },
+    {
+     "head": "mark",
+     "text": "markiert Wörter"
+    }
+   ],
+   "notes": [
+    {
+     "short": "• Effekte bleiben",
+     "long": "Effekte gibt es weiterhin, sie hängen einfach an einem Textfeld."
+    },
+    {
+     "short": "• roll",
+     "long": "Zum Beispiel das Zählwerk, bei dem Zahlen wie ein Kilometerzähler hochrollen."
+    },
+    {
+     "short": "• mark",
+     "long": "Oder der Textmarker, der Wörter Klick für Klick hervorhebt."
+    }
+   ]
+  },
+  {
+   "layout": "quote",
+   "quote": "Die Folien ergänzen das Gesprochene, nicht umgekehrt.",
+   "author": "DESIGN.md",
+   "notes": {
+    "short": "• Grundsatz bleibt",
+    "long": "Der wichtigste Grundsatz bleibt gleich: Die Folien ergänzen das Gesprochene."
+   }
+  },
+  {
+   "layout": "question",
+   "question": "Und als Nächstes?",
+   "answer": "Die App liest JSON direkt.",
+   "obj": {
+    "glow": 1,
+    "rays": 1
+   },
+   "notes": [
+    {
+     "short": "• Frage",
+     "long": "Und was kommt als Nächstes? Kurz Spannung aufbauen."
+    },
+    {
+     "short": "• App liest JSON",
+     "long": "Die App soll die JSON-Dateien direkt öffnen, ohne den Umweg über eine HTML-Datei."
+    }
+   ]
+  }
+ ]
+}

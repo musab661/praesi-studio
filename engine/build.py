@@ -1,6 +1,6 @@
 """Baut alle Präsentationen nach decks/.  Aufruf: python build.py   (oder: python build.py NAME  für nur eine)
 
-Neue Präsentationen: engine/decks/NAME.js (+ optional NAME.css). Erste Zeile der .js-Datei:
+Neue Präsentationen: engine/decks/NAME.json (Format: docs/JSON.md). Decks als Code: engine/decks/NAME.js (+ optional NAME.css). Erste Zeile der .js-Datei:
   /* @deck {"title": "Titel", "lang": "de", "fonts": ["display", "body"], "media": {"VID": "video.mp4"}} */
 "lang" = Sprache der Präsentation (de, en, fr, es …): Silbentrennung, Beschriftung der Quellen-Folie.
 Gebaut wird daraus: Baukasten (kit.js) + [Weltkarte] + Leitobjekte (objects.js) + Effekte (fx.js, fx.css) + Deck + allgemeiner Kern (coreP.js) + gemeinsamer Teil (common.js).
@@ -130,34 +130,72 @@ def write(name, h):
     print(f'{name}.html  {len(h)/1e6:.2f} MB')
 only = sys.argv[1] if len(sys.argv) > 1 else None
 os.makedirs(OUT, exist_ok=True)
-for path in sorted(glob.glob(os.path.join(H, 'decks', '*.js'))):
-    name = os.path.splitext(os.path.basename(path))[0]
-    if only and name != only: continue
-    src = open(path, encoding='utf-8').read()
-    m = re.match(r'\s*/\*\s*@deck\s*(\{.*?\})\s*\*/', src, re.S)
-    if not m: sys.exit(f'{name}.js: erste Zeile muss /* @deck {{...}} */ sein')
-    meta = json.loads(m.group(1))
+OBJ_NAMES = set(re.findall(r'^OBJ\.(\w+)\s*=', rd('objects.js') + NL + rd('objects2.js'), re.M))
+JSON_LAYOUTS = ['title', 'number', 'text', 'big', 'quote', 'question', 'compare', 'cards', 'chart', 'image', 'stage', 'custom']
+def json_deck(name, path):
+    """JSON-Deck (Format stagelo-deck/1, docs/JSON.md) prüfen und in Deck-Quelltext für den allgemeinen Kern verwandeln."""
+    try: spec = json.load(open(path, encoding='utf-8'))
+    except json.JSONDecodeError as e: sys.exit(f'{name}.json: kein gültiges JSON ({e.msg}, Zeile {e.lineno}, Spalte {e.colno})')
+    err = []
+    if not isinstance(spec.get('slides'), list) or not spec['slides']: err.append('"slides" fehlt oder ist leer')
+    if not spec.get('title'): err.append('"title" fehlt')
+    if not spec.get('sources'): err.append('"sources" fehlt (jede Präsentation endet mit dem Quellenverzeichnis)')
+    obj = (spec.get('object') or {}).get('obj')
+    if spec.get('object') and obj not in OBJ_NAMES: err.append(f'unbekanntes Leitobjekt "{obj}". Vorhanden: {", ".join(sorted(OBJ_NAMES))}')
+    for i, sl in enumerate(spec.get('slides') or []):
+        lay = sl.get('layout') or ('custom' if sl.get('html') else 'text')
+        if lay not in JSON_LAYOUTS: err.append(f'Folie {i+1}: unbekannte Vorlage "{lay}". Vorhanden: {", ".join(JSON_LAYOUTS)}')
+        if not sl.get('notes'): err.append(f'Folie {i+1}: "notes" (Sprechtext) fehlt')
+    if err: sys.exit(f'{name}.json:\n  ' + '\n  '.join(err))
+    meta = {k: spec[k] for k in ('title', 'lang', 'style', 'fonts', 'media') if k in spec}
+    css = ''
+    cols = spec.get('colors') or {}
+    if cols: css += ':root{' + ';'.join(f'--{k.lstrip("-")}:{v}' for k, v in cols.items()) + '}' + NL
+    css += spec.get('css', '')
+    src = 'const DECK=PJ.fromJSON(' + json.dumps(spec, ensure_ascii=False) + ');'
+    world = obj == 'globe' or 'K.world(' in json.dumps(spec)
+    return meta, src, css, world
+def build(name, src, meta, deck_css, world, is_json=False):
     lang = meta.get('lang', 'de')
-    if not re.fullmatch(r'[a-z]{2}(-[A-Z]{2})?', lang): sys.exit(f'{name}.js: "lang" muss ein Sprachcode sein, z. B. "de" oder "en"')
-    cssf = os.path.splitext(path)[0] + '.css'
+    if not re.fullmatch(r'[a-z]{2}(-[A-Z]{2})?', lang): sys.exit(f'{name}: "lang" muss ein Sprachcode sein, z. B. "de" oder "en"')
     # Design-Style (engine/styles/NAME.css): Farben, Schriften, Hintergrund. Das Deck-CSS kommt danach und darf alles überschreiben.
     style_css, style_fonts, style_pre = '', [], []
     if meta.get('style'):
         sf = os.path.join(H, 'styles', meta['style'] + '.css')
-        if not os.path.exists(sf): sys.exit(f'{name}.js: unbekannter Style "{meta["style"]}". Vorhanden: {", ".join(sorted(os.path.splitext(f)[0] for f in os.listdir(os.path.join(H, "styles"))))}')
+        if not os.path.exists(sf): sys.exit(f'{name}: unbekannter Style "{meta["style"]}". Vorhanden: {", ".join(sorted(os.path.splitext(f)[0] for f in os.listdir(os.path.join(H, "styles"))))}')
         style_css = open(sf, encoding='utf-8').read()
         sm = re.match(r'\s*/\*\s*@style\s*(\{.*?\})\s*\*/', style_css, re.S)
         if sm: sj = json.loads(sm.group(1)); style_fonts, style_pre = sj.get('fonts', []), sj.get('preload', [])
-    css = BASE_P + NL + rd('fx.css') + NL + rd('fx2.css') + NL + rd('looks.css') + NL + style_css + (NL + open(cssf, encoding='utf-8').read() if os.path.exists(cssf) else '')
+    css = BASE_P + NL + rd('fx.css') + NL + rd('fx2.css') + NL + rd('looks.css') + (NL + rd('json.css') if is_json else '') + NL + style_css + (NL + deck_css if deck_css else '')
     want = list(dict.fromkeys(meta.get('fonts', [] if style_fonts else ['display', 'body']) + style_fonts))
     bad = [f for f in want if f not in FONTS]
-    if bad: sys.exit(f'{name}.js: unbekannte Schrift {bad}. Vorhanden: {", ".join(FONTS)}')
+    if bad: sys.exit(f'{name}: unbekannte Schrift {bad}. Vorhanden: {", ".join(FONTS)}')
     fonts = [fontface(f) for f in want]
+    pre = style_pre or (['400 100px Display', '500 40px Body'] if is_json and not style_fonts else [])
     # Deck in eigenen Bereich packen: seine Namen (z. B. "state") können nicht mit common.js zusammenstoßen
-    deck = 'const DECK=(()=>{' + NL + src + NL + ';return DECK})();' + (NL + 'DECK.fonts=(DECK.fonts||[]).concat(' + json.dumps(style_pre) + ');' if style_pre else '')
+    deck = 'const DECK=(()=>{' + NL + src + NL + ';return DECK})();' + (NL + 'DECK.fonts=(DECK.fonts||[]).concat(' + json.dumps(pre) + ');' if pre else '')
     # Weltkarte (60 KB) nur, wenn die Präsentation sie braucht (Globus oder K.world)
-    world = [open(os.path.join(A, 'world.js'), encoding='utf-8').read()] if re.search(r"K\.world\(|obj\s*:\s*['\"]globe", src) else []
-    write(name, page(meta['title'], fonts, NL.join([rd('kit.js')] + world + [rd('objects.js'), rd('objects2.js'), rd('fx.js'), rd('fx2.js'), deck, rd('coreP.js')]), css, meta.get('media'), name, lang))
+    wd = [open(os.path.join(A, 'world.js'), encoding='utf-8').read()] if world else []
+    parts = [rd('kit.js')] + wd + [rd('objects.js'), rd('objects2.js'), rd('fx.js'), rd('fx2.js')] + ([rd('json.js')] if is_json else []) + [deck, rd('coreP.js')]
+    write(name, page(meta['title'], fonts, NL.join(parts), css, meta.get('media'), name, lang))
+decks = sorted(glob.glob(os.path.join(H, 'decks', '*.js')) + glob.glob(os.path.join(H, 'decks', '*.json')))
+names = [os.path.splitext(os.path.basename(p))[0] for p in decks]
+dup = sorted({n for n in names if names.count(n) > 1})
+if dup: sys.exit(f'Doppelt als .js und .json: {", ".join(dup)}. Eine der beiden Dateien löschen.')
+for path in decks:
+    name = os.path.splitext(os.path.basename(path))[0]
+    if only and name != only: continue
+    cssf = os.path.splitext(path)[0] + '.css'
+    own_css = open(cssf, encoding='utf-8').read() if os.path.exists(cssf) else ''
+    if path.endswith('.json'):
+        meta, src, jcss, world = json_deck(name, path)
+        build(name, src, meta, (jcss + NL + own_css).strip(), world, True)
+        continue
+    src = open(path, encoding='utf-8').read()
+    m = re.match(r'\s*/\*\s*@deck\s*(\{.*?\})\s*\*/', src, re.S)
+    if not m: sys.exit(f'{name}.js: erste Zeile muss /* @deck {{...}} */ sein')
+    meta = json.loads(m.group(1))
+    build(name, src, meta, own_css, bool(re.search(r"K\.world\(|obj\s*:\s*['\"]globe", src)))
 for name, title, lang, fonts, cores, css in LEGACY:
     if only and name != only: continue
     if not all(os.path.exists(os.path.join(H, c)) for c in cores): continue  # z. B. in der Skill-Kopie ohne alte Kerne
