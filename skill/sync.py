@@ -15,7 +15,7 @@ import os, shutil, sys, zipfile
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 SK = os.path.join(ROOT, 'skill', 'praesi-studio')
 J = os.path.join
-ENGINE = ['shell.html', 'common.js', 'kit.js', 'objects.js', 'objects2.js', 'fx.js', 'fx.css', 'fx2.js', 'fx2.css', 'looks.css', 'coreP.js', 'build.py', 'check.py']
+ENGINE = ['shell.html', 'common.js', 'kit.js', 'objects.js', 'objects2.js', 'fx.js', 'fx.css', 'fx2.js', 'fx2.css', 'looks.css', 'json.js', 'json.css', 'coreP.js', 'build.py', 'check.py']
 FONTS = ['display.ttf', 'body.ttf', 'montserrat.ttf', 'world.js']  # world.js: Ländergrenzen für Globus und K.world
 OLD_CORES = ['coreX.js', 'coreY.js', 'coreZ.js']
 
@@ -34,15 +34,15 @@ def main():
     for f in sorted(os.listdir(fdir)): copy(J(fdir, f), J(eng, 'assets', 'fonts'))
     os.makedirs(J(eng, 'decks'), exist_ok=True)
     open(J(eng, 'decks', 'LIESMICH.txt'), 'w', encoding='utf-8').write(
-        'Hier entstehen neue Präsentationen: NAME.js (+ NAME.css, Medien in NAME/).\n'
+        'Hier entstehen neue Präsentationen: NAME.json (Format: references/JSON.md, Medien in NAME/).\n'
         'Fertige Beispiele: references/beispiele/ im Skill-Ordner.\n')
-    for f in ('DESIGN.md', 'KATALOG.md', 'ENGINE.md'): copy(J(ROOT, 'docs', f), J(SK, 'references'))
+    for f in ('DESIGN.md', 'JSON.md', 'KATALOG.md', 'ENGINE.md'): copy(J(ROOT, 'docs', f), J(SK, 'references'))
     bsp = J(SK, 'references', 'beispiele')
     for f in sorted(os.listdir(J(ROOT, 'engine', 'decks'))):
-        if f.endswith(('.js', '.css')):
+        if f.endswith(('.js', '.css', '.json')):
             copy(J(ROOT, 'engine', 'decks', f), bsp)
             sheet = J(ROOT, 'checks', os.path.splitext(f)[0], 'uebersicht.jpg')  # Übersichtsbild, falls geprüft
-            if f.endswith('.js') and os.path.exists(sheet): shutil.copy2(sheet, J(bsp, os.path.splitext(f)[0] + '.jpg'))
+            if f.endswith(('.js', '.json')) and os.path.exists(sheet): shutil.copy2(sheet, J(bsp, os.path.splitext(f)[0] + '.jpg'))
     for f in OLD_CORES: copy(J(ROOT, 'engine', f), J(bsp, 'kerne'))
     # 2. installieren
     dst = os.path.expanduser(J('~', '.claude', 'skills', 'praesi-studio'))

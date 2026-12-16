@@ -13,7 +13,7 @@ Das Ergebnis soll nie nach Vorlage oder KI aussehen. Darum steckt der größte T
 
 1. **Projekt suchen.** Gibt es im aktuellen Ordner, einem Elternordner oder unter `%USERPROFILE%\Desktop\praesi-studio` die Dateien `engine/build.py` und `docs/DESIGN.md`? Dann arbeite direkt dort. Die Dateien im Projekt sind die neuesten.
 2. **Sonst Kopie anlegen:** `scripts/engine/` aus diesem Skill-Ordner nach `praesi/engine/` in einen beschreibbaren Arbeitsordner kopieren (auf claude.ai z. B. `/home/claude/praesi/engine/`, nicht in den Ausgabeordner). Doku dann aus `references/`. Dateien, die die Person hochgeladen hat (z. B. Quellen als PDF), liegen auf claude.ai unter `/mnt/user-data/uploads/`.
-3. **Lesen, bevor du anfängst:** `DESIGN.md` komplett, dann `KATALOG.md` (welcher Baustein wofür: Konzepte, Styles, Effekte, Layouts, Mengen-Regeln), dann `ENGINE.md`. Das ist das Handbuch der Engine: Deck-Format, Ebenen, Baukasten, Prüfung. Sieh dir ein Beispiel-Deck an (`engine/decks/` im Projekt, sonst `references/beispiele/`), `references/styles.jpg` (alle 26 Styles) und `references/schriften.jpg`.
+3. **Lesen, bevor du anfängst:** `DESIGN.md` komplett, dann `JSON.md` (das Format, in dem du die Präsentation schreibst: Vorlagen, Felder, Leitobjekt), dann `KATALOG.md` Abschnitte 1–4 (Konzepte, Styles, Effekte, Mengen-Regeln) und das Beispiel `vorlagen.json` (`engine/decks/` im Projekt, sonst `references/beispiele/`). Dazu `references/styles.jpg` (alle 26 Styles). **`ENGINE.md` nicht komplett lesen**, nur gezielt nachschlagen: die Felder deines Leitobjekts („Ebenen → object“, „Mehr Leitobjekte“) und die Effekte, die du nutzt. Das spart viel Zeit.
 4. **Werkzeuge:** Python 3 (nur Standardbibliothek). Für die automatische Prüfung Microsoft Edge, Google Chrome oder Chromium. `check.py` sucht selbst (feste Pfade, `PATH`, Playwright- und Puppeteer-Ordner, `PLAYWRIGHT_BROWSERS_PATH`); eigener Pfad über die Umgebungsvariable `BROWSER`. Installiere nichts, was Geld kosten könnte.
    - **Kein Browser gefunden** (z. B. auf claude.ai): einmal `pip install playwright` und `python -m playwright install --with-deps chromium` versuchen. Das ist kostenlos, kann aber am gesperrten Netz scheitern.
    - **Klappt auch das nicht:** Präsentation trotzdem bauen und liefern (`build.py` braucht keinen Browser). Code und Layout besonders sorgfältig prüfen, die Quellen-Datei selbst aus `sources` schreiben und ehrlich sagen, dass keine Bilder geprüft wurden und das PDF fehlt. Das PDF entsteht dann später am PC: HTML-Datei nach `decks/` legen, `python engine/check.py NAME --pdf`.
@@ -80,10 +80,10 @@ So kommst du dahin:
    - Dekoration: ein Element wandert herum, ohne etwas zu zeigen
    - Generisches: Zeitstrahl, Aufzählungen, Icon-Raster, zentrierter Titel mit Stichpunkten
    - Kopien früherer Konzepte (Punkte, Sternbild, Roadtrip, Schrift, Roter Faden). Sie sind nur Beispiele.
-3. **Wählen,** bei welcher Idee das Bild selbst den Inhalt erklärt. Schreib sie in zwei Sätzen als Kommentar oben in die Deck-Datei.
-4. **Leitobjekt wählen (Pflicht, DESIGN.md):** ein Gegenstand, der zum Thema und Kontext passt und durch die ganze Präsentation da ist und mitspielt. Fertig in der Engine (Ebene `type: 'object'`, ENGINE.md): `book`, `helix`, `globe`, `scale`, `tree`, `hourglass` und aus `objects2.js`: `gears`, `rocket`, `bulb`, `atom`, `coins`, `compass`, `candle`, `orbit`, `skyline`, `vessel`, `battery`, `lock`, `domino`, `mountain`, `quill`, `thermo`, `heart`, `chain`, `cloud` (wofür welches: `KATALOG.md`). Passt keins, zeichne ein eigenes Objekt mit `draw(g, s, T, o)`. Plane pro Folie, was das Objekt tut: Es reagiert auf den Inhalt (blättert zum nächsten Kapitel, zoomt auf das Land, kippt beim Argument) und rückt beiseite, wenn Text oder Grafik Platz brauchen (kleiner, an den Rand, blasser), statt zu verschwinden. Eine Folie ohne Eintrag behält den letzten Zustand.
+3. **Wählen,** bei welcher Idee das Bild selbst den Inhalt erklärt. Schreib sie in zwei Sätzen ins Feld `concept` der JSON-Datei.
+4. **Leitobjekt wählen (Pflicht, DESIGN.md):** ein Gegenstand, der zum Thema und Kontext passt und durch die ganze Präsentation da ist und mitspielt. Fertig in der Engine (Ebene `type: 'object'`, ENGINE.md): `book`, `helix`, `globe`, `scale`, `tree`, `hourglass` und aus `objects2.js`: `gears`, `rocket`, `bulb`, `atom`, `coins`, `compass`, `candle`, `orbit`, `skyline`, `vessel`, `battery`, `lock`, `domino`, `mountain`, `quill`, `thermo`, `heart`, `chain`, `cloud` (wofür welches: `KATALOG.md`). Passt keins genau, nimm das nächstliegende und gib ihm passende Farben und Zustände (ein eigenes Objekt mit `draw` geht nur als Deck-Code, siehe Schritt 7). Plane pro Folie, was das Objekt tut: Es reagiert auf den Inhalt (blättert zum nächsten Kapitel, zoomt auf das Land, kippt beim Argument) und rückt beiseite, wenn Text oder Grafik Platz brauchen (kleiner, an den Rand, blasser), statt zu verschwinden. Eine Folie ohne Eintrag behält den letzten Zustand.
 5. **Style und Bausteine wählen** nach den fünf Schritten und Mengen-Regeln in `KATALOG.md`: ein Style (`"style"` im `@deck`-Kopf), ein Leitobjekt, zwei bis drei Effekte mit Bedeutung, ein Bild-Look (`img-*`) für alle Bilder, Layouts aus der Layout-Tabelle mit Abwechslung. Prüfe die Auswahl mit Abschnitt 7 im Katalog, bevor du baust. Die vielen Bausteine sind ein Werkzeugkasten, kein Pflichtprogramm: Ein ruhiges Deck mit wenigen, passenden Bausteinen schlägt ein volles.
-6. **Auf die Engine übertragen:** Das Leitobjekt trägt die Präsentation, Daten zeigen `dots`, `shapes` oder `thread` daneben, dazu höchstens eine ruhige Hintergrundebene. Wiederkehrende Begriffe wandern mit `data-id` von Folie zu Folie. Effekte auf der Folie (`data-fx`, ENGINE.md, 40 Stück) setzt du gezielt ein, wo sie etwas bedeuten (Tabelle „Effekte“ in `KATALOG.md`). Pro Präsentation zwei bis drei verschiedene Effekte reichen, sonst wird es unruhig.
+6. **Auf die Vorlagen übertragen (`JSON.md`):** Das Leitobjekt trägt die Präsentation und spielt auf jeder Folie mit (`obj`, pro Klick eine Liste). Für jede Folie die Vorlage wählen, die den Inhalt am besten zeigt (`number` für eine Schlüsselzahl, `chart` für Vergleiche, `compare` für zwei Seiten, `big`/`stage`, wenn das Objekt etwas Wichtiges tut). Effekte (`fx` an einem Textfeld) setzt du gezielt ein, wo sie etwas bedeuten (Tabelle „Effekte“ in `KATALOG.md`). Pro Präsentation zwei bis drei verschiedene Effekte reichen, sonst wird es unruhig.
 
 | Inhalt | Darstellung |
 |---|---|
@@ -132,7 +132,7 @@ Plane vor dem Code jeden Zustand (Folie und Klick):
 - Kern des Sprechtexts
 - Quelle
 
-Schreib das als Kommentar oben in die Deck-Datei. Dann kontrolliere:
+Halte es kurz im Kopf oder als Notiz, nicht als lange Datei. Dann kontrolliere:
 - Stammt jedes neue Element von etwas Sichtbarem ab?
 - Hat jede Bewegung einen Grund?
 - Sehen zwei Folien hintereinander gleich aus?
@@ -142,15 +142,16 @@ Warte nicht auf eine Freigabe, sondern baue weiter.
 
 ## 7. Bauen
 
-- **Datei:** `engine/decks/NAME.js` und `NAME.css`. NAME ist kurz, klein geschrieben, ASCII, mit Bindestrichen (z. B. `klimawandel`). Aufbau genau nach ENGINE.md.
+- **Datei:** `engine/decks/NAME.json` im Format aus `JSON.md`. NAME ist kurz, klein geschrieben, ASCII, mit Bindestrichen (z. B. `klimawandel`). Pro Folie eine Vorlage (`layout`), Inhalt und `notes`, dazu was das Leitobjekt tut (`obj`). Positionen, Größen und Klick-Zahl rechnet die Engine.
+- **Nur wenn JSON es wirklich nicht kann** (eigene `dots`-, `thread`- oder `shapes`-Ebene, eigenes Objekt mit `draw`): einzelne Folien mit `layout: "custom"` und `html`, oder im Ausnahmefall ein Deck als Code `NAME.js` nach ENGINE.md. Sag dann in der Antwort, warum.
+- **Schnell bleiben:** die Datei einmal komplett schreiben, Korrekturen danach als gezielte Änderung einzelner Stellen, nie die ganze Datei neu.
 - **Sprechtext pro Klick-Zustand** als `{short, long}`:
   - `short`: 2–4 Stichpunkte zum Draufschauen
   - `long`: ausformuliert, natürliche gesprochene Sprache auf dem Zielniveau, passend zu dem, was in diesem Moment zu sehen ist
 - **Rückfragen:** 5–8 wahrscheinliche Fragen mit knappen Antworten, auch kritische. Pro Folie (`questions`) oder allgemein.
-- **Quellenverzeichnis:** `sources` als Objekte `{title, site, author, date, url, accessed}` (Buch: `type: 'book'`, `year`, `publisher`; Studie: `type: 'paper'`, `journal`, `doi`; mitgegeben: `given: true`), dazu `sourceLevel` und `"lang"` im `@deck`-Kopf. Daraus baut die Engine automatisch die letzte Folie im Design der Präsentation (ENGINE.md, Abschnitt „Quellenverzeichnis“). Gib ihr mit einer eigenen letzten Folie `{quellen: true, …}` eine ruhige Form des Konzepts, z. B. eine Linie unter der Überschrift, statt die Ebenen einfach parken zu lassen.
+- **Quellenverzeichnis:** `sources` als Objekte `{title, site, author, date, url, accessed}` (Buch: `type: 'book'`, `year`, `publisher`; Studie: `type: 'paper'`, `journal`, `doi`; mitgegeben: `given: true`), dazu `sourceLevel` und `lang` in der JSON-Datei. Daraus baut die Engine automatisch die letzte Folie im Design der Präsentation, das Leitobjekt rückt dort klein in die Ecke.
 - **Dazu:** `duration`, bei Partnern `speakers` und pro Folie oder Klick `speaker` (Redeanteile fair verteilen).
-- **Layout aus Daten berechnen** (kleine Hilfsfunktionen in der Deck-Datei), statt hunderte Koordinaten von Hand zu setzen. So bleibt alles ausgerichtet und änderbar.
-- **Allgemein Nützliches gehört in die Engine** (`kit.js`, `coreP.js`) und in ENGINE.md, nicht nur in ein Deck. So profitiert jede künftige Präsentation.
+- **Allgemein Nützliches gehört in die Engine**: eine fehlende Vorlage nach `engine/json.js` und `JSON.md`, Bausteine nach `kit.js`, `coreP.js` und ENGINE.md, nicht nur in ein Deck. So profitiert jede künftige Präsentation.
 
 ## 8. Prüfen und verbessern (mindestens zwei Runden)
 
@@ -215,7 +216,7 @@ So wird jede Präsentation besser als die letzte:
 
 ## Dateien in diesem Skill
 
-- `references/DESIGN.md`, `references/KATALOG.md`, `references/ENGINE.md`: Kopien. Im Projekt gelten die Dateien in `docs/`.
+- `references/DESIGN.md`, `references/JSON.md`, `references/KATALOG.md`, `references/ENGINE.md`: Kopien. Im Projekt gelten die Dateien in `docs/`.
 - `references/styles.jpg`: alle 26 Design-Styles. `references/schriften.jpg`: alle verfügbaren Schriften.
 - `references/beispiele/`: fertige Decks (`.js`, `.css`, Übersichtsbild `.jpg`, wenn vorhanden). `kerne/` enthält alte Spezialkerne, nur als Anregung.
-- `scripts/engine/`: Kopie der Engine (`build.py`, `check.py`, `kit.js`, `coreP.js`, `common.js`, `objects*.js`, `fx*.js`, `looks.css`, `styles/`, `shell.html`, Schriften).
+- `scripts/engine/`: Kopie der Engine (`build.py`, `check.py`, `json.js`, `json.css`, `kit.js`, `coreP.js`, `common.js`, `objects*.js`, `fx*.js`, `looks.css`, `styles/`, `shell.html`, Schriften).
