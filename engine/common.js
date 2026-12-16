@@ -88,7 +88,7 @@ function wordsIn(e,delay,dir){if(reduced)return;const ws=words(e),big=ws.length<
 function reveal(el,base,dir){el.querySelectorAll('[data-in]').forEach(e=>{if(!e.parentElement.closest('[data-in]'))wordsIn(e,(base||0)+(+e.dataset.in),dir)})}
 /* Alte Folie: verschwimmt und gleitet gegen die Fahrtrichtung weg */
 function textOut(el,dir,done){if(reduced){el.remove();done&&done();return}
-  const a=el.animate([{opacity:1,filter:'blur(0px)',transform:'none'},{opacity:0,filter:'blur(12px)',transform:`translateX(${-(dir||0)*70}px) scale(.985)`}],{duration:700,easing:'cubic-bezier(.55,0,.8,.2)',fill:'forwards'});a.onfinish=()=>{el.remove();done&&done()}}
+  const a=el.animate([{opacity:1,filter:'blur(0px)',transform:'none'},{opacity:0,filter:'blur(12px)',transform:`translateX(${-(dir||0)*70}px) scale(.985)`}],{duration:480,easing:'cubic-bezier(.3,0,.7,1)',fill:'forwards'});a.onfinish=()=>{el.remove();done&&done()}}
 /* Gleiche data-id auf alter und neuer Folie: das Element wandert an seinen neuen Platz und verwandelt sich (Größe, Farbe), statt zu verschwinden.
    Gibt die neuen Elemente zurück, die so übernommen wurden (sie werden nicht noch einmal eingeblendet). */
 function morph(oldSec,newSec){const kept=new Set();if(!oldSec||!newSec||reduced)return kept;const sc=newSec.parentElement.getBoundingClientRect().width/1920||1;

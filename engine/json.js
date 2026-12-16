@@ -62,7 +62,7 @@ function quote(s){const q=s.quote||s.text,fs=fit(q,1300,84,48,4,.48),qh=hgt(q,13
 function question(s){const q=s.question||s.title,fs=fit(q,1520,130,64,2),qh=hgt(q,1520,fs,.55,1),top=Math.round(470-qh/2-(s.answer?60:0));let h=el('h2','h',q,box(X,top,1520,`text-align:center;font-size:${fs}px`));
   if(s.answer){const as=fit(s.answer,1520,64,38,2,.5);h+=`<div data-step="1" data-in="200">${el('p','t ink',s.answer,box(X,Math.round(top+qh+60),1520,`text-align:center;font-size:${as}px`))}</div>`}return{html:h,steps:s.answer?1:0}}
 function head(s){return el('h2','h',s.title,box(X,150,1340,`font-size:${fit(s.title,1340,100,60,1)}px`))}
-function compare(s){const cols=[s.left||{},s.right||{}],w=680,foc=s.build!=='none';let h=head(s)+`<div class="j-rule" data-in="300" style="left:959px;top:330px;width:2px;height:580px"></div>`;
+function compare(s){const cols=[s.left||{},s.right||{}],w=680,foc=s.build!=='none';let h=head(s)+`<div class="j-rule" data-fx="jin" data-in="300" style="left:959px;top:330px;width:2px;height:580px"></div>`;
   cols.forEach((c,i)=>{const x=i?1040:X,hs=fit(c.head,w,80,48,2),ts=fit(c.text,w,50,34,6,.5);let inner=el('h3','h j-colh',c.head,`font-size:${hs}px`)+el('p','t',c.text,`font-size:${ts}px`);
     if(c.points)inner+=`<div class="t ink j-list" style="font-size:44px">${c.points.map(p=>`<p>${md(tx(p).text)}</p>`).join('')}</div>`;
     h+=`<div class="j-col${foc?' j-f'+i:''}" data-in="${300+i*200}" style="${box(x,350,w)}">${inner}</div>`});
@@ -74,17 +74,17 @@ function cards(s){const cs=(s.cards||[]).slice(0,4),n=cs.length||1,gap=40,w=Math
 function chart(s){const bars=s.bars||[],kind=s.kind||'bars';let h=head(s),st=0;
   if(kind==='ring'||kind==='waffle'||kind==='meter'){const v=[].concat(s.value);st=v.length-1;
     const sz=kind==='waffle'?'width:560px':kind==='ring'?'width:560px;height:560px;font-size:140px':'width:640px;height:480px;font-size:120px';
-    h+=`<div${at()} data-fx="${kind}" data-v="${esc(v.join('|'))}"${s.suf!=null?` data-suf="${esc(s.suf)}"`:''}${s.max!=null?` data-max="${esc(s.max)}"`:''} style="${box(1080,330,0,sz)}"></div>`;
+    h+=`<div data-fx="jin" data-in="500" style="${box(1080,330,0,sz)}"><div data-fx="${kind}" data-v="${esc(v.join('|'))}"${s.suf!=null?` data-suf="${esc(s.suf)}"`:''}${s.max!=null?` data-max="${esc(s.max)}"`:''} style="position:relative;${sz}"></div></div>`;
     h+=el('p','t ink',s.label,box(X,420,780,`font-size:${fit(s.label,780,60,38,4,.5)}px`));return{html:h,steps:st}}
   const max=s.max||Math.max(1,...bars.flatMap(b=>[].concat(b.value)));st=Math.max(0,...bars.map(b=>[].concat(b.value).length-1));
   const row=Math.min(120,Math.floor(600/Math.max(1,bars.length))),fs=Math.round(row*.95),lw=Math.round(Math.max(...bars.map(b=>plain(b.label).length))*.55*.42*fs+20);
-  h+=`<div class="j-race"${at()} data-fx="race" data-row="${row}" data-max="${max}"${s.suf!=null?` data-suf="${esc(s.suf)}"`:''}${s.dec!=null?` data-dec="${esc(s.dec)}"`:''} style="${box(X,340,1520,`font-size:${fs}px;--rc-l:${lw}px`)}">`+
-    bars.map((b,i)=>`<div data-v="${esc([].concat(b.value).join('|'))}"${b.color?` data-c="${esc(b.color)}"`:(b.hl?'':' data-c="var(--soft)"')}>${esc(plain(b.label))}</div>`).join('')+'</div>';
+  h+=`<div data-fx="jin" data-in="500" style="${box(X,340,1520)}"><div class="j-race" data-fx="race" data-row="${row}" data-max="${max}"${s.suf!=null?` data-suf="${esc(s.suf)}"`:''}${s.dec!=null?` data-dec="${esc(s.dec)}"`:''} style="position:relative;width:1520px;font-size:${fs}px;--rc-l:${lw}px">`+
+    bars.map((b,i)=>`<div data-v="${esc([].concat(b.value).join('|'))}"${b.color?` data-c="${esc(b.color)}"`:(b.hl?'':' data-c="var(--soft)"')}>${esc(plain(b.label))}</div>`).join('')+'</div></div>';
   return{html:h,steps:st}}
 function image(s,o,spec){const src=imgSrc(s.img,spec),look=s.look||spec.imageLook||'img-round',full=s.fit==='full';let h='';
-  if(full){const fs=fit(s.title,1300,110,60,2);h+=`<div class="${esc(look)}"${at()} style="${box(0,0,1920,'height:1080px')}"><img src="${src}" alt=""></div><div class="j-shade" data-in="0"></div>`;
+  if(full){const fs=fit(s.title,1300,110,60,2);h+=`<div class="${esc(look)}" data-fx="jin" data-in="100" style="${box(0,0,1920,'height:1080px')}"><img src="${src}" alt=""></div><div class="j-shade" data-fx="jin" data-in="100"></div>`;
     h+=el('h2','h j-onimg',s.title,box(X,Math.round((s.text?800:900)-hgt(s.title||'',1300,fs,.55,.95)),1300,`font-size:${fs}px`))+el('p','t j-onimg',s.text,box(X,840,1100,`font-size:40px`))}
-  else{const fs=fit(s.title,700,110,56,3);h+=`<div class="${esc(look)}"${at()} style="${box(0,0,900,'height:1080px')}"><img src="${src}" alt=""></div>`;
+  else{const fs=fit(s.title,700,110,56,3);h+=`<div class="${esc(look)}" data-fx="jin" data-in="300" style="${box(0,0,900,'height:1080px')}"><img src="${src}" alt=""></div>`;
     h+=el('h2','h',s.title,box(1020,220,700,`font-size:${fs}px`))+el('p','t',s.text,box(1020,Math.round(220+hgt(s.title||'',700,fs,.55,.95)+60),700,`font-size:${fit(s.text,700,48,32,6,.5)}px`))}
   if(s.credit)h+=el('p','src',s.credit,box(full?X:1020,1000));return{html:h}}
 function stage(s){const t=s.text||s.title;return t?{html:el('p','t ink',t,box(X,900,1100,`font-size:${fit(t,1100,52,34,1,.5)}px`))}:{html:''}}
@@ -110,7 +110,7 @@ function fromJSON(spec){if(typeof spec==='string')spec=JSON.parse(spec);
     const r=BUILD[lay](s,withObj,spec)||{};let html=(r.html||'')+common(s),steps=Math.max(r.steps||0,s.steps||0);
     const out={html,notes:s.notes,questions:s.questions,speaker:s.speaker};
     if(ol){const ps=[].concat(s.obj||[]);steps=Math.max(steps,ps.length-1);const where=pl||lastPlace||'right';lastPlace=where;
-      const states=[];const moved=JSON.stringify(where)!==JSON.stringify(prevWhere);prevWhere=where;for(let k=0;k<=Math.max(0,ps.length-1);k++){cur=Object.assign({},cur,placeState(where,B),ps[k]||{});delete cur._d;if(k===0&&moved&&i>0)cur._d=.35;if(!(ps[k]&&'a' in ps[k])&&!(PLACES[where]&&PLACES[where].a===0)&&!(typeof where==='object'&&where.a!=null))cur.a=ps[k]&&ps[k].a!=null?ps[k].a:(cur.a===0?1:cur.a);states.push(Object.assign({},cur))}
+      const states=[];const moved=JSON.stringify(where)!==JSON.stringify(prevWhere);prevWhere=where;for(let k=0;k<=Math.max(0,ps.length-1);k++){cur=Object.assign({},cur,placeState(where,B),ps[k]||{});delete cur._d;delete cur._dur;if(k===0&&moved&&i>0){cur._d=.3;cur._dur=1.2}if(!(ps[k]&&'a' in ps[k])&&!(PLACES[where]&&PLACES[where].a===0)&&!(typeof where==='object'&&where.a!=null))cur.a=ps[k]&&ps[k].a!=null?ps[k].a:(cur.a===0?1:cur.a);states.push(Object.assign({},cur))}
       out.obj=states.length>1?(k=>states[Math.min(k,states.length-1)]):states[0];if(s.camera)out.camera=s.camera}
     out.steps=steps;slides.push(out)});
   /* Quellen-Folie: Leitobjekt klein in die Ecke */
@@ -121,4 +121,6 @@ function fromJSON(spec){if(typeof spec==='string')spec=JSON.parse(spec);
     sourcesTitle:spec.sourcesTitle,sourcesNotes:spec.sourcesNotes,sourcesPerSlide:spec.sourcesPerSlide}}
 return{fromJSON,LAYOUTS,PLACES,fit}})();
 /* Vergleich: zwei Spalten, Klick 1 Fokus links, Klick 2 Fokus rechts (eigener kleiner Effekt, nutzt das fx-System) */
+/* jin: nur weich einblenden (für Grafik ohne Text, damit sie nicht vor dem Wechsel da ist) */
+if(typeof FX!=='undefined'&&FX.types)FX.types.jin={count:()=>1,mount(){},set(){}};
 if(typeof FX!=='undefined'&&FX.types)FX.types.jcmp={count:()=>3,mount(e){},set(e,s){const sl=e.closest('.slide');if(!sl)return;sl.classList.toggle('j-cmp1',s===1);sl.classList.toggle('j-cmp2',s===2)}};
