@@ -104,13 +104,13 @@ function place(q,B){const sc=Math.min(q.w/B.w,q.h/B.h);const r={_px:q.x,_py:q.y,
 /* ---------- Deck ---------- */
 function fromJSON(spec){if(typeof spec==='string')spec=JSON.parse(spec);
   if(!spec||!Array.isArray(spec.slides))throw new Error('JSON-Deck braucht "slides" (Liste)');
-  const ol=objLayer(spec),B=ol&&ol._B,slides=[];let cur=ol?Object.assign({},ol.state,{a:1}):null,lastPlace=null;
+  const ol=objLayer(spec),B=ol&&ol._B,slides=[];let cur=ol?Object.assign({},ol.state,{a:1}):null,lastPlace=null,prevWhere=null;
   spec.slides.forEach((s,i)=>{const lay=s.layout||(s.html?'custom':'text');if(!BUILD[lay])throw new Error(`Folie ${i+1}: unbekannte Vorlage "${lay}". Vorhanden: ${LAYOUTS.join(', ')}`);
     D=0;const pl=s.place!==undefined?s.place:DEFAULT_PLACE[lay],withObj=!!(ol&&pl&&(PLACES[pl]||typeof pl==='object')&&['right','left'].includes(typeof pl==='object'?pl.at||'right':pl)&&!(PLACES[pl]&&PLACES[pl].a===0));
     const r=BUILD[lay](s,withObj,spec)||{};let html=(r.html||'')+common(s),steps=Math.max(r.steps||0,s.steps||0);
     const out={html,notes:s.notes,questions:s.questions,speaker:s.speaker};
     if(ol){const ps=[].concat(s.obj||[]);steps=Math.max(steps,ps.length-1);const where=pl||lastPlace||'right';lastPlace=where;
-      const states=[];for(let k=0;k<=Math.max(0,ps.length-1);k++){cur=Object.assign({},cur,placeState(where,B),ps[k]||{});if(!(ps[k]&&'a' in ps[k])&&!(PLACES[where]&&PLACES[where].a===0)&&!(typeof where==='object'&&where.a!=null))cur.a=ps[k]&&ps[k].a!=null?ps[k].a:(cur.a===0?1:cur.a);states.push(Object.assign({},cur))}
+      const states=[];const moved=JSON.stringify(where)!==JSON.stringify(prevWhere);prevWhere=where;for(let k=0;k<=Math.max(0,ps.length-1);k++){cur=Object.assign({},cur,placeState(where,B),ps[k]||{});delete cur._d;if(k===0&&moved&&i>0)cur._d=.35;if(!(ps[k]&&'a' in ps[k])&&!(PLACES[where]&&PLACES[where].a===0)&&!(typeof where==='object'&&where.a!=null))cur.a=ps[k]&&ps[k].a!=null?ps[k].a:(cur.a===0?1:cur.a);states.push(Object.assign({},cur))}
       out.obj=states.length>1?(k=>states[Math.min(k,states.length-1)]):states[0];if(s.camera)out.camera=s.camera}
     out.steps=steps;slides.push(out)});
   /* Quellen-Folie: Leitobjekt klein in die Ecke */

@@ -1,5 +1,5 @@
 /* Vorlagen für JSON-Decks (engine/json.js). Farben und Schriften kommen aus dem Style (--bg, --ink, --mute, --soft, --accent, --fd, --fb). */
-.j-num{line-height:.9;color:var(--accent);font-variant-numeric:lining-nums;white-space:nowrap}
+.j-num{line-height:.9;color:var(--accent);--fill-c:var(--accent);font-variant-numeric:lining-nums;white-space:nowrap}
 .j-list{display:flex;flex-direction:column;gap:.55em;line-height:1.2}.j-list>p{margin:0}
 .j-li{line-height:1.2}
 .j-big{line-height:1.05}
@@ -16,3 +16,4 @@
 .j-shade{position:absolute;left:0;top:0;width:1920px;height:1080px;background:linear-gradient(to top,rgba(0,0,0,.72),rgba(0,0,0,0) 62%)}
 .j-onimg{color:#fff!important;text-shadow:0 2px 18px rgba(0,0,0,.45)}
 .j-race{color:var(--ink)}
+.j-num.fx-fill{color:transparent}

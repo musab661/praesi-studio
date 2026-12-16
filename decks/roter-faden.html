@@ -729,7 +729,7 @@ cover(g,w,h,s){const gc=K.css(s.gold),ins=w*.07;g.strokeStyle=gc;g.lineWidth=w*.
    hl: Länder hervorheben (['DEU', 'Frankreich', …]), pts: Orte [[lon, lat], …], arcs: Bögen [[lon1, lat1, lon2, lat2], …],
    arcp: wie weit die Bögen gezeichnet sind (0 → 1, z. B. pro Klick). Heranzoomen: r größer machen und lon/lat aufs Land setzen. */
 OBJ.globe={dur:2,
-state:{x:960,y:540,r:380,lon:10,lat:25,spin:2,a:1,sea:'#DCE7F1',land:'#B9C9B4',line:'#ffffff',hl:[],hlc:'#E07A5F',pts:[],ptc:'#2E48C9',arcs:[],arcp:1,arcc:'#2E48C9',grid:.25,glow:.5,shade:.32},
+state:{x:960,y:540,r:380,lon:10,lat:25,spin:2,a:1,sea:'#DCE7F1',land:'#B9C9B4',line:'#ffffff',hl:[],hlc:'#E07A5F',pts:[],ptc:'#2E48C9',ptr:8,arcs:[],arcp:1,arcc:'#2E48C9',grid:.25,glow:.5,shade:.32},
 ease:{lon:'eio',lat:'eio',r:'eio',arcp:'eio'},
 init(){return{hlA:{}}},
 draw(g,s,T,o){const al=K.clamp(s.a);if(al<.01)return;const W=worldData(),R=s.r,cx=s.x,cy=s.y,l0=O3.rad(s.lon+T*s.spin),p0=O3.rad(s.lat),sp0=Math.sin(p0),cp0=Math.cos(p0);
@@ -756,7 +756,7 @@ draw(g,s,T,o){const al=K.clamp(s.a);if(al<.01)return;const W=worldData(),R=s.r,c
       const vis=c>-.15*(hgt-1)*5;if(vis){on?g.lineTo(cx+xx*R,cy+yy*R):g.moveTo(cx+xx*R,cy+yy*R);on=true;last=[cx+xx*R,cy+yy*R]}else on=false}
     g.stroke();if(last&&ap<.999){g.fillStyle=K.css(A[4]||s.arcc);g.beginPath();g.arc(last[0],last[1],6,0,K.TAU);g.fill()}}
   for(const pt of(s.pts||[])){const c=ll(pt[0],pt[1],tmp);if(c<=0)continue;const pc=K.css(pt[2]||s.ptc),pu=o.stat?.4:(T*.7+pt[0]*.01)%1;
-    g.globalAlpha=al*(1-pu)*.7;g.strokeStyle=pc;g.lineWidth=2.5;g.beginPath();g.arc(tmp[0],tmp[1],8+pu*22,0,K.TAU);g.stroke();g.globalAlpha=al;g.fillStyle=pc;g.beginPath();g.arc(tmp[0],tmp[1],8,0,K.TAU);g.fill();g.strokeStyle='#fff';g.lineWidth=2.5;g.stroke()}
+    g.globalAlpha=al*(1-pu)*.7;g.strokeStyle=pc;g.lineWidth=2.5;g.beginPath();g.arc(tmp[0],tmp[1],(s.ptr||8)*(1+pu*2.75),0,K.TAU);g.stroke();g.globalAlpha=al;g.fillStyle=pc;g.beginPath();g.arc(tmp[0],tmp[1],s.ptr||8,0,K.TAU);g.fill();g.strokeStyle='#fff';g.lineWidth=2.5;g.stroke()}
   g.restore();
   if(s.shade>.01){const sh=g.createRadialGradient(cx-R*.3,cy-R*.35,R*.2,cx,cy,R*1.02);sh.addColorStop(0,'rgba(255,255,255,.12)');sh.addColorStop(.6,'rgba(0,0,0,0)');sh.addColorStop(1,`rgba(10,20,40,${s.shade})`);g.fillStyle=sh;g.beginPath();g.arc(cx,cy,R,0,K.TAU);g.fill()}
   g.globalAlpha=1}};
