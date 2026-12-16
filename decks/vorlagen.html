@@ -146,7 +146,7 @@ html,body{height:auto;background:#fff}#pdfv{padding:0;background:none}#pdfv .bar
 .fx-h>b{position:absolute;left:0;right:0;height:200%;display:flex;align-items:center;justify-content:center;font-weight:inherit;line-height:1}
 .fx-u{top:0;border-radius:.08em .08em 0 0;transform-origin:50% 100%}.fx-d{bottom:0;border-radius:0 0 .08em .08em;transform-origin:50% 0}.fx-d>b{top:-100%}
 .fx-leaf,.fx-leaf2{z-index:2}
-.fx-roll{white-space:pre;font-variant-numeric:tabular-nums}.fx-col{display:inline-block;overflow:hidden;vertical-align:top}.fx-strip{display:block}.fx-strip>span{display:block;text-align:center}
+.fx-roll{white-space:pre;font-variant-numeric:tabular-nums;font-kerning:none}.fx-col{display:inline-block;overflow:hidden;vertical-align:top;-webkit-mask-image:linear-gradient(transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(transparent,#000 12%,#000 88%,transparent)}.fx-strip{display:block}.fx-strip>span{display:flex;justify-content:center;white-space:pre}
 .fx-letters{white-space:pre}.fx-m{white-space:pre}.fx-lay{position:absolute;left:0;top:0;width:0;height:0}.fx-lay>.fx-l{position:absolute;white-space:pre;will-change:transform}
 .fx-flip{perspective:1800px}.fx-fi{position:absolute;inset:0;transform-style:preserve-3d}
 .fx-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-sizing:border-box}
@@ -354,7 +354,7 @@ html,body{height:auto;background:#fff}#pdfv{padding:0;background:none}#pdfv .bar
 .bg-space{background:radial-gradient(ellipse at 70% 30%,rgba(90,110,180,.25),transparent 55%),radial-gradient(ellipse at 20% 85%,rgba(150,90,160,.18),transparent 50%),var(--bg,#0B0F1E)!important}
 
 /* Vorlagen für JSON-Decks (engine/json.js). Farben und Schriften kommen aus dem Style (--bg, --ink, --mute, --soft, --accent, --fd, --fb). */
-.j-num{line-height:.9;color:var(--accent);font-variant-numeric:lining-nums;white-space:nowrap}
+.j-num{line-height:.9;color:var(--accent);--fill-c:var(--accent);font-variant-numeric:lining-nums;white-space:nowrap}
 .j-list{display:flex;flex-direction:column;gap:.55em;line-height:1.2}.j-list>p{margin:0}
 .j-li{line-height:1.2}
 .j-big{line-height:1.05}
@@ -371,6 +371,7 @@ html,body{height:auto;background:#fff}#pdfv{padding:0;background:none}#pdfv .bar
 .j-shade{position:absolute;left:0;top:0;width:1920px;height:1080px;background:linear-gradient(to top,rgba(0,0,0,.72),rgba(0,0,0,0) 62%)}
 .j-onimg{color:#fff!important;text-shadow:0 2px 18px rgba(0,0,0,.45)}
 .j-race{color:var(--ink)}
+.j-num.fx-fill{color:transparent}
 
 /* @style {"fonts": ["serif", "lora", "body"], "preload": ["400 100px Serif", "500 40px Lora"]} */
 /* Magazin: gebrochenes Weiß, elegante Serifen-Überschrift, feine Linien, viel Luft. Passt zu: Literatur, Kultur, Gesellschaft, Porträts, Reportage */
@@ -748,7 +749,7 @@ cover(g,w,h,s){const gc=K.css(s.gold),ins=w*.07;g.strokeStyle=gc;g.lineWidth=w*.
    hl: Länder hervorheben (['DEU', 'Frankreich', …]), pts: Orte [[lon, lat], …], arcs: Bögen [[lon1, lat1, lon2, lat2], …],
    arcp: wie weit die Bögen gezeichnet sind (0 → 1, z. B. pro Klick). Heranzoomen: r größer machen und lon/lat aufs Land setzen. */
 OBJ.globe={dur:2,
-state:{x:960,y:540,r:380,lon:10,lat:25,spin:2,a:1,sea:'#DCE7F1',land:'#B9C9B4',line:'#ffffff',hl:[],hlc:'#E07A5F',pts:[],ptc:'#2E48C9',arcs:[],arcp:1,arcc:'#2E48C9',grid:.25,glow:.5,shade:.32},
+state:{x:960,y:540,r:380,lon:10,lat:25,spin:2,a:1,sea:'#DCE7F1',land:'#B9C9B4',line:'#ffffff',hl:[],hlc:'#E07A5F',pts:[],ptc:'#2E48C9',ptr:8,arcs:[],arcp:1,arcc:'#2E48C9',grid:.25,glow:.5,shade:.32},
 ease:{lon:'eio',lat:'eio',r:'eio',arcp:'eio'},
 init(){return{hlA:{}}},
 draw(g,s,T,o){const al=K.clamp(s.a);if(al<.01)return;const W=worldData(),R=s.r,cx=s.x,cy=s.y,l0=O3.rad(s.lon+T*s.spin),p0=O3.rad(s.lat),sp0=Math.sin(p0),cp0=Math.cos(p0);
@@ -775,7 +776,7 @@ draw(g,s,T,o){const al=K.clamp(s.a);if(al<.01)return;const W=worldData(),R=s.r,c
       const vis=c>-.15*(hgt-1)*5;if(vis){on?g.lineTo(cx+xx*R,cy+yy*R):g.moveTo(cx+xx*R,cy+yy*R);on=true;last=[cx+xx*R,cy+yy*R]}else on=false}
     g.stroke();if(last&&ap<.999){g.fillStyle=K.css(A[4]||s.arcc);g.beginPath();g.arc(last[0],last[1],6,0,K.TAU);g.fill()}}
   for(const pt of(s.pts||[])){const c=ll(pt[0],pt[1],tmp);if(c<=0)continue;const pc=K.css(pt[2]||s.ptc),pu=o.stat?.4:(T*.7+pt[0]*.01)%1;
-    g.globalAlpha=al*(1-pu)*.7;g.strokeStyle=pc;g.lineWidth=2.5;g.beginPath();g.arc(tmp[0],tmp[1],8+pu*22,0,K.TAU);g.stroke();g.globalAlpha=al;g.fillStyle=pc;g.beginPath();g.arc(tmp[0],tmp[1],8,0,K.TAU);g.fill();g.strokeStyle='#fff';g.lineWidth=2.5;g.stroke()}
+    g.globalAlpha=al*(1-pu)*.7;g.strokeStyle=pc;g.lineWidth=2.5;g.beginPath();g.arc(tmp[0],tmp[1],(s.ptr||8)*(1+pu*2.75),0,K.TAU);g.stroke();g.globalAlpha=al;g.fillStyle=pc;g.beginPath();g.arc(tmp[0],tmp[1],s.ptr||8,0,K.TAU);g.fill();g.strokeStyle='#fff';g.lineWidth=2.5;g.stroke()}
   g.restore();
   if(s.shade>.01){const sh=g.createRadialGradient(cx-R*.3,cy-R*.35,R*.2,cx,cy,R*1.02);sh.addColorStop(0,'rgba(255,255,255,.12)');sh.addColorStop(.6,'rgba(0,0,0,0)');sh.addColorStop(1,`rgba(10,20,40,${s.shade})`);g.fillStyle=sh;g.beginPath();g.arc(cx,cy,R,0,K.TAU);g.fill()}
   g.globalAlpha=1}};
@@ -1174,11 +1175,15 @@ mount(e){e.classList.add('fx-roll');e.textContent=vals(e)[0]},
 set(e,s,an,was){stop(e);const v=vals(e);if(!an){e.textContent=v[s];return}this.run(e,v[was]||'',v[s],0)},
 intro(e,dl){stop(e);const t=vals(e)[e._fx.s];this.run(e,t.replace(/\d/g,'0'),t,dl)},
 run(e,from,to,dl){const cs=getComputedStyle(e),lh=cs.lineHeight==='normal'?parseFloat(cs.fontSize)*1.2:parseFloat(cs.lineHeight),fd=[...from].reverse().filter(c=>/\d/.test(c));
-  let di=0;const parts=[...to].reverse().map(ch=>{if(!/\d/.test(ch))return esc(ch);const old=+(fd[di]??0),pos=di++,turns=pos===0?2:pos===1?1:0,steps=(+ch-old+10)%10+10*turns,seq=[old];for(let i=1;i<=steps;i++)seq.push((old+i)%10);
-      return`<span class="fx-col" data-fx-copy aria-hidden="true" style="height:${lh}px"><span class="fx-strip" data-n="${seq.length-1}">${seq.map(d=>`<span style="height:${lh}px;line-height:${lh}px">${d}</span>`).join('')}</span></span>`}).reverse();
+  /* Jede Ziffernspalte bekommt genau die Breite der Endziffer (sonst stehen die Ziffern beim Rollen weiter auseinander als danach),
+     und Luft nach oben und unten, damit hohe Ziffern nicht abgeschnitten werden. */
+  e.innerHTML=[...to].map(c=>`<span>${esc(c)}</span>`).join('');const k=e.getBoundingClientRect().width/(e.offsetWidth||1)||1,wd=[...e.children].map(sp=>sp.getBoundingClientRect().width/k).reverse();
+  const P=Math.round(lh*1.5),m=(P-lh)/2;
+  let di=0;const parts=[...to].reverse().map((ch,ci)=>{if(!/\d/.test(ch))return esc(ch);const old=+(fd[di]??0),pos=di++,turns=pos===0?2:pos===1?1:0,steps=(+ch-old+10)%10+10*turns,seq=[old];for(let i=1;i<=steps;i++)seq.push((old+i)%10);
+      return`<span class="fx-col" data-fx-copy aria-hidden="true" style="${wd[ci]>0?`width:${wd[ci].toFixed(2)}px;`:''}height:${P}px;margin:${-m}px 0"><span class="fx-strip" data-n="${seq.length-1}">${seq.map(d=>`<span style="height:${P}px;line-height:${P}px">${d}</span>`).join('')}</span></span>`}).reverse();
   e.innerHTML=parts.join('');let longest=0;
   e.querySelectorAll('.fx-strip').forEach((st,i,arr)=>{const n=+st.dataset.n,du=1100+n*45;longest=Math.max(longest,dl+du+(arr.length-1-i)*60);
-    anim(e,st,[{transform:'translateY(0)'},{transform:`translateY(${-n*lh}px)`}],{duration:du,delay:dl+(arr.length-1-i)*60,easing:SPR.soft,fill:'both'})});
+    anim(e,st,[{transform:'translateY(0)'},{transform:`translateY(${-n*P}px)`}],{duration:du,delay:dl+(arr.length-1-i)*60,easing:SPR.soft,fill:'both'})});
   later(e,longest+80,()=>{e.textContent=to})}};
 
 /* ---------- letters: Buchstaben bauen sich zum nächsten Wort um (gleiche Buchstaben wandern, neue spalten sich ab) ---------- */
@@ -1224,7 +1229,7 @@ return{
   appear(root,base,fresh,skipSteps){const list=root.matches&&root.matches('[data-fx]')?[root]:[];list.push(...root.querySelectorAll('[data-fx]'));
     list.forEach(e=>{const T=R[e.dataset.fx];if(!T||reduced||e.dataset.fx==='spot')return;if(skipSteps&&e.closest('[data-step],[data-until]'))return;
       const host=e.closest('[data-in]');if(!host)return;const dl=base+(host!==root?+(host.dataset.in||0):0);
-      if(fresh&&T.intro){T.intro(e,dl);return}e.animate([{opacity:0,filter:'blur(14px)'},{opacity:1,filter:'blur(0px)'}],{duration:1400,delay:dl,easing:SPR.soft,fill:'backwards'})})},
+      if(fresh&&T.intro){e.animate([{opacity:0},{opacity:1}],{duration:450,delay:dl,fill:'backwards'});T.intro(e,dl);return}e.animate([{opacity:0,filter:'blur(14px)'},{opacity:1,filter:'blur(0px)'}],{duration:1400,delay:dl,easing:SPR.soft,fill:'backwards'})})},
   types:R};
 })();
 
@@ -1651,7 +1656,7 @@ function quote(s){const q=s.quote||s.text,fs=fit(q,1300,84,48,4,.48),qh=hgt(q,13
 function question(s){const q=s.question||s.title,fs=fit(q,1520,130,64,2),qh=hgt(q,1520,fs,.55,1),top=Math.round(470-qh/2-(s.answer?60:0));let h=el('h2','h',q,box(X,top,1520,`text-align:center;font-size:${fs}px`));
   if(s.answer){const as=fit(s.answer,1520,64,38,2,.5);h+=`<div data-step="1" data-in="200">${el('p','t ink',s.answer,box(X,Math.round(top+qh+60),1520,`text-align:center;font-size:${as}px`))}</div>`}return{html:h,steps:s.answer?1:0}}
 function head(s){return el('h2','h',s.title,box(X,150,1340,`font-size:${fit(s.title,1340,100,60,1)}px`))}
-function compare(s){const cols=[s.left||{},s.right||{}],w=680,foc=s.build!=='none';let h=head(s)+`<div class="j-rule" data-in="300" style="left:959px;top:330px;width:2px;height:580px"></div>`;
+function compare(s){const cols=[s.left||{},s.right||{}],w=680,foc=s.build!=='none';let h=head(s)+`<div class="j-rule" data-fx="jin" data-in="300" style="left:959px;top:330px;width:2px;height:580px"></div>`;
   cols.forEach((c,i)=>{const x=i?1040:X,hs=fit(c.head,w,80,48,2),ts=fit(c.text,w,50,34,6,.5);let inner=el('h3','h j-colh',c.head,`font-size:${hs}px`)+el('p','t',c.text,`font-size:${ts}px`);
     if(c.points)inner+=`<div class="t ink j-list" style="font-size:44px">${c.points.map(p=>`<p>${md(tx(p).text)}</p>`).join('')}</div>`;
     h+=`<div class="j-col${foc?' j-f'+i:''}" data-in="${300+i*200}" style="${box(x,350,w)}">${inner}</div>`});
@@ -1663,17 +1668,17 @@ function cards(s){const cs=(s.cards||[]).slice(0,4),n=cs.length||1,gap=40,w=Math
 function chart(s){const bars=s.bars||[],kind=s.kind||'bars';let h=head(s),st=0;
   if(kind==='ring'||kind==='waffle'||kind==='meter'){const v=[].concat(s.value);st=v.length-1;
     const sz=kind==='waffle'?'width:560px':kind==='ring'?'width:560px;height:560px;font-size:140px':'width:640px;height:480px;font-size:120px';
-    h+=`<div${at()} data-fx="${kind}" data-v="${esc(v.join('|'))}"${s.suf!=null?` data-suf="${esc(s.suf)}"`:''}${s.max!=null?` data-max="${esc(s.max)}"`:''} style="${box(1080,330,0,sz)}"></div>`;
+    h+=`<div data-fx="jin" data-in="500" style="${box(1080,330,0,sz)}"><div data-fx="${kind}" data-v="${esc(v.join('|'))}"${s.suf!=null?` data-suf="${esc(s.suf)}"`:''}${s.max!=null?` data-max="${esc(s.max)}"`:''} style="position:relative;${sz}"></div></div>`;
     h+=el('p','t ink',s.label,box(X,420,780,`font-size:${fit(s.label,780,60,38,4,.5)}px`));return{html:h,steps:st}}
   const max=s.max||Math.max(1,...bars.flatMap(b=>[].concat(b.value)));st=Math.max(0,...bars.map(b=>[].concat(b.value).length-1));
   const row=Math.min(120,Math.floor(600/Math.max(1,bars.length))),fs=Math.round(row*.95),lw=Math.round(Math.max(...bars.map(b=>plain(b.label).length))*.55*.42*fs+20);
-  h+=`<div class="j-race"${at()} data-fx="race" data-row="${row}" data-max="${max}"${s.suf!=null?` data-suf="${esc(s.suf)}"`:''}${s.dec!=null?` data-dec="${esc(s.dec)}"`:''} style="${box(X,340,1520,`font-size:${fs}px;--rc-l:${lw}px`)}">`+
-    bars.map((b,i)=>`<div data-v="${esc([].concat(b.value).join('|'))}"${b.color?` data-c="${esc(b.color)}"`:(b.hl?'':' data-c="var(--soft)"')}>${esc(plain(b.label))}</div>`).join('')+'</div>';
+  h+=`<div data-fx="jin" data-in="500" style="${box(X,340,1520)}"><div class="j-race" data-fx="race" data-row="${row}" data-max="${max}"${s.suf!=null?` data-suf="${esc(s.suf)}"`:''}${s.dec!=null?` data-dec="${esc(s.dec)}"`:''} style="position:relative;width:1520px;font-size:${fs}px;--rc-l:${lw}px">`+
+    bars.map((b,i)=>`<div data-v="${esc([].concat(b.value).join('|'))}"${b.color?` data-c="${esc(b.color)}"`:(b.hl?'':' data-c="var(--soft)"')}>${esc(plain(b.label))}</div>`).join('')+'</div></div>';
   return{html:h,steps:st}}
 function image(s,o,spec){const src=imgSrc(s.img,spec),look=s.look||spec.imageLook||'img-round',full=s.fit==='full';let h='';
-  if(full){const fs=fit(s.title,1300,110,60,2);h+=`<div class="${esc(look)}"${at()} style="${box(0,0,1920,'height:1080px')}"><img src="${src}" alt=""></div><div class="j-shade" data-in="0"></div>`;
+  if(full){const fs=fit(s.title,1300,110,60,2);h+=`<div class="${esc(look)}" data-fx="jin" data-in="100" style="${box(0,0,1920,'height:1080px')}"><img src="${src}" alt=""></div><div class="j-shade" data-fx="jin" data-in="100"></div>`;
     h+=el('h2','h j-onimg',s.title,box(X,Math.round((s.text?800:900)-hgt(s.title||'',1300,fs,.55,.95)),1300,`font-size:${fs}px`))+el('p','t j-onimg',s.text,box(X,840,1100,`font-size:40px`))}
-  else{const fs=fit(s.title,700,110,56,3);h+=`<div class="${esc(look)}"${at()} style="${box(0,0,900,'height:1080px')}"><img src="${src}" alt=""></div>`;
+  else{const fs=fit(s.title,700,110,56,3);h+=`<div class="${esc(look)}" data-fx="jin" data-in="300" style="${box(0,0,900,'height:1080px')}"><img src="${src}" alt=""></div>`;
     h+=el('h2','h',s.title,box(1020,220,700,`font-size:${fs}px`))+el('p','t',s.text,box(1020,Math.round(220+hgt(s.title||'',700,fs,.55,.95)+60),700,`font-size:${fit(s.text,700,48,32,6,.5)}px`))}
   if(s.credit)h+=el('p','src',s.credit,box(full?X:1020,1000));return{html:h}}
 function stage(s){const t=s.text||s.title;return t?{html:el('p','t ink',t,box(X,900,1100,`font-size:${fit(t,1100,52,34,1,.5)}px`))}:{html:''}}
@@ -1693,13 +1698,13 @@ function place(q,B){const sc=Math.min(q.w/B.w,q.h/B.h);const r={_px:q.x,_py:q.y,
 /* ---------- Deck ---------- */
 function fromJSON(spec){if(typeof spec==='string')spec=JSON.parse(spec);
   if(!spec||!Array.isArray(spec.slides))throw new Error('JSON-Deck braucht "slides" (Liste)');
-  const ol=objLayer(spec),B=ol&&ol._B,slides=[];let cur=ol?Object.assign({},ol.state,{a:1}):null,lastPlace=null;
+  const ol=objLayer(spec),B=ol&&ol._B,slides=[];let cur=ol?Object.assign({},ol.state,{a:1}):null,lastPlace=null,prevWhere=null;
   spec.slides.forEach((s,i)=>{const lay=s.layout||(s.html?'custom':'text');if(!BUILD[lay])throw new Error(`Folie ${i+1}: unbekannte Vorlage "${lay}". Vorhanden: ${LAYOUTS.join(', ')}`);
     D=0;const pl=s.place!==undefined?s.place:DEFAULT_PLACE[lay],withObj=!!(ol&&pl&&(PLACES[pl]||typeof pl==='object')&&['right','left'].includes(typeof pl==='object'?pl.at||'right':pl)&&!(PLACES[pl]&&PLACES[pl].a===0));
     const r=BUILD[lay](s,withObj,spec)||{};let html=(r.html||'')+common(s),steps=Math.max(r.steps||0,s.steps||0);
     const out={html,notes:s.notes,questions:s.questions,speaker:s.speaker};
     if(ol){const ps=[].concat(s.obj||[]);steps=Math.max(steps,ps.length-1);const where=pl||lastPlace||'right';lastPlace=where;
-      const states=[];for(let k=0;k<=Math.max(0,ps.length-1);k++){cur=Object.assign({},cur,placeState(where,B),ps[k]||{});if(!(ps[k]&&'a' in ps[k])&&!(PLACES[where]&&PLACES[where].a===0)&&!(typeof where==='object'&&where.a!=null))cur.a=ps[k]&&ps[k].a!=null?ps[k].a:(cur.a===0?1:cur.a);states.push(Object.assign({},cur))}
+      const states=[];const moved=JSON.stringify(where)!==JSON.stringify(prevWhere);prevWhere=where;for(let k=0;k<=Math.max(0,ps.length-1);k++){cur=Object.assign({},cur,placeState(where,B),ps[k]||{});delete cur._d;delete cur._dur;if(k===0&&moved&&i>0){cur._d=.3;cur._dur=1.2}if(!(ps[k]&&'a' in ps[k])&&!(PLACES[where]&&PLACES[where].a===0)&&!(typeof where==='object'&&where.a!=null))cur.a=ps[k]&&ps[k].a!=null?ps[k].a:(cur.a===0?1:cur.a);states.push(Object.assign({},cur))}
       out.obj=states.length>1?(k=>states[Math.min(k,states.length-1)]):states[0];if(s.camera)out.camera=s.camera}
     out.steps=steps;slides.push(out)});
   /* Quellen-Folie: Leitobjekt klein in die Ecke */
@@ -1710,6 +1715,8 @@ function fromJSON(spec){if(typeof spec==='string')spec=JSON.parse(spec);
     sourcesTitle:spec.sourcesTitle,sourcesNotes:spec.sourcesNotes,sourcesPerSlide:spec.sourcesPerSlide}}
 return{fromJSON,LAYOUTS,PLACES,fit}})();
 /* Vergleich: zwei Spalten, Klick 1 Fokus links, Klick 2 Fokus rechts (eigener kleiner Effekt, nutzt das fx-System) */
+/* jin: nur weich einblenden (für Grafik ohne Text, damit sie nicht vor dem Wechsel da ist) */
+if(typeof FX!=='undefined'&&FX.types)FX.types.jin={count:()=>1,mount(){},set(){}};
 if(typeof FX!=='undefined'&&FX.types)FX.types.jcmp={count:()=>3,mount(e){},set(e,s){const sl=e.closest('.slide');if(!sl)return;sl.classList.toggle('j-cmp1',s===1);sl.classList.toggle('j-cmp2',s===2)}};
 
 const DECK=(()=>{
@@ -1962,6 +1969,9 @@ show(st,i,dir,k){k=k||0;const same=st._i===i,first=st._i<0,old=st._sec,now=perfo
   const kept=morph(old,el),isKept=e=>{for(const m of kept)if(m===e||m.contains(e))return true;return false};
   el.querySelectorAll('[data-in]:not([data-step]):not([data-until])').forEach(e=>{if(!e.parentElement.closest('[data-in]')&&!isKept(e))wordsIn(e,base+(+e.dataset.in),dir)});
   stepVis(el,0,false);if(k>0)stepVis(el,k,false);FX.set(el,k,false);FX.appear(el,base,dir>=0&&k===0,true);
+  /* Klick-Elemente, die schon beim Betreten sichtbar sind (data-step="0"), blenden genauso verzögert ein wie der übrige Text, statt sofort über der alten Folie zu stehen */
+  if(!reduced)el.querySelectorAll('[data-step],[data-until]').forEach(e=>{if(!e._on||isKept(e)||e.parentElement.closest('[data-step],[data-until]'))return;const dl=base+(+(e.dataset.in||0));
+    e.animate([{opacity:0},{opacity:1}],{duration:400,delay:dl,fill:'backwards'});wordsIn(e,dl,dir);FX.appear(e,dl,dir>=0&&k===0)});
   if(dir>=0&&!reduced)el.querySelectorAll('[data-count]').forEach(e=>{if(isKept(e))e.textContent=fmt(e,+e.dataset.count);else if(!e.closest('[data-step],[data-until]'))countUp(e,base+(+e.dataset.in||0))});else finalText(el);
   if(old)textOut(old,dir);
   return el}
@@ -2058,7 +2068,7 @@ function wordsIn(e,delay,dir){if(reduced)return;const ws=words(e),big=ws.length<
 function reveal(el,base,dir){el.querySelectorAll('[data-in]').forEach(e=>{if(!e.parentElement.closest('[data-in]'))wordsIn(e,(base||0)+(+e.dataset.in),dir)})}
 /* Alte Folie: verschwimmt und gleitet gegen die Fahrtrichtung weg */
 function textOut(el,dir,done){if(reduced){el.remove();done&&done();return}
-  const a=el.animate([{opacity:1,filter:'blur(0px)',transform:'none'},{opacity:0,filter:'blur(12px)',transform:`translateX(${-(dir||0)*70}px) scale(.985)`}],{duration:700,easing:'cubic-bezier(.55,0,.8,.2)',fill:'forwards'});a.onfinish=()=>{el.remove();done&&done()}}
+  const a=el.animate([{opacity:1,filter:'blur(0px)',transform:'none'},{opacity:0,filter:'blur(12px)',transform:`translateX(${-(dir||0)*70}px) scale(.985)`}],{duration:480,easing:'cubic-bezier(.3,0,.7,1)',fill:'forwards'});a.onfinish=()=>{el.remove();done&&done()}}
 /* Gleiche data-id auf alter und neuer Folie: das Element wandert an seinen neuen Platz und verwandelt sich (Größe, Farbe), statt zu verschwinden.
    Gibt die neuen Elemente zurück, die so übernommen wurden (sie werden nicht noch einmal eingeblendet). */
 function morph(oldSec,newSec){const kept=new Set();if(!oldSec||!newSec||reduced)return kept;const sc=newSec.parentElement.getBoundingClientRect().width/1920||1;

@@ -11,7 +11,7 @@
 .fx-h>b{position:absolute;left:0;right:0;height:200%;display:flex;align-items:center;justify-content:center;font-weight:inherit;line-height:1}
 .fx-u{top:0;border-radius:.08em .08em 0 0;transform-origin:50% 100%}.fx-d{bottom:0;border-radius:0 0 .08em .08em;transform-origin:50% 0}.fx-d>b{top:-100%}
 .fx-leaf,.fx-leaf2{z-index:2}
-.fx-roll{white-space:pre;font-variant-numeric:tabular-nums}.fx-col{display:inline-block;overflow:hidden;vertical-align:top}.fx-strip{display:block}.fx-strip>span{display:block;text-align:center}
+.fx-roll{white-space:pre;font-variant-numeric:tabular-nums;font-kerning:none}.fx-col{display:inline-block;overflow:hidden;vertical-align:top;-webkit-mask-image:linear-gradient(transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(transparent,#000 12%,#000 88%,transparent)}.fx-strip{display:block}.fx-strip>span{display:flex;justify-content:center;white-space:pre}
 .fx-letters{white-space:pre}.fx-m{white-space:pre}.fx-lay{position:absolute;left:0;top:0;width:0;height:0}.fx-lay>.fx-l{position:absolute;white-space:pre;will-change:transform}
 .fx-flip{perspective:1800px}.fx-fi{position:absolute;inset:0;transform-style:preserve-3d}
 .fx-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-sizing:border-box}

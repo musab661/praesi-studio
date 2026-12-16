@@ -244,6 +244,9 @@ show(st,i,dir,k){k=k||0;const same=st._i===i,first=st._i<0,old=st._sec,now=perfo
   const kept=morph(old,el),isKept=e=>{for(const m of kept)if(m===e||m.contains(e))return true;return false};
   el.querySelectorAll('[data-in]:not([data-step]):not([data-until])').forEach(e=>{if(!e.parentElement.closest('[data-in]')&&!isKept(e))wordsIn(e,base+(+e.dataset.in),dir)});
   stepVis(el,0,false);if(k>0)stepVis(el,k,false);FX.set(el,k,false);FX.appear(el,base,dir>=0&&k===0,true);
+  /* Klick-Elemente, die schon beim Betreten sichtbar sind (data-step="0"), blenden genauso verzögert ein wie der übrige Text, statt sofort über der alten Folie zu stehen */
+  if(!reduced)el.querySelectorAll('[data-step],[data-until]').forEach(e=>{if(!e._on||isKept(e)||e.parentElement.closest('[data-step],[data-until]'))return;const dl=base+(+(e.dataset.in||0));
+    e.animate([{opacity:0},{opacity:1}],{duration:400,delay:dl,fill:'backwards'});wordsIn(e,dl,dir);FX.appear(e,dl,dir>=0&&k===0)});
   if(dir>=0&&!reduced)el.querySelectorAll('[data-count]').forEach(e=>{if(isKept(e))e.textContent=fmt(e,+e.dataset.count);else if(!e.closest('[data-step],[data-until]'))countUp(e,base+(+e.dataset.in||0))});else finalText(el);
   if(old)textOut(old,dir);
   return el}

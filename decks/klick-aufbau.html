@@ -143,7 +143,7 @@ html,body{height:auto;background:#fff}#pdfv{padding:0;background:none}#pdfv .bar
 .fx-h>b{position:absolute;left:0;right:0;height:200%;display:flex;align-items:center;justify-content:center;font-weight:inherit;line-height:1}
 .fx-u{top:0;border-radius:.08em .08em 0 0;transform-origin:50% 100%}.fx-d{bottom:0;border-radius:0 0 .08em .08em;transform-origin:50% 0}.fx-d>b{top:-100%}
 .fx-leaf,.fx-leaf2{z-index:2}
-.fx-roll{white-space:pre;font-variant-numeric:tabular-nums}.fx-col{display:inline-block;overflow:hidden;vertical-align:top}.fx-strip{display:block}.fx-strip>span{display:block;text-align:center}
+.fx-roll{white-space:pre;font-variant-numeric:tabular-nums;font-kerning:none}.fx-col{display:inline-block;overflow:hidden;vertical-align:top;-webkit-mask-image:linear-gradient(transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(transparent,#000 12%,#000 88%,transparent)}.fx-strip{display:block}.fx-strip>span{display:flex;justify-content:center;white-space:pre}
 .fx-letters{white-space:pre}.fx-m{white-space:pre}.fx-lay{position:absolute;left:0;top:0;width:0;height:0}.fx-lay>.fx-l{position:absolute;white-space:pre;will-change:transform}
 .fx-flip{perspective:1800px}.fx-fi{position:absolute;inset:0;transform-style:preserve-3d}
 .fx-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-sizing:border-box}
@@ -731,7 +731,7 @@ cover(g,w,h,s){const gc=K.css(s.gold),ins=w*.07;g.strokeStyle=gc;g.lineWidth=w*.
    hl: Länder hervorheben (['DEU', 'Frankreich', …]), pts: Orte [[lon, lat], …], arcs: Bögen [[lon1, lat1, lon2, lat2], …],
    arcp: wie weit die Bögen gezeichnet sind (0 → 1, z. B. pro Klick). Heranzoomen: r größer machen und lon/lat aufs Land setzen. */
 OBJ.globe={dur:2,
-state:{x:960,y:540,r:380,lon:10,lat:25,spin:2,a:1,sea:'#DCE7F1',land:'#B9C9B4',line:'#ffffff',hl:[],hlc:'#E07A5F',pts:[],ptc:'#2E48C9',arcs:[],arcp:1,arcc:'#2E48C9',grid:.25,glow:.5,shade:.32},
+state:{x:960,y:540,r:380,lon:10,lat:25,spin:2,a:1,sea:'#DCE7F1',land:'#B9C9B4',line:'#ffffff',hl:[],hlc:'#E07A5F',pts:[],ptc:'#2E48C9',ptr:8,arcs:[],arcp:1,arcc:'#2E48C9',grid:.25,glow:.5,shade:.32},
 ease:{lon:'eio',lat:'eio',r:'eio',arcp:'eio'},
 init(){return{hlA:{}}},
 draw(g,s,T,o){const al=K.clamp(s.a);if(al<.01)return;const W=worldData(),R=s.r,cx=s.x,cy=s.y,l0=O3.rad(s.lon+T*s.spin),p0=O3.rad(s.lat),sp0=Math.sin(p0),cp0=Math.cos(p0);
@@ -758,7 +758,7 @@ draw(g,s,T,o){const al=K.clamp(s.a);if(al<.01)return;const W=worldData(),R=s.r,c
       const vis=c>-.15*(hgt-1)*5;if(vis){on?g.lineTo(cx+xx*R,cy+yy*R):g.moveTo(cx+xx*R,cy+yy*R);on=true;last=[cx+xx*R,cy+yy*R]}else on=false}
     g.stroke();if(last&&ap<.999){g.fillStyle=K.css(A[4]||s.arcc);g.beginPath();g.arc(last[0],last[1],6,0,K.TAU);g.fill()}}
   for(const pt of(s.pts||[])){const c=ll(pt[0],pt[1],tmp);if(c<=0)continue;const pc=K.css(pt[2]||s.ptc),pu=o.stat?.4:(T*.7+pt[0]*.01)%1;
-    g.globalAlpha=al*(1-pu)*.7;g.strokeStyle=pc;g.lineWidth=2.5;g.beginPath();g.arc(tmp[0],tmp[1],8+pu*22,0,K.TAU);g.stroke();g.globalAlpha=al;g.fillStyle=pc;g.beginPath();g.arc(tmp[0],tmp[1],8,0,K.TAU);g.fill();g.strokeStyle='#fff';g.lineWidth=2.5;g.stroke()}
+    g.globalAlpha=al*(1-pu)*.7;g.strokeStyle=pc;g.lineWidth=2.5;g.beginPath();g.arc(tmp[0],tmp[1],(s.ptr||8)*(1+pu*2.75),0,K.TAU);g.stroke();g.globalAlpha=al;g.fillStyle=pc;g.beginPath();g.arc(tmp[0],tmp[1],s.ptr||8,0,K.TAU);g.fill();g.strokeStyle='#fff';g.lineWidth=2.5;g.stroke()}
   g.restore();
   if(s.shade>.01){const sh=g.createRadialGradient(cx-R*.3,cy-R*.35,R*.2,cx,cy,R*1.02);sh.addColorStop(0,'rgba(255,255,255,.12)');sh.addColorStop(.6,'rgba(0,0,0,0)');sh.addColorStop(1,`rgba(10,20,40,${s.shade})`);g.fillStyle=sh;g.beginPath();g.arc(cx,cy,R,0,K.TAU);g.fill()}
   g.globalAlpha=1}};
@@ -1157,11 +1157,15 @@ mount(e){e.classList.add('fx-roll');e.textContent=vals(e)[0]},
 set(e,s,an,was){stop(e);const v=vals(e);if(!an){e.textContent=v[s];return}this.run(e,v[was]||'',v[s],0)},
 intro(e,dl){stop(e);const t=vals(e)[e._fx.s];this.run(e,t.replace(/\d/g,'0'),t,dl)},
 run(e,from,to,dl){const cs=getComputedStyle(e),lh=cs.lineHeight==='normal'?parseFloat(cs.fontSize)*1.2:parseFloat(cs.lineHeight),fd=[...from].reverse().filter(c=>/\d/.test(c));
-  let di=0;const parts=[...to].reverse().map(ch=>{if(!/\d/.test(ch))return esc(ch);const old=+(fd[di]??0),pos=di++,turns=pos===0?2:pos===1?1:0,steps=(+ch-old+10)%10+10*turns,seq=[old];for(let i=1;i<=steps;i++)seq.push((old+i)%10);
-      return`<span class="fx-col" data-fx-copy aria-hidden="true" style="height:${lh}px"><span class="fx-strip" data-n="${seq.length-1}">${seq.map(d=>`<span style="height:${lh}px;line-height:${lh}px">${d}</span>`).join('')}</span></span>`}).reverse();
+  /* Jede Ziffernspalte bekommt genau die Breite der Endziffer (sonst stehen die Ziffern beim Rollen weiter auseinander als danach),
+     und Luft nach oben und unten, damit hohe Ziffern nicht abgeschnitten werden. */
+  e.innerHTML=[...to].map(c=>`<span>${esc(c)}</span>`).join('');const k=e.getBoundingClientRect().width/(e.offsetWidth||1)||1,wd=[...e.children].map(sp=>sp.getBoundingClientRect().width/k).reverse();
+  const P=Math.round(lh*1.5),m=(P-lh)/2;
+  let di=0;const parts=[...to].reverse().map((ch,ci)=>{if(!/\d/.test(ch))return esc(ch);const old=+(fd[di]??0),pos=di++,turns=pos===0?2:pos===1?1:0,steps=(+ch-old+10)%10+10*turns,seq=[old];for(let i=1;i<=steps;i++)seq.push((old+i)%10);
+      return`<span class="fx-col" data-fx-copy aria-hidden="true" style="${wd[ci]>0?`width:${wd[ci].toFixed(2)}px;`:''}height:${P}px;margin:${-m}px 0"><span class="fx-strip" data-n="${seq.length-1}">${seq.map(d=>`<span style="height:${P}px;line-height:${P}px">${d}</span>`).join('')}</span></span>`}).reverse();
   e.innerHTML=parts.join('');let longest=0;
   e.querySelectorAll('.fx-strip').forEach((st,i,arr)=>{const n=+st.dataset.n,du=1100+n*45;longest=Math.max(longest,dl+du+(arr.length-1-i)*60);
-    anim(e,st,[{transform:'translateY(0)'},{transform:`translateY(${-n*lh}px)`}],{duration:du,delay:dl+(arr.length-1-i)*60,easing:SPR.soft,fill:'both'})});
+    anim(e,st,[{transform:'translateY(0)'},{transform:`translateY(${-n*P}px)`}],{duration:du,delay:dl+(arr.length-1-i)*60,easing:SPR.soft,fill:'both'})});
   later(e,longest+80,()=>{e.textContent=to})}};
 
 /* ---------- letters: Buchstaben bauen sich zum nächsten Wort um (gleiche Buchstaben wandern, neue spalten sich ab) ---------- */
@@ -1207,7 +1211,7 @@ return{
   appear(root,base,fresh,skipSteps){const list=root.matches&&root.matches('[data-fx]')?[root]:[];list.push(...root.querySelectorAll('[data-fx]'));
     list.forEach(e=>{const T=R[e.dataset.fx];if(!T||reduced||e.dataset.fx==='spot')return;if(skipSteps&&e.closest('[data-step],[data-until]'))return;
       const host=e.closest('[data-in]');if(!host)return;const dl=base+(host!==root?+(host.dataset.in||0):0);
-      if(fresh&&T.intro){T.intro(e,dl);return}e.animate([{opacity:0,filter:'blur(14px)'},{opacity:1,filter:'blur(0px)'}],{duration:1400,delay:dl,easing:SPR.soft,fill:'backwards'})})},
+      if(fresh&&T.intro){e.animate([{opacity:0},{opacity:1}],{duration:450,delay:dl,fill:'backwards'});T.intro(e,dl);return}e.animate([{opacity:0,filter:'blur(14px)'},{opacity:1,filter:'blur(0px)'}],{duration:1400,delay:dl,easing:SPR.soft,fill:'backwards'})})},
   types:R};
 })();
 
@@ -1895,6 +1899,9 @@ show(st,i,dir,k){k=k||0;const same=st._i===i,first=st._i<0,old=st._sec,now=perfo
   const kept=morph(old,el),isKept=e=>{for(const m of kept)if(m===e||m.contains(e))return true;return false};
   el.querySelectorAll('[data-in]:not([data-step]):not([data-until])').forEach(e=>{if(!e.parentElement.closest('[data-in]')&&!isKept(e))wordsIn(e,base+(+e.dataset.in),dir)});
   stepVis(el,0,false);if(k>0)stepVis(el,k,false);FX.set(el,k,false);FX.appear(el,base,dir>=0&&k===0,true);
+  /* Klick-Elemente, die schon beim Betreten sichtbar sind (data-step="0"), blenden genauso verzögert ein wie der übrige Text, statt sofort über der alten Folie zu stehen */
+  if(!reduced)el.querySelectorAll('[data-step],[data-until]').forEach(e=>{if(!e._on||isKept(e)||e.parentElement.closest('[data-step],[data-until]'))return;const dl=base+(+(e.dataset.in||0));
+    e.animate([{opacity:0},{opacity:1}],{duration:400,delay:dl,fill:'backwards'});wordsIn(e,dl,dir);FX.appear(e,dl,dir>=0&&k===0)});
   if(dir>=0&&!reduced)el.querySelectorAll('[data-count]').forEach(e=>{if(isKept(e))e.textContent=fmt(e,+e.dataset.count);else if(!e.closest('[data-step],[data-until]'))countUp(e,base+(+e.dataset.in||0))});else finalText(el);
   if(old)textOut(old,dir);
   return el}
@@ -1991,7 +1998,7 @@ function wordsIn(e,delay,dir){if(reduced)return;const ws=words(e),big=ws.length<
 function reveal(el,base,dir){el.querySelectorAll('[data-in]').forEach(e=>{if(!e.parentElement.closest('[data-in]'))wordsIn(e,(base||0)+(+e.dataset.in),dir)})}
 /* Alte Folie: verschwimmt und gleitet gegen die Fahrtrichtung weg */
 function textOut(el,dir,done){if(reduced){el.remove();done&&done();return}
-  const a=el.animate([{opacity:1,filter:'blur(0px)',transform:'none'},{opacity:0,filter:'blur(12px)',transform:`translateX(${-(dir||0)*70}px) scale(.985)`}],{duration:700,easing:'cubic-bezier(.55,0,.8,.2)',fill:'forwards'});a.onfinish=()=>{el.remove();done&&done()}}
+  const a=el.animate([{opacity:1,filter:'blur(0px)',transform:'none'},{opacity:0,filter:'blur(12px)',transform:`translateX(${-(dir||0)*70}px) scale(.985)`}],{duration:480,easing:'cubic-bezier(.3,0,.7,1)',fill:'forwards'});a.onfinish=()=>{el.remove();done&&done()}}
 /* Gleiche data-id auf alter und neuer Folie: das Element wandert an seinen neuen Platz und verwandelt sich (Größe, Farbe), statt zu verschwinden.
    Gibt die neuen Elemente zurück, die so übernommen wurden (sie werden nicht noch einmal eingeblendet). */
 function morph(oldSec,newSec){const kept=new Set();if(!oldSec||!newSec||reduced)return kept;const sc=newSec.parentElement.getBoundingClientRect().width/1920||1;
