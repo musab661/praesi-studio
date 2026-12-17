@@ -63,7 +63,7 @@ for(const id of ids){const a=tr[id].filter(s=>s.cov!==undefined&&s.k==='t');if(a
   const base=isGo?a[0].cov:a[a.length-1].cov;const bad=a.find(s=>s.op>.3&&s.cov>base+.15);
   if(bad)(bad.op>.5?out:warn).push(`Grafik/Leitobjekt fährt über ${isGo?'alten':'neuen'} Text ${nm(id)} bei ${bad.t} ms (${Math.round(bad.cov*100)} % bedeckt, Text zu ${Math.round(bad.op*100)} % sichtbar)`)}
 /* 3. Sprung: sichtbares Element ändert Lage/Größe in einem Bild stark, davor und danach steht es fast still */
-for(const id of ids){const a=tr[id];for(let i=2;i<a.length-2;i++){const p=a[i-1],s=a[i],q=a[i+1],pp=a[i-2];if(s.fi!==p.fi+1||q.fi!==s.fi+1||p.fi!==pp.fi+1)continue;if(p.op<.9||s.op<.9||p.tx!==s.tx)continue;
+for(const id of ids){const a=tr[id];for(let i=2;i<a.length-2;i++){const p=a[i-1],s=a[i],q=a[i+1],pp=a[i-2];if(s.fi!==p.fi+1||q.fi!==s.fi+1||p.fi!==pp.fi+1)continue;if(p.op<.9||s.op<.9||p.tx!==s.tx||pp.tx!==p.tx||q.tx!==s.tx)continue;
   const d=(u,v)=>Math.max(Math.abs(u.x-v.x),Math.abs(u.y-v.y),Math.abs(u.w-v.w),Math.abs(u.h-v.h));const j=d(p,s),before=d(pp,p),after=d(s,q);
   if(j>=6&&before<=Math.max(1.5,j*.2)&&after<=Math.max(1.5,j*.2)){warn.push(`Sprung bei ${s.t} ms: ${nm(id)} um ${j} px (Lage/Größe)`);break}}}
 /* 4. Aufblitzen: kommendes Element ist schon im ersten Bild, in dem es da ist, voll sichtbar */

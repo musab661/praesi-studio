@@ -62,9 +62,9 @@ run(e,from,to,dl){const cs=getComputedStyle(e),lh=cs.lineHeight==='normal'?parse
   /* Jede Ziffernspalte bekommt genau die Breite der Endziffer (sonst stehen die Ziffern beim Rollen weiter auseinander als danach),
      und Luft nach oben und unten, damit hohe Ziffern nicht abgeschnitten werden. */
   e.innerHTML=[...to].map(c=>`<span>${esc(c)}</span>`).join('');const k=e.getBoundingClientRect().width/(e.offsetWidth||1)||1,wd=[...e.children].map(sp=>sp.getBoundingClientRect().width/k).reverse();
-  const P=Math.round(lh*1.5),m=(P-lh)/2;
+  const P=Math.round(lh*1.5),m=(P-lh)/2,sp=Math.round(parseFloat(cs.fontSize)*.25);  /* sp: seitlich Luft, damit breitere Ziffern beim Durchrollen nicht abgeschnitten werden */
   let di=0;const parts=[...to].reverse().map((ch,ci)=>{if(!/\d/.test(ch))return esc(ch);const old=+(fd[di]??0),pos=di++,turns=pos===0?2:pos===1?1:0,steps=(+ch-old+10)%10+10*turns,seq=[old];for(let i=1;i<=steps;i++)seq.push((old+i)%10);
-      return`<span class="fx-col" data-fx-copy aria-hidden="true" style="${wd[ci]>0?`width:${wd[ci].toFixed(2)}px;`:''}height:${P}px;margin:${-m}px 0"><span class="fx-strip" data-n="${seq.length-1}">${seq.map(d=>`<span style="height:${P}px;line-height:${P}px">${d}</span>`).join('')}</span></span>`}).reverse();
+      return`<span class="fx-col" data-fx-copy aria-hidden="true" style="${wd[ci]>0?`width:${(wd[ci]+2*sp).toFixed(2)}px;`:''}height:${P}px;margin:${-m}px ${wd[ci]>0?-sp:0}px"><span class="fx-strip" data-n="${seq.length-1}">${seq.map(d=>`<span style="height:${P}px;line-height:${P}px">${d}</span>`).join('')}</span></span>`}).reverse();
   e.innerHTML=parts.join('');let longest=0;
   e.querySelectorAll('.fx-strip').forEach((st,i,arr)=>{const n=+st.dataset.n,du=1100+n*45;longest=Math.max(longest,dl+du+(arr.length-1-i)*60);
     anim(e,st,[{transform:'translateY(0)'},{transform:`translateY(${-n*P}px)`}],{duration:du,delay:dl+(arr.length-1-i)*60,easing:SPR.soft,fill:'both'})});
