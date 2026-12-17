@@ -58,6 +58,10 @@ jobs:
             CODE_SIGN_IDENTITY="" \
             | tee build.log | grep -E "error:|warning:|BUILD (SUCCEEDED|FAILED)" || true
           test -d build/Build/Products/Release-iphoneos/Praesi.app
+          # Abspieler für JSON-Präsentationen muss als Ordner in der App liegen
+          test -f build/Build/Products/Release-iphoneos/Praesi.app/Player/template.html.txt
+          test -f build/Build/Products/Release-iphoneos/Praesi.app/Player/fonts/mono.css.txt
+          test -f build/Build/Products/Release-iphoneos/Praesi.app/Player/styles/mono.css.txt
 
       - name: IPA packen
         working-directory: app
