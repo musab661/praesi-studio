@@ -158,8 +158,9 @@ Warte nicht auf eine Freigabe, sondern baue weiter.
 1. `python engine/build.py NAME`
 2. `python engine/check.py NAME`: jeden **FEHLER** beheben. **WARNUNGEN** beheben oder bewusst akzeptieren und das in der Antwort begründen.
 3. **Bilder ansehen:** `checks/NAME/uebersicht.jpg` und jeden Zustand `NN-K.jpg`. Beurteile sie wie eine Designerin, nicht wie ein Compiler. Das Prüfskript sieht keine Qualität. Danach verbessern und neu bauen.
-4. **Wichtige Übergänge** mit `--mid` prüfen (Bild mitten in der Bewegung): Verwandeln sich die Dinge glaubwürdig, ohne Knäuel oder Springen?
-5. `checks/NAME/referent.jpg`: Ist das Skript gut lesbar?
+4. `python engine/motion.py NAME`: prüft jeden Übergang und Klick Bild für Bild (Neues über noch sichtbarem Altem, Leitobjekt fährt über Text, Springen, Aufblitzen). Jeden **FEHLER** beheben.
+5. **Wichtige Übergänge** mit `--mid` prüfen (Bild mitten in der Bewegung): Verwandeln sich die Dinge glaubwürdig, ohne Knäuel oder Springen?
+6. `checks/NAME/referent.jpg`: Ist das Skript gut lesbar?
 
 Selbstkritik bei jeder Runde:
 - Ist das Konzept auf jeder Folie sichtbar? Bedeutet jedes bewegte Element etwas?

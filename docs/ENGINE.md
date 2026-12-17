@@ -16,6 +16,7 @@
 - `engine/json.js` + `engine/json.css`: **JSON-Decks** (Format in `docs/JSON.md`): Folienvorlagen, die aus reinen Daten eine Präsentation bauen. **Neue Präsentationen entstehen so.**
 - `engine/decks/NAME.js` (+ optional `NAME.css`, Medien in `engine/decks/NAME/`): eine Präsentation als Code (nur noch für Sonderfälle, die JSON nicht kann). Neu: `engine/decks/NAME.json`.
 - `engine/build.py` baut alles nach `decks/`: eine HTML-Datei pro Präsentation, Schriften und Medien eingebettet, offline lauffähig.
+- `engine/motion.py` prüft jeden Übergang und Klick etwa 60-mal pro Sekunde: Überlappung von Alt und Neu, Leitobjekt über Text, Sprünge, Aufblitzen (`python engine/motion.py NAME`, Bericht in `checks/NAME/bewegung.txt`).
 - `engine/check.py` klickt Präsentationen automatisch durch, prüft sie, macht Bilder und auf Wunsch das PDF für die Lehrkraft (nur die Folien).
 - Ältere Präsentationen mit eigenem Kern (Beispiele, nicht für neue Präsentationen): `coreX.js` (Sternbild), `coreY.js` (Roadtrip), `coreZ.js` (Schrift). Sie stehen in `build.py` unter `LEGACY`.
 

@@ -2,6 +2,8 @@
 
 Neue Präsentationen entstehen als **eine JSON-Datei** `engine/decks/NAME.json`. Die KI schreibt nur Inhalt: Vorlage pro Folie, Text, Sprechtext, Quellen und was das Leitobjekt tut. Positionen, Schriftgrößen, Klick-Zahl und der Platz des Leitobjekts rechnet die Engine (`engine/json.js`). Das ist viel weniger zu schreiben als ein Deck als Code, und später kann die App solche Dateien selbst erzeugen.
 
+**In der App:** Eine `.json`-Datei lässt sich direkt importieren (Import-Knopf, „Teilen → Praesi“ oder in den Praesi-Ordner der Dateien-App legen). Die App macht daraus selbst die Präsentation, genau wie `build.py`.
+
 `python engine/build.py NAME` prüft die Datei (verständliche Fehlermeldung, wenn etwas fehlt) und baut daraus `decks/NAME.html` wie bisher. Prüfen mit `python engine/check.py NAME`. Ein vollständiges Beispiel mit allen Vorlagen: `engine/decks/vorlagen.json`.
 
 Decks als Code (`NAME.js`, `ENGINE.md`) funktionieren weiter. Sie sind nur noch für Sonderfälle da, die JSON nicht kann (eigene Punkte-, Faden- oder Flächen-Ebenen, eigene Objekte mit `draw`).
@@ -37,7 +39,7 @@ Decks als Code (`NAME.js`, `ENGINE.md`) funktionieren weiter. Sie sind nur noch 
 | `object` | | Leitobjekt: `{"obj": NAME, "state": {…Startwerte}, "ease": {…}}`. Namen und Felder: `ENGINE.md` („Ebenen → object“, „Mehr Leitobjekte“). |
 | `duration`, `speakers`, `questions`, `sourceLevel` | | wie in `ENGINE.md` |
 | `concept` | | das Konzept in zwei Sätzen (nur zum Nachlesen, wird nicht angezeigt) |
-| `media` | | Bilder: `{"FOTO": "foto.jpg"}`, Datei in `engine/decks/NAME/`. In Folien dann `"img": "FOTO"`. Auch `"img": "data:image/jpeg;base64,…"` geht. |
+| `media` | | Bilder: `{"FOTO": "foto.jpg"}`, Datei in `engine/decks/NAME/`. In Folien dann `"img": "FOTO"`. Auch `"img": "data:image/jpeg;base64,…"` geht. `build.py` bettet die Bilder ein. **In die App direkt importierte JSON-Dateien** brauchen Bilder als `data:`-Adresse in `media` (die App sieht keine Dateien daneben). |
 | `imageLook` | | ein Bild-Look für alle Bilder (`img-duotone`, `img-mono img-grain` …, `ENGINE.md` „Looks“). Standard `img-round`. |
 | `field` | | ruhige Hintergrund-Teilchen (Sterne, Staub): `{"n": 120, "color": "#ffffff", "alpha": 0.4}` |
 | `stageClass` | | Hintergrund-Klassen `bg-*` |
@@ -60,7 +62,7 @@ Klicks zählt die Engine selbst (Liste mit 4 Punkten = 3 Klicks, Zahl mit 3 Wert
 |---|---|---|---|
 | `title` | `title`, `sub` | rechts | Einstieg, Kapitelanfang (L1) |
 | `number` | `value`, `label` | rechts | eine Schlüsselzahl (L2). `value` mit `fx: "roll"` und `v` = Werte pro Klick |
-| `text` | `title`, `text` und/oder `points` (Liste), `build` | rechts | Standard-Erklärfolie (L3, L14). `build`: `reveal` (Punkt für Punkt, Standard), `focus` (Fokus wandert), `check` (abhaken), `none` |
+| `text` | `title`, `text` und/oder `points` (Liste), `build` | rechts | Standard-Erklärfolie (L3, L14). `build`: `reveal` (Punkt für Punkt, Standard), `focus` (Fokus wandert, Punkte + 1 Zustände), `check` (abhaken, Punkte + 1 Zustände), `none` |
 | `big` | `text` | groß in der Mitte | ein Satz, Wow-Moment (L4) |
 | `quote` | `quote`, `author` | Ecke | Zitat (L9) |
 | `question` | `question`, `answer` | Ecke | Frage, Klick zeigt die Antwort (L10) |
@@ -76,8 +78,9 @@ Klicks zählt die Engine selbst (Liste mit 4 Punkten = 3 Klicks, Zahl mit 3 Wert
 
 Jedes Textfeld ist ein String oder ein Objekt mit Effekt:
 - `**Wort**` = Akzentfarbe, `==Wort==` = Markierung (für `fx: "mark"`), `\n` = Zeilenumbruch.
+- `[[Energie|Wasser|Zeit]]` mitten im Satz: nur dieses Wort tauscht pro Klick (Effekt `slot`), der Rest des Satzes bleibt stehen. Beispiel: `"text": "Wir brauchen [[Energie|Wasser|Zeit]]"` = 2 Klicks.
 - `{"text": "Erst das", "fx": "type", "v": ["Erst das", "Dann das"], "mode": "strike"}`: Effekt aus `ENGINE.md` („Effekte auf der Folie“), `v` = Zustände pro Klick. Weitere Angaben als Felder: `mode`, `speed`, `len`, `suf`, `pre`, `dec`, `shape`, `at` (eigene Klicks).
-- Gute Kandidaten: `roll` (Zahl), `type` (+ `strike`), `letters`, `words`, `slot`, `scramble`, `flap`, `mark`, `fill`, `stamp`.
+- Gute Kandidaten: `roll` (Zahl), `type` (+ `strike`), `letters`, `words`, `scramble`, `flap`, `mark`, `fill`, `stamp`. `slot` als `fx` tauscht das ganze Feld, für ein Wort im Satz `[[a|b|c]]` nehmen.
 
 ## Regeln, damit es gut aussieht
 - Wenig Text: Überschriften bis etwa 8 Wörter, Punkte bis etwa 6 Wörter, höchstens 5 Punkte.
