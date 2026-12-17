@@ -1094,6 +1094,47 @@ draw(g,s,T,o){if(!begin(g,s))return;const z=s.size,al=cl(s.a),st=cl(s.storm);g.s
   const fl=!o.stat&&st>.5&&(T*1.3%3.1)<.12;if(fl){g.fillStyle=C([255,255,240],.9);g.beginPath();g.moveTo(10,40);g.lineTo(-40,170);g.lineTo(0,170);g.lineTo(-30,300);g.lineTo(60,140);g.lineTo(20,140);g.lineTo(50,40);g.fill()}
   const col=mix(s.c,s.dark,st),dr=o.stat?0:Math.sin(T*.4)*6;g.fillStyle=C(col);[[-130,10,90],[-50,-50,120],[70,-30,105],[150,20,80],[0,30,110]].forEach(([x,y,r])=>{g.beginPath();g.arc(x+dr,y,r,0,TAU);g.fill()});
   g.fillStyle=C(mix(col,[0,0,0],.08));g.fillRect(-220+dr,30,440,70);g.beginPath();g.arc(-220+dr,65,35,0,TAU);g.arc(220+dr,65,35,0,TAU);g.fill();g.restore();g.globalAlpha=al;g.globalAlpha=1}};
+
+/* ---------------- Clip: ein fertiges Video (Stock-Clip, Rendering) als Leitobjekt ----------------
+   Statt selbst gezeichneter Formen läuft ein echtes Video in einer Form, die sich per Klick verwandelt.
+   src = Schlüssel aus "media" (oder data:/https-Adresse). Das Video läuft stumm in Schleife.
+   w, h = Größe; round 0 → 1 = Rechteck mit runden Ecken → Kreis/Oval; blob 0 → 1 = flüssiger, wabernder Rand;
+   zoom ≥ 1 und px, py (−1 … 1) = Ausschnitt im Video; t0, t1 = Abschnitt in Sekunden, der in Schleife läuft
+   (t1 = 0: ganzes Video). Neuer Abschnitt = Überblendung. rate = Tempo; tint + tintA = in Deck-Farbe einfärben;
+   shade = Vignette innen; glow = weicher Schein außen (Farbe glowc). */
+const CLIPS={};
+function clipVideo(src){if(CLIPS[src])return CLIPS[src];const M=OBJ.clip.media||{};let url=M[src]||src;const C0={v:null,ok:false};CLIPS[src]=C0;
+  if(!url||!/^(data:|https?:|blob:)/.test(url)&&!/\.(mp4|m4v|mov|webm)$/i.test(url))return C0;
+  try{if(url.startsWith('data:')){const i=url.indexOf(','),mime=url.slice(5,i).split(';')[0]||'video/mp4',bin=atob(url.slice(i+1)),u=new Uint8Array(bin.length);for(let n=0;n<bin.length;n++)u[n]=bin.charCodeAt(n);url=URL.createObjectURL(new Blob([u],{type:mime}))}}catch(e){}
+  const v=document.createElement('video');v.muted=true;v.defaultMuted=true;v.loop=true;v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('muted','');v.preload='auto';v.crossOrigin='anonymous';v.src=url;
+  v.addEventListener('loadeddata',()=>{C0.ok=true});C0.v=v;C0.want=true;C0.seg=null;v.play().catch(()=>{});return C0}
+function blobPath(g,w,h,round,blob,T){const N=120,n=2+Math.pow(1-cl(round),2)*14,a=w/2,b=h/2,amp=blob*Math.min(a,b)*.11;g.beginPath();
+  for(let i=0;i<=N;i++){const t=i/N*TAU,c=Math.cos(t),s=Math.sin(t);let x=a*Math.sign(c)*Math.pow(Math.abs(c),2/n),y=b*Math.sign(s)*Math.pow(Math.abs(s),2/n);
+    if(amp>0){const r=Math.hypot(x,y)||1,d=amp*(Math.sin(3*t+T*.9)*.55+Math.sin(5*t-T*1.3+1.7)*.3+Math.sin(2*t+T*.5+4)*.35);x+=x/r*d;y+=y/r*d}
+    i?g.lineTo(x,y):g.moveTo(x,y)}g.closePath()}
+OBJ.clip={dur:1.6,state:{x:960,y:540,w:820,h:820,round:0,blob:0,zoom:1,px:0,py:0,t0:0,t1:0,rate:1,tint:'#000000',tintA:0,shade:0,glow:0,glowc:'#7a6cff',src:'',a:1},
+ease:{round:'eio',blob:'eio',zoom:'soft'},
+init(){return{snap:null,snapT:-9,last:null}},
+draw(g,s,T,o){if(!begin(g,s))return;const al=cl(s.a),w=s.w,h=s.h,M=o.mem||{},C0=s.src?clipVideo(s.src):{v:null,ok:false},v=C0.v;
+  /* Steuerung nur in der echten Vorführung (nicht in Vorschaubildern) */
+  if(v&&!o.stat){const to=o.to||s,t0=+to.t0||0,t1=+to.t1||0,key=t0+'|'+t1;
+    if(C0.seg!==key){const prev=C0.seg;if(prev!==null&&C0.ok){const sc=M.snap||(M.snap=O3.canvas(480,480*(v.videoHeight/v.videoWidth||1)));try{sc.getContext('2d').drawImage(v,0,0,sc.width,sc.height);M.snapT=o.t}catch(e){}}
+      C0.seg=key;v.loop=!t1;try{if(prev!==null||t0)v.currentTime=t0}catch(e){}}
+    if(t1&&v.currentTime>=t1-.04)try{v.currentTime=t0}catch(e){}
+    const r=Math.max(.25,Math.min(3,Math.round(s.rate*8)/8));if(v.playbackRate!==r)v.playbackRate=r;
+    if(al<.02){if(!v.paused)v.pause()}else if(v.paused&&C0.want)v.play().catch(()=>{})}
+  g.translate(s.x,s.y);
+  if(s.glow>.01){g.save();g.shadowColor=C(s.glowc,.75*s.glow);g.shadowBlur=140*s.glow;g.fillStyle=C(s.glowc,.9*s.glow);blobPath(g,w*.96,h*.96,s.round,s.blob,T);g.fill();g.restore()}
+  g.save();blobPath(g,w,h,s.round,s.blob,T);g.clip();
+  const ready=v&&C0.ok&&v.videoWidth>0;
+  const cover=(img,iw,ih)=>{const z=Math.max(1,s.zoom),k=Math.max(w/iw,h/ih)*z,dw=iw*k,dh=ih*k,ox=(dw-w)/2*cl(s.px,-1,1),oy=(dh-h)/2*cl(s.py,-1,1);g.drawImage(img,-dw/2-ox,-dh/2-oy,dw,dh)};
+  if(ready){try{cover(v,v.videoWidth,v.videoHeight)}catch(e){}}
+  else{const gr=g.createLinearGradient(-w/2,-h/2,w/2,h/2);gr.addColorStop(0,C(s.glowc,.9));gr.addColorStop(1,C(mix(s.glowc,[0,0,0],.6),.95));g.fillStyle=gr;g.fillRect(-w/2,-h/2,w,h)}
+  /* Überblendung vom alten Abschnitt */
+  if(M.snap&&!o.stat){const f=1-cl((o.t-M.snapT)/.7);if(f>0){g.globalAlpha=al*f*f;cover(M.snap,M.snap.width,M.snap.height);g.globalAlpha=al}}
+  if(s.tintA>.01){g.globalCompositeOperation='color';g.globalAlpha=al*cl(s.tintA);g.fillStyle=C(s.tint);g.fillRect(-w/2,-h/2,w,h);g.globalCompositeOperation='source-over';g.globalAlpha=al}
+  if(s.shade>.01){const R=Math.hypot(w,h)/2,gr=g.createRadialGradient(0,0,R*.35,0,0,R);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,`rgba(0,0,0,${.75*cl(s.shade)})`);g.fillStyle=gr;g.fillRect(-w/2,-h/2,w,h)}
+  g.restore();g.globalAlpha=1}};
 })();
 
 /* ===== Effekte auf der Folie (HTML): Schreibmaschine, Fallblatt-Anzeige, Zählwerk, Buchstaben-Umbau, Karte, Spotlight =====

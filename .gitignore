@@ -70,3 +70,7 @@ app/Praesi/Player/
 engine/decks/zz-qa-*
 decks/zz-qa-*
 checks/zz-qa-*
+# Testdecks mit Stock-Videos (groß, Lizenz nur für Tests geprüft)
+engine/decks/clip-test*
+decks/clip-test*
+checks/clip-test*

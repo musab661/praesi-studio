@@ -151,7 +151,7 @@ def json_deck(name, path):
         if im and not re.match(r'data:|https?:', im) and im not in (spec.get('media') or {}): err.append(f'Folie {i+1}: Bild "{im}" steht nicht in "media"')
     if err: sys.exit(f'{name}.json:\n  ' + '\n  '.join(err))
     # Bilder direkt als data:-Adresse in die Daten legen (die Präsentation läuft offline und ist eine einzige Datei)
-    MIME = {'png': 'image/png', 'webp': 'image/webp', 'gif': 'image/gif', 'svg': 'image/svg+xml'}
+    MIME = {'png': 'image/png', 'webp': 'image/webp', 'gif': 'image/gif', 'svg': 'image/svg+xml', 'mp4': 'video/mp4', 'm4v': 'video/mp4', 'mov': 'video/quicktime', 'webm': 'video/webm'}
     spec['media'] = {k: f if re.match(r'data:|https?:', f) else f'data:{MIME.get(f.rsplit(".", 1)[-1].lower(), "image/jpeg")};base64,' + base64.b64encode(open(media_file(f, name), 'rb').read()).decode()
                      for k, f in (spec.get('media') or {}).items()}
     meta = {k: spec[k] for k in ('title', 'lang', 'style', 'fonts') if k in spec}

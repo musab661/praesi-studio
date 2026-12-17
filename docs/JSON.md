@@ -36,7 +36,7 @@ Decks als Code (`NAME.js`, `ENGINE.md`) funktionieren weiter. Sie sind nur noch 
 | `lang` | | `de` (Standard), `en`, `fr`, `es` … |
 | `style` | | einer der 26 Styles (`KATALOG.md`, Abschnitt 3). Ohne Style: Grundfarben. |
 | `colors` | | Farben überschreiben: `bg`, `ink`, `mute`, `soft`, `accent`, `accent2` (`"#hex"`) |
-| `object` | | Leitobjekt: `{"obj": NAME, "state": {…Startwerte}, "ease": {…}}`. Namen und Felder: `ENGINE.md` („Ebenen → object“, „Mehr Leitobjekte“). |
+| `object` | | Leitobjekt: `{"obj": NAME, "state": {…Startwerte}, "ease": {…}}`. Namen und Felder: `ENGINE.md` („Ebenen → object“, „Mehr Leitobjekte“). Echtes Video als Leitobjekt: `clip` (Abschnitt „Video-Leitobjekt“). |
 | `duration`, `speakers`, `questions`, `sourceLevel` | | wie in `ENGINE.md` |
 | `concept` | | das Konzept in zwei Sätzen (nur zum Nachlesen, wird nicht angezeigt) |
 | `media` | | Bilder: `{"FOTO": "foto.jpg"}`, Datei in `engine/decks/NAME/`. In Folien dann `"img": "FOTO"`. Auch `"img": "data:image/jpeg;base64,…"` geht. `build.py` bettet die Bilder ein. **In die App direkt importierte JSON-Dateien** brauchen Bilder als `data:`-Adresse in `media` (die App sieht keine Dateien daneben). |
@@ -45,6 +45,29 @@ Decks als Code (`NAME.js`, `ENGINE.md`) funktionieren weiter. Sie sind nur noch 
 | `stageClass` | | Hintergrund-Klassen `bg-*` |
 | `css` | | eigenes CSS (Notausgang, sparsam) |
 | `sourcesNotes` | | Sprechtext der Quellen-Folie |
+
+## Video-Leitobjekt (`clip`)
+
+Statt eines gezeichneten Objekts läuft ein **echtes Video** (Stock-Clip, Rendering) als Leitobjekt durchs Deck. Es läuft stumm in Schleife, und seine Form verwandelt sich per Klick.
+
+```json
+"media": {"BLASE": "blase.mp4"},
+"object": {"obj": "clip", "state": {"src": "BLASE", "w": 820, "h": 820, "round": 1, "zoom": 1.7, "py": 1, "shade": 0.55, "glow": 0.35, "glowc": "#8FB8F2", "t0": 0, "t1": 8}}
+```
+
+| Feld | Bedeutung |
+|---|---|
+| `src` | Schlüssel aus `media` (Datei `.mp4`/`.webm` in `engine/decks/NAME/`, wird eingebettet) |
+| `w`, `h` | Größe der Form |
+| `round` | 0 = Rechteck mit runden Ecken … 1 = Kreis/Oval (gleitet) |
+| `blob` | 0 … 1: flüssiger, wabernder Rand |
+| `zoom`, `px`, `py` | Ausschnitt: `zoom` ≥ 1, `px`/`py` von −1 bis 1 (z. B. schwarzen Rand im Video wegschieben) |
+| `t0`, `t1` | Abschnitt in Sekunden, der in Schleife läuft (`t1: 0` = ganzes Video). Neuer Abschnitt = Überblendung |
+| `rate` | Tempo (0.25 … 3) |
+| `tint`, `tintA` | in eine Farbe einfärben (0 … 1), damit der Clip zum Style passt |
+| `shade` | Vignette innen (0 … 1), `glow` + `glowc` = weicher Schein außen |
+
+Tipps: Clip vorher auf 1280 × 720, H.264, ohne Ton, 10–25 s kürzen (`ffmpeg … -an -crf 27 -movflags +faststart`), dann ist er 3–5 MB groß. Mehrere Szenen in einen Clip schneiden und per `t0`/`t1` wechseln. Lizenz der Quelle prüfen und den Clip ins Quellenverzeichnis (`type: "video"`) schreiben.
 
 ## Folien
 
