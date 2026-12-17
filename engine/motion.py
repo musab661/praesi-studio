@@ -24,7 +24,7 @@ const ownerOf=n=>{for(let x=n.parentElement;x&&x!==st;x=x.parentElement){if(x.na
 let ids=new WeakMap(),next=1,names={};const idOf=(e,t)=>{let i=ids.get(e);if(!i){i=next++;ids.set(e,i);names[i]=t}return i};
 const rg=document.createRange();
 const items=()=>{const m=new Map(),tw=document.createTreeWalker(st,NodeFilter.SHOW_TEXT);
-  for(let n;(n=tw.nextNode());){const p=n.parentElement;if(!n.textContent.trim()||!p||p.closest('script,style,video,.q-p'))continue;const o=ownerOf(n);
+  for(let n;(n=tw.nextNode());){const p=n.parentElement;if(!n.textContent.trim()||!p||p.closest('script,style,video,.q-p,[data-fx-copy]'))continue;const o=ownerOf(n);
     if(!m.has(o))m.set(o,{k:'t',ns:[]});m.get(o).ns&&m.get(o).ns.push(n)}
   st.querySelectorAll('section [data-fx],section img,section svg,section .j-card,section .j-rule').forEach(e=>{if(!m.has(e))m.set(e,{k:'g'})});return m};
 const cvs=[...st.querySelectorAll('canvas')];
