@@ -36,7 +36,7 @@ Decks als Code (`NAME.js`, `ENGINE.md`) funktionieren weiter. Sie sind nur noch 
 | `lang` | | `de` (Standard), `en`, `fr`, `es` … |
 | `style` | | einer der 26 Styles (`KATALOG.md`, Abschnitt 3). Ohne Style: Grundfarben. |
 | `colors` | | Farben überschreiben: `bg`, `ink`, `mute`, `soft`, `accent`, `accent2` (`"#hex"`) |
-| `object` | | Leitobjekt: `{"obj": NAME, "state": {…Startwerte}, "ease": {…}}`. Namen und Felder: `ENGINE.md` („Ebenen → object“, „Mehr Leitobjekte“). Echtes Video als Leitobjekt: `clip` (Abschnitt „Video-Leitobjekt“). |
+| `object` | | Leitobjekt: `{"obj": NAME, "state": {…Startwerte}, "ease": {…}}`. Namen und Felder: `ENGINE.md` („Ebenen → object“, „Mehr Leitobjekte“). Echtes Video als Leitobjekt: `clip` (Abschnitt „Video-Leitobjekt“), echtes 3D-Modell: `model` (Abschnitt „3D-Leitobjekt“). |
 | `duration`, `speakers`, `questions`, `sourceLevel` | | wie in `ENGINE.md` |
 | `concept` | | das Konzept in zwei Sätzen (nur zum Nachlesen, wird nicht angezeigt) |
 | `media` | | Bilder: `{"FOTO": "foto.jpg"}`, Datei in `engine/decks/NAME/`. In Folien dann `"img": "FOTO"`. Auch `"img": "data:image/jpeg;base64,…"` geht. `build.py` bettet die Bilder ein. **In die App direkt importierte JSON-Dateien** brauchen Bilder als `data:`-Adresse in `media` (die App sieht keine Dateien daneben). |
@@ -68,6 +68,28 @@ Statt eines gezeichneten Objekts läuft ein **echtes Video** (Stock-Clip, Render
 | `shade` | Vignette innen (0 … 1), `glow` + `glowc` = weicher Schein außen |
 
 Tipps: Clip vorher auf 1280 × 720, H.264, ohne Ton, 10–25 s kürzen (`ffmpeg … -an -crf 27 -movflags +faststart`), dann ist er 3–5 MB groß. Mehrere Szenen in einen Clip schneiden und per `t0`/`t1` wechseln. Lizenz der Quelle prüfen und den Clip ins Quellenverzeichnis (`type: "video"`) schreiben.
+
+## 3D-Leitobjekt (`model`)
+
+Ein **echtes 3D-Modell** (glTF/GLB) als Leitobjekt, live gerendert mit three.js (echtes Licht, Material, Spiegelungen). Gratis-Modelle ohne Bedingungen (CC0): Poly Haven (polyhaven.com/models), Kenney, Quaternius. Die Engine bindet three.js (0,8 MB) nur ein, wenn ein Deck `model` benutzt.
+
+```json
+"media": {"BUESTE": "buste.glb"},
+"object": {"obj": "model", "state": {"src": "BUESTE", "w": 760, "h": 900, "rotY": -25, "spin": 5, "shadow": 0.5}}
+```
+
+| Feld | Bedeutung |
+|---|---|
+| `src` | Schlüssel aus `media` (`.glb`-Datei in `engine/decks/NAME/`, wird eingebettet) |
+| `w`, `h` | Größe des Bildausschnitts |
+| `rotY`, `rotX` | Drehung in Grad (gleitet), `spin` = Dauerdrehung in Grad pro Sekunde (0 = steht still) |
+| `zoom`, `fx`, `fy` | näher heran (≥ 1) und auf welchen Teil die Kamera schaut (−0.5 … 0.5, `fy: 0.3` = oberer Teil, z. B. Gesicht) |
+| `light` | Richtung des Hauptlichts in Grad |
+| `tint`, `tintA` | einfärben (0 … 1) |
+| `wire`, `wirec` | 0 → 1: Modell wird zum Drahtgitter (Röntgen-Blick), Farbe des Gitters |
+| `shadow` | weicher Schatten darunter, `fade` = weicher Rand, wenn angeschnitten (Standard 0.12) |
+
+Modell vorbereiten: glTF mit Texturen in 1k laden und zu einer `.glb` packen (`npx @gltf-transform/cli copy modell.gltf modell.glb`). Ziel: unter 2 MB. Das Modell ins Quellenverzeichnis schreiben (Titel, Autor, Poly Haven, Lizenz CC0).
 
 ## Folien
 

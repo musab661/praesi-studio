@@ -74,3 +74,6 @@ checks/zz-qa-*
 engine/decks/clip-test*
 decks/clip-test*
 checks/clip-test*
+engine/decks/model-test*
+decks/model-test*
+checks/model-test*

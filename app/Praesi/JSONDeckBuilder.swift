@@ -92,6 +92,8 @@ enum JSONDeckBuilder {
         let world = object == "globe" || deckData.contains("K.world(")
         var worldJS = ""
         if world { worldJS = try player.world() }
+        // three.js nur für echte 3D-Modelle (obj "model")
+        if object == "model" { worldJS += "\n" + (try player.three()) }
         let safeTitle = title.replacingOccurrences(of: "&", with: "&amp;").replacingOccurrences(of: "<", with: "&lt;")
 
         let html = player.template
@@ -115,6 +117,7 @@ enum JSONDeckBuilder {
         private let meta: [String: StyleMeta]
         private var fonts: [String: String] = [:]
         private var worldJS: String?
+        private var threeJS: String?
         private static var loaded: Player?
 
         static func shared() throws -> Player {
@@ -161,6 +164,15 @@ enum JSONDeckBuilder {
             }
             worldJS = w
             return w
+        }
+
+        func three() throws -> String {
+            if let threeJS { return threeJS }
+            guard let t = try? String(contentsOf: dir.appendingPathComponent("three.js.txt"), encoding: .utf8) else {
+                throw BuildError(message: "three.js (für 3D-Modelle) fehlt im Abspieler.")
+            }
+            threeJS = t
+            return t
         }
     }
 }

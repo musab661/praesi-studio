@@ -33,7 +33,7 @@ const PLACES={right:{x:1390,y:545,w:620,h:720},left:{x:540,y:545,w:620,h:720},ce
 const DEFAULT_PLACE={title:'right',number:'right',text:'right',big:'center',quote:'corner',question:'corner',compare:'corner',cards:'corner',chart:'corner',image:'corner',stage:'center',custom:null};
 function measure(name,state,L){const lib=OBJ[name],c=document.createElement('canvas'),W=2400,H=1600,ox=240,oy=260;c.width=W/4;c.height=H/4;const g=c.getContext('2d');
   const s={};for(const f in state)s[f]=typeof state[f]==='string'&&/^#[0-9a-f]{3,6}$/i.test(state[f])?K.rgb(state[f]):state[f];s.a=1;
-  try{g.scale(.25,.25);g.translate(ox,oy);lib.draw(g,s,0,{t:60,dt:0,k:0,i:0,stat:true,mem:lib.init?lib.init(L):{},cam:{x:960,y:540,z:1},L,to:s})}catch(e){return{cx:s.x||960,cy:s.y||540,w:400,h:400}}
+  try{g.scale(.25,.25);g.translate(ox,oy);lib.draw(g,s,0,{t:60,dt:0,k:0,i:0,stat:true,measure:true,mem:lib.init?lib.init(L):{},cam:{x:960,y:540,z:1},L,to:s})}catch(e){return{cx:s.x||960,cy:s.y||540,w:400,h:400}}
   const d=g.getImageData(0,0,c.width,c.height).data;let x0=1e9,y0=1e9,x1=-1,y1=-1;
   for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++)if(d[(y*c.width+x)*4+3]>24){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
   if(x1<0)return{cx:s.x||960,cy:s.y||540,w:400,h:400};
@@ -105,7 +105,7 @@ function place(q,B){const sc=Math.min(q.w/B.w,q.h/B.h);const r={_px:q.x,_py:q.y,
 /* ---------- Deck ---------- */
 function fromJSON(spec){if(typeof spec==='string')spec=JSON.parse(spec);
   if(!spec||!Array.isArray(spec.slides))throw new Error('JSON-Deck braucht "slides" (Liste)');
-  if(OBJ.clip)OBJ.clip.media=spec.media||{};
+  if(OBJ.clip)OBJ.clip.media=spec.media||{};if(OBJ.model)OBJ.model.media=spec.media||{};
   const ol=objLayer(spec),B=ol&&ol._B,slides=[];let cur=ol?Object.assign({},ol.state,{a:1}):null,lastPlace=null,prevWhere=null;
   spec.slides.forEach((s,i)=>{const lay=s.layout||(s.html?'custom':'text');if(!BUILD[lay])throw new Error(`Folie ${i+1}: unbekannte Vorlage "${lay}". Vorhanden: ${LAYOUTS.join(', ')}`);
     D=0;const pl=s.place!==undefined?s.place:DEFAULT_PLACE[lay],withObj=!!(ol&&pl&&(PLACES[pl]||typeof pl==='object')&&['right','left'].includes(typeof pl==='object'?pl.at||'right':pl)&&!(PLACES[pl]&&PLACES[pl].a===0));
