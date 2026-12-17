@@ -123,7 +123,16 @@ function fromJSON(spec){if(typeof spec==='string')spec=JSON.parse(spec);
   return{id:spec.id||String(spec.title||'J').replace(/[^A-Za-z0-9]/g,'').slice(0,8)||'J',fonts:spec.preload||[],stageClass:spec.stageClass||'',layers,slides,
     duration:spec.duration||10,speakers:spec.speakers,questions:spec.questions,sourceLevel:spec.sourceLevel,sources:spec.sources||[],
     sourcesTitle:spec.sourcesTitle,sourcesNotes:spec.sourcesNotes,sourcesPerSlide:spec.sourcesPerSlide}}
-return{fromJSON,LAYOUTS,PLACES,fit}})();
+/* Nach dem Einhängen: Text, der breiter ist als sein Kasten (ein langes Wort in einer breiten Schrift), wird kleiner gesetzt.
+   Die Schätzung in fit() kennt die echte Schrift nicht, das hier misst. */
+function fitText(sec){sec.querySelectorAll('.h,.t,.j-num').forEach(e=>{if(!e.style.width)return;for(let n=0;n<3;n++){const w=e.clientWidth,sw=e.scrollWidth;if(!w||sw<=w+2)break;
+  const fs=parseFloat(getComputedStyle(e).fontSize);e.style.fontSize=Math.floor(fs*w/sw*.98)+'px'}});flowText(sec)}
+/* Untereinander stehende Texte: Bricht ein Text in der echten Schrift in mehr Zeilen um als geschätzt, rutscht alles darunter nach unten (nie nach oben) */
+function flowText(sec){const els=[...sec.querySelectorAll('.h,.t,.j-num')].filter(e=>e.style.top&&!e.classList.contains('j-qm')&&!e.closest('.j-col,.j-card'));
+  const R=e=>({t:e.offsetTop,b:e.offsetTop+e.offsetHeight,l:e.offsetLeft,r:e.offsetLeft+e.offsetWidth});els.sort((a,b)=>a.offsetTop-b.offsetTop);
+  for(let i=0;i<els.length;i++)for(let j=i+1;j<els.length;j++){const a=R(els[i]),b=R(els[j]);if(a.r<=b.l||b.r<=a.l||b.t<a.t)continue;
+    const need=a.b+Math.round(parseFloat(getComputedStyle(els[j]).fontSize)*.3)-b.t;if(need>0)els[j].style.top=(parseFloat(els[j].style.top)+need)+'px'}}
+return{fromJSON,LAYOUTS,PLACES,fit,fitText}})();
 /* Vergleich: zwei Spalten, Klick 1 Fokus links, Klick 2 Fokus rechts (eigener kleiner Effekt, nutzt das fx-System) */
 /* jin: nur weich einblenden (für Grafik ohne Text, damit sie nicht vor dem Wechsel da ist) */
 if(typeof FX!=='undefined'&&FX.types)FX.types.jin={count:()=>1,mount(){},set(){}};

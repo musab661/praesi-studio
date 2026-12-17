@@ -1849,6 +1849,8 @@ function stepVis(el,k,anim){el.querySelectorAll('[data-step],[data-until]').forE
     e.querySelectorAll('.draw').forEach(d=>d.animate([{strokeDashoffset:1},{strokeDashoffset:0}],{duration:1100,delay:dl+200,easing:'cubic-bezier(.65,0,.35,1)',fill:'backwards'}));
     [e,...e.querySelectorAll('[data-count]')].forEach(c=>{if(c.dataset&&c.dataset.count!==undefined)countUp(c,dl)})}
   else{const x=e.animate([{opacity:1,filter:'blur(0px)'},{opacity:0,filter:'blur(10px)'}],{duration:550,easing:'cubic-bezier(.55,0,.8,.2)',fill:'forwards'});x.onfinish=()=>{x.cancel();e.style.opacity=e._on?1:0}}})}
+/* JSON-Decks: zu breite Wörter (breite Schriften) nach dem Einhängen etwas kleiner setzen */
+const fitSec=el=>{if(typeof PJ!=='undefined'&&PJ.fitText)PJ.fitText(el)};
 function buildSec(i){const el=document.createElement('section');el.className='slide';el.innerHTML=SL[i].html||'';FX.mount(el);return el}
 
 /* ---------- Zeichnen ---------- */
@@ -1873,7 +1875,7 @@ init(st,live){if(D.stageClass)st.classList.add(...String(D.stageClass).split(/\s
       paintAll(st,t,T,false)}
     requestAnimationFrame(loop)};
   requestAnimationFrame(loop)},
-renderStatic(st,i,k){k=k||0;st.querySelectorAll('.slide').forEach(x=>x.remove());const el=buildSec(i);el.querySelectorAll('.video-slot').forEach(v=>{v.classList.add('video-ph');v.textContent='Video'});st.appendChild(el);finalText(el);stepVis(el,k,false);FX.set(el,k,false);
+renderStatic(st,i,k){k=k||0;st.querySelectorAll('.slide').forEach(x=>x.remove());const el=buildSec(i);el.querySelectorAll('.video-slot').forEach(v=>{v.classList.add('video-ph');v.textContent='Video'});st.appendChild(el);fitSec(el);finalText(el);stepVis(el,k,false);FX.set(el,k,false);
   const cam=camOf(SL[i],k);st._cam={...cam,vx:0,vy:0,vz:0};
   for(const[id,L]of LAY){if(!st._L[id])st._L[id]=L.type==='field'?TYPES.field.init(st,id,L):{};TYPES[L.type].stat(st._L[id],id,L,i,k)}
   st._static=()=>paintAll(st,60,0,true);st._static()},
@@ -1881,7 +1883,7 @@ show(st,i,dir,k){k=k||0;const same=st._i===i,first=st._i<0,old=st._sec,now=perfo
   if(first)Object.assign(st._cam,st._camT);
   for(const[id,L]of LAY)TYPES[L.type].show(st,st._L[id],id,L,i,k,dir,first,same,now);
   if(same){stepVis(st._sec,k,true);FX.set(st._sec,k,true,dir);return st._sec}
-  const el=buildSec(i);st.appendChild(el);st._sec=el;const base=first?900:550;
+  const el=buildSec(i);st.appendChild(el);fitSec(el);st._sec=el;const base=first?900:550;
   /* Elemente mit gleicher data-id wandern von der alten Folie herüber, statt neu zu erscheinen */
   const kept=morph(old,el),isKept=e=>{for(const m of kept)if(m===e||m.contains(e))return true;return false};
   el.querySelectorAll('[data-in]:not([data-step]):not([data-until])').forEach(e=>{if(!e.parentElement.closest('[data-in]')&&!isKept(e))wordsIn(e,base+(+e.dataset.in),dir)});

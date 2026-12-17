@@ -95,7 +95,7 @@ def run(b, name, back=False):
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith('--')]; back = '--back' in sys.argv
     names = args or sorted(os.path.splitext(f)[0] for f in os.listdir(DECKS) if f.endswith('.html') and f != 'index.html')
-    b = Browser(port=9342); total = 0
+    b = Browser(); total = 0
     try:
         for n in names:
             if not os.path.exists(os.path.join(DECKS, n + '.html')): print(f'{n}: nicht gefunden'); total += 1; continue
