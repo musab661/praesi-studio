@@ -39,8 +39,10 @@ def find_browser():
 
 class Browser:
     """Unsichtbarer Browser, gesteuert über das DevTools-Protokoll (nur Standardbibliothek)."""
-    def __init__(self, port=9341):
+    def __init__(self, port=None):
         exe = find_browser()
+        if port is None:  # freien Port nehmen, damit mehrere Prüfungen gleichzeitig laufen können
+            with socket.socket() as s0: s0.bind(('127.0.0.1', 0)); port = s0.getsockname()[1]
         if not exe: sys.exit('Kein Edge/Chrome/Chromium gefunden. Pfad über die Umgebungsvariable BROWSER angeben.')
         self.exe = exe
         self.proc = subprocess.Popen([exe, '--headless=new', f'--remote-debugging-port={port}', '--user-data-dir=' + tempfile.mkdtemp(prefix='praesi-check-'),

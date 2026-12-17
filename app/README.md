@@ -69,8 +69,8 @@ Grenzen der kostenlosen Apple-ID: höchstens **3** selbst installierte Apps glei
 ## 5. Präsentationen in die App bringen
 
 - **Mitgeliefert**: alles aus `decks/` (außer `index.html`), Stand des letzten Builds.
-- **Import-Knopf** in der App (oben rechts) → HTML-Datei auswählen.
-- **Dateien-App**: HTML-Datei → **Teilen** → **Praesi**. Oder die Datei nach **Auf meinem iPad → Praesi** kopieren.
+- **Import-Knopf** in der App (oben rechts) → HTML- oder **JSON**-Datei auswählen. Aus einer JSON-Präsentation (Format in `docs/JSON.md`) macht die App selbst die fertige Präsentation, ohne PC. Bilder müssen dafür in der JSON-Datei stecken.
+- **Dateien-App**: HTML- oder JSON-Datei → **Teilen** → **Praesi**. Oder die Datei nach **Auf meinem iPad → Praesi** kopieren.
 - **Vom PC per USB-Kabel**: iTunes öffnen → oben links aufs **iPad-Symbol** → **Dateifreigabe** → **Praesi** → HTML-Dateien in die Liste ziehen. Sie stehen dann unter **Importiert**.
 - **Nicht über iCloud Drive vom PC**: Das alte iCloud für Windows (7.x, das Sideloadly braucht) legt dort nur Ordner an und lädt keine Dateien hoch.
 
@@ -120,6 +120,7 @@ Dein Partner sieht die Referentenansicht auf seinem eigenen Gerät: Skript, näc
 - `Praesi/ExternalSceneDelegate.swift`: Fenster auf dem Fernseher.
 - `Praesi/DeckWebView.swift`: WKWebView mit der Brücke aus `docs/ENGINE.md`.
 - `Praesi/DeckLibrary.swift`, `DeckListView.swift`: Übersicht (Suche, Sortieren, Löschen/Ausblenden) und Import.
+- `Praesi/JSONDeckBuilder.swift`: macht aus einer JSON-Präsentation die HTML-Datei, mit den Teilen aus `Praesi/Player/` (erzeugt der Workflow mit `python3 engine/build.py --player`, nicht im Repo). Muss dasselbe tun wie `assemble()` in `engine/build.py`.
 - `Praesi/Thumbnails.swift`: Vorschaubilder (unsichtbare WKWebView zeichnet die erste Folie, Cache im Ordner Caches/Vorschaubilder).
 - `Praesi/PDFExport.swift`: PDF für die Lehrkraft (unsichtbare Referentenansicht, jede Folie im Endzustand per `createPDF`, zusammengesetzt mit CoreGraphics).
 - `Praesi/PartnerServer.swift`, `PartnerView.swift`: Partner-Modus. Kleiner HTTP-Server (Network-Framework) mit denselben Regeln wie `decks/server.py`, dazu QR-Code und Fenster.

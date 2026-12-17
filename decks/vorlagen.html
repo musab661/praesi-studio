@@ -146,7 +146,7 @@ html,body{height:auto;background:#fff}#pdfv{padding:0;background:none}#pdfv .bar
 .fx-h>b{position:absolute;left:0;right:0;height:200%;display:flex;align-items:center;justify-content:center;font-weight:inherit;line-height:1}
 .fx-u{top:0;border-radius:.08em .08em 0 0;transform-origin:50% 100%}.fx-d{bottom:0;border-radius:0 0 .08em .08em;transform-origin:50% 0}.fx-d>b{top:-100%}
 .fx-leaf,.fx-leaf2{z-index:2}
-.fx-roll{white-space:pre;font-variant-numeric:tabular-nums;font-kerning:none}.fx-col{display:inline-block;overflow:hidden;vertical-align:top;-webkit-mask-image:linear-gradient(transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(transparent,#000 12%,#000 88%,transparent)}.fx-strip{display:block}.fx-strip>span{display:flex;justify-content:center;white-space:pre}
+.fx-roll{white-space:pre;font-variant-numeric:tabular-nums;font-kerning:none}.fx-col{display:inline-block;vertical-align:top;-webkit-mask-image:linear-gradient(transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(transparent,#000 12%,#000 88%,transparent)}.fx-strip{display:block}.fx-end{font-style:inherit}.fx-strip>span{display:flex;justify-content:center;white-space:pre}
 .fx-letters{white-space:pre}.fx-m{white-space:pre}.fx-lay{position:absolute;left:0;top:0;width:0;height:0}.fx-lay>.fx-l{position:absolute;white-space:pre;will-change:transform}
 .fx-flip{perspective:1800px}.fx-fi{position:absolute;inset:0;transform-style:preserve-3d}
 .fx-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-sizing:border-box}
@@ -373,6 +373,9 @@ html,body{height:auto;background:#fff}#pdfv{padding:0;background:none}#pdfv .bar
 .j-race{color:var(--ink)}
 .j-num.fx-fill{color:transparent}
 
+/* Leitobjekt links: Inhalt nach rechts versetzt */
+.j-shift{position:absolute;left:780px;top:0;width:1140px;height:1080px}.j-shift>*{position:absolute;margin:0}.j-shift>[data-step],.j-shift>[data-until]{inset:0}
+
 /* @style {"fonts": ["serif", "lora", "body"], "preload": ["400 100px Serif", "500 40px Lora"]} */
 /* Magazin: gebrochenes Weiß, elegante Serifen-Überschrift, feine Linien, viel Luft. Passt zu: Literatur, Kultur, Gesellschaft, Porträts, Reportage */
 :root{--bg:#F7F3EC;--ink:#1E1B18;--mute:#5E5750;--soft:#A39A8E;--accent:#9C3D2E;--fd:Serif;--fdw:400;--fb:Body;--startbg:#F7F3EC;--startink:#1E1B18}
@@ -552,6 +555,7 @@ const drift=(T,x,y,a)=>{const q=x*.009+y*.012;return[Math.sin(T*.62+q)*a,Math.co
 return{TAU,rgb,mix,css,clamp,eio,eout,rng,rank,pulse,after,inPoly,geo,fill,textPts,resample,rect,pie,ngon,star,blob,move,pieShapes,barShapes,
   grid,stack,ringOf,along,inside,bars,arc,circle,wave,scribble,circleFill,disc,box,curl,chart,glyphs,glyphWidth,drift};
 })();
+
 
 /* ===== Leitobjekte: ein Gegenstand zum Thema, der durch die ganze Präsentation bleibt und sich verwandelt =====
    Ebene {type:'object', obj:'helix'} im DECK; pro Folie ein Zustand (Wert oder k => {...}), z. B. {x, y, open, page}.
@@ -1177,11 +1181,14 @@ intro(e,dl){stop(e);const t=vals(e)[e._fx.s];this.run(e,t.replace(/\d/g,'0'),t,d
 run(e,from,to,dl){const cs=getComputedStyle(e),lh=cs.lineHeight==='normal'?parseFloat(cs.fontSize)*1.2:parseFloat(cs.lineHeight),fd=[...from].reverse().filter(c=>/\d/.test(c));
   /* Jede Ziffernspalte bekommt genau die Breite der Endziffer (sonst stehen die Ziffern beim Rollen weiter auseinander als danach),
      und Luft nach oben und unten, damit hohe Ziffern nicht abgeschnitten werden. */
-  e.innerHTML=[...to].map(c=>`<span>${esc(c)}</span>`).join('');const k=e.getBoundingClientRect().width/(e.offsetWidth||1)||1,wd=[...e.children].map(sp=>sp.getBoundingClientRect().width/k).reverse();
-  const P=Math.round(lh*1.5),m=(P-lh)/2;
-  let di=0;const parts=[...to].reverse().map((ch,ci)=>{if(!/\d/.test(ch))return esc(ch);const old=+(fd[di]??0),pos=di++,turns=pos===0?2:pos===1?1:0,steps=(+ch-old+10)%10+10*turns,seq=[old];for(let i=1;i<=steps;i++)seq.push((old+i)%10);
-      return`<span class="fx-col" data-fx-copy aria-hidden="true" style="${wd[ci]>0?`width:${wd[ci].toFixed(2)}px;`:''}height:${P}px;margin:${-m}px 0"><span class="fx-strip" data-n="${seq.length-1}">${seq.map(d=>`<span style="height:${P}px;line-height:${P}px">${d}</span>`).join('')}</span></span>`}).reverse();
+  e.innerHTML=[...to].map(c=>`<span>${esc(c)}</span>`).join('');const k=e.getBoundingClientRect().width/(e.offsetWidth||1)||1,wd=[...e.children].map(sp=>sp.getBoundingClientRect().width/k).reverse(),tp=[...e.children].map(sp=>sp.getBoundingClientRect().top).reverse();
+  const P=Math.round(lh*1.5),m=(P-lh)/2,sp=Math.round(parseFloat(cs.fontSize)*.25);  /* sp: seitlich Luft, damit breitere Ziffern beim Durchrollen nicht abgeschnitten werden */
+  let di=0;const parts=[...to].reverse().map((ch,ci)=>{if(!/\d/.test(ch))return`<span class="fx-ch" data-ci="${ci}">${esc(ch)}</span>`;const old=+(fd[di]??0),pos=di++,turns=pos===0?2:pos===1?1:0,steps=(+ch-old+10)%10+10*turns,seq=[old];for(let i=1;i<=steps;i++)seq.push((old+i)%10);
+      return`<span class="fx-col" data-fx-copy aria-hidden="true" data-ci="${ci}" style="${wd[ci]>0?`width:${(wd[ci]+2*sp).toFixed(2)}px;`:''}height:${P}px;margin:${-m}px ${wd[ci]>0?-sp:0}px"><span class="fx-strip" data-n="${seq.length-1}">${seq.map((d,j)=>`<span style="height:${P}px;line-height:${P}px">${j===seq.length-1?`<i class="fx-end">${d}</i>`:d}</span>`).join('')}</span></span>`}).reverse();
   e.innerHTML=parts.join('');let longest=0;
+  /* Jede Ziffer und jedes Zeichen genau dorthin, wo es nach dem Rollen als normaler Text steht (Schriften liegen in Spalten sonst ein paar Pixel anders) */
+  e.querySelectorAll('[data-ci]').forEach(c=>{const ci=+c.dataset.ci,st=c.querySelector('.fx-strip'),r=(st?c.querySelector('.fx-end'):c).getBoundingClientRect().top-(st?+st.dataset.n*P*k:0),d=(tp[ci]-r)/k;
+    if(Math.abs(d)>.3){c.style.position='relative';c.style.top=d.toFixed(2)+'px'}});
   e.querySelectorAll('.fx-strip').forEach((st,i,arr)=>{const n=+st.dataset.n,du=1100+n*45;longest=Math.max(longest,dl+du+(arr.length-1-i)*60);
     anim(e,st,[{transform:'translateY(0)'},{transform:`translateY(${-n*P}px)`}],{duration:du,delay:dl+(arr.length-1-i)*60,easing:SPR.soft,fill:'both'})});
   later(e,longest+80,()=>{e.textContent=to})}};
@@ -1602,8 +1609,8 @@ const LAYOUTS=['title','number','text','big','quote','question','compare','cards
 /* ---------- Text ---------- */
 const esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
 /* kleine Auszeichnung: **Akzent**, ==Markierung== (für fx "mark"), Zeilenumbruch \n */
-const md=t=>esc(t).replace(/\*\*(.+?)\*\*/g,'<span class="acc">$1</span>').replace(/==(.+?)==/g,'<mark>$1</mark>').replace(/\n/g,'<br>');
-const plain=t=>String(t??'').replace(/\*\*|==/g,'');
+const md=t=>esc(t).replace(/\*\*(.+?)\*\*/g,'<span class="acc">$1</span>').replace(/==(.+?)==/g,'<mark>$1</mark>').replace(/\[\[(.+?)\]\]/g,(m,a)=>`<span data-fx="slot" data-v="${a}">${a.split('|')[0]}</span>`).replace(/\n/g,'<br>');
+const plain=t=>String(t??'').replace(/\[\[(.+?)\]\]/g,(m,a)=>a.split('|').reduce((x,y)=>y.length>x.length?y:x,'')).replace(/\*\*|==/g,'');
 /* Schriftgröße schätzen, damit Text in w Pixel Breite auf höchstens `lines` Zeilen passt (cw = mittlere Zeichenbreite in em) */
 function fit(t,w,max,min,lines,cw){cw=cw||.55;const s=plain(t),parts=s.split('\n'),n=Math.max(1,...parts.map(p=>p.length)),word=Math.max(1,...s.split(/\s+/).map(x=>x.length));
   const L=Math.max(1,lines-(parts.length-1));return Math.round(Math.max(min,Math.min(max,w*L/(n*cw)*.92,w/(word*cw)*.95)))}
@@ -1614,6 +1621,7 @@ function tx(v){if(v==null||v==='')return null;if(typeof v!=='object'||Array.isAr
     for(const k of['mode','speed','len','dir','shape','chars','dim','suf','pre','dec','min','max','n','cols','rot','kind','num','grid'])if(v[k]!=null)o.attrs+=` data-${k}="${esc(v[k])}"`;
     if(v.at)o.attrs+=` data-at="${esc([].concat(v.at).join(','))}"`;
     o.steps=v.at?[].concat(v.at).length:Math.max(0,vs.length-1);if(v.fx==='mark'||v.fx==='redact')o.steps=Math.max(o.steps,(String(o.text).match(/==/g)||[]).length/2)}
+  const sl=!v.fx&&String(o.text).match(/\[\[(.+?)\]\]/g);if(sl)o.steps=Math.max(...sl.map(x=>x.split('|').length-1));
   return o}
 let D=0;const at=()=>` data-in="${(D+=180)-180}"`;
 const box=(x,y,w,extra)=>`left:${x}px;top:${y}px`+(w?`;width:${w}px`:'')+(extra?';'+extra:'');
@@ -1684,7 +1692,7 @@ function image(s,o,spec){const src=imgSrc(s.img,spec),look=s.look||spec.imageLoo
 function stage(s){const t=s.text||s.title;return t?{html:el('p','t ink',t,box(X,900,1100,`font-size:${fit(t,1100,52,34,1,.5)}px`))}:{html:''}}
 function custom(s){return{html:s.html||'',steps:s.steps||0}}
 const BUILD={title,number,text,big,quote,question,compare,cards,chart,image,stage,custom};
-function imgSrc(k,spec){if(!k)return'';if(/^data:|^https?:/.test(k))return k;const f=(spec.media||{})[k]||'',ext=(f.split('.').pop()||'jpg').toLowerCase();
+function imgSrc(k,spec){if(!k)return'';if(/^data:|^https?:/.test(k))return k;const f=(spec.media||{})[k]||'';if(/^data:|^https?:/.test(f))return f;const ext=(f.split('.').pop()||'jpg').toLowerCase();
   const mime={png:'image/png',webp:'image/webp',gif:'image/gif',svg:'image/svg+xml'}[ext]||'image/jpeg';return `data:${mime};base64,__${k}__`}
 /* ---------- Leitobjekt ---------- */
 function objLayer(spec){const o=spec.object;if(!o)return null;const name=o.obj;if(!OBJ[name])throw new Error('Unbekanntes Leitobjekt "'+name+'". Vorhanden: '+Object.keys(OBJ).join(', '));
@@ -1701,7 +1709,10 @@ function fromJSON(spec){if(typeof spec==='string')spec=JSON.parse(spec);
   const ol=objLayer(spec),B=ol&&ol._B,slides=[];let cur=ol?Object.assign({},ol.state,{a:1}):null,lastPlace=null,prevWhere=null;
   spec.slides.forEach((s,i)=>{const lay=s.layout||(s.html?'custom':'text');if(!BUILD[lay])throw new Error(`Folie ${i+1}: unbekannte Vorlage "${lay}". Vorhanden: ${LAYOUTS.join(', ')}`);
     D=0;const pl=s.place!==undefined?s.place:DEFAULT_PLACE[lay],withObj=!!(ol&&pl&&(PLACES[pl]||typeof pl==='object')&&['right','left'].includes(typeof pl==='object'?pl.at||'right':pl)&&!(PLACES[pl]&&PLACES[pl].a===0));
-    const r=BUILD[lay](s,withObj,spec)||{};let html=(r.html||'')+common(s),steps=Math.max(r.steps||0,s.steps||0);
+    const r=BUILD[lay](s,withObj,spec)||{};let html=(r.html||'')+common(s);
+    /* Leitobjekt links: der ganze Inhalt rückt nach rechts, statt auf dem Objekt zu liegen */
+    if(withObj&&(pl==='left'||pl.at==='left'))html=`<div class="j-shift">${html}</div>`;
+    let steps=Math.max(r.steps||0,s.steps||0);
     const out={html,notes:s.notes,questions:s.questions,speaker:s.speaker};
     if(ol){const ps=[].concat(s.obj||[]);steps=Math.max(steps,ps.length-1);const where=pl||lastPlace||'right';lastPlace=where;
       const states=[];const moved=JSON.stringify(where)!==JSON.stringify(prevWhere);prevWhere=where;for(let k=0;k<=Math.max(0,ps.length-1);k++){cur=Object.assign({},cur,placeState(where,B),ps[k]||{});delete cur._d;delete cur._dur;if(k===0&&moved&&i>0){cur._d=.3;cur._dur=1.2}if(!(ps[k]&&'a' in ps[k])&&!(PLACES[where]&&PLACES[where].a===0)&&!(typeof where==='object'&&where.a!=null))cur.a=ps[k]&&ps[k].a!=null?ps[k].a:(cur.a===0?1:cur.a);states.push(Object.assign({},cur))}
@@ -1713,14 +1724,23 @@ function fromJSON(spec){if(typeof spec==='string')spec=JSON.parse(spec);
   return{id:spec.id||String(spec.title||'J').replace(/[^A-Za-z0-9]/g,'').slice(0,8)||'J',fonts:spec.preload||[],stageClass:spec.stageClass||'',layers,slides,
     duration:spec.duration||10,speakers:spec.speakers,questions:spec.questions,sourceLevel:spec.sourceLevel,sources:spec.sources||[],
     sourcesTitle:spec.sourcesTitle,sourcesNotes:spec.sourcesNotes,sourcesPerSlide:spec.sourcesPerSlide}}
-return{fromJSON,LAYOUTS,PLACES,fit}})();
+/* Nach dem Einhängen: Text, der breiter ist als sein Kasten (ein langes Wort in einer breiten Schrift), wird kleiner gesetzt.
+   Die Schätzung in fit() kennt die echte Schrift nicht, das hier misst. */
+function fitText(sec){sec.querySelectorAll('.h,.t,.j-num,.j-quote').forEach(e=>{if(!e.style.width)return;for(let n=0;n<3;n++){const w=e.clientWidth,sw=e.scrollWidth;if(!w||sw<=w+2)break;
+  const fs=parseFloat(getComputedStyle(e).fontSize);e.style.fontSize=Math.floor(fs*w/sw*.98)+'px'}});flowText(sec)}
+/* Untereinander stehende Texte: Bricht ein Text in der echten Schrift in mehr Zeilen um als geschätzt, rutscht alles darunter nach unten (nie nach oben) */
+function flowText(sec){const els=[...sec.querySelectorAll('.h,.t,.j-num,.j-quote')].filter(e=>e.style.top&&!e.classList.contains('j-qm')&&!e.closest('.j-col,.j-card'));
+  const R=e=>({t:e.offsetTop,b:e.offsetTop+e.offsetHeight,l:e.offsetLeft,r:e.offsetLeft+e.offsetWidth});els.sort((a,b)=>a.offsetTop-b.offsetTop);
+  for(let i=0;i<els.length;i++)for(let j=i+1;j<els.length;j++){const a=R(els[i]),b=R(els[j]);if(a.r<=b.l||b.r<=a.l||b.t<a.t)continue;
+    const need=a.b+Math.round(parseFloat(getComputedStyle(els[j]).fontSize)*.3)-b.t;if(need>0)els[j].style.top=(parseFloat(els[j].style.top)+need)+'px'}}
+return{fromJSON,LAYOUTS,PLACES,fit,fitText}})();
 /* Vergleich: zwei Spalten, Klick 1 Fokus links, Klick 2 Fokus rechts (eigener kleiner Effekt, nutzt das fx-System) */
 /* jin: nur weich einblenden (für Grafik ohne Text, damit sie nicht vor dem Wechsel da ist) */
 if(typeof FX!=='undefined'&&FX.types)FX.types.jin={count:()=>1,mount(){},set(){}};
 if(typeof FX!=='undefined'&&FX.types)FX.types.jcmp={count:()=>3,mount(e){},set(e,s){const sl=e.closest('.slide');if(!sl)return;sl.classList.toggle('j-cmp1',s===1);sl.classList.toggle('j-cmp2',s===2)}};
 
 const DECK=(()=>{
-const DECK=PJ.fromJSON({"format": "stagelo-deck/1", "title": "Vorlagen im JSON-Format", "lang": "de", "style": "editorial", "duration": 6, "sourceLevel": "web", "concept": "Eine Glühbirne geht Folie für Folie heller an: Mit jeder Vorlage wird klarer, wie wenig die KI noch schreiben muss.", "object": {"obj": "bulb", "state": {"glow": 0, "rays": 0}}, "sources": [{"title": "praesi-studio: Engine und JSON-Format", "site": "GitHub", "url": "https://github.com/musab661/praesi-studio", "accessed": "2026-12-16", "short": "praesi-studio"}], "questions": [{"q": "Kann man mit JSON noch eigene Ideen umsetzen?", "a": "Ja: Die Vorlage custom nimmt beliebiges HTML, und jedes Textfeld kann Effekte bekommen."}], "slides": [{"layout": "title", "tag": "Stagelo", "title": "Folien als **Daten**", "sub": "Die KI füllt nur noch aus, die Engine gestaltet.", "obj": {"glow": 0.15}, "notes": {"short": "• JSON statt Code\n• KI schreibt nur Inhalt", "long": "Bisher musste die KI jede Präsentation als Programm schreiben. Jetzt beschreibt sie nur noch, was auf den Folien steht, und die Engine baut den Rest. So wird jede Präsentation schneller fertig."}}, {"layout": "number", "value": {"text": "12", "fx": "roll", "v": ["40", "12"]}, "label": "Vorlagen statt Code von Hand", "src": "Quelle: praesi-studio, 2026", "obj": [{"glow": 0.3}, {"glow": 0.45, "rays": 0.3}], "notes": [{"short": "• früher: Code", "long": "Früher hat die KI vierzig Minuten und mehr an einer Präsentation geschrieben."}, {"short": "• jetzt: 12 Vorlagen", "long": "Jetzt wählt sie aus zwölf Vorlagen und füllt sie nur noch aus."}]}, {"layout": "text", "title": "Was die KI noch schreibt", "points": ["Text und Zahlen", "Sprechtext pro Klick", "Quellen", "Zustände des Leitobjekts"], "obj": {"glow": 0.5}, "notes": [{"short": "• Text und Zahlen", "long": "Was bleibt eigentlich noch für die KI? Zuerst der Text und die Zahlen, also der eigentliche Inhalt."}, {"short": "• Sprechtext", "long": "Dazu der Sprechtext für jeden einzelnen Klick, als Stichpunkte und ausformuliert."}, {"short": "• Quellen", "long": "Außerdem die Quellen, aus denen die Engine das Verzeichnis am Ende baut."}, {"short": "• Leitobjekt", "long": "Und zuletzt, was das Leitobjekt auf jeder Folie tut, zum Beispiel wie hell die Glühbirne leuchtet."}]}, {"layout": "big", "text": "Das Leitobjekt rückt **selbst** in die Mitte.", "obj": {"glow": 0.8, "rays": 0.8}, "notes": {"short": "• Platz automatisch", "long": "Wo das Leitobjekt steht und wie groß es ist, berechnet die Engine aus der Vorlage. Hier steht es groß in der Mitte."}}, {"layout": "compare", "title": "Vorher und nachher", "left": {"head": "Code", "text": "Jede Position, jede Größe, jede Animation von Hand."}, "right": {"head": "JSON", "text": "Nur Inhalt. Raster, Größen und Klicks rechnet die Engine."}, "obj": {"glow": 0.6, "rays": 0.4}, "notes": [{"short": "• zwei Spalten", "long": "Hier sieht man einen Vergleich in zwei Spalten, erst beide gleichberechtigt."}, {"short": "• Code", "long": "Links: Früher musste die KI jede Position, jede Größe und jede Animation von Hand schreiben."}, {"short": "• JSON", "long": "Rechts: Heute schreibt sie nur noch den Inhalt, den Rest rechnet die Engine."}]}, {"layout": "chart", "title": "Weniger zu schreiben", "suf": " KB", "bars": [{"label": "Deck als Code", "value": 12, "hl": true}, {"label": "Deck als JSON", "value": [12, 5]}], "src": "Quelle: praesi-studio, 2026", "notes": [{"short": "• Code ≈ 12 KB", "long": "Ein Deck als Code ist ungefähr zwölf Kilobyte groß, und das muss die KI komplett schreiben."}, {"short": "• JSON ≈ 5 KB", "long": "Als JSON sind es ungefähr fünf Kilobyte, also weniger als die Hälfte. Das spart Zeit bei jeder Präsentation."}]}, {"layout": "cards", "title": "Drei Wege, Text zu bewegen", "cards": [{"head": "type", "text": "tippt und korrigiert"}, {"head": "roll", "text": "Zahlen rollen hoch"}, {"head": "mark", "text": "markiert Wörter"}], "notes": [{"short": "• Effekte bleiben", "long": "Effekte gibt es weiterhin, sie hängen einfach an einem Textfeld."}, {"short": "• roll", "long": "Zum Beispiel das Zählwerk, bei dem Zahlen wie ein Kilometerzähler hochrollen."}, {"short": "• mark", "long": "Oder der Textmarker, der Wörter Klick für Klick hervorhebt."}]}, {"layout": "quote", "quote": "Die Folien ergänzen das Gesprochene, nicht umgekehrt.", "author": "DESIGN.md", "notes": {"short": "• Grundsatz bleibt", "long": "Der wichtigste Grundsatz bleibt gleich: Die Folien ergänzen das Gesprochene."}}, {"layout": "question", "question": "Und als Nächstes?", "answer": "Die App liest JSON direkt.", "obj": {"glow": 1, "rays": 1}, "notes": [{"short": "• Frage", "long": "Und was kommt als Nächstes? Kurz Spannung aufbauen."}, {"short": "• App liest JSON", "long": "Die App soll die JSON-Dateien direkt öffnen, ohne den Umweg über eine HTML-Datei."}]}]});
+const DECK=PJ.fromJSON({"format": "stagelo-deck/1", "title": "Vorlagen im JSON-Format", "lang": "de", "style": "editorial", "duration": 6, "sourceLevel": "web", "concept": "Eine Glühbirne geht Folie für Folie heller an: Mit jeder Vorlage wird klarer, wie wenig die KI noch schreiben muss.", "object": {"obj": "bulb", "state": {"glow": 0, "rays": 0}}, "sources": [{"title": "praesi-studio: Engine und JSON-Format", "site": "GitHub", "url": "https://github.com/musab661/praesi-studio", "accessed": "2026-12-16", "short": "praesi-studio"}], "questions": [{"q": "Kann man mit JSON noch eigene Ideen umsetzen?", "a": "Ja: Die Vorlage custom nimmt beliebiges HTML, und jedes Textfeld kann Effekte bekommen."}], "slides": [{"layout": "title", "tag": "Stagelo", "title": "Folien als **Daten**", "sub": "Die KI füllt nur noch aus, die Engine gestaltet.", "obj": {"glow": 0.15}, "notes": {"short": "• JSON statt Code\n• KI schreibt nur Inhalt", "long": "Bisher musste die KI jede Präsentation als Programm schreiben. Jetzt beschreibt sie nur noch, was auf den Folien steht, und die Engine baut den Rest. So wird jede Präsentation schneller fertig."}}, {"layout": "number", "value": {"text": "12", "fx": "roll", "v": ["40", "12"]}, "label": "Vorlagen statt Code von Hand", "src": "Quelle: praesi-studio, 2026", "obj": [{"glow": 0.3}, {"glow": 0.45, "rays": 0.3}], "notes": [{"short": "• früher: Code", "long": "Früher hat die KI vierzig Minuten und mehr an einer Präsentation geschrieben."}, {"short": "• jetzt: 12 Vorlagen", "long": "Jetzt wählt sie aus zwölf Vorlagen und füllt sie nur noch aus."}]}, {"layout": "text", "title": "Was die KI noch schreibt", "points": ["Text und Zahlen", "Sprechtext pro Klick", "Quellen", "Zustände des Leitobjekts"], "obj": {"glow": 0.5}, "notes": [{"short": "• Text und Zahlen", "long": "Was bleibt eigentlich noch für die KI? Zuerst der Text und die Zahlen, also der eigentliche Inhalt."}, {"short": "• Sprechtext", "long": "Dazu der Sprechtext für jeden einzelnen Klick, als Stichpunkte und ausformuliert."}, {"short": "• Quellen", "long": "Außerdem die Quellen, aus denen die Engine das Verzeichnis am Ende baut."}, {"short": "• Leitobjekt", "long": "Und zuletzt, was das Leitobjekt auf jeder Folie tut, zum Beispiel wie hell die Glühbirne leuchtet."}]}, {"layout": "big", "text": "Das Leitobjekt rückt **selbst** in die Mitte.", "obj": {"glow": 0.8, "rays": 0.8}, "notes": {"short": "• Platz automatisch", "long": "Wo das Leitobjekt steht und wie groß es ist, berechnet die Engine aus der Vorlage. Hier steht es groß in der Mitte."}}, {"layout": "compare", "title": "Vorher und nachher", "left": {"head": "Code", "text": "Jede Position, jede Größe, jede Animation von Hand."}, "right": {"head": "JSON", "text": "Nur Inhalt. Raster, Größen und Klicks rechnet die Engine."}, "obj": {"glow": 0.6, "rays": 0.4}, "notes": [{"short": "• zwei Spalten", "long": "Hier sieht man einen Vergleich in zwei Spalten, erst beide gleichberechtigt."}, {"short": "• Code", "long": "Links: Früher musste die KI jede Position, jede Größe und jede Animation von Hand schreiben."}, {"short": "• JSON", "long": "Rechts: Heute schreibt sie nur noch den Inhalt, den Rest rechnet die Engine."}]}, {"layout": "chart", "title": "Weniger zu schreiben", "suf": " KB", "bars": [{"label": "Deck als Code", "value": 12, "hl": true}, {"label": "Deck als JSON", "value": [12, 5]}], "src": "Quelle: praesi-studio, 2026", "notes": [{"short": "• Code ≈ 12 KB", "long": "Ein Deck als Code ist ungefähr zwölf Kilobyte groß, und das muss die KI komplett schreiben."}, {"short": "• JSON ≈ 5 KB", "long": "Als JSON sind es ungefähr fünf Kilobyte, also weniger als die Hälfte. Das spart Zeit bei jeder Präsentation."}]}, {"layout": "cards", "title": "Drei Wege, Text zu bewegen", "cards": [{"head": "type", "text": "tippt und korrigiert"}, {"head": "roll", "text": "Zahlen rollen hoch"}, {"head": "mark", "text": "markiert Wörter"}], "notes": [{"short": "• Effekte bleiben", "long": "Effekte gibt es weiterhin, sie hängen einfach an einem Textfeld."}, {"short": "• roll", "long": "Zum Beispiel das Zählwerk, bei dem Zahlen wie ein Kilometerzähler hochrollen."}, {"short": "• mark", "long": "Oder der Textmarker, der Wörter Klick für Klick hervorhebt."}]}, {"layout": "quote", "quote": "Die Folien ergänzen das Gesprochene, nicht umgekehrt.", "author": "DESIGN.md", "notes": {"short": "• Grundsatz bleibt", "long": "Der wichtigste Grundsatz bleibt gleich: Die Folien ergänzen das Gesprochene."}}, {"layout": "question", "question": "Und als Nächstes?", "answer": "Die App liest JSON direkt.", "obj": {"glow": 1, "rays": 1}, "notes": [{"short": "• Frage", "long": "Und was kommt als Nächstes? Kurz Spannung aufbauen."}, {"short": "• App liest JSON", "long": "Die App soll die JSON-Dateien direkt öffnen, ohne den Umweg über eine HTML-Datei."}]}], "media": {}});
 ;return DECK})();
 DECK.fonts=(DECK.fonts||[]).concat(["400 100px Serif", "500 40px Lora"]);
 /* ===== Allgemeiner Kern P: Ebenen, die sich von Folie zu Folie verwandeln =====
@@ -1932,6 +1952,8 @@ function stepVis(el,k,anim){el.querySelectorAll('[data-step],[data-until]').forE
     e.querySelectorAll('.draw').forEach(d=>d.animate([{strokeDashoffset:1},{strokeDashoffset:0}],{duration:1100,delay:dl+200,easing:'cubic-bezier(.65,0,.35,1)',fill:'backwards'}));
     [e,...e.querySelectorAll('[data-count]')].forEach(c=>{if(c.dataset&&c.dataset.count!==undefined)countUp(c,dl)})}
   else{const x=e.animate([{opacity:1,filter:'blur(0px)'},{opacity:0,filter:'blur(10px)'}],{duration:550,easing:'cubic-bezier(.55,0,.8,.2)',fill:'forwards'});x.onfinish=()=>{x.cancel();e.style.opacity=e._on?1:0}}})}
+/* JSON-Decks: zu breite Wörter (breite Schriften) nach dem Einhängen etwas kleiner setzen */
+const fitSec=el=>{if(typeof PJ!=='undefined'&&PJ.fitText)PJ.fitText(el)};
 function buildSec(i){const el=document.createElement('section');el.className='slide';el.innerHTML=SL[i].html||'';FX.mount(el);return el}
 
 /* ---------- Zeichnen ---------- */
@@ -1956,7 +1978,7 @@ init(st,live){if(D.stageClass)st.classList.add(...String(D.stageClass).split(/\s
       paintAll(st,t,T,false)}
     requestAnimationFrame(loop)};
   requestAnimationFrame(loop)},
-renderStatic(st,i,k){k=k||0;st.querySelectorAll('.slide').forEach(x=>x.remove());const el=buildSec(i);el.querySelectorAll('.video-slot').forEach(v=>{v.classList.add('video-ph');v.textContent='Video'});st.appendChild(el);finalText(el);stepVis(el,k,false);FX.set(el,k,false);
+renderStatic(st,i,k){k=k||0;st.querySelectorAll('.slide').forEach(x=>x.remove());const el=buildSec(i);el.querySelectorAll('.video-slot').forEach(v=>{v.classList.add('video-ph');v.textContent='Video'});st.appendChild(el);fitSec(el);finalText(el);stepVis(el,k,false);FX.set(el,k,false);
   const cam=camOf(SL[i],k);st._cam={...cam,vx:0,vy:0,vz:0};
   for(const[id,L]of LAY){if(!st._L[id])st._L[id]=L.type==='field'?TYPES.field.init(st,id,L):{};TYPES[L.type].stat(st._L[id],id,L,i,k)}
   st._static=()=>paintAll(st,60,0,true);st._static()},
@@ -1964,7 +1986,7 @@ show(st,i,dir,k){k=k||0;const same=st._i===i,first=st._i<0,old=st._sec,now=perfo
   if(first)Object.assign(st._cam,st._camT);
   for(const[id,L]of LAY)TYPES[L.type].show(st,st._L[id],id,L,i,k,dir,first,same,now);
   if(same){stepVis(st._sec,k,true);FX.set(st._sec,k,true,dir);return st._sec}
-  const el=buildSec(i);st.appendChild(el);st._sec=el;const base=first?900:550;
+  const el=buildSec(i);st.appendChild(el);fitSec(el);st._sec=el;const base=first?900:550;
   /* Elemente mit gleicher data-id wandern von der alten Folie herüber, statt neu zu erscheinen */
   const kept=morph(old,el),isKept=e=>{for(const m of kept)if(m===e||m.contains(e))return true;return false};
   el.querySelectorAll('[data-in]:not([data-step]):not([data-until])').forEach(e=>{if(!e.parentElement.closest('[data-in]')&&!isKept(e))wordsIn(e,base+(+e.dataset.in),dir)});

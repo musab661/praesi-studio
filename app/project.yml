@@ -18,6 +18,12 @@ targets:
     deploymentTarget: "17.0"
     sources:
       - path: Praesi
+        excludes:
+          - "Player/**"
+      # Abspieler für JSON-Präsentationen (erzeugt der Workflow: python3 engine/build.py --player)
+      - path: Praesi/Player
+        type: folder
+        buildPhase: resources
       # Die fertigen Präsentationen werden als Ordner "decks" ins App-Bundle kopiert
       - path: ../decks
         type: folder

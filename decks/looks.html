@@ -147,7 +147,7 @@ html,body{height:auto;background:#fff}#pdfv{padding:0;background:none}#pdfv .bar
 .fx-h>b{position:absolute;left:0;right:0;height:200%;display:flex;align-items:center;justify-content:center;font-weight:inherit;line-height:1}
 .fx-u{top:0;border-radius:.08em .08em 0 0;transform-origin:50% 100%}.fx-d{bottom:0;border-radius:0 0 .08em .08em;transform-origin:50% 0}.fx-d>b{top:-100%}
 .fx-leaf,.fx-leaf2{z-index:2}
-.fx-roll{white-space:pre;font-variant-numeric:tabular-nums;font-kerning:none}.fx-col{display:inline-block;overflow:hidden;vertical-align:top;-webkit-mask-image:linear-gradient(transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(transparent,#000 12%,#000 88%,transparent)}.fx-strip{display:block}.fx-strip>span{display:flex;justify-content:center;white-space:pre}
+.fx-roll{white-space:pre;font-variant-numeric:tabular-nums;font-kerning:none}.fx-col{display:inline-block;vertical-align:top;-webkit-mask-image:linear-gradient(transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(transparent,#000 12%,#000 88%,transparent)}.fx-strip{display:block}.fx-end{font-style:inherit}.fx-strip>span{display:flex;justify-content:center;white-space:pre}
 .fx-letters{white-space:pre}.fx-m{white-space:pre}.fx-lay{position:absolute;left:0;top:0;width:0;height:0}.fx-lay>.fx-l{position:absolute;white-space:pre;will-change:transform}
 .fx-flip{perspective:1800px}.fx-fi{position:absolute;inset:0;transform-style:preserve-3d}
 .fx-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-sizing:border-box}
@@ -1162,11 +1162,14 @@ intro(e,dl){stop(e);const t=vals(e)[e._fx.s];this.run(e,t.replace(/\d/g,'0'),t,d
 run(e,from,to,dl){const cs=getComputedStyle(e),lh=cs.lineHeight==='normal'?parseFloat(cs.fontSize)*1.2:parseFloat(cs.lineHeight),fd=[...from].reverse().filter(c=>/\d/.test(c));
   /* Jede Ziffernspalte bekommt genau die Breite der Endziffer (sonst stehen die Ziffern beim Rollen weiter auseinander als danach),
      und Luft nach oben und unten, damit hohe Ziffern nicht abgeschnitten werden. */
-  e.innerHTML=[...to].map(c=>`<span>${esc(c)}</span>`).join('');const k=e.getBoundingClientRect().width/(e.offsetWidth||1)||1,wd=[...e.children].map(sp=>sp.getBoundingClientRect().width/k).reverse();
-  const P=Math.round(lh*1.5),m=(P-lh)/2;
-  let di=0;const parts=[...to].reverse().map((ch,ci)=>{if(!/\d/.test(ch))return esc(ch);const old=+(fd[di]??0),pos=di++,turns=pos===0?2:pos===1?1:0,steps=(+ch-old+10)%10+10*turns,seq=[old];for(let i=1;i<=steps;i++)seq.push((old+i)%10);
-      return`<span class="fx-col" data-fx-copy aria-hidden="true" style="${wd[ci]>0?`width:${wd[ci].toFixed(2)}px;`:''}height:${P}px;margin:${-m}px 0"><span class="fx-strip" data-n="${seq.length-1}">${seq.map(d=>`<span style="height:${P}px;line-height:${P}px">${d}</span>`).join('')}</span></span>`}).reverse();
+  e.innerHTML=[...to].map(c=>`<span>${esc(c)}</span>`).join('');const k=e.getBoundingClientRect().width/(e.offsetWidth||1)||1,wd=[...e.children].map(sp=>sp.getBoundingClientRect().width/k).reverse(),tp=[...e.children].map(sp=>sp.getBoundingClientRect().top).reverse();
+  const P=Math.round(lh*1.5),m=(P-lh)/2,sp=Math.round(parseFloat(cs.fontSize)*.25);  /* sp: seitlich Luft, damit breitere Ziffern beim Durchrollen nicht abgeschnitten werden */
+  let di=0;const parts=[...to].reverse().map((ch,ci)=>{if(!/\d/.test(ch))return`<span class="fx-ch" data-ci="${ci}">${esc(ch)}</span>`;const old=+(fd[di]??0),pos=di++,turns=pos===0?2:pos===1?1:0,steps=(+ch-old+10)%10+10*turns,seq=[old];for(let i=1;i<=steps;i++)seq.push((old+i)%10);
+      return`<span class="fx-col" data-fx-copy aria-hidden="true" data-ci="${ci}" style="${wd[ci]>0?`width:${(wd[ci]+2*sp).toFixed(2)}px;`:''}height:${P}px;margin:${-m}px ${wd[ci]>0?-sp:0}px"><span class="fx-strip" data-n="${seq.length-1}">${seq.map((d,j)=>`<span style="height:${P}px;line-height:${P}px">${j===seq.length-1?`<i class="fx-end">${d}</i>`:d}</span>`).join('')}</span></span>`}).reverse();
   e.innerHTML=parts.join('');let longest=0;
+  /* Jede Ziffer und jedes Zeichen genau dorthin, wo es nach dem Rollen als normaler Text steht (Schriften liegen in Spalten sonst ein paar Pixel anders) */
+  e.querySelectorAll('[data-ci]').forEach(c=>{const ci=+c.dataset.ci,st=c.querySelector('.fx-strip'),r=(st?c.querySelector('.fx-end'):c).getBoundingClientRect().top-(st?+st.dataset.n*P*k:0),d=(tp[ci]-r)/k;
+    if(Math.abs(d)>.3){c.style.position='relative';c.style.top=d.toFixed(2)+'px'}});
   e.querySelectorAll('.fx-strip').forEach((st,i,arr)=>{const n=+st.dataset.n,du=1100+n*45;longest=Math.max(longest,dl+du+(arr.length-1-i)*60);
     anim(e,st,[{transform:'translateY(0)'},{transform:`translateY(${-n*P}px)`}],{duration:du,delay:dl+(arr.length-1-i)*60,easing:SPR.soft,fill:'both'})});
   later(e,longest+80,()=>{e.textContent=to})}};
@@ -1805,6 +1808,8 @@ function stepVis(el,k,anim){el.querySelectorAll('[data-step],[data-until]').forE
     e.querySelectorAll('.draw').forEach(d=>d.animate([{strokeDashoffset:1},{strokeDashoffset:0}],{duration:1100,delay:dl+200,easing:'cubic-bezier(.65,0,.35,1)',fill:'backwards'}));
     [e,...e.querySelectorAll('[data-count]')].forEach(c=>{if(c.dataset&&c.dataset.count!==undefined)countUp(c,dl)})}
   else{const x=e.animate([{opacity:1,filter:'blur(0px)'},{opacity:0,filter:'blur(10px)'}],{duration:550,easing:'cubic-bezier(.55,0,.8,.2)',fill:'forwards'});x.onfinish=()=>{x.cancel();e.style.opacity=e._on?1:0}}})}
+/* JSON-Decks: zu breite Wörter (breite Schriften) nach dem Einhängen etwas kleiner setzen */
+const fitSec=el=>{if(typeof PJ!=='undefined'&&PJ.fitText)PJ.fitText(el)};
 function buildSec(i){const el=document.createElement('section');el.className='slide';el.innerHTML=SL[i].html||'';FX.mount(el);return el}
 
 /* ---------- Zeichnen ---------- */
@@ -1829,7 +1834,7 @@ init(st,live){if(D.stageClass)st.classList.add(...String(D.stageClass).split(/\s
       paintAll(st,t,T,false)}
     requestAnimationFrame(loop)};
   requestAnimationFrame(loop)},
-renderStatic(st,i,k){k=k||0;st.querySelectorAll('.slide').forEach(x=>x.remove());const el=buildSec(i);el.querySelectorAll('.video-slot').forEach(v=>{v.classList.add('video-ph');v.textContent='Video'});st.appendChild(el);finalText(el);stepVis(el,k,false);FX.set(el,k,false);
+renderStatic(st,i,k){k=k||0;st.querySelectorAll('.slide').forEach(x=>x.remove());const el=buildSec(i);el.querySelectorAll('.video-slot').forEach(v=>{v.classList.add('video-ph');v.textContent='Video'});st.appendChild(el);fitSec(el);finalText(el);stepVis(el,k,false);FX.set(el,k,false);
   const cam=camOf(SL[i],k);st._cam={...cam,vx:0,vy:0,vz:0};
   for(const[id,L]of LAY){if(!st._L[id])st._L[id]=L.type==='field'?TYPES.field.init(st,id,L):{};TYPES[L.type].stat(st._L[id],id,L,i,k)}
   st._static=()=>paintAll(st,60,0,true);st._static()},
@@ -1837,7 +1842,7 @@ show(st,i,dir,k){k=k||0;const same=st._i===i,first=st._i<0,old=st._sec,now=perfo
   if(first)Object.assign(st._cam,st._camT);
   for(const[id,L]of LAY)TYPES[L.type].show(st,st._L[id],id,L,i,k,dir,first,same,now);
   if(same){stepVis(st._sec,k,true);FX.set(st._sec,k,true,dir);return st._sec}
-  const el=buildSec(i);st.appendChild(el);st._sec=el;const base=first?900:550;
+  const el=buildSec(i);st.appendChild(el);fitSec(el);st._sec=el;const base=first?900:550;
   /* Elemente mit gleicher data-id wandern von der alten Folie herüber, statt neu zu erscheinen */
   const kept=morph(old,el),isKept=e=>{for(const m of kept)if(m===e||m.contains(e))return true;return false};
   el.querySelectorAll('[data-in]:not([data-step]):not([data-until])').forEach(e=>{if(!e.parentElement.closest('[data-in]')&&!isKept(e))wordsIn(e,base+(+e.dataset.in),dir)});

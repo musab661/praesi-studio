@@ -1,0 +1,166 @@
+import Foundation
+
+/// Verwandelt eine JSON-Präsentation (Format "stagelo-deck/1", siehe docs/JSON.md) in eine fertige HTML-Präsentation.
+///
+/// Macht genau dasselbe wie `assemble()` in engine/build.py, mit den Teilen aus dem Ordner "Player" im App-Bundle
+/// (erzeugt beim Bauen der App mit `python3 engine/build.py --player`). Die fertige HTML-Datei behandelt die App danach
+/// wie jede andere Präsentation (Vorschaubild, PDF, Partner, Fernseher), dafür muss sonst nichts geändert werden.
+/// Wer hier etwas ändert, ändert `assemble()` in build.py mit.
+enum JSONDeckBuilder {
+    struct BuildError: LocalizedError {
+        let message: String
+        var errorDescription: String? { message }
+    }
+
+    /// Ergebnis: HTML-Text und Titel der Präsentation
+    static func build(fromJSON data: Data) throws -> (html: String, title: String) {
+        guard let text = String(data: data, encoding: .utf8) else {
+            throw BuildError(message: "Die Datei ist kein Text (UTF-8).")
+        }
+        let parsed: Any
+        do {
+            parsed = try JSONSerialization.jsonObject(with: data)
+        } catch {
+            throw BuildError(message: "Kein gültiges JSON (Klammer oder Komma vergessen?).")
+        }
+        guard let spec = parsed as? [String: Any] else {
+            throw BuildError(message: "Ganz außen muss ein JSON-Objekt { … } stehen.")
+        }
+
+        var problems: [String] = []
+        let title = spec["title"] as? String ?? ""
+        if title.isEmpty { problems.append("„title“ fehlt") }
+        if (spec["slides"] as? [Any])?.isEmpty ?? true { problems.append("„slides“ fehlt oder ist leer") }
+        if let format = spec["format"] as? String, !format.hasPrefix("stagelo-deck/") {
+            problems.append("unbekanntes Format „\(format)“")
+        }
+        // Bilder müssen in der Datei stecken (data:-Adresse). Dateien neben der JSON-Datei kennt die App nicht.
+        if let media = spec["media"] as? [String: Any] {
+            for (key, value) in media {
+                let v = value as? String ?? ""
+                if !v.hasPrefix("data:") && !v.hasPrefix("http") {
+                    problems.append("Bild „\(key)“ (\(v)) ist nicht in die Datei eingebettet")
+                }
+            }
+        }
+        let lang = (spec["lang"] as? String).flatMap { $0.isEmpty ? nil : $0 } ?? "de"
+        if lang.range(of: #"^[a-z]{2}(-[A-Z]{2})?$"#, options: .regularExpression) == nil {
+            problems.append("„lang“ muss ein Sprachcode sein, z. B. „de“ oder „en“")
+        }
+
+        let player = try Player.shared()
+        let styleName = spec["style"] as? String ?? ""
+        var style = Player.Style(css: "", fonts: [], preload: [])
+        if !styleName.isEmpty {
+            if let s = player.style(styleName) { style = s } else { problems.append("unbekannter Style „\(styleName)“") }
+        }
+
+        // Schriften: die des Decks (oder Grundschriften, wenn der Style keine hat), dann die des Styles, ohne Doppelte
+        let deckFonts = (spec["fonts"] as? [String]).flatMap { $0.isEmpty ? nil : $0 }
+        var want: [String] = []
+        for f in (deckFonts ?? (style.fonts.isEmpty ? ["display", "body"] : [])) + style.fonts where !want.contains(f) {
+            want.append(f)
+        }
+        var faces: [String] = []
+        for f in want {
+            if let face = player.font(f) { faces.append(face) } else { problems.append("unbekannte Schrift „\(f)“") }
+        }
+        if !problems.isEmpty {
+            throw BuildError(message: problems.joined(separator: "\n"))
+        }
+        let preload = style.preload.isEmpty ? (style.fonts.isEmpty ? ["400 100px Display", "500 40px Body"] : []) : style.preload
+
+        // Eigene Farben und eigenes CSS des Decks
+        var deckCSS = ""
+        if let colors = spec["colors"] as? [String: Any], !colors.isEmpty {
+            let pairs = colors.keys.sorted().map { key -> String in
+                let name = key.hasPrefix("--") ? String(key.dropFirst(2)) : (key.hasPrefix("-") ? String(key.dropFirst()) : key)
+                return "--\(name):\(colors[key].map { "\($0)" } ?? "")"
+            }
+            deckCSS += ":root{" + pairs.joined(separator: ";") + "}\n"
+        }
+        deckCSS += spec["css"] as? String ?? ""
+        deckCSS = deckCSS.trimmingCharacters(in: .whitespacesAndNewlines)
+
+        // Die JSON-Daten kommen als JavaScript-Ausdruck in die Seite; "</" darf nicht wie ein Ende von <script> aussehen
+        let deckData = text.replacingOccurrences(of: "</", with: "<\\/")
+        var deck = "const DECK=(()=>{\nconst DECK=PJ.fromJSON(" + deckData + ");\n;return DECK})();"
+        if !preload.isEmpty {
+            deck += "\nDECK.fonts=(DECK.fonts||[]).concat([" + preload.map { "\"\($0)\"" }.joined(separator: ", ") + "]);"
+        }
+        let object = (spec["object"] as? [String: Any])?["obj"] as? String
+        let world = object == "globe" || deckData.contains("K.world(")
+        var worldJS = ""
+        if world { worldJS = try player.world() }
+        let safeTitle = title.replacingOccurrences(of: "&", with: "&amp;").replacingOccurrences(of: "<", with: "&lt;")
+
+        let html = player.template
+            .replacingOccurrences(of: "__P_STYLE__", with: style.css + (deckCSS.isEmpty ? "" : "\n" + deckCSS))
+            .replacingOccurrences(of: "__P_WORLD__", with: worldJS)
+            .replacingOccurrences(of: "__FONTFACES__", with: faces.joined(separator: "\n"))
+            .replacingOccurrences(of: "__LANG__", with: lang)
+            .replacingOccurrences(of: "__TITLE__", with: safeTitle)
+            .replacingOccurrences(of: "__HEADING__", with: safeTitle)
+            .replacingOccurrences(of: "__P_DECK__", with: deck)
+        return (html, title)
+    }
+
+    /// Die festen Teile aus dem App-Bundle (Ordner "Player"), einmal geladen
+    final class Player {
+        struct Style { let css: String; let fonts: [String]; let preload: [String] }
+        private struct StyleMeta: Decodable { let fonts: [String]; let preload: [String] }
+
+        let template: String
+        private let dir: URL
+        private let meta: [String: StyleMeta]
+        private var fonts: [String: String] = [:]
+        private var worldJS: String?
+        private static var loaded: Player?
+
+        static func shared() throws -> Player {
+            if let loaded { return loaded }
+            guard let dir = Bundle.main.url(forResource: "Player", withExtension: nil) else {
+                throw BuildError(message: "Der Abspieler für JSON-Präsentationen fehlt in der App (beim Bauen: python3 engine/build.py --player).")
+            }
+            let player = try Player(dir: dir)
+            loaded = player
+            return player
+        }
+
+        private init(dir: URL) throws {
+            self.dir = dir
+            do {
+                template = try String(contentsOf: dir.appendingPathComponent("template.html.txt"), encoding: .utf8)
+                meta = try JSONDecoder().decode([String: StyleMeta].self,
+                                                from: Data(contentsOf: dir.appendingPathComponent("styles.json")))
+            } catch {
+                throw BuildError(message: "Der Abspieler für JSON-Präsentationen ist beschädigt.")
+            }
+        }
+
+        func style(_ name: String) -> Style? {
+            guard let m = meta[name],
+                  let css = try? String(contentsOf: dir.appendingPathComponent("styles/\(name).css.txt"), encoding: .utf8)
+            else { return nil }
+            return Style(css: css, fonts: m.fonts, preload: m.preload)
+        }
+
+        func font(_ key: String) -> String? {
+            if let f = fonts[key] { return f }
+            guard key.range(of: #"^[a-z0-9]+$"#, options: .regularExpression) != nil,
+                  let f = try? String(contentsOf: dir.appendingPathComponent("fonts/\(key).css.txt"), encoding: .utf8)
+            else { return nil }
+            fonts[key] = f
+            return f
+        }
+
+        func world() throws -> String {
+            if let worldJS { return worldJS }
+            guard let w = try? String(contentsOf: dir.appendingPathComponent("world.js.txt"), encoding: .utf8) else {
+                throw BuildError(message: "Die Weltkarte fehlt im Abspieler.")
+            }
+            worldJS = w
+            return w
+        }
+    }
+}

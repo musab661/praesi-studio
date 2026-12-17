@@ -66,3 +66,7 @@ skill/praesi-studio.zip
 # von GitHub laden und auf claude.ai hochladen.
 # PDFs und Quellenlisten für die Lehrkraft (python engine/check.py NAME --pdf)
 handouts/
+app/Praesi/Player/
+engine/decks/zz-qa-*
+decks/zz-qa-*
+checks/zz-qa-*

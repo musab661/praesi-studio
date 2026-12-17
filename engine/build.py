@@ -129,6 +129,7 @@ def write(name, h):
     open(os.path.join(OUT, name + '.html'), 'w', encoding='utf-8', newline=NL).write(h)
     print(f'{name}.html  {len(h)/1e6:.2f} MB')
 only = sys.argv[1] if len(sys.argv) > 1 else None
+PLAYER = None
 os.makedirs(OUT, exist_ok=True)
 OBJ_NAMES = set(re.findall(r'^OBJ\.(\w+)\s*=', rd('objects.js') + NL + rd('objects2.js'), re.M))
 JSON_LAYOUTS = ['title', 'number', 'text', 'big', 'quote', 'question', 'compare', 'cards', 'chart', 'image', 'stage', 'custom']
@@ -146,15 +147,60 @@ def json_deck(name, path):
         lay = sl.get('layout') or ('custom' if sl.get('html') else 'text')
         if lay not in JSON_LAYOUTS: err.append(f'Folie {i+1}: unbekannte Vorlage "{lay}". Vorhanden: {", ".join(JSON_LAYOUTS)}')
         if not sl.get('notes'): err.append(f'Folie {i+1}: "notes" (Sprechtext) fehlt')
+        im = sl.get('img')
+        if im and not re.match(r'data:|https?:', im) and im not in (spec.get('media') or {}): err.append(f'Folie {i+1}: Bild "{im}" steht nicht in "media"')
     if err: sys.exit(f'{name}.json:\n  ' + '\n  '.join(err))
-    meta = {k: spec[k] for k in ('title', 'lang', 'style', 'fonts', 'media') if k in spec}
+    # Bilder direkt als data:-Adresse in die Daten legen (die Präsentation läuft offline und ist eine einzige Datei)
+    MIME = {'png': 'image/png', 'webp': 'image/webp', 'gif': 'image/gif', 'svg': 'image/svg+xml'}
+    spec['media'] = {k: f if re.match(r'data:|https?:', f) else f'data:{MIME.get(f.rsplit(".", 1)[-1].lower(), "image/jpeg")};base64,' + base64.b64encode(open(media_file(f, name), 'rb').read()).decode()
+                     for k, f in (spec.get('media') or {}).items()}
+    meta = {k: spec[k] for k in ('title', 'lang', 'style', 'fonts') if k in spec}
     css = ''
     cols = spec.get('colors') or {}
-    if cols: css += ':root{' + ';'.join(f'--{k.lstrip("-")}:{v}' for k, v in cols.items()) + '}' + NL
+    if cols: css += ':root{' + ';'.join(f'--{k.lstrip("-")}:{v}' for k, v in sorted(cols.items())) + '}' + NL
     css += spec.get('css', '')
-    src = 'const DECK=PJ.fromJSON(' + json.dumps(spec, ensure_ascii=False) + ');'
-    world = obj == 'globe' or 'K.world(' in json.dumps(spec)
-    return meta, src, css, world
+    return spec, css
+# ---------- Abspieler für JSON-Decks ----------
+# Ein JSON-Deck wird immer gleich zusammengesetzt: feste Vorlage + Style + Schriften + [Weltkarte] + die JSON-Daten.
+# Genau diese Teile bekommt auch die iPad-App (python engine/build.py --player), die damit .json-Dateien selbst in
+# Präsentationen verwandelt (app/Praesi/JSONDeckBuilder.swift macht dasselbe wie assemble() hier). Beides muss gleich bleiben.
+def player_parts():
+    css_head = NL.join([BASE_P, rd('fx.css'), rd('fx2.css'), rd('looks.css'), rd('json.css')])
+    core = NL.join([rd('kit.js'), '__P_WORLD__', rd('objects.js'), rd('objects2.js'), rd('fx.js'), rd('fx2.js'), rd('json.js'), '__P_DECK__', rd('coreP.js')])
+    tpl = shell.replace('__COMMON__', common).replace('__THEME_CSS__', css_head + NL + '__P_STYLE__').replace('__CORE__', core)
+    for t in ('__P_STYLE__', '__P_WORLD__', '__P_DECK__', '__FONTFACES__', '__LANG__', '__TITLE__', '__HEADING__'):
+        if tpl.count(t) != max(1, shell.count(t)): sys.exit(f'Vorlage: Platzhalter {t} kommt unerwartet oft vor')
+    styles = {}
+    for f in sorted(os.listdir(os.path.join(H, 'styles'))):
+        if not f.endswith('.css'): continue
+        c = open(os.path.join(H, 'styles', f), encoding='utf-8').read(); sm = re.match(r'\s*/\*\s*@style\s*(\{.*?\})\s*\*/', c, re.S); sj = json.loads(sm.group(1)) if sm else {}
+        styles[f[:-4]] = {'css': c, 'fonts': sj.get('fonts', []), 'preload': sj.get('preload', [])}
+    return {'template': tpl, 'styles': styles, 'fonts': {k: fontface(k) for k in FONTS}, 'world': open(os.path.join(A, 'world.js'), encoding='utf-8').read()}
+def assemble(P, spec, data, deck_css=''):
+    """data = die JSON-Daten als Text (Bilder schon als data:-Adressen). Gibt die fertige HTML-Seite zurück."""
+    st = P['styles'].get(spec.get('style') or '', {'css': '', 'fonts': [], 'preload': []})
+    want = list(dict.fromkeys((spec.get('fonts') or ([] if st['fonts'] else ['display', 'body'])) + st['fonts']))
+    bad = [f for f in want if f not in P['fonts']]
+    if bad: raise ValueError(f'unbekannte Schrift {bad}')
+    pre = st['preload'] or ([] if st['fonts'] else ['400 100px Display', '500 40px Body'])
+    data = data.replace('</', '<\\/')
+    deck = 'const DECK=(()=>{' + NL + 'const DECK=PJ.fromJSON(' + data + ');' + NL + ';return DECK})();' + (NL + 'DECK.fonts=(DECK.fonts||[]).concat(' + json.dumps(pre) + ');' if pre else '')
+    world = (spec.get('object') or {}).get('obj') == 'globe' or 'K.world(' in data
+    title = str(spec.get('title', '')).replace('&', '&amp;').replace('<', '&lt;')
+    return (P['template'].replace('__P_STYLE__', st['css'] + (NL + deck_css if deck_css else '')).replace('__P_WORLD__', P['world'] if world else '')
+            .replace('__FONTFACES__', NL.join(P['fonts'][f] for f in want)).replace('__LANG__', spec.get('lang') or 'de')
+            .replace('__TITLE__', title).replace('__HEADING__', title).replace('__P_DECK__', deck))
+def export_player(dest):
+    """Teile des Abspielers für die App schreiben (Ordner, der ins App-Bundle kommt)."""
+    P = player_parts(); import shutil
+    if os.path.isdir(dest): shutil.rmtree(dest)
+    for sub in ('styles', 'fonts'): os.makedirs(os.path.join(dest, sub))
+    w = lambda rel, t: open(os.path.join(dest, rel), 'w', encoding='utf-8', newline=NL).write(t)
+    w('template.html.txt', P['template']); w('world.js.txt', P['world'])
+    for k, v in P['styles'].items(): w(f'styles/{k}.css.txt', v['css'])
+    for k, v in P['fonts'].items(): w(f'fonts/{k}.css.txt', v)
+    w('styles.json', json.dumps({k: {'fonts': v['fonts'], 'preload': v['preload']} for k, v in P['styles'].items()}, ensure_ascii=False, indent=1))
+    print(f'Abspieler für die App: {dest} ({sum(len(x) for x in [P["template"], P["world"]] + list(P["fonts"].values())) / 1e6:.1f} MB)')
 def build(name, src, meta, deck_css, world, is_json=False):
     lang = meta.get('lang', 'de')
     if not re.fullmatch(r'[a-z]{2}(-[A-Z]{2})?', lang): sys.exit(f'{name}: "lang" muss ein Sprachcode sein, z. B. "de" oder "en"')
@@ -178,6 +224,8 @@ def build(name, src, meta, deck_css, world, is_json=False):
     wd = [open(os.path.join(A, 'world.js'), encoding='utf-8').read()] if world else []
     parts = [rd('kit.js')] + wd + [rd('objects.js'), rd('objects2.js'), rd('fx.js'), rd('fx2.js')] + ([rd('json.js')] if is_json else []) + [deck, rd('coreP.js')]
     write(name, page(meta['title'], fonts, NL.join(parts), css, meta.get('media'), name, lang))
+if only == '--player':
+    export_player(sys.argv[2] if len(sys.argv) > 2 else os.path.join(H, '..', 'app', 'Praesi', 'Player')); sys.exit(0)
 decks = sorted(glob.glob(os.path.join(H, 'decks', '*.js')) + glob.glob(os.path.join(H, 'decks', '*.json')))
 names = [os.path.splitext(os.path.basename(p))[0] for p in decks]
 dup = sorted({n for n in names if names.count(n) > 1})
@@ -188,8 +236,12 @@ for path in decks:
     cssf = os.path.splitext(path)[0] + '.css'
     own_css = open(cssf, encoding='utf-8').read() if os.path.exists(cssf) else ''
     if path.endswith('.json'):
-        meta, src, jcss, world = json_deck(name, path)
-        build(name, src, meta, (jcss + NL + own_css).strip(), world, True)
+        spec, jcss = json_deck(name, path)
+        if spec.get('style') and not os.path.exists(os.path.join(H, 'styles', spec['style'] + '.css')): sys.exit(f'{name}: unbekannter Style "{spec["style"]}". Vorhanden: {", ".join(sorted(os.path.splitext(f)[0] for f in os.listdir(os.path.join(H, "styles"))))}')
+        if not re.fullmatch(r'[a-z]{2}(-[A-Z]{2})?', spec.get('lang') or 'de'): sys.exit(f'{name}: "lang" muss ein Sprachcode sein, z. B. "de" oder "en"')
+        PLAYER = PLAYER or player_parts()
+        try: write(name, assemble(PLAYER, spec, json.dumps(spec, ensure_ascii=False), (jcss + NL + own_css).strip()))
+        except ValueError as e: sys.exit(f'{name}: {e}')
         continue
     src = open(path, encoding='utf-8').read()
     m = re.match(r'\s*/\*\s*@deck\s*(\{.*?\})\s*\*/', src, re.S)
