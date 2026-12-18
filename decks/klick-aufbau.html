@@ -1135,6 +1135,50 @@ draw(g,s,T,o){if(!begin(g,s))return;const al=cl(s.a),w=s.w,h=s.h,M=o.mem||{},C0=
   if(s.tintA>.01){g.globalCompositeOperation='color';g.globalAlpha=al*cl(s.tintA);g.fillStyle=C(s.tint);g.fillRect(-w/2,-h/2,w,h);g.globalCompositeOperation='source-over';g.globalAlpha=al}
   if(s.shade>.01){const R=Math.hypot(w,h)/2,gr=g.createRadialGradient(0,0,R*.35,0,0,R);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,`rgba(0,0,0,${.75*cl(s.shade)})`);g.fillStyle=gr;g.fillRect(-w/2,-h/2,w,h)}
   g.restore();g.globalAlpha=1}};
+
+/* ---------------- Modell: echtes 3D-Modell (glTF/GLB, z. B. von Poly Haven) als Leitobjekt ----------------
+   Gerendert mit three.js (echtes Licht, Materialien, Spiegelungen), dann auf die Bühne gelegt. Kein selbst gezeichnetes Objekt.
+   src = Schlüssel aus "media" (.glb). w, h = Größe des Bildausschnitts; rotY, rotX = Drehung in Grad (gleitet);
+   spin = Dauerdrehung in Grad pro Sekunde; zoom ≥ 1 = näher heran; fx, fy (−0.5 … 0.5) = Punkt am Modell, auf den die Kamera schaut
+   (fy 0.3 = oberer Teil); light = Lichtrichtung in Grad; tint + tintA = einfärben; wire 0 → 1 = wird zum Drahtgitter (Röntgen-Blick),
+   wirec = Farbe des Gitters; shadow = weicher Schatten darunter. */
+const M3={r:null,m:{}};
+function m3R(){if(M3.r!==null)return M3.r;if(typeof THREE==='undefined'){M3.r=false;return false}
+  try{const c=document.createElement('canvas'),r=new THREE.WebGLRenderer({canvas:c,alpha:true,antialias:true});r.setPixelRatio(1);r.setClearColor(0,0);
+    r.outputColorSpace=THREE.SRGBColorSpace;r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=1.05;
+    const pm=new THREE.PMREMGenerator(r),env=pm.fromScene(new RoomEnvironment(),.04).texture;M3.r={r,c,env,W:0,H:0}}catch(e){M3.r=false}return M3.r}
+function m3Model(src){if(M3.m[src])return M3.m[src];const R=m3R(),E={ok:false};M3.m[src]=E;if(!R)return E;
+  const url=(OBJ.model.media||{})[src]||src;let buf=null;
+  try{if(url.startsWith('data:')){const bin=atob(url.slice(url.indexOf(',')+1)),u=new Uint8Array(bin.length);for(let n=0;n<bin.length;n++)u[n]=bin.charCodeAt(n);buf=u.buffer}}catch(e){}
+  const done=g=>{const sc=new THREE.Scene();sc.environment=R.env;const root=g.scene,box=new THREE.Box3().setFromObject(root),sz=box.getSize(new THREE.Vector3()),ct=box.getCenter(new THREE.Vector3()),k=1/Math.max(sz.x,sz.y,sz.z);
+    root.position.sub(ct);const piv=new THREE.Group(),hold=new THREE.Group();hold.scale.setScalar(k);hold.add(root);piv.add(hold);sc.add(piv);
+    const key=new THREE.DirectionalLight(0xffffff,2.2);sc.add(key);sc.add(new THREE.AmbientLight(0xffffff,.15));
+    const mats=[],wires=[],meshes=[];root.traverse(o=>{if(o.isMesh)meshes.push(o)});meshes.forEach(o=>{const ms=[].concat(o.material);ms.forEach(m=>{if(!mats.find(x=>x.m===m))mats.push({m,c:m.color?m.color.clone():null})});
+      const wm=new THREE.MeshBasicMaterial({wireframe:true,transparent:true,opacity:0,depthWrite:false,color:0xffffff}),w=new THREE.Mesh(o.geometry,wm);w.visible=false;o.add(w);wires.push(w)});
+    Object.assign(E,{ok:true,sc,piv,key,mats,wires,dims:[sz.x*k,sz.y*k,sz.z*k],cam:new THREE.PerspectiveCamera(28,1,.01,50)});dispatchEvent(new Event('praesi-asset'))};
+  try{const L=new GLTFLoader();if(buf)L.parse(buf,'',done,e=>console.warn('Modell nicht lesbar',e));else L.load(url,done,undefined,e=>console.warn('Modell nicht ladbar',e))}catch(e){console.warn('Modell',e)}return E}
+OBJ.model={dur:1.8,state:{x:960,y:540,w:800,h:900,rotY:0,rotX:0,spin:6,zoom:1,fx:0,fy:0,light:-35,tint:'#ffffff',tintA:0,wire:0,wirec:'#8FB8F2',shadow:.5,fade:.12,src:'',a:1},
+ease:{rotY:'eio',rotX:'eio',zoom:'soft',wire:'eio'},
+draw(g,s,T,o){if(!begin(g,s))return;const w=s.w,h=s.h;
+  if(o.measure){g.fillStyle='#000';g.fillRect(s.x-w/2,s.y-h/2,w,h);return}
+  const R=m3R(),E=s.src&&R?m3Model(s.src):null;
+  if(s.shadow>.01){const gr=g.createRadialGradient(0,0,0,0,0,1);gr.addColorStop(0,`rgba(0,0,0,${.45*s.shadow})`);gr.addColorStop(1,'rgba(0,0,0,0)');g.save();g.translate(s.x,s.y+h*.47);g.scale(w*.42,h*.05);g.fillStyle=gr;g.beginPath();g.arc(0,0,1,0,TAU);g.fill();g.restore()}
+  if(!E||!E.ok)return;
+  const W=1024,H=Math.max(64,Math.round(1024*h/w));if(R.W!==W||R.H!==H){R.r.setSize(W,H,false);R.W=W;R.H=H}
+  const rad=Math.PI/180,cam=E.cam;cam.aspect=w/h;cam.updateProjectionMatrix();
+  E.piv.rotation.set(s.rotX*rad,(s.rotY+(o.stat?0:s.spin*T))*rad,0);
+  const fit=Math.max(E.dims[1],E.dims[0]*h/w)*.5/Math.tan(cam.fov*rad/2)*1.12/Math.max(.2,s.zoom),tx=s.fx*E.dims[0],ty=s.fy*E.dims[1];
+  cam.position.set(tx,ty,fit+E.dims[2]/2);cam.lookAt(tx,ty,0);
+  E.key.position.set(Math.sin(s.light*rad)*3,2.5,Math.cos(s.light*rad)*3);
+  const tc=new THREE.Color(...s.tint.map(v=>v/255)),wa=cl(s.wire);
+  E.mats.forEach(({m,c})=>{if(c){m.color.copy(c).lerp(tc,cl(s.tintA))}m.transparent=wa>.01;m.opacity=1-.85*wa;m.depthWrite=wa<.5});
+  E.wires.forEach(x=>{x.visible=wa>.01;x.material.opacity=.55*wa;x.material.color.setRGB(s.wirec[0]/255,s.wirec[1]/255,s.wirec[2]/255)});
+  try{R.r.render(E.sc,cam);let img=R.c;const f=cl(s.fade,0,.45);
+    /* weicher Rand: angeschnittene Teile (nah heran gezoomt) laufen aus, statt hart abzubrechen */
+    if(f>.005){const t=R.t||(R.t=document.createElement('canvas'));if(t.width!==W||t.height!==H){t.width=W;t.height=H}const q=t.getContext('2d');q.globalCompositeOperation='source-over';q.clearRect(0,0,W,H);q.drawImage(R.c,0,0);
+      q.globalCompositeOperation='destination-out';const ed=(x0,y0,x1,y1,rx,ry,rw,rh)=>{const gr=q.createLinearGradient(x0,y0,x1,y1);gr.addColorStop(0,'rgba(0,0,0,1)');gr.addColorStop(1,'rgba(0,0,0,0)');q.fillStyle=gr;q.fillRect(rx,ry,rw,rh)};
+      const fx=W*f,fy=H*f;ed(0,0,fx,0,0,0,fx,H);ed(W,0,W-fx,0,W-fx,0,fx,H);ed(0,0,0,fy,0,0,W,fy);ed(0,H,0,H-fy,0,H-fy,W,fy);img=t}
+    g.drawImage(img,s.x-w/2,s.y-h/2,w,h)}catch(e){}g.globalAlpha=1}};
 })();
 
 /* ===== Effekte auf der Folie (HTML): Schreibmaschine, Fallblatt-Anzeige, Zählwerk, Buchstaben-Umbau, Karte, Spotlight =====
@@ -1920,7 +1964,7 @@ function paintAll(st,t,T,stat){const c=st._cv,f=sizeCanvas(c),g=c.getContext('2d
 return{id:D.id,fonts:D.fonts,slides:SL,video:D.video,speakers:D.speakers,questions:D.questions,duration:D.duration,htmlSlides:true,
   sources:D.sources,sourceLevel:D.sourceLevel,sourcesTitle:D.sourcesTitle,sourcesNotes:D.sourcesNotes,sourcesPerSlide:D.sourcesPerSlide,
 init(st,live){if(D.stageClass)st.classList.add(...String(D.stageClass).split(/\s+/).filter(Boolean));const c=document.createElement('canvas');c.className='pcv';st.appendChild(c);st._cv=c;st._L={};st._cam={x:960,y:540,z:1,vx:0,vy:0,vz:0};st._i=-1;
-  st._redraw=()=>{if(st._static)st._static()};
+  st._redraw=()=>{if(st._static)st._static()};addEventListener('praesi-asset',()=>{if(st.isConnected)st._redraw()});
   if(!live)return;
   for(const[id,L]of LAY)st._L[id]=TYPES[L.type].init(st,id,L);
   st._t0=performance.now();let last=0;
