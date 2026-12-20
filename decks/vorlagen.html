@@ -1809,7 +1809,7 @@ function fromJSON(spec){if(typeof spec==='string')spec=JSON.parse(spec);
   const q={quellen:true,notes:spec.sourcesNotes};if(ol)q.obj=Object.assign({},cur,placeState('corner',B));slides.push(q);
   const layers={};if(spec.field)layers.field=Object.assign({type:'field'},spec.field);if(ol)layers.obj=ol;
   return{id:spec.id||String(spec.title||'J').replace(/[^A-Za-z0-9]/g,'').slice(0,8)||'J',fonts:spec.preload||[],stageClass:spec.stageClass||'',layers,slides,
-    duration:spec.duration||10,speakers:spec.speakers,questions:spec.questions,sourceLevel:spec.sourceLevel,sources:spec.sources||[],
+    duration:spec.duration||0,speakers:spec.speakers,questions:spec.questions,sourceLevel:spec.sourceLevel,sources:spec.sources||[],
     sourcesTitle:spec.sourcesTitle,sourcesNotes:spec.sourcesNotes,sourcesPerSlide:spec.sourcesPerSlide}}
 /* Nach dem Einhängen: Text, der breiter ist als sein Kasten (ein langes Wort in einer breiten Schrift), wird kleiner gesetzt.
    Die Schätzung in fit() kennt die echte Schrift nicht, das hier misst. */
