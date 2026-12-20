@@ -213,7 +213,13 @@ final class PresentationViewController: UIViewController {
         floating.baseBackgroundColor = connected > 0
             ? UIColor(red: 0.2, green: 0.55, blue: 0.3, alpha: 0.75)
             : UIColor(white: 0.5, alpha: 0.35)
+        // Nicht nur Farbe: die Zahl der verbundenen Partner steht als Text im Knopf
+        floating.title = connected > 0 ? "\(connected)" : nil
+        floating.imagePadding = connected > 0 ? 4 : 0
         floatingPartner.configuration = floating
+        floatingPartner.accessibilityLabel = connected > 0
+            ? (connected == 1 ? "1 Partner verbunden" : "\(connected) Partner verbunden")
+            : "Partner verbinden"
     }
 
     // MARK: Bedienelemente
@@ -317,7 +323,7 @@ final class PresentationViewController: UIViewController {
 
             floatingPartner.topAnchor.constraint(equalTo: floatingClose.topAnchor),
             floatingPartner.trailingAnchor.constraint(equalTo: floatingClose.leadingAnchor, constant: -10),
-            floatingPartner.widthAnchor.constraint(equalToConstant: 44),
+            floatingPartner.widthAnchor.constraint(greaterThanOrEqualToConstant: 44),
             floatingPartner.heightAnchor.constraint(equalToConstant: 44),
 
             floatingPresenter.topAnchor.constraint(equalTo: floatingClose.topAnchor),

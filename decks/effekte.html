@@ -397,7 +397,7 @@ html,body{height:auto;background:#fff}#pdfv{padding:0;background:none}#pdfv .bar
   <div class="top">
     <span class="count" id="count"></span>
     <button id="timer" title="Timer starten oder pausieren">00:00</button>
-    <span class="lbl">von 20:00</span>
+    <span class="lbl"></span>
     <span class="chip bad" id="stAud">Publikum: nicht verbunden</span>
     <span class="chip" id="stWay"></span>
     <select class="tbtn" id="who" style="display:none" title="Wessen Skript?"></select>
@@ -1178,7 +1178,8 @@ draw(g,s,T,o){if(!begin(g,s))return;const w=s.w,h=s.h;
   const R=m3R(),E=s.src&&R?m3Model(s.src):null;
   if(s.shadow>.01){const gr=g.createRadialGradient(0,0,0,0,0,1);gr.addColorStop(0,`rgba(0,0,0,${.45*s.shadow})`);gr.addColorStop(1,'rgba(0,0,0,0)');g.save();g.translate(s.x,s.y+h*.47);g.scale(w*.42,h*.05);g.fillStyle=gr;g.beginPath();g.arc(0,0,1,0,TAU);g.fill();g.restore()}
   if(!E||!E.ok)return;
-  const W=1024,H=Math.max(64,Math.round(1024*h/w));if(R.W!==W||R.H!==H){R.r.setSize(W,H,false);R.W=W;R.H=H}
+  /* Auflösung passend zur Größe auf dem Bildschirm (in Stufen, damit nicht jedes Bild neu angelegt wird) */
+  const tm=g.getTransform(),px=w*Math.hypot(tm.a,tm.b),W=Math.max(256,Math.min(1280,Math.ceil(px/128)*128)),H=Math.max(64,Math.round(W*h/w));if(R.W!==W||R.H!==H){R.r.setSize(W,H,false);R.W=W;R.H=H}
   const rad=Math.PI/180,cam=E.cam;cam.aspect=w/h;cam.updateProjectionMatrix();
   E.piv.rotation.set(s.rotX*rad,(s.rotY+(o.stat?0:s.spin*T))*rad,0);
   const fit=Math.max(E.dims[1],E.dims[0]*h/w)*.5/Math.tan(cam.fov*rad/2)*1.12/Math.max(.2,s.zoom),tx=s.fx*E.dims[0],ty=s.fy*E.dims[1];

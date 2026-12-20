@@ -45,6 +45,8 @@ final class DeckWebView: UIView, WKNavigationDelegate {
     let mode: Mode
     private let deckURL: URL
     private let webView: WKWebView
+    /// Hinweis, falls die Präsentation nicht geladen werden konnte (statt schwarzem Bildschirm)
+    private let errorLabel = UILabel()
     /// Jede Nachricht, die die Seite an die App schickt (JSON-String)
     var onMessage: ((String) -> Void)?
     /// Der Web-Prozess ist abgestürzt; die Ansicht sollte mit dem aktuellen Stand neu laden
@@ -79,6 +81,21 @@ final class DeckWebView: UIView, WKNavigationDelegate {
         webView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         addSubview(webView)
 
+        errorLabel.numberOfLines = 0
+        errorLabel.textAlignment = .center
+        errorLabel.textColor = .white
+        errorLabel.font = .preferredFont(forTextStyle: .title3)
+        errorLabel.adjustsFontForContentSizeCategory = true
+        errorLabel.isHidden = true
+        errorLabel.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(errorLabel)
+        NSLayoutConstraint.activate([
+            errorLabel.centerXAnchor.constraint(equalTo: centerXAnchor),
+            errorLabel.centerYAnchor.constraint(equalTo: centerYAnchor),
+            errorLabel.leadingAnchor.constraint(greaterThanOrEqualTo: leadingAnchor, constant: 40),
+            errorLabel.trailingAnchor.constraint(lessThanOrEqualTo: trailingAnchor, constant: -40),
+        ])
+
         load()
     }
 
@@ -97,6 +114,11 @@ final class DeckWebView: UIView, WKNavigationDelegate {
     }
 
     private func load() {
+        guard FileManager.default.fileExists(atPath: deckURL.path) else {
+            showError("Die Präsentationsdatei fehlt.\n\(deckURL.lastPathComponent)")
+            return
+        }
+        errorLabel.isHidden = true
         var components = URLComponents(url: deckURL, resolvingAgainstBaseURL: false)
         components?.fragment = mode.rawValue
         let url = components?.url ?? deckURL
@@ -122,6 +144,23 @@ final class DeckWebView: UIView, WKNavigationDelegate {
     }
 
     // MARK: WKNavigationDelegate
+
+    private func showError(_ text: String) {
+        errorLabel.text = "Präsentation konnte nicht geladen werden.\n\n" + text
+        errorLabel.isHidden = false
+    }
+
+    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        errorLabel.isHidden = true
+    }
+
+    func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
+        showError(error.localizedDescription)
+    }
+
+    func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
+        showError(error.localizedDescription)
+    }
 
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
         onCrash?()
