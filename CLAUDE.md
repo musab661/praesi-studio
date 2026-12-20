@@ -22,3 +22,8 @@ Lies vor jeder größeren Aufgabe `docs/DESIGN.md` (was ich will) und je nach Au
 - Wenn ich etwas am PC oder iPad klicken muss: nummerierte Schritte mit genauen Namen der Menüs.
 - Engine-Änderungen: danach `python engine/build.py` ausführen und die Decks in `decks/` prüfen.
 - Keine Geheimnisse (Apple-ID, Passwörter) in Dateien oder Git speichern.
+
+## Skills immer zuerst prüfen
+- Bei jeder Nachricht, jedem Befehl und jedem Prompt von mir zuerst prüfen, welche Skills helfen können: erst die installierten Skills (Skill-Liste), dann mit dem Skill `find-skills` nach weiteren passenden suchen.
+- Alle passenden Skills benutzen, so viele wie sinnvoll zur Aufgabe beitragen. Kurz sagen, welche Skills du benutzt und warum.
+- Einen neuen Skill erst installieren, nachdem du mir gesagt hast, woher er kommt (Repo/Autor), was er macht und ob die Sicherheitsprüfung Warnungen zeigt, und ich Ja gesagt habe.
