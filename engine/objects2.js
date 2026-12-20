@@ -325,7 +325,10 @@ function m3Model(src){if(M3.m[src])return M3.m[src];const R=m3R(),E={ok:false};M
 function m3Put(g,R,W,H,x,y,w,h,f,round){let img=R.c;f=cl(f,0,.45);
   /* runder, weicher Ausschnitt (Erde nah herangezoomt: wie durch eine Linse, statt hart abgeschnitten) */
   if(round>.005){const t=R.t||(R.t=document.createElement('canvas'));if(t.width!==W||t.height!==H){t.width=W;t.height=H}const q=t.getContext('2d');q.globalCompositeOperation='source-over';q.clearRect(0,0,W,H);q.drawImage(R.c,0,0);
-    const r=Math.min(W,H)/2,gr=q.createRadialGradient(W/2,H/2,r*(1-.26*round),W/2,H/2,r);gr.addColorStop(0,'rgba(0,0,0,1)');gr.addColorStop(1,'rgba(0,0,0,0)');q.globalCompositeOperation='destination-in';q.fillStyle=gr;q.fillRect(0,0,W,H);g.drawImage(t,x-w/2,y-h/2,w,h);return}
+    /* klare Kante (nur 1,5 % weich gegen Treppchen) und innen zum Rand hin etwas dunkler: wirkt wie eine gewölbte Linse, nicht wie ein verschwommener Fleck */
+    const r=Math.min(W,H)/2,gr=q.createRadialGradient(W/2,H/2,r*(1-.015*round),W/2,H/2,r);gr.addColorStop(0,'rgba(0,0,0,1)');gr.addColorStop(1,'rgba(0,0,0,0)');q.globalCompositeOperation='destination-in';q.fillStyle=gr;q.fillRect(0,0,W,H);
+    const sh=q.createRadialGradient(W/2,H/2,r*.72,W/2,H/2,r);sh.addColorStop(0,'rgba(0,0,0,0)');sh.addColorStop(1,`rgba(0,0,0,${(.28*round).toFixed(3)})`);q.globalCompositeOperation='source-atop';q.fillStyle=sh;q.fillRect(0,0,W,H);
+    g.drawImage(t,x-w/2,y-h/2,w,h);return}
   if(f>.005){const t=R.t||(R.t=document.createElement('canvas'));if(t.width!==W||t.height!==H){t.width=W;t.height=H}const q=t.getContext('2d');q.globalCompositeOperation='source-over';q.clearRect(0,0,W,H);q.drawImage(R.c,0,0);
     q.globalCompositeOperation='destination-out';const ed=(x0,y0,x1,y1,rx,ry,rw,rh)=>{const gr=q.createLinearGradient(x0,y0,x1,y1);gr.addColorStop(0,'rgba(0,0,0,1)');gr.addColorStop(1,'rgba(0,0,0,0)');q.fillStyle=gr;q.fillRect(rx,ry,rw,rh)};
     const fx=W*f,fy=H*f;ed(0,0,fx,0,0,0,fx,H);ed(W,0,W-fx,0,W-fx,0,fx,H);ed(0,0,0,fy,0,0,W,fy);ed(0,H,0,H-fy,0,H-fy,W,fy);img=t}
@@ -349,8 +352,14 @@ draw(g,s,T,o){if(!begin(g,s))return;const w=s.w,h=s.h,al=cl(s.a);
   const one=(src,alpha,k)=>{const E=m3Model(src);if(!E.ok||alpha<.01)return;const cam=E.cam,V=(OBJ.model.views||{})[src]||{};cam.aspect=w/h;cam.updateProjectionMatrix();
     /* Bibliotheksmodelle haben eine gute Grundansicht (views); rotX, rotY, zoom, fx, fy im Deck gelten zusätzlich dazu */
     E.piv.rotation.set((s.rotX+(V.rotX||0))*rad,(s.rotY+(V.rotY||0)+(o.stat?0:s.spin*T))*rad,0);
-    const fit=Math.max(E.dims[1],E.dims[0]*h/w)*.5/Math.tan(cam.fov*rad/2)*1.12/Math.max(.2,s.zoom*(V.zoom||1)*k),tx=(s.fx+(V.fx||0))*E.dims[0],ty=(s.fy+(V.fy||0))*E.dims[1];
-    cam.position.set(tx,ty,fit+E.dims[2]/2);cam.lookAt(tx,ty,0);
+    const fit=Math.max(E.dims[1],E.dims[0]*h/w)*.5/Math.tan(cam.fov*rad/2)*1.12/Math.max(.2,s.zoom*(V.zoom||1)*k),tx=s.fx+(V.fx||0),ty=s.fy+(V.fy||0);
+    /* fx/fy zeigen auf einen Teil des Modells (so, wie er in der Grundansicht zu sehen ist), in Anteilen der größten Abmessung des Modells. Dreht sich das Modell, bleibt dieser Teil in der Mitte:
+       Die Kamera folgt dem Punkt, statt auf eine leere Stelle zu schauen (z. B. Gamepad mit langem Kabel). */
+    const fp=E.fp||(E.fp=new THREE.Vector3()),qr=E.qr||(E.qr=new THREE.Quaternion()),er=E.er||(E.er=new THREE.Euler());fp.set(tx,ty,0);
+    /* view.focus = [x, y, z]: genauer Punkt im Modell (z. B. das Gamepad am Ende seines Kabels), um den sich alles dreht */
+    if(V.focus){fp.set(V.focus[0]||0,V.focus[1]||0,V.focus[2]||0).applyQuaternion(E.piv.quaternion);fp.x+=s.fx;fp.y+=s.fy}
+    else if(tx||ty){er.set((V.rotX||0)*rad,(V.rotY||0)*rad,0);qr.setFromEuler(er).invert();fp.applyQuaternion(qr).applyQuaternion(E.piv.quaternion)}
+    cam.position.set(fp.x,fp.y,fp.z+fit+E.dims[2]/2);cam.lookAt(fp.x,fp.y,fp.z);
     E.key.position.set(Math.sin(s.light*rad)*3,2.5,Math.cos(s.light*rad)*3);E.rim.position.set(-Math.sin(s.light*rad)*3,1.6,-3);E.rim.intensity=2.4*cl(s.rim,0,2);
     const tc=new THREE.Color(...s.tint.map(v=>v/255)),wa=cl(s.wire),em=Math.max(0,s.emit);
     E.mats.forEach(q=>{const m=q.m;if(q.c){m.color.copy(q.c).lerp(tc,cl(s.tintA))}m.transparent=q.tr||wa>.01;m.opacity=q.op*(1-.85*wa);m.depthWrite=q.dw&&wa<.5;if(q.em)m.emissiveIntensity=q.ei*em});
@@ -401,6 +410,8 @@ draw(g,s,T,o){if(!begin(g,s))return;const w=s.w,h=s.h,al=cl(s.a),M=o.mem||{hlA:{
   E.cm.opacity=.85*cl(s.clouds);E.clouds.visible=s.clouds>.01;E.haze.uniforms.k.value=cl(s.atmo)*(1-.6*nt);/* Auf hellem Hintergrund wird der Schein heller und schwächer, sonst wirkt er wie ein grauer Schatten */
   const bl=s.bg&&s.bg.length>2?(.2126*s.bg[0]+.7152*s.bg[1]+.0722*s.bg[2])/255:0,lite=cl((bl-.45)/.3);E.halo.uniforms.c.value.copy(E.hc0).lerp(E.hc1,lite);E.halo.uniforms.k.value=cl(s.atmo)*(1-.5*nt)*(1-.55*lite);
   try{R.r.render(E.sc,cam);g.globalAlpha=al;m3Put(g,R,W,H,s.x,s.y,w,h,0,cl((s.zoom-1.02)*3))}catch(e){return}
+  /* nah herangezoomt (Linse): Länder, Orte und Bögen enden an der Linsenkante */
+  const lens=cl((s.zoom-1.02)*3)>.005;if(lens){g.save();g.beginPath();g.arc(s.x,s.y,Math.min(w,h)/2,0,TAU);g.clip()}
   /* Länder, Orte und Bögen: scharf in 2D über das Bild gezeichnet (folgen der Drehung der Kugel) */
   E.piv.updateMatrixWorld(true);const mw=E.piv.matrixWorld,v=E.v,ox=s.x-w/2,oy=s.y-h/2;
   const rL=Math.tan(Math.asin(Math.min(.999,1/d)))/th,lim=[0,0];
@@ -420,8 +431,9 @@ draw(g,s,T,o){if(!begin(g,s))return;const w=s.w,h=s.h,al=cl(s.a),M=o.mem||{hlA:{
     const om=Math.acos(cl(p1[0]*p2[0]+p1[1]*p2[1]+p1[2]*p2[2],-1,1))||1e-6,so=Math.sin(om),n=Math.max(1,Math.round(N*ap));
     for(let i=0;i<=n;i++){const t=i/N,k1=Math.sin((1-t)*om)/so,k2=Math.sin(t*om)/so,x=k1*p1[0]+k2*p2[0],y=k1*p1[1]+k2*p2[1],z=k1*p1[2]+k2*p2[2],o2=[0,0];
       const vis=pj(Math.atan2(z,x)/rad,Math.asin(cl(y,-1,1))/rad,Math.sin(Math.PI*t)*om*.16,o2);P.push([o2[0],o2[1],vis])}
-    g.strokeStyle=C(s.arcc);g.lineWidth=3*sc2;g.beginPath();let pen=false;for(const q of P){if(q[2]){pen?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]);pen=true}else pen=false}g.stroke();
+    g.strokeStyle=C(s.arcc);g.lineWidth=Math.max(2.5,4*sc2);g.beginPath();let pen=false;for(const q of P){if(q[2]){pen?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]);pen=true}else pen=false}g.stroke();
     const hd=P[P.length-1];if(ap>.02&&ap<.995&&hd[2]){g.fillStyle=C(s.arcc);g.beginPath();g.arc(hd[0],hd[1],5*sc2,0,TAU);g.fill()}}
-  for(const p of(s.pts||[])){if(!p||p.length<2)continue;const q=[0,0];if(!pj(p[0],p[1],0,q))continue;glow(g,q[0],q[1],26*sc2,s.ptc,1);g.fillStyle=C(s.ptc);g.beginPath();g.arc(q[0],q[1],6*sc2,0,TAU);g.fill()}
-  g.globalAlpha=1}};
+  for(const p of(s.pts||[])){if(!p||p.length<2)continue;const q=[0,0];if(!pj(p[0],p[1],0,q))continue;glow(g,q[0],q[1],30*sc2,s.ptc,1);g.fillStyle=C(s.ptc);g.beginPath();g.arc(q[0],q[1],Math.max(5,7*sc2),0,TAU);g.fill();
+    g.strokeStyle=C(s.ptc,.9);g.lineWidth=Math.max(2,2.5*sc2);g.beginPath();g.arc(q[0],q[1],Math.max(11,16*sc2),0,TAU);g.stroke()}
+  if(lens)g.restore();g.globalAlpha=1}};
 })();

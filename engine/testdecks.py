@@ -53,6 +53,6 @@ for i,st in enumerate(STY):
    {"layout":"text","title":"Wörter tauschen","text":"Wir brauchen [[Energie|Wasser|Zeit]]","notes":[n("a"),n("b"),n("c")]},
   ]
   D={"format":"stagelo-deck/1","title":"QA "+st,"style":st,"duration":5,"sourceLevel":"web","object":({"obj":"earth","state":{"lon":15,"lat":25}} if ob=="earth" else {"obj":"model","state":{"src":"lib:"+ob,"spin":5}}),"media":{"FOTO":IMGNAME},
-     "sources":[{"title":"Testquelle","site":"Test","short":"Test","url":"https://example.org","accessed":"2026-12-16"}],"slides":S}
+     "sources":[{"title":"Testquelle","site":"Test","short":"Test","url":"https://example.org","accessed":"2026-12-16"},{"title":"Table Mountain 1 (Foto)","site":"Poly Haven","url":"https://polyhaven.com/a/table_mountain_1","accessed":"2026-12-20"}],"slides":S}
   os.makedirs(os.path.join(DD,f'zz-qa-{st}'),exist_ok=True);open(os.path.join(DD,f'zz-qa-{st}',IMGNAME),'wb').write(IMGDATA)
   json.dump(D,open(os.path.join(DD,f'zz-qa-{st}.json'),'w'),ensure_ascii=False,indent=1)

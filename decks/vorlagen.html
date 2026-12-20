@@ -5434,7 +5434,10 @@ function m3Model(src){if(M3.m[src])return M3.m[src];const R=m3R(),E={ok:false};M
 function m3Put(g,R,W,H,x,y,w,h,f,round){let img=R.c;f=cl(f,0,.45);
   /* runder, weicher Ausschnitt (Erde nah herangezoomt: wie durch eine Linse, statt hart abgeschnitten) */
   if(round>.005){const t=R.t||(R.t=document.createElement('canvas'));if(t.width!==W||t.height!==H){t.width=W;t.height=H}const q=t.getContext('2d');q.globalCompositeOperation='source-over';q.clearRect(0,0,W,H);q.drawImage(R.c,0,0);
-    const r=Math.min(W,H)/2,gr=q.createRadialGradient(W/2,H/2,r*(1-.26*round),W/2,H/2,r);gr.addColorStop(0,'rgba(0,0,0,1)');gr.addColorStop(1,'rgba(0,0,0,0)');q.globalCompositeOperation='destination-in';q.fillStyle=gr;q.fillRect(0,0,W,H);g.drawImage(t,x-w/2,y-h/2,w,h);return}
+    /* klare Kante (nur 1,5 % weich gegen Treppchen) und innen zum Rand hin etwas dunkler: wirkt wie eine gewölbte Linse, nicht wie ein verschwommener Fleck */
+    const r=Math.min(W,H)/2,gr=q.createRadialGradient(W/2,H/2,r*(1-.015*round),W/2,H/2,r);gr.addColorStop(0,'rgba(0,0,0,1)');gr.addColorStop(1,'rgba(0,0,0,0)');q.globalCompositeOperation='destination-in';q.fillStyle=gr;q.fillRect(0,0,W,H);
+    const sh=q.createRadialGradient(W/2,H/2,r*.72,W/2,H/2,r);sh.addColorStop(0,'rgba(0,0,0,0)');sh.addColorStop(1,`rgba(0,0,0,${(.28*round).toFixed(3)})`);q.globalCompositeOperation='source-atop';q.fillStyle=sh;q.fillRect(0,0,W,H);
+    g.drawImage(t,x-w/2,y-h/2,w,h);return}
   if(f>.005){const t=R.t||(R.t=document.createElement('canvas'));if(t.width!==W||t.height!==H){t.width=W;t.height=H}const q=t.getContext('2d');q.globalCompositeOperation='source-over';q.clearRect(0,0,W,H);q.drawImage(R.c,0,0);
     q.globalCompositeOperation='destination-out';const ed=(x0,y0,x1,y1,rx,ry,rw,rh)=>{const gr=q.createLinearGradient(x0,y0,x1,y1);gr.addColorStop(0,'rgba(0,0,0,1)');gr.addColorStop(1,'rgba(0,0,0,0)');q.fillStyle=gr;q.fillRect(rx,ry,rw,rh)};
     const fx=W*f,fy=H*f;ed(0,0,fx,0,0,0,fx,H);ed(W,0,W-fx,0,W-fx,0,fx,H);ed(0,0,0,fy,0,0,W,fy);ed(0,H,0,H-fy,0,H-fy,W,fy);img=t}
@@ -5458,8 +5461,14 @@ draw(g,s,T,o){if(!begin(g,s))return;const w=s.w,h=s.h,al=cl(s.a);
   const one=(src,alpha,k)=>{const E=m3Model(src);if(!E.ok||alpha<.01)return;const cam=E.cam,V=(OBJ.model.views||{})[src]||{};cam.aspect=w/h;cam.updateProjectionMatrix();
     /* Bibliotheksmodelle haben eine gute Grundansicht (views); rotX, rotY, zoom, fx, fy im Deck gelten zusätzlich dazu */
     E.piv.rotation.set((s.rotX+(V.rotX||0))*rad,(s.rotY+(V.rotY||0)+(o.stat?0:s.spin*T))*rad,0);
-    const fit=Math.max(E.dims[1],E.dims[0]*h/w)*.5/Math.tan(cam.fov*rad/2)*1.12/Math.max(.2,s.zoom*(V.zoom||1)*k),tx=(s.fx+(V.fx||0))*E.dims[0],ty=(s.fy+(V.fy||0))*E.dims[1];
-    cam.position.set(tx,ty,fit+E.dims[2]/2);cam.lookAt(tx,ty,0);
+    const fit=Math.max(E.dims[1],E.dims[0]*h/w)*.5/Math.tan(cam.fov*rad/2)*1.12/Math.max(.2,s.zoom*(V.zoom||1)*k),tx=s.fx+(V.fx||0),ty=s.fy+(V.fy||0);
+    /* fx/fy zeigen auf einen Teil des Modells (so, wie er in der Grundansicht zu sehen ist), in Anteilen der größten Abmessung des Modells. Dreht sich das Modell, bleibt dieser Teil in der Mitte:
+       Die Kamera folgt dem Punkt, statt auf eine leere Stelle zu schauen (z. B. Gamepad mit langem Kabel). */
+    const fp=E.fp||(E.fp=new THREE.Vector3()),qr=E.qr||(E.qr=new THREE.Quaternion()),er=E.er||(E.er=new THREE.Euler());fp.set(tx,ty,0);
+    /* view.focus = [x, y, z]: genauer Punkt im Modell (z. B. das Gamepad am Ende seines Kabels), um den sich alles dreht */
+    if(V.focus){fp.set(V.focus[0]||0,V.focus[1]||0,V.focus[2]||0).applyQuaternion(E.piv.quaternion);fp.x+=s.fx;fp.y+=s.fy}
+    else if(tx||ty){er.set((V.rotX||0)*rad,(V.rotY||0)*rad,0);qr.setFromEuler(er).invert();fp.applyQuaternion(qr).applyQuaternion(E.piv.quaternion)}
+    cam.position.set(fp.x,fp.y,fp.z+fit+E.dims[2]/2);cam.lookAt(fp.x,fp.y,fp.z);
     E.key.position.set(Math.sin(s.light*rad)*3,2.5,Math.cos(s.light*rad)*3);E.rim.position.set(-Math.sin(s.light*rad)*3,1.6,-3);E.rim.intensity=2.4*cl(s.rim,0,2);
     const tc=new THREE.Color(...s.tint.map(v=>v/255)),wa=cl(s.wire),em=Math.max(0,s.emit);
     E.mats.forEach(q=>{const m=q.m;if(q.c){m.color.copy(q.c).lerp(tc,cl(s.tintA))}m.transparent=q.tr||wa>.01;m.opacity=q.op*(1-.85*wa);m.depthWrite=q.dw&&wa<.5;if(q.em)m.emissiveIntensity=q.ei*em});
@@ -5490,11 +5499,12 @@ function e3Scene(){if(E3.s!==null)return E3.s;const R=m3R();if(!R){E3.s=false;re
   const glowM=(fs,side)=>new THREE.ShaderMaterial({uniforms:{c:{value:new THREE.Color(0x7fb2ff)},k:{value:1}},vertexShader:vs,fragmentShader:fs,transparent:true,blending:THREE.AdditiveBlending,side,depthWrite:false});
   /* Lufthülle: blauer Saum am Rand der Kugel und ein weicher Schein außen */
   const haze=glowM('uniform vec3 c;uniform float k;varying vec3 vN;varying vec3 vV;void main(){float f=pow(1.-max(dot(vN,vV),0.),3.)*k*.9;gl_FragColor=vec4(c*f,f);}',THREE.FrontSide),
-    halo=glowM('uniform vec3 c;uniform float k;varying vec3 vN;varying vec3 vV;void main(){float f=min(1.,pow(clamp(.62+dot(vN,vV),0.,1.),5.)*k*1.6);gl_FragColor=vec4(c*f,f);}',THREE.BackSide);
+    halo=glowM('uniform vec3 c;uniform float k;varying vec3 vN;varying vec3 vV;void main(){float t=clamp(-dot(vN,vV)/.5,0.,1.);float f=t*t*t*k*.5;gl_FragColor=vec4(c*f,f);}',THREE.BackSide);
+  /* Lufthülle: haze = heller Rand auf der Kugel, halo = Schein darum, am Kugelrand am stärksten und nach außen weich auf 0 (keine sichtbare Kante, auch auf hellem Hintergrund) */
   sc.add(new THREE.Mesh(new THREE.SphereGeometry(1.012,96,64),haze));sc.add(new THREE.Mesh(new THREE.SphereGeometry(1.16,96,64),halo));
   const sun=new THREE.DirectionalLight(0xfff6ea,2.6),amb=new THREE.AmbientLight(0xb8c8ff,.07);sc.add(sun,amb);
-  E3.s={sc,piv,mat,cm,clouds,haze,halo,sun,amb,cam:new THREE.PerspectiveCamera(26,1,.01,60),v:new THREE.Vector3()};return E3.s}
-OBJ.earth={dur:2.2,state:{x:960,y:540,w:900,h:900,lon:10,lat:20,zoom:1,spin:0,hl:[],hlc:'#F2C14E',pts:[],ptc:'#ffffff',arcs:[],arcp:1,arcc:'#F2C14E',clouds:.55,night:0,light:-45,atmo:1,halo:0,haloc:'#7fb2ff',a:1},
+  E3.s={sc,piv,mat,cm,clouds,haze,halo,sun,amb,cam:new THREE.PerspectiveCamera(26,1,.01,60),v:new THREE.Vector3(),hc0:new THREE.Color(0x7fb2ff),hc1:new THREE.Color(0xe2eeff)};return E3.s}
+OBJ.earth={dur:2.2,state:{x:960,y:540,w:900,h:900,lon:10,lat:20,zoom:1,spin:0,hl:[],hlc:'#F2C14E',pts:[],ptc:'#ffffff',arcs:[],arcp:1,arcc:'#F2C14E',clouds:.55,night:0,light:-45,atmo:1,halo:0,haloc:'#7fb2ff',bg:'#0b1020',a:1},
 ease:{lon:'eio',lat:'eio',zoom:'eio',arcp:'eio',night:'eio',clouds:'eio'},
 init(){return{hlA:{}}},
 draw(g,s,T,o){if(!begin(g,s))return;const w=s.w,h=s.h,al=cl(s.a),M=o.mem||{hlA:{}};
@@ -5506,8 +5516,11 @@ draw(g,s,T,o){if(!begin(g,s))return;const w=s.w,h=s.h,al=cl(s.a),M=o.mem||{hlA:{
   const th=Math.tan(cam.fov*rad/2),d1=1.22/Math.min(th,th*w/h)/Math.cos(cam.fov*rad/2)+.02,d=1+(d1-1)/Math.max(1,s.zoom);cam.position.set(0,0,d);cam.lookAt(0,0,0);
   const lon=s.lon+(o.stat?0:s.spin*T);E.piv.rotation.set(s.lat*rad,-Math.PI/2-lon*rad,0,'XYZ');E.clouds.rotation.y=o.stat?0:T*.004;
   const nt=cl(s.night),ld=s.light*rad;E.sun.position.set(Math.sin(ld)*4,1.2,Math.cos(ld)*4);E.sun.intensity=2.6*(1-.94*nt);E.amb.intensity=.07*(1-.5*nt);E.mat.emissiveIntensity=1.7*nt;
-  E.cm.opacity=.85*cl(s.clouds);E.clouds.visible=s.clouds>.01;E.haze.uniforms.k.value=cl(s.atmo)*(1-.6*nt);E.halo.uniforms.k.value=cl(s.atmo)*(1-.5*nt);
+  E.cm.opacity=.85*cl(s.clouds);E.clouds.visible=s.clouds>.01;E.haze.uniforms.k.value=cl(s.atmo)*(1-.6*nt);/* Auf hellem Hintergrund wird der Schein heller und schwächer, sonst wirkt er wie ein grauer Schatten */
+  const bl=s.bg&&s.bg.length>2?(.2126*s.bg[0]+.7152*s.bg[1]+.0722*s.bg[2])/255:0,lite=cl((bl-.45)/.3);E.halo.uniforms.c.value.copy(E.hc0).lerp(E.hc1,lite);E.halo.uniforms.k.value=cl(s.atmo)*(1-.5*nt)*(1-.55*lite);
   try{R.r.render(E.sc,cam);g.globalAlpha=al;m3Put(g,R,W,H,s.x,s.y,w,h,0,cl((s.zoom-1.02)*3))}catch(e){return}
+  /* nah herangezoomt (Linse): Länder, Orte und Bögen enden an der Linsenkante */
+  const lens=cl((s.zoom-1.02)*3)>.005;if(lens){g.save();g.beginPath();g.arc(s.x,s.y,Math.min(w,h)/2,0,TAU);g.clip()}
   /* Länder, Orte und Bögen: scharf in 2D über das Bild gezeichnet (folgen der Drehung der Kugel) */
   E.piv.updateMatrixWorld(true);const mw=E.piv.matrixWorld,v=E.v,ox=s.x-w/2,oy=s.y-h/2;
   const rL=Math.tan(Math.asin(Math.min(.999,1/d)))/th,lim=[0,0];
@@ -5527,10 +5540,11 @@ draw(g,s,T,o){if(!begin(g,s))return;const w=s.w,h=s.h,al=cl(s.a),M=o.mem||{hlA:{
     const om=Math.acos(cl(p1[0]*p2[0]+p1[1]*p2[1]+p1[2]*p2[2],-1,1))||1e-6,so=Math.sin(om),n=Math.max(1,Math.round(N*ap));
     for(let i=0;i<=n;i++){const t=i/N,k1=Math.sin((1-t)*om)/so,k2=Math.sin(t*om)/so,x=k1*p1[0]+k2*p2[0],y=k1*p1[1]+k2*p2[1],z=k1*p1[2]+k2*p2[2],o2=[0,0];
       const vis=pj(Math.atan2(z,x)/rad,Math.asin(cl(y,-1,1))/rad,Math.sin(Math.PI*t)*om*.16,o2);P.push([o2[0],o2[1],vis])}
-    g.strokeStyle=C(s.arcc);g.lineWidth=3*sc2;g.beginPath();let pen=false;for(const q of P){if(q[2]){pen?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]);pen=true}else pen=false}g.stroke();
+    g.strokeStyle=C(s.arcc);g.lineWidth=Math.max(2.5,4*sc2);g.beginPath();let pen=false;for(const q of P){if(q[2]){pen?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]);pen=true}else pen=false}g.stroke();
     const hd=P[P.length-1];if(ap>.02&&ap<.995&&hd[2]){g.fillStyle=C(s.arcc);g.beginPath();g.arc(hd[0],hd[1],5*sc2,0,TAU);g.fill()}}
-  for(const p of(s.pts||[])){if(!p||p.length<2)continue;const q=[0,0];if(!pj(p[0],p[1],0,q))continue;glow(g,q[0],q[1],26*sc2,s.ptc,1);g.fillStyle=C(s.ptc);g.beginPath();g.arc(q[0],q[1],6*sc2,0,TAU);g.fill()}
-  g.globalAlpha=1}};
+  for(const p of(s.pts||[])){if(!p||p.length<2)continue;const q=[0,0];if(!pj(p[0],p[1],0,q))continue;glow(g,q[0],q[1],30*sc2,s.ptc,1);g.fillStyle=C(s.ptc);g.beginPath();g.arc(q[0],q[1],Math.max(5,7*sc2),0,TAU);g.fill();
+    g.strokeStyle=C(s.ptc,.9);g.lineWidth=Math.max(2,2.5*sc2);g.beginPath();g.arc(q[0],q[1],Math.max(11,16*sc2),0,TAU);g.stroke()}
+  if(lens)g.restore();g.globalAlpha=1}};
 })();
 
 /* ===== Effekte auf der Folie (HTML): Schreibmaschine, Fallblatt-Anzeige, Zählwerk, Buchstaben-Umbau, Karte, Spotlight =====
@@ -6076,7 +6090,8 @@ function text(s,o){const w=o?840:1400,fs=fit(s.title,w,120,68,2);let h=el('h2','
   if(s.text){const t=tx(s.text),ts=fit(t.text,w-40,52,34,5,.5);h+=`<p class="t"${at()}${t.attrs} style="${box(X,y,w-40,`font-size:${ts}px`)}">${md(t.text)}</p>`;st=Math.max(st,t.steps);y+=Math.round(hgt(t.text,w-40,ts,.5,1.25)+50)}
   if(s.points){const n=s.points.length,ps=Math.min(58,Math.max(40,Math.round(300/n+(o?0:8)))),l=list(s.points,s.build||(n>1?'reveal':null),X,y,w-40,ps);h+=l.html;st=Math.max(st,l.steps)}
   return{html:h,steps:st}}
-function big(s){const t=s.text||s.title,fs=fit(t,1400,100,56,2);return{html:el('p','h j-big',t,box(X,Math.round(960-hgt(t,1400,fs,.55,1.05)),1400,`font-size:${fs}px`))}}
+/* Großer Satz: steht unten (Unterkante y 930, egal wie viele Zeilen er in der echten Schrift hat), das Objekt hat darüber Platz */
+function big(s){const t=s.text||s.title,fs=fit(t,1400,100,56,2);return{html:el('p','h j-big',t,box(X,Math.round(930-hgt(t,1400,fs,.55,1.05)),1400,`font-size:${fs}px`),{attrs:' data-bot="930"'})}}
 const QM={de:['„','“'],en:['“','”'],fr:['« ',' »'],es:['«','»'],it:['«','»'],nl:['“','”'],tr:['“','”']};
 function quote(s,o,spec){const q=s.quote||s.text,fs=fit(q,1280,84,48,4,.48),qh=hgt(q,1280,fs,.48,1.22),top=Math.round(500-qh/2);const t=tx(q),L=String(spec&&spec.lang||'de').slice(0,2),Q=QM[L]||QM.en,has=/^\s*[„“"«]/.test(plain(t.text));
   return{html:`<p class="j-quote"${at()}${t.attrs} style="${box(260,top,1280,`font-size:${fs}px`)}">${has?'':`<span class="j-hq">${Q[0]}</span>`}${md(t.text)}${has?'':Q[1]}</p>`+el('p','t j-by',s.author?plain(s.author):'',box(260,Math.round(top+qh+56),1100,`font-size:34px`))}}
@@ -6144,13 +6159,18 @@ function fromJSON(spec){if(typeof spec==='string')spec=JSON.parse(spec);
   /* Quellen-Folie: Leitobjekt klein in die Ecke */
   const q={quellen:true,notes:spec.sourcesNotes};if(ol)q.obj=Object.assign({},cur,placeState('corner',B));slides.push(q);
   const layers={};if(spec.field)layers.field=Object.assign({type:'field'},spec.field);if(ol)layers.obj=ol;
+  /* Die Erd-Texturen (Solar System Scope) stehen unter CC BY 4.0: Sie müssen im Quellenverzeichnis stehen. Fehlt der Eintrag, hängt die Engine ihn selbst an. */
+  const sources=(spec.sources||[]).slice(),en=!/^de/i.test(spec.lang||'de');
+  if(spec.object&&spec.object.obj==='earth'&&!sources.some(q=>/solar\s*system\s*scope/i.test(JSON.stringify(q))))
+    sources.push({title:en?'Earth textures (day, night, clouds), licence CC BY 4.0':'Texturen der Erde (Tag, Nacht, Wolken), Lizenz CC BY 4.0',site:'Solar System Scope',url:'https://www.solarsystemscope.com/textures/',accessed:'2026-12-20'});
   return{id:spec.id||String(spec.title||'J').replace(/[^A-Za-z0-9]/g,'').slice(0,8)||'J',fonts:spec.preload||[],stageClass:spec.stageClass||'',layers,slides,
-    duration:spec.duration||0,speakers:spec.speakers,questions:spec.questions,sourceLevel:spec.sourceLevel,sources:spec.sources||[],
+    duration:spec.duration||0,speakers:spec.speakers,questions:spec.questions,sourceLevel:spec.sourceLevel,sources,
     sourcesTitle:spec.sourcesTitle,sourcesNotes:spec.sourcesNotes,sourcesPerSlide:spec.sourcesPerSlide}}
 /* Nach dem Einhängen: Text, der breiter ist als sein Kasten (ein langes Wort in einer breiten Schrift), wird kleiner gesetzt.
    Die Schätzung in fit() kennt die echte Schrift nicht, das hier misst. */
 function fitText(sec){sec.querySelectorAll('.h,.t,.j-num,.j-quote').forEach(e=>{if(!e.style.width)return;for(let n=0;n<3;n++){const w=e.clientWidth,sw=e.scrollWidth;if(!w||sw<=w+2)break;
-  const fs=parseFloat(getComputedStyle(e).fontSize);e.style.fontSize=Math.floor(fs*w/sw*.98)+'px'}});flowText(sec)}
+  const fs=parseFloat(getComputedStyle(e).fontSize);e.style.fontSize=Math.floor(fs*w/sw*.98)+'px'}});
+  sec.querySelectorAll('[data-bot]').forEach(e=>{if(e.offsetHeight)e.style.top=Math.round(+e.dataset.bot-e.offsetHeight)+'px'});flowText(sec)}
 /* Untereinander stehende Texte: Bricht ein Text in der echten Schrift in mehr Zeilen um als geschätzt, rutscht alles darunter nach unten (nie nach oben) */
 function flowText(sec){const els=[...sec.querySelectorAll('.h,.t,.j-num,.j-quote')].filter(e=>e.style.top&&!e.classList.contains('j-qm')&&!e.closest('.j-col,.j-card'));
   const R=e=>({t:e.offsetTop,b:e.offsetTop+e.offsetHeight,l:e.offsetLeft,r:e.offsetLeft+e.offsetWidth});els.sort((a,b)=>a.offsetTop-b.offsetTop);

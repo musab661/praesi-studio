@@ -92,7 +92,7 @@ Jedes Bibliotheksmodell hat eine gute Grundansicht (`view` in `library.json`). `
 | `src` | `lib:NAME` (Bibliothek) oder ein Schlüssel aus `media` (eigene `.glb`-Datei in `engine/decks/NAME/`) |
 | `w`, `h` | Größe des Bildausschnitts (setzt sonst die Vorlage) |
 | `rotY`, `rotX` | Drehung in Grad (gleitet), `spin` = Dauerdrehung in Grad pro Sekunde (0 = steht still, ruhiger: 3–5) |
-| `zoom`, `fx`, `fy` | näher heran (≥ 1) und auf welchen Teil die Kamera schaut (−0.5 … 0.5, `fy: 0.3` = oberer Teil, z. B. Gesicht) |
+| `zoom`, `fx`, `fy` | näher heran (≥ 1) und auf welchen Teil die Kamera schaut (−0.5 … 0.5 der größten Abmessung, `fy: 0.3` = oberer Teil, z. B. Gesicht). Dreht sich das Modell, bleibt dieser Teil in der Mitte |
 | `light` | Richtung des Hauptlichts in Grad, `rim` = Kantenlicht von hinten (0 … 2, Standard 0.5), `exp` = Helligkeit (Standard 1) |
 | `emit` | Leuchten der selbstleuchtenden Teile (Glühfaden, Flamme, Bildschirm): 0 = aus, 1 = normal, 2–3 = hell |
 | `bloom`, `bloomc` | weicher Lichtschein um diese Teile (0 … 1) und seine Farbe |

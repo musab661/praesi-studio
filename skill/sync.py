@@ -42,7 +42,7 @@ def main():
     for f in ('DESIGN.md', 'JSON.md', 'KATALOG.md', 'ENGINE.md'): copy(J(ROOT, 'docs', f), J(SK, 'references'))
     bsp = J(SK, 'references', 'beispiele')
     for f in sorted(os.listdir(J(ROOT, 'engine', 'decks'))):
-        if f.endswith(('.js', '.css', '.json')) and not f.startswith('zz-'):  # zz-…: Testdecks, keine Beispiele
+        if f.endswith(('.js', '.css', '.json')) and not f.startswith('zz-') and '-test' not in f:  # zz-… und …-test: Testdecks, keine Beispiele
             copy(J(ROOT, 'engine', 'decks', f), bsp)
             sheet = J(ROOT, 'checks', os.path.splitext(f)[0], 'uebersicht.jpg')  # Übersichtsbild, falls geprüft
             if f.endswith(('.js', '.json')) and os.path.exists(sheet): shutil.copy2(sheet, J(bsp, os.path.splitext(f)[0] + '.jpg'))

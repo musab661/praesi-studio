@@ -182,16 +182,18 @@ Ränder links und rechts 170–200 px, oben 70 (Etikett), unten 1000 (Quelle). I
 
 ## 6. Rezepte (fertige Kombinationen zum Abwandeln)
 
-- **Kalter Krieg (Geschichte)**: `dossier` · Leitobjekt eigene Akte oder `book` mit `cover` in Manila · `redact` + `stamp` + `calendar` · Bilder `img-mono img-grain` · Layouts L1, L5, L16, L7.
-- **Klimawandel (Erdkunde)**: `datajournal` · `vessel` (Meeresspiegel) oder `thermo` · `race` + `ring` + `compare` · Bilder `img-round` · L2, L11, L12, L20.
-- **Künstliche Intelligenz (Informatik)**: `mono` · eigenes Objekt (neuronales Netz aus `dots` mit `lines`) · `scramble` + `words` + `meter` · L3, L13, L10.
-- **Gedichtanalyse (Deutsch/Englisch)**: `editorial` · `quill` · `mark` + `write` + `focus` · L9, L14, L4.
-- **Weimarer Republik**: `deco` · `scale` (Kräfte) oder `domino` (Weg in die Diktatur) · `calendar` + `flap` · Bilder `img-sepia img-vignette` · L1, L6, L16.
-- **Herz-Kreislauf (Biologie)**: `science` · `heart` · `signal` + `meter` + `lens` · L3, L4, L11.
-- **Social Media und Jugend (Ethik/Englisch)**: `riso` oder `pastel` · Handy als eigenes Objekt oder `img-phone` · `chat` + `waffle` + `glitch` (einmal) · L17, L2, L7.
-- **Industrialisierung**: `newspaper` oder `blueprint` · `gears` oder `skyline` · `race` + `colorize` · L5, L11, L13.
-- **Reformation**: `manuscript` · `book` · `type` mit `strike` + `stamp` · L1, L9, L14.
-- **Raumfahrt**: `space` · `rocket` oder `orbit` · `roll` + `clock` + `route` · Ebene `field` · L4, L2, L19.
+Leitobjekte nur aus der Bibliothek (`lib:NAME`, Abschnitt 2a), die Erde (`earth`) oder ein echtes Video (`clip`).
+
+- **Kalter Krieg (Geschichte)**: `dossier` · `lib:camera` (Spionage, dreht sich zur Linse) · `redact` + `stamp` + `calendar` · Bilder `img-mono img-grain` · Layouts L1, L5, L16, L7.
+- **Klimawandel (Erdkunde)**: `datajournal` · `earth` (dreht sich zu betroffenen Regionen, `night` für Energieverbrauch) · `race` + `ring` + `compare` · Bilder `img-round` · L2, L11, L12, L20.
+- **Künstliche Intelligenz (Informatik)**: `mono` · `lib:circuit` (Platine, `wire` als Röntgen-Blick, nah heran an den Chip) · `scramble` + `words` + `meter` · L3, L13, L10.
+- **Gedichtanalyse (Deutsch/Englisch)**: `editorial` · `lib:notebook` oder `lib:books` · `mark` + `write` + `focus` · L9, L14, L4.
+- **Weimarer Republik**: `deco` · `lib:megaphone` (Propaganda, Massenmedien) · `calendar` + `flap` · Bilder `img-sepia img-vignette` · L1, L6, L16.
+- **Zelle und Mikroskopie (Biologie)**: `science` · `lib:microscope` (zoomt aufs Objektiv) · `signal` + `meter` + `lens` · L3, L4, L11.
+- **Social Media und Jugend (Ethik/Englisch)**: `riso` oder `pastel` · `lib:laptop` oder `lib:gamepad` · `chat` + `waffle` + `glitch` (einmal) · L17, L2, L7.
+- **Industrialisierung**: `newspaper` oder `blueprint` · `lib:spinningwheel` (Handarbeit), Wendepunkt: Verwandlung per `src` in eine Maschine, wenn ein passendes Modell geholt wurde · `race` + `colorize` · L5, L11, L13.
+- **Reformation**: `manuscript` · `lib:books` (Buchdruck, die Kamera fährt an den Buchrücken entlang) · `type` mit `strike` + `stamp` · L1, L9, L14.
+- **Raumfahrt**: `space` · `earth` (Bahnen als `arcs`) oder `lib:moonrock` · `roll` + `clock` + `route` · Ebene `field` · L4, L2, L19.
 
 ## 7. Prüfen der Auswahl (vor dem Bauen, eine Minute)
 
@@ -201,3 +203,4 @@ Ränder links und rechts 170–200 px, oben 70 (Etikett), unten 1000 (Quelle). I
 4. Sind es höchstens 3 Effekte und 1 Bild-Look?
 5. Wechseln die Layouts, ohne das Raster zu brechen?
 6. Würde dieses Deck neben den Beispiel-Decks eigenständig aussehen?
+7. Ist das Leitobjekt echt (Bibliothek, Erde, Video) und nirgends selbst gezeichnet?
