@@ -200,7 +200,9 @@ stat(S,id,L,i,k){const d=objDef(L);S.to=objTarget(id,L,i,k);S.cur={...S.to};S.fr
 const TYPES={dots:Dots,thread:Thread,field:Field,shapes:Shapes,object:Obj};
 
 /* ---------- Text und Klick-Elemente ---------- */
+/* st-now = gerade dazugekommen, st-past = schon besprochen (Listen und Karten treten dann zurück: ein Fokuspunkt pro Klick) */
 function stepVis(el,k,anim){el.querySelectorAll('[data-step],[data-until]').forEach(e=>{const a=+(e.dataset.step||0),u=e.dataset.until!==undefined?+e.dataset.until:99,on=k>=a&&k<u,was=e._on;e._on=on;
+  e.classList.toggle('st-now',on&&a===k);e.classList.toggle('st-past',on&&a<k);
   if(!anim||reduced){e.style.opacity=on?1:0;e.querySelectorAll('.draw').forEach(d=>d.style.strokeDashoffset=0);if(on)[e,...e.querySelectorAll('[data-count]')].forEach(c=>{if(c.dataset&&c.dataset.count!==undefined)c.textContent=fmt(c,+c.dataset.count)});return}
   if(on===was)return;const dl=+(e.dataset.in||250);
   if(on){e.style.opacity=1;e.animate([{opacity:0},{opacity:1}],{duration:400,delay:dl,fill:'backwards'});wordsIn(e,dl,0);FX.appear(e,dl,true);

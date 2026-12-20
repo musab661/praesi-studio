@@ -65,6 +65,18 @@ enum JSONDeckBuilder {
         for f in want {
             if let face = player.font(f) { faces.append(face) } else { problems.append("unbekannte Schrift „\(f)“") }
         }
+        // Modelle und Texturen aus der Bibliothek (Player/library): "src": "lib:NAME" braucht keinen Eintrag in "media".
+        // Wie lib_refs() und json_deck() in build.py.
+        let object = (spec["object"] as? [String: Any])?["obj"] as? String
+        var libMedia: [String: String] = [:]
+        for ref in libraryRefs(spec, object: object).sorted() {
+            if let uri = player.libraryData(ref) {
+                libMedia[ref] = uri
+            } else {
+                problems.append(ref.hasPrefix("lib:earth-") ? "Die Bilder der Erde fehlen im Abspieler"
+                                                            : "Modell „\(ref)“ gibt es in der App nicht (Liste: KATALOG.md, Abschnitt 2a)")
+            }
+        }
         if !problems.isEmpty {
             throw BuildError(message: problems.joined(separator: "\n"))
         }
@@ -84,16 +96,26 @@ enum JSONDeckBuilder {
 
         // Die JSON-Daten kommen als JavaScript-Ausdruck in die Seite; "</" darf nicht wie ein Ende von <script> aussehen
         let deckData = text.replacingOccurrences(of: "</", with: "<\\/")
-        var deck = "const DECK=(()=>{\nconst DECK=PJ.fromJSON(" + deckData + ");\n;return DECK})();"
+        var deck: String
+        if libMedia.isEmpty {
+            deck = "const DECK=(()=>{\nconst DECK=PJ.fromJSON(" + deckData + ");\n;return DECK})();"
+        } else {
+            // Bibliotheksdateien kommen in "media", die Grundansichten der Modelle in "views" (wie json_deck() in build.py)
+            var views: [String: Any] = [:]
+            for ref in libMedia.keys { if let v = player.libraryView(ref) { views[ref] = v } }
+            let mediaJS = "{" + libMedia.keys.sorted().map { "\"\($0)\":\"\(libMedia[$0] ?? "")\"" }.joined(separator: ",") + "}"
+            let viewsJS = (try? JSONSerialization.data(withJSONObject: views)).flatMap { String(data: $0, encoding: .utf8) } ?? "{}"
+            deck = "const DECK=(()=>{\nconst S=" + deckData + ";\nS.media=Object.assign(S.media||{}," + mediaJS + ");S.views=" + viewsJS
+                + ";\nconst DECK=PJ.fromJSON(S);\n;return DECK})();"
+        }
         if !preload.isEmpty {
             deck += "\nDECK.fonts=(DECK.fonts||[]).concat([" + preload.map { "\"\($0)\"" }.joined(separator: ", ") + "]);"
         }
-        let object = (spec["object"] as? [String: Any])?["obj"] as? String
-        let world = object == "globe" || deckData.contains("K.world(")
+        let world = object == "globe" || object == "earth" || deckData.contains("K.world(")
         var worldJS = ""
         if world { worldJS = try player.world() }
-        // three.js nur für echte 3D-Modelle (obj "model")
-        if object == "model" { worldJS += "\n" + (try player.three()) }
+        // three.js nur für echte 3D-Modelle (obj "model") und die echte Erde (obj "earth")
+        if object == "model" || object == "earth" { worldJS += "\n" + (try player.three()) }
         let safeTitle = title.replacingOccurrences(of: "&", with: "&amp;").replacingOccurrences(of: "<", with: "&lt;")
 
         let html = player.template
@@ -107,6 +129,21 @@ enum JSONDeckBuilder {
         return (html, title)
     }
 
+    static let earthTextures = ["lib:earth-day", "lib:earth-data", "lib:earth-night", "lib:earth-clouds"]
+
+    /// Alle "lib:NAME"-Verweise (Startzustand und Zustände der Folien), dazu die Erd-Texturen für obj "earth". Wie lib_refs() in build.py.
+    static func libraryRefs(_ spec: [String: Any], object: String?) -> Set<String> {
+        var states: [[String: Any]] = []
+        if let s = (spec["object"] as? [String: Any])?["state"] as? [String: Any] { states.append(s) }
+        for case let slide as [String: Any] in spec["slides"] as? [Any] ?? [] {
+            if let o = slide["obj"] as? [String: Any] { states.append(o) }
+            if let list = slide["obj"] as? [Any] { states += list.compactMap { $0 as? [String: Any] } }
+        }
+        var refs = Set(states.compactMap { $0["src"] as? String }.filter { $0.hasPrefix("lib:") })
+        if object == "earth" { refs.formUnion(earthTextures) }
+        return refs
+    }
+
     /// Die festen Teile aus dem App-Bundle (Ordner "Player"), einmal geladen
     final class Player {
         struct Style { let css: String; let fonts: [String]; let preload: [String] }
@@ -118,6 +155,7 @@ enum JSONDeckBuilder {
         private var fonts: [String: String] = [:]
         private var worldJS: String?
         private var threeJS: String?
+        private var catalog: [String: Any]?
         private static var loaded: Player?
 
         static func shared() throws -> Player {
@@ -164,6 +202,28 @@ enum JSONDeckBuilder {
             }
             worldJS = w
             return w
+        }
+
+        /// Modell oder Textur aus der Bibliothek als data:-Adresse ("lib:bulb" → library/bulb.glb)
+        func libraryData(_ ref: String) -> String? {
+            let name = String(ref.dropFirst(4))
+            guard ref.hasPrefix("lib:"), name.range(of: #"^[a-z0-9-]+$"#, options: .regularExpression) != nil else { return nil }
+            for (ext, mime) in [("glb", "model/gltf-binary"), ("jpg", "image/jpeg")] {
+                if let data = try? Data(contentsOf: dir.appendingPathComponent("library/\(name).\(ext)")) {
+                    return "data:\(mime);base64," + data.base64EncodedString()
+                }
+            }
+            return nil
+        }
+
+        /// Gute Grundansicht eines Bibliotheksmodells ("view" in library/library.json)
+        func libraryView(_ ref: String) -> [String: Any]? {
+            if catalog == nil {
+                let data = try? Data(contentsOf: dir.appendingPathComponent("library/library.json"))
+                catalog = data.flatMap { try? JSONSerialization.jsonObject(with: $0) as? [String: Any] } ?? [:]
+            }
+            let models = catalog?["models"] as? [String: Any]
+            return (models?[String(ref.dropFirst(4))] as? [String: Any])?["view"] as? [String: Any]
         }
 
         func three() throws -> String {

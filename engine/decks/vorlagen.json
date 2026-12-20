@@ -5,12 +5,14 @@
  "style": "editorial",
  "duration": 6,
  "sourceLevel": "web",
- "concept": "Eine Glühbirne geht Folie für Folie heller an: Mit jeder Vorlage wird klarer, wie wenig die KI noch schreiben muss.",
+ "concept": "Eine echte Glühbirne (3D-Modell) geht Folie für Folie heller an: Mit jeder Vorlage wird klarer, wie wenig die KI noch schreiben muss.",
  "object": {
-  "obj": "bulb",
+  "obj": "model",
   "state": {
-   "glow": 0,
-   "rays": 0
+   "src": "lib:bulb",
+   "emit": 0,
+   "bloom": 0,
+   "spin": 4
   }
  },
  "sources": [
@@ -32,10 +34,10 @@
   {
    "layout": "title",
    "tag": "Stagelo",
-   "title": "Folien als **Daten**",
+   "title": "Folien als Daten",
    "sub": "Die KI füllt nur noch aus, die Engine gestaltet.",
    "obj": {
-    "glow": 0.15
+    "emit": 0.15
    },
    "notes": {
     "short": "• JSON statt Code\n• KI schreibt nur Inhalt",
@@ -56,11 +58,11 @@
    "src": "Quelle: praesi-studio, 2026",
    "obj": [
     {
-     "glow": 0.3
+     "emit": 0.3
     },
     {
-     "glow": 0.45,
-     "rays": 0.3
+     "emit": 0.5,
+     "bloom": 0.15
     }
    ],
    "notes": [
@@ -84,7 +86,8 @@
     "Zustände des Leitobjekts"
    ],
    "obj": {
-    "glow": 0.5
+    "emit": 0.6,
+    "bloom": 0.2
    },
    "notes": [
     {
@@ -107,10 +110,11 @@
   },
   {
    "layout": "big",
-   "text": "Das Leitobjekt rückt **selbst** in die Mitte.",
+   "text": "Das Leitobjekt rückt selbst in die Mitte.",
    "obj": {
-    "glow": 0.8,
-    "rays": 0.8
+    "emit": 1,
+    "bloom": 0.4,
+    "zoom": 1.1
    },
    "notes": {
     "short": "• Platz automatisch",
@@ -129,8 +133,8 @@
     "text": "Nur Inhalt. Raster, Größen und Klicks rechnet die Engine."
    },
    "obj": {
-    "glow": 0.6,
-    "rays": 0.4
+    "emit": 0.8,
+    "bloom": 0.3
    },
    "notes": [
     {
@@ -223,8 +227,8 @@
    "question": "Und als Nächstes?",
    "answer": "Die App liest JSON direkt.",
    "obj": {
-    "glow": 1,
-    "rays": 1
+    "emit": 2.4,
+    "bloom": 0.8
    },
    "notes": [
     {

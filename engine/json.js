@@ -46,20 +46,25 @@ const hgt=(t,w,fs,cw,lh)=>plain(t).split('\n').reduce((a,p)=>a+Math.max(1,Math.c
 function common(s){return(s.tag?el('p','tag',s.tag,box(X,70)):'')+(s.src?el('p','src',s.src,box(X,1000)):'')+(s.html&&s.layout!=='custom'?s.html:'')}
 function title(s,o){const w=o?820:1400,fs=fit(s.title,w,200,90,3),th=hgt(s.title,w,fs,.5,.95),ss=fit(s.sub,w-60,56,36,2,.5),sh=s.sub?hgt(s.sub,w-60,ss,.5,1.25)+40:0,top=Math.round(520-(th+sh)/2);
   return{html:el('h1','h',s.title,box(X,top,w,`font-size:${fs}px`))+el('p','t',s.sub,box(X,Math.round(top+th+40),w-60,`font-size:${ss}px`))}}
-function number(s,o){const v=tx(s.value);const w=o?860:1500,n=plain(v.text).length,fs=Math.max(150,Math.min(300,Math.round(w/(n*.62)))),ls=fit(s.label,w-80,60,38,2,.5),top=Math.round(500-(fs*.9+40+hgt(s.label||'',w-80,ls,.5,1.25))/2);
-  return{html:`<div class="h j-num"${at()}${v.attrs} style="${box(X,top,w,`font-size:${fs}px`)}">${md(v.text)}</div>`+
-    el('p','t ink',s.label,box(X,Math.round(top+fs*.9+40),w-80,`font-size:${ls}px`)),steps:v.steps}}
+/* Große Zahl: die Einheit (km², %, Mio. …) steht kleiner daneben, wie in einer guten Infografik. Mit Effekt (roll, count …) bleibt der Text ganz. */
+const unitSplit=t=>{const m=!/\*\*|==|\[\[/.test(t)&&String(t).match(/^([+\-−–~≈]?[\d.,\s ]*\d)\s*(\S.{0,14})$/);return m&&/[^\d.,\s]/.test(m[2])?[m[1],m[2]]:null};
+function number(s,o){const v=tx(s.value);const w=o?860:1500,us=v.attrs?null:unitSplit(v.text),n=us?plain(us[0]).length+plain(us[1]).length*.42:plain(v.text).length,fs=Math.max(150,Math.min(300,Math.round(w/(n*.6)))),ls=fit(s.label,w-80,56,36,3,.5),top=Math.round(510-(fs*.86+44+hgt(s.label||'',w-80,ls,.5,1.25))/2);
+  const inner=us?`${md(us[0])}<span class="j-u">${md(us[1])}</span>`:md(v.text);
+  return{html:`<div class="h j-num"${at()}${v.attrs} style="${box(X,top,w,`font-size:${fs}px`)}">${inner}</div>`+
+    el('p','t j-lab',s.label,box(X,Math.round(top+fs*.86+44),w-80,`font-size:${ls}px`)),steps:v.steps}}
 function list(items,build,x,y,w,fs){items=items||[];const pts=items.map(t=>tx(t));
-  if(build==='reveal'){let top=y;return{html:pts.map((p,i)=>{const h=`<div data-step="${i}" data-in="${i?150:400}"><p class="t ink j-li"${p.attrs} style="${box(x,top,w,`font-size:${fs}px`)}">${md(p.text)}</p></div>`;top+=hgt(p.text,w,fs,.5,1.2)+fs*.55;return h}).join(''),steps:Math.max(0,pts.length-1)}}
+  if(build==='reveal'){let top=y;return{html:pts.map((p,i)=>{const h=`<div data-step="${i}" data-in="${i?150:400}" class="j-stp"><p class="t ink j-li"${p.attrs} style="${box(x,top,w,`font-size:${fs}px`)}">${md(p.text)}</p></div>`;top+=hgt(p.text,w,fs,.5,1.2)+fs*.55;return h}).join(''),steps:Math.max(0,pts.length-1)}}
   const fx=build==='focus'||build==='check'?` data-fx="${build}"`:'';
   return{html:`<div class="t ink j-list"${at()}${fx} style="${box(x,y,w,`font-size:${fs}px`)}">${pts.map(p=>`<p${p.attrs}>${md(p.text)}</p>`).join('')}</div>`,steps:fx?pts.length:0}}
 function text(s,o){const w=o?840:1400,fs=fit(s.title,w,120,68,2);let h=el('h2','h',s.title,box(X,170,w,`font-size:${fs}px`)),st=0,y=s.title?Math.round(170+hgt(s.title,w,fs,.55,.95)+70):200;
   if(s.text){const t=tx(s.text),ts=fit(t.text,w-40,52,34,5,.5);h+=`<p class="t"${at()}${t.attrs} style="${box(X,y,w-40,`font-size:${ts}px`)}">${md(t.text)}</p>`;st=Math.max(st,t.steps);y+=Math.round(hgt(t.text,w-40,ts,.5,1.25)+50)}
   if(s.points){const n=s.points.length,ps=Math.min(58,Math.max(40,Math.round(300/n+(o?0:8)))),l=list(s.points,s.build||(n>1?'reveal':null),X,y,w-40,ps);h+=l.html;st=Math.max(st,l.steps)}
   return{html:h,steps:st}}
-function big(s){const t=s.text||s.title,fs=fit(t,1400,100,56,2);return{html:el('p','h j-big',t,box(X,Math.round(960-hgt(t,1400,fs,.55,1.05)),1400,`font-size:${fs}px`))}}
-function quote(s){const q=s.quote||s.text,fs=fit(q,1300,84,48,4,.48),qh=hgt(q,1300,fs,.48,1.2),top=Math.round(520-qh/2);
-  return{html:`<p class="h j-qm" data-in="0" style="${box(210,top-150)}">“</p>`+el('p','j-quote',q,box(300,top,1300,`font-size:${fs}px`))+el('p','t',s.author?'— '+plain(s.author):'',box(300,Math.round(top+qh+50),1300,`text-align:right;font-size:38px`))}}
+/* Großer Satz: steht unten (Unterkante y 930, egal wie viele Zeilen er in der echten Schrift hat), das Objekt hat darüber Platz */
+function big(s){const t=s.text||s.title,fs=fit(t,1400,100,56,2);return{html:el('p','h j-big',t,box(X,Math.round(930-hgt(t,1400,fs,.55,1.05)),1400,`font-size:${fs}px`),{attrs:' data-bot="930"'})}}
+const QM={de:['„','“'],en:['“','”'],fr:['« ',' »'],es:['«','»'],it:['«','»'],nl:['“','”'],tr:['“','”']};
+function quote(s,o,spec){const q=s.quote||s.text,fs=fit(q,1280,84,48,4,.48),qh=hgt(q,1280,fs,.48,1.22),top=Math.round(500-qh/2);const t=tx(q),L=String(spec&&spec.lang||'de').slice(0,2),Q=QM[L]||QM.en,has=/^\s*[„“"«]/.test(plain(t.text));
+  return{html:`<p class="j-quote"${at()}${t.attrs} style="${box(260,top,1280,`font-size:${fs}px`)}">${has?'':`<span class="j-hq">${Q[0]}</span>`}${md(t.text)}${has?'':Q[1]}</p>`+el('p','t j-by',s.author?plain(s.author):'',box(260,Math.round(top+qh+56),1100,`font-size:34px`))}}
 function question(s){const q=s.question||s.title,fs=fit(q,1520,130,64,2),qh=hgt(q,1520,fs,.55,1),top=Math.round(470-qh/2-(s.answer?60:0));let h=el('h2','h',q,box(X,top,1520,`text-align:center;font-size:${fs}px`));
   if(s.answer){const as=fit(s.answer,1520,64,38,2,.5);h+=`<div data-step="1" data-in="200">${el('p','t ink',s.answer,box(X,Math.round(top+qh+60),1520,`text-align:center;font-size:${as}px`))}</div>`}return{html:h,steps:s.answer?1:0}}
 function head(s){return el('h2','h',s.title,box(X,150,1340,`font-size:${fit(s.title,1340,100,60,1)}px`))}
@@ -70,7 +75,7 @@ function compare(s){const cols=[s.left||{},s.right||{}],w=680,foc=s.build!=='non
   return{html:h+(foc?'<i class="j-focus" data-fx="jcmp"></i>':''),steps:foc?2:0}}
 function cards(s){const cs=(s.cards||[]).slice(0,4),n=cs.length||1,gap=40,w=Math.floor((1520-gap*(n-1))/n),all=s.build==='all';let h=head(s);
   cs.forEach((c,i)=>{c=typeof c==='string'?{head:c}:c;const fs=Math.min(76,Math.round(w/7)),inner=(c.head?`<h3 class="h" style="font-size:${fs}px">${md(c.head)}</h3>`:'')+(c.text?`<p class="t" style="font-size:${Math.max(36,Math.round(fs*.6))}px">${md(c.text)}</p>`:'');
-    h+=`<div data-step="${all?0:i}" data-in="${all?300+i*150:250}"><div class="j-card" style="${box(X+i*(w+gap),360,w,'min-height:300px')}">${inner}</div></div>`});
+    h+=`<div data-step="${all?0:i}" data-in="${all?300+i*150:250}"${all?'':' class="j-stp"'}><div class="j-card" style="${box(X+i*(w+gap),380,w,'min-height:300px')}">${inner}</div></div>`});
   return{html:h,steps:all?0:Math.max(0,cs.length-1)}}
 function chart(s){const bars=s.bars||[],kind=s.kind||'bars';let h=head(s),st=0;
   if(kind==='ring'||kind==='waffle'||kind==='meter'){const v=[].concat(s.value);st=v.length-1;
@@ -96,7 +101,10 @@ function imgSrc(k,spec){if(!k)return'';if(/^data:|^https?:/.test(k))return k;con
 /* ---------- Leitobjekt ---------- */
 function objLayer(spec){const o=spec.object;if(!o)return null;const name=o.obj;if(!OBJ[name])throw new Error('Unbekanntes Leitobjekt "'+name+'". Vorhanden: '+Object.keys(OBJ).join(', '));
   const lib=OBJ[name],base=Object.assign({},lib.state,o.state);
-  if('bg' in lib.state&&!(o.state&&o.state.bg)){const bg=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();if(/^#[0-9a-f]{6}$/i.test(bg))base.bg=bg}
+  const cs=getComputedStyle(document.documentElement);
+  if('bg' in lib.state&&!(o.state&&o.state.bg)){const bg=cs.getPropertyValue('--bg').trim();if(/^#[0-9a-f]{6}$/i.test(bg))base.bg=bg}
+  /* Studiolicht: der Style legt fest, wie das Licht hinter dem Objekt auf die Wand fällt (--halo Farbe, --halo-a Stärke) */
+  if('halo' in lib.state){const hc=cs.getPropertyValue('--halo').trim(),ha=parseFloat(cs.getPropertyValue('--halo-a'));if(/^#[0-9a-f]{6}$/i.test(hc)&&!(o.state&&o.state.haloc))base.haloc=hc;if(!isNaN(ha)&&!(o.state&&o.state.halo!=null))base.halo=ha}
   const B=measure(name,base,o);
   return{type:'object',state:Object.assign({},base,{_px:B.cx,_py:B.cy,_ps:1}),ease:Object.assign({_px:'soft',_py:'soft',_ps:'soft'},o.ease),dur:o.dur,park:{a:0},
     draw(g,s,T,oo){g.translate(s._px,s._py);g.scale(s._ps,s._ps);g.translate(-B.cx,-B.cy);lib.draw(g,s,T,oo)},init:lib.init,_B:B}}
@@ -105,7 +113,7 @@ function place(q,B){const sc=Math.min(q.w/B.w,q.h/B.h);const r={_px:q.x,_py:q.y,
 /* ---------- Deck ---------- */
 function fromJSON(spec){if(typeof spec==='string')spec=JSON.parse(spec);
   if(!spec||!Array.isArray(spec.slides))throw new Error('JSON-Deck braucht "slides" (Liste)');
-  if(OBJ.clip)OBJ.clip.media=spec.media||{};if(OBJ.model)OBJ.model.media=spec.media||{};
+  if(OBJ.clip)OBJ.clip.media=spec.media||{};if(OBJ.model){OBJ.model.media=spec.media||{};OBJ.model.views=spec.views||{}}if(OBJ.earth)OBJ.earth.media=spec.media||{};
   const ol=objLayer(spec),B=ol&&ol._B,slides=[];let cur=ol?Object.assign({},ol.state,{a:1}):null,lastPlace=null,prevWhere=null;
   spec.slides.forEach((s,i)=>{const lay=s.layout||(s.html?'custom':'text');if(!BUILD[lay])throw new Error(`Folie ${i+1}: unbekannte Vorlage "${lay}". Vorhanden: ${LAYOUTS.join(', ')}`);
     D=0;const pl=s.place!==undefined?s.place:DEFAULT_PLACE[lay],withObj=!!(ol&&pl&&(PLACES[pl]||typeof pl==='object')&&['right','left'].includes(typeof pl==='object'?pl.at||'right':pl)&&!(PLACES[pl]&&PLACES[pl].a===0));
@@ -121,13 +129,18 @@ function fromJSON(spec){if(typeof spec==='string')spec=JSON.parse(spec);
   /* Quellen-Folie: Leitobjekt klein in die Ecke */
   const q={quellen:true,notes:spec.sourcesNotes};if(ol)q.obj=Object.assign({},cur,placeState('corner',B));slides.push(q);
   const layers={};if(spec.field)layers.field=Object.assign({type:'field'},spec.field);if(ol)layers.obj=ol;
+  /* Die Erd-Texturen (Solar System Scope) stehen unter CC BY 4.0: Sie müssen im Quellenverzeichnis stehen. Fehlt der Eintrag, hängt die Engine ihn selbst an. */
+  const sources=(spec.sources||[]).slice(),en=!/^de/i.test(spec.lang||'de');
+  if(spec.object&&spec.object.obj==='earth'&&!sources.some(q=>/solar\s*system\s*scope/i.test(JSON.stringify(q))))
+    sources.push({title:en?'Earth textures (day, night, clouds), licence CC BY 4.0':'Texturen der Erde (Tag, Nacht, Wolken), Lizenz CC BY 4.0',site:'Solar System Scope',url:'https://www.solarsystemscope.com/textures/',accessed:'2026-12-20'});
   return{id:spec.id||String(spec.title||'J').replace(/[^A-Za-z0-9]/g,'').slice(0,8)||'J',fonts:spec.preload||[],stageClass:spec.stageClass||'',layers,slides,
-    duration:spec.duration||0,speakers:spec.speakers,questions:spec.questions,sourceLevel:spec.sourceLevel,sources:spec.sources||[],
+    duration:spec.duration||0,speakers:spec.speakers,questions:spec.questions,sourceLevel:spec.sourceLevel,sources,
     sourcesTitle:spec.sourcesTitle,sourcesNotes:spec.sourcesNotes,sourcesPerSlide:spec.sourcesPerSlide}}
 /* Nach dem Einhängen: Text, der breiter ist als sein Kasten (ein langes Wort in einer breiten Schrift), wird kleiner gesetzt.
    Die Schätzung in fit() kennt die echte Schrift nicht, das hier misst. */
 function fitText(sec){sec.querySelectorAll('.h,.t,.j-num,.j-quote').forEach(e=>{if(!e.style.width)return;for(let n=0;n<3;n++){const w=e.clientWidth,sw=e.scrollWidth;if(!w||sw<=w+2)break;
-  const fs=parseFloat(getComputedStyle(e).fontSize);e.style.fontSize=Math.floor(fs*w/sw*.98)+'px'}});flowText(sec)}
+  const fs=parseFloat(getComputedStyle(e).fontSize);e.style.fontSize=Math.floor(fs*w/sw*.98)+'px'}});
+  sec.querySelectorAll('[data-bot]').forEach(e=>{if(e.offsetHeight)e.style.top=Math.round(+e.dataset.bot-e.offsetHeight)+'px'});flowText(sec)}
 /* Untereinander stehende Texte: Bricht ein Text in der echten Schrift in mehr Zeilen um als geschätzt, rutscht alles darunter nach unten (nie nach oben) */
 function flowText(sec){const els=[...sec.querySelectorAll('.h,.t,.j-num,.j-quote')].filter(e=>e.style.top&&!e.classList.contains('j-qm')&&!e.closest('.j-col,.j-card'));
   const R=e=>({t:e.offsetTop,b:e.offsetTop+e.offsetHeight,l:e.offsetLeft,r:e.offsetLeft+e.offsetWidth});els.sort((a,b)=>a.offsetTop-b.offsetTop);

@@ -1,4 +1,5 @@
-/* @style {"fonts": ["slab", "body"], "preload": ["700 100px Slab"]} */
-/* Fachzeitschrift: Weiß, robuste Serifen, Abbildungs-Etiketten, kühles Blau. Passt zu: Biologie, Chemie, Physik, Medizin, Studien vorstellen */
-:root{--bg:#FBFBFA;--ink:#1A2230;--mute:#4F5A6B;--soft:#98A0AC;--accent:#2B5C8F;--accent2:#C0584A;--fd:Slab;--fdw:700;--fb:Body;--startbg:#FBFBFA;--startink:#1A2230}
-.tag{font-family:Body,sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:var(--accent)}.tag::before{content:'Abb. · '}
+/* @style {"fonts": ["slab", "atkinson"], "preload": ["700 100px Slab", "500 40px Atkinson"]} */
+/* Fachzeitschrift: Weiß, robuste Serifen, kühles Blau, klare Abbildungen. Passt zu: Biologie, Chemie, Physik, Medizin, Studien vorstellen */
+:root{--bg:#FAFAF9;--ink:#18202D;--mute:#4C5768;--soft:#98A0AC;--accent:#2B5C8F;--accent2:#C0584A;--fd:Slab;--fdw:700;--fb:Atkinson;--startbg:#FAFAF9;--startink:#18202D;--halo:#FFFFFF;--halo-a:.9;--h-track:-.015em}
+.stage{background:radial-gradient(ellipse 70% 85% at 72% 44%,#FFFFFF,rgba(255,255,255,0) 66%),linear-gradient(180deg,#FAFAF9,#F1F3F5)}
+.tag{color:var(--accent);font-weight:600}

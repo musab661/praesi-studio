@@ -1,4 +1,4 @@
-/* @style {"fonts": ["mono"], "preload": ["700 100px Mono"]} */
-/* Minimal Mono: Schwarz auf Weiß, alles in Monospace, nur eine Akzentfarbe. Passt zu: Informatik, Daten, KI, Mathematik, Logik */
-:root{--bg:#FAFAF8;--ink:#121212;--mute:#555;--soft:#9A9A9A;--accent:#2F5BEA;--fd:Mono;--fdw:700;--fb:Mono;--startbg:#FAFAF8;--startink:#121212}
-.h{letter-spacing:-.05em}.t{font-weight:400}.tag::before{content:'// '}
+/* @style {"fonts": ["plexmono"], "preload": ["600 100px PlexMono", "400 40px PlexMono"]} */
+/* Minimal Mono: Schwarz auf Weiß, alles in Monospace, ein Blau für das Wichtige. Passt zu: Informatik, Daten, KI, Mathematik, Logik */
+:root{--bg:#FAFAF8;--ink:#121212;--mute:#4E4E4E;--soft:#9A9A9A;--accent:#2F5BEA;--fd:PlexMono;--fdw:600;--fb:PlexMono;--fbw:400;--startbg:#FAFAF8;--startink:#121212;--halo:#FFFFFF;--halo-a:.9;--h-track:-.045em}
+.stage{background:radial-gradient(ellipse 70% 85% at 72% 44%,#FFFFFF,rgba(255,255,255,0) 66%),var(--bg)}

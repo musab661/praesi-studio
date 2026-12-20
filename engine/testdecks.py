@@ -18,12 +18,14 @@ def png(w=320,h=240):
         rows+=bytes(r)
     ch=lambda t,d:struct.pack('>I',len(d))+t+d+struct.pack('>I',zlib.crc32(t+d)&0xffffffff)
     return b'\x89PNG\r\n\x1a\n'+ch(b'IHDR',struct.pack('>IIBBBBB',w,h,8,2,0,0,0))+ch(b'IDAT',zlib.compress(rows))+ch(b'IEND',b'')
-IMGDATA=png()
+# Echtes Foto (Poly Haven „Table Mountain 1“, CC0), damit die Bild-Vorlagen und Bild-Looks wie in einem echten Deck aussehen
+FOTO=os.path.join(os.path.dirname(os.path.abspath(__file__)),'assets','testfoto.jpg')
+IMGDATA,IMGNAME=(open(FOTO,'rb').read(),'foto.jpg') if os.path.exists(FOTO) else (png(),'foto.png')
 DD=os.path.join(os.path.dirname(os.path.abspath(__file__)),'decks')
-STY=sys.argv[1].split(',') if len(sys.argv)>1 else sorted(f[:-4] for f in os.listdir(os.path.join(os.path.dirname(os.path.abspath(__file__)),'styles')) if f.endswith('.css'));OBJS=['globe','bulb','book','gears','rocket','atom','hourglass','compass','orbit','heart','battery','mountain','tree']
+STY=sys.argv[1].split(',') if len(sys.argv)>1 else sorted(f[:-4] for f in os.listdir(os.path.join(os.path.dirname(os.path.abspath(__file__)),'styles')) if f.endswith('.css'));OBJS={'bauhaus':'spinningwheel','blueprint':'multimeter','botanical':'plant','brutalist':'gasmask','chalkboard':'apple','comic':'elephant','datajournal':'earth','deco':'oillamp','dossier':'camera','editorial':'books','kraft':'bottle','luxury':'watch','manuscript':'statue','mono':'circuit','museum':'bust','neon':'gamepad','newspaper':'tv','pastel':'shell','retro70':'ukulele','riso':'megaphone','science':'microscope','space':'earth','sport':'horse','swiss':'register','terminal':'laptop','zen':'vase'}
 n=lambda s:{"short":"• "+s,"long":s+" Dazu sage ich noch ein paar Sätze, damit der Sprechtext lang genug ist."}
 for i,st in enumerate(STY):
-  ob=OBJS[i%len(OBJS)]
+  ob=OBJS.get(st,'bust')  # echte 3D-Modelle aus engine/library (bzw. die echte Erde)
   S=[
    {"layout":"title","title":"Testdeck "+st,"sub":"Alle Vorlagen, alle Übergänge","notes":n("Titel")},
    {"layout":"number","tag":"Zahl","value":{"text":"1.759.540","fx":"roll"},"label":"Quadratkilometer Testfläche","src":"Quelle: Test","notes":n("Zahl")},
@@ -42,7 +44,7 @@ for i,st in enumerate(STY):
    {"layout":"chart","kind":"ring","title":"Ring","value":41,"label":"Anteil am Ganzen","suf":"%","src":"Quelle: Test","notes":n("Ring")},
    {"layout":"chart","kind":"waffle","title":"Waffel","value":90,"label":"von 100","src":"Quelle: Test","notes":n("Waffel")},
    {"layout":"chart","kind":"meter","title":"Tacho","value":[30,75],"label":"Auslastung","suf":"%","src":"Quelle: Test","notes":[n("a"),n("b")]},
-   {"layout":"image","img":"FOTO","title":"Bild links","text":"Text rechts neben dem Bild.","credit":"Foto: Test","notes":n("Bild")},
+   {"layout":"image","img":"FOTO","title":"Bild links","text":"Text rechts neben dem Bild.","credit":"Foto: Poly Haven, CC0","notes":n("Bild")},
    {"layout":"image","img":"FOTO","fit":"full","title":"Vollbild mit Titel","notes":n("Vollbild")},
    {"layout":"stage","text":"Nur das Objekt","notes":n("Bühne")},
    {"layout":"text","title":"Effekt: Schreibmaschine","text":{"text":"Erst das","fx":"type","v":["Erst das","Dann das"],"mode":"strike"},"notes":[n("a"),n("b")]},
@@ -50,7 +52,7 @@ for i,st in enumerate(STY):
    {"layout":"title","title":"Zwischentitel **zwei**","sub":"Kapitel zwei","place":"left","notes":n("Zwischentitel")},
    {"layout":"text","title":"Wörter tauschen","text":"Wir brauchen [[Energie|Wasser|Zeit]]","notes":[n("a"),n("b"),n("c")]},
   ]
-  D={"format":"stagelo-deck/1","title":"QA "+st,"style":st,"duration":5,"sourceLevel":"web","object":{"obj":ob},"media":{"FOTO":"foto.png"},
+  D={"format":"stagelo-deck/1","title":"QA "+st,"style":st,"duration":5,"sourceLevel":"web","object":({"obj":"earth","state":{"lon":15,"lat":25}} if ob=="earth" else {"obj":"model","state":{"src":"lib:"+ob,"spin":5}}),"media":{"FOTO":IMGNAME},
      "sources":[{"title":"Testquelle","site":"Test","short":"Test","url":"https://example.org","accessed":"2026-12-16"}],"slides":S}
-  os.makedirs(os.path.join(DD,f'zz-qa-{st}'),exist_ok=True);open(os.path.join(DD,f'zz-qa-{st}','foto.png'),'wb').write(IMGDATA)
+  os.makedirs(os.path.join(DD,f'zz-qa-{st}'),exist_ok=True);open(os.path.join(DD,f'zz-qa-{st}',IMGNAME),'wb').write(IMGDATA)
   json.dump(D,open(os.path.join(DD,f'zz-qa-{st}.json'),'w'),ensure_ascii=False,indent=1)
