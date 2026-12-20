@@ -77,3 +77,7 @@ checks/clip-test*
 engine/decks/model-test*
 decks/model-test*
 checks/model-test*
+
+# Heruntergeladene App-Builds und Berichte von unslop-anything (nur lokal)
+builds/
+.unslop-anything/
