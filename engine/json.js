@@ -111,6 +111,9 @@ function objLayer(spec){const o=spec.object;if(!o)return null;const name=o.obj;i
 function placeState(p,B){if(p&&typeof p==='object'){const q=Object.assign({},PLACES[p.at||'right'],p);return place(q,B)}return place(PLACES[p]||PLACES.right,B)}
 function place(q,B){const sc=Math.min(q.w/B.w,q.h/B.h);const r={_px:q.x,_py:q.y,_ps:+sc.toFixed(4)};if(q.a!=null)r.a=q.a;return r}
 /* ---------- Deck ---------- */
+/* Folientitel für die Referentenansicht und die Übersicht (ohne Auszeichnung, bei [[a|b]] der erste Wert) */
+function titleOf(s){const v=x=>x&&typeof x==='object'?(Array.isArray(x)?x[0]:x.text):x;const val=v(s.value),num=typeof val==='string'&&typeof s.label==='string'?val+' '+s.label:'',t=[s.title,s.question,s.tag,num,s.label,s.text,s.quote].map(v).find(x=>typeof x==='string'&&x.trim());
+  return t?t.replace(/\[\[(.+?)\]\]/g,(m,a)=>a.split('|')[0]).replace(/\*\*|==/g,'').replace(/\s+/g,' ').trim().slice(0,120):''}
 function fromJSON(spec){if(typeof spec==='string')spec=JSON.parse(spec);
   if(!spec||!Array.isArray(spec.slides))throw new Error('JSON-Deck braucht "slides" (Liste)');
   if(OBJ.clip)OBJ.clip.media=spec.media||{};if(OBJ.model){OBJ.model.media=spec.media||{};OBJ.model.views=spec.views||{}}if(OBJ.earth)OBJ.earth.media=spec.media||{};
@@ -121,7 +124,7 @@ function fromJSON(spec){if(typeof spec==='string')spec=JSON.parse(spec);
     /* Leitobjekt links: der ganze Inhalt rückt nach rechts, statt auf dem Objekt zu liegen */
     if(withObj&&(pl==='left'||pl.at==='left'))html=`<div class="j-shift">${html}</div>`;
     let steps=Math.max(r.steps||0,s.steps||0);
-    const out={html,notes:s.notes,questions:s.questions,speaker:s.speaker};
+    const out={html,notes:s.notes,questions:s.questions,speaker:s.speaker,title:titleOf(s)};
     if(ol){const ps=[].concat(s.obj||[]);steps=Math.max(steps,ps.length-1);const where=pl||lastPlace||'right';lastPlace=where;
       const states=[];const moved=JSON.stringify(where)!==JSON.stringify(prevWhere);prevWhere=where;for(let k=0;k<=Math.max(0,ps.length-1);k++){cur=Object.assign({},cur,placeState(where,B),ps[k]||{});delete cur._d;delete cur._dur;if(k===0&&moved&&i>0){cur._d=.3;cur._dur=1.2}if(!(ps[k]&&'a' in ps[k])&&!(PLACES[where]&&PLACES[where].a===0)&&!(typeof where==='object'&&where.a!=null))cur.a=ps[k]&&ps[k].a!=null?ps[k].a:(cur.a===0?1:cur.a);states.push(Object.assign({},cur))}
       out.obj=states.length>1?(k=>states[Math.min(k,states.length-1)]):states[0];if(s.camera)out.camera=s.camera}

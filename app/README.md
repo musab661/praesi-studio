@@ -76,6 +76,14 @@ Grenzen der kostenlosen Apple-ID: höchstens **3** selbst installierte Apps glei
 
 Eine Datei mit gleichem Namen ersetzt die alte Version.
 
+### Startbildschirm
+
+Ganz oben steht **Neu erstellen**, darunter **Meine Präsentationen**.
+- **Kategorien** (Empfohlen, Schule, Geschichte, Technik, Natur & Reise, Kreativ, Gesellschaft, Alle): antippen, die Reihe darunter zeigt die passenden Designs. Die App merkt sich die Kategorie.
+- **Neue Präsentation** (erste Kachel): Thema, Fach oder Anlass, Dauer, Design und deine Quellen oder Notizen eintragen → **Auftrag für Claude kopieren** → **Claude öffnen** → einfügen. Claude baut mit dem Skill „praesi-studio“ eine `.json`-Datei. Die holst du mit **Fertige .json-Datei importieren** in die App. Später, wenn die KI eingebaut ist, erstellt die App die Präsentation an dieser Stelle selbst.
+- **Design antippen**: großes Vorschaubild, wozu es passt, und zwei Knöpfe. **Mit diesem Design erstellen** öffnet „Neue Präsentation“ mit diesem Design. **Beispiel ansehen** öffnet eine kurze Beispiel-Präsentation (Platzhalter statt echter Fakten, landet nicht in deiner Liste). Dort oben rechts auf den Zettel-Knopf tippen, dann siehst du die Referentenansicht.
+- Beim Suchen oder Auswählen ist „Neu erstellen“ ausgeblendet.
+
 ### Übersicht
 
 - **Suchen**: Suchfeld oben, findet Titel und Dateinamen.
@@ -91,9 +99,19 @@ Eine Datei mit gleichem Namen ersetzt die alte Version.
 
 - **Apple TV**: Kontrollzentrum öffnen → **Bildschirmsynchronisierung** → Apple TV wählen. Dann in Praesi die Präsentation öffnen.
 - **Kabel** (USB-C auf HDMI): anstecken, Präsentation öffnen.
-- Oben in der Referentenansicht steht, ob der Fernseher verbunden ist. Fällt er weg, bleibt die Referentenansicht stehen. Mit **Folien auf dem iPad zeigen** wechselst du auf die Folien.
+- Oben in der Referentenansicht steht, ob der Fernseher verbunden ist. Die Leiste und die Referentenansicht haben die Farben der Präsentation. Fällt er weg, bleibt die Referentenansicht stehen. Mit **Folien auf dem iPad zeigen** wechselst du auf die Folien.
 - Sicherheitsnetz: Wird der Bildschirm gespiegelt, ohne dass die App den Fernseher als eigenen Bildschirm bekommt, wechselt das iPad nach 1,5 Sekunden von selbst auf die Folien. So sieht das Publikum nie dein Skript. Das passiert auch bei einer Bildschirmaufnahme.
 - Der Bildschirm geht während einer offenen Präsentation nicht aus.
+
+### Referentenansicht
+
+- **Links groß dein Skript**: oben „Jetzt“ (was du gerade sagst), darunter „Mit dem nächsten Klick“ (was danach kommt, mit dem Titel der nächsten Folie oder „Übergabe an Lena“). Rechts die aktuelle Folie, darunter die nächste, darunter „Falls gefragt“ (Rückfragen zu dieser Folie) oder der **Ablauf** (die nächsten Folien mit geplanter Uhrzeit).
+- **Oben**: Uhr (startet mit dem ersten **Weiter**, Antippen hält sie an), „Plan hier 3:20 · Ziel 10:00“ und ob du im Plan bist („+0:40 hinter Plan“ wird rot, „−0:30 vor Plan“ grün). Der Balken zeigt die verstrichene Zeit, der Strich, wo du laut Plan sein solltest.
+- **Automatisch kürzen**: Bist du über 20 Sekunden hinter dem Plan, verschwinden kürzbare Sätze. Bist du über 20 Sekunden davor, erscheinen Zusätze. Das funktioniert, wenn die Präsentation solche Sätze hat (neue Präsentationen von Claude haben sie).
+- **Probelauf**: Einmal ganz durchgehen (mindestens drei Viertel der Zielzeit). Danach rechnet der Plan mit deinen echten Zeiten statt mit der Schätzung. **Uhr auf 0** setzt Uhr und Probelauf zurück.
+- **Knöpfe unten**: **Stichpunkte/Ausformuliert**, **Üben** (antippen: nur Anfangsbuchstaben → nur die Folie, dann zeigt Antippen des Skripts den Text → aus), **Rückfragen**, **Übersicht** (alle Folien, antippen springt hin), **Video**, **A−/A+** (Schriftgröße des Skripts).
+- Auf der Quellen-Folie zeigt das Skript die Rückfragen als Karten. Eine antippen macht sie groß.
+- Ältere Präsentationen (vor dem 21.12.2026 importiert) haben die alte Referentenansicht eingebaut. Die `.json`-Datei einfach noch einmal importieren.
 
 ## 7. Mit Partner vortragen
 
@@ -116,10 +134,11 @@ Dein Partner sieht die Referentenansicht auf seinem eigenen Gerät: Skript, näc
 ## Technik (für später)
 
 - `project.yml`: XcodeGen-Beschreibung. Die `.xcodeproj` erzeugt der Workflow, sie liegt nicht im Repo.
-- `Praesi/PresentationViewController.swift`: Präsentation, Brücke zwischen den beiden Ansichten, Scene Accessory für den Fernseher (ab iPadOS 27).
+- `Praesi/PresentationViewController.swift`: Präsentation, Brücke zwischen den beiden Ansichten, Scene Accessory für den Fernseher (ab iPadOS 27). Die Nachricht `{type:'theme', bg, dark}` der Referentenansicht färbt die Leiste oben und wird nicht weitergereicht.
 - `Praesi/ExternalSceneDelegate.swift`: Fenster auf dem Fernseher.
 - `Praesi/DeckWebView.swift`: WKWebView mit der Brücke aus `docs/ENGINE.md`.
-- `Praesi/DeckLibrary.swift`, `DeckListView.swift`: Übersicht (Suche, Sortieren, Löschen/Ausblenden) und Import.
+- `Praesi/DeckLibrary.swift`, `DeckListView.swift`: Startbildschirm und Übersicht (Suche, Sortieren, Löschen/Ausblenden) und Import.
+- `Praesi/TemplateGallery.swift`: „Neu erstellen“: Kategorien, Design-Kacheln, Design-Fenster, „Neue Präsentation“ (Auftrag für Claude). Liest `Player/gallery.json`, `Player/previews/STYLE.jpg` und baut Beispiele aus `Player/samples/STYLE.json` (alles von `build.py --player` aus `engine/galerie/`, siehe `docs/ENGINE.md` „Vorlagen-Galerie“).
 - `Praesi/JSONDeckBuilder.swift`: macht aus einer JSON-Präsentation die HTML-Datei, mit den Teilen aus `Praesi/Player/` (erzeugt der Workflow mit `python3 engine/build.py --player`, nicht im Repo). Muss dasselbe tun wie `assemble()` in `engine/build.py`.
 - `Praesi/Thumbnails.swift`: Vorschaubilder (unsichtbare WKWebView zeichnet die erste Folie, Cache im Ordner Caches/Vorschaubilder).
 - `Praesi/PDFExport.swift`: PDF für die Lehrkraft (unsichtbare Referentenansicht, jede Folie im Endzustand per `createPDF`, zusammengesetzt mit CoreGraphics).

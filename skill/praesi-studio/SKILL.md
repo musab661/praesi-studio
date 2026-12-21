@@ -67,8 +67,15 @@ Im Zweifel die einfachere Stufe. `academic` nur, wenn der Anlass es klar verlang
 ## 3. Geschichte
 
 - **Kernbotschaft in einem Satz:** Was soll das Publikum am Ende behalten?
-- **Aufbau:** Einstieg mit Haken (überraschende Zahl, Frage, Gegensatz), nicht „Today I'm going to talk about“. Dann 3–5 Abschnitte, die aufeinander aufbauen. Am Ende Rückbezug auf den Einstieg und die Kernbotschaft. Keine leere „Danke“-Folie: Danach kommt nur noch das Quellenverzeichnis, dort bedankt man sich und nimmt Fragen an.
-- **Zeit:** Gesprochen werden etwa 120 Wörter pro Minute, in einer Fremdsprache eher 110. Gesamter Sprechtext ≈ Dauer × 115 Wörter. Ein Klick-Zustand trägt meist 20–60 Sekunden. Für 10 Minuten sind das grob 15–25 Zustände.
+- **Aufbau:**
+  1. **Impuls vor dem Titel**, wenn es ein echtes Fundstück gibt (Foto, Zitat, Karikatur, eine überraschende Zahl mit Quelle): zuerst zeigen, kommentarlos, erst danach der Titel. Sonst Einstieg mit Haken (überraschende Zahl, Frage, Gegensatz), nie „Today I'm going to talk about“.
+  2. **Titel** mit dem Rahmen (Fach, Kursthema oder Anlass), der im Fazit wiederkommt.
+  3. Gliederung nur, wenn sie hilft, und dann nur mit Themenbereichen, nie mit den Titeln einzelner Folien.
+  4. 3–5 Abschnitte, die aufeinander aufbauen. **Fachbegriffe** dort erklären, wo sie zum ersten Mal vorkommen: was der Begriff bedeutet, woher er stammt und warum er hier gebraucht wird. Ein Begriff, der nur genannt wird, ist ein Fehler.
+  5. **Ein Moment zum Mitmachen in der Mitte:** eine echte Schätzfrage mit überraschender Auflösung (A, B oder C per Handzeichen; Vorlage `question`, Auflösung danach als `number` mit `fx: "roll"`), nicht „Wer von euch kennt …?“. Im Sprechtext Zeit fürs Abstimmen einplanen (`@10`).
+  6. **Fazit:** drei Kernsätze, der letzte führt zum Einstieg oder zum Rahmen zurück.
+  7. **Quellen vor der Diskussion:** Keine leere „Danke“-Folie. Danach kommt nur noch das Quellenverzeichnis, dort bedankt man sich und nimmt Fragen an. Die Referentenansicht zeigt dort die Rückfragen des Decks als Karten.
+- **Zeit:** Gesprochen werden etwa 120 Wörter pro Minute, in einer Fremdsprache eher 110. Gesamter Sprechtext ≈ Dauer × 115 Wörter. Ein Klick-Zustand trägt meist 20–60 Sekunden. Für 10 Minuten sind das grob 15–25 Zustände. Plane auf die Zielzeit, nicht darunter: Kürzbare Sätze und Zusätze (`~`, `+`, Abschnitt 7) geben Luft nach beiden Seiten.
 
 ## 4. Konzept: die eine Idee, die alles trägt
 
@@ -129,7 +136,15 @@ Die sechs Klick-Techniken aus DESIGN.md:
   - Quellen 22 px
 - **Raster:** großzügige Ränder (links und rechts etwa 150–200 px), wenige feste Kanten, an denen alles ausgerichtet ist.
 - **Ein Fokus pro Moment:** Das Größte, Hellste oder sich gerade Bewegende ist das, worüber gerade gesprochen wird. Alles andere tritt zurück.
-- **Wenig Text:** ideal höchstens 12 Wörter pro Folie, keine Sätze in Listen. Die Folie ist der Anker, gesprochen wird der Rest.
+- **Wenig Text, nie Fließtext:** ideal höchstens 12 Wörter pro Folie, keine Sätze in Listen. Auf die Folie kommen Schlüsselwörter, Zahlen, Grafiken und erklärte Begriffe. Die Folie ist der Anker, gesprochen wird der Rest.
+- **Lieber eine Folie mehr als eine volle.** Wird es eng, auf zwei Folien oder mehr Klicks verteilen.
+- **Keine zusätzlichen Textebenen:** Überschrift und Inhalt, mehr nicht. Keine Unterzeile in Kleinschrift, kein Kleingedrucktes außer der Quellenzeile. Hervorheben mit Farbe, nicht mit Größe oder Fettdruck. Groß ist nur die eine Zahl, die die Botschaft der Folie ist.
+- **Titel sagen schlicht, worum es geht** („Wie wurde gemessen?“). Keine Slogan-Titel („Leugnen war gestern. Heute: verzögern.“), keine Gegensatzformeln („X, nicht Y“, „kein X, sondern Y“). Lieber etwas plump als clever. `check.py` weist darauf hin.
+- **Keine Gedankenstriche** (– —) im Folientext: Punkt, Doppelpunkt oder neue Zeile. `check.py` warnt.
+- **Ein Akzent pro Deck**, passend zum Thema. Eigene Akzentfarben (`colors`) nie im Terrakotta-Orange um #D97757 (typisches KI-Merkmal). Keine Kästen mit farbiger Seitenlinie.
+- **Zahlen gerundet und lesbar** („1,2 Millionen“), und die Folie behauptet genau das, was gemessen wurde, nicht mehr.
+- **Keine Dopplungen:** dieselbe Zahl oder Aussage nicht zweimal, auch nicht auf aufeinanderfolgenden Folien.
+- **Raum bedenken:** Beamer im hellen Klassenraum: lieber ein heller Style, dunkle Folien wirken dort grau und flau. Fernseher oder Apple TV: dunkle Styles wirken gut.
 
 ## 6. Storyboard
 
@@ -155,8 +170,10 @@ Warte nicht auf eine Freigabe, sondern baue weiter.
 - **Schnell bleiben:** die Datei einmal komplett schreiben, Korrekturen danach als gezielte Änderung einzelner Stellen, nie die ganze Datei neu.
 - **Sprechtext pro Klick-Zustand** als `{short, long}`:
   - `short`: 2–4 Stichpunkte zum Draufschauen
-  - `long`: ausformuliert, natürliche gesprochene Sprache auf dem Zielniveau, passend zu dem, was in diesem Moment zu sehen ist
-- **Rückfragen:** 5–8 wahrscheinliche Fragen mit knappen Antworten, auch kritische. Pro Folie (`questions`) oder allgemein.
+  - `long`: ausformuliert, so dass man es 1:1 vorlesen kann, natürliche gesprochene Sprache auf dem Zielniveau, passend zu dem, was in diesem Moment zu sehen ist. Jede sichtbare Veränderung (Farbe, Bewegung, Objekt) bekommt im Sprechtext ihren Grund.
+  - **Markierungen für die Referentenansicht** (am Zeilenanfang, Zeilen mit `\n` trennen, Tabelle in `JSON.md`): `~ ` kürzbar, `+ ` Zusatz, `! ` Regie, `!! ` wichtige Regie, `@N` als eigene Zeile = N Sekunden Pause. Pro Deck 3–4 `!!`-Höhepunkte gegen monotones Sprechen (erste große Zahl, Auflösung der Schätzfrage, wichtigstes Ergebnis mit `@2` danach, Schlusssatz). Etwa jede dritte Folie eine `~`-Zeile, im ganzen Deck 2–3 `+`-Zeilen. Kernaussagen nie markieren.
+  - Bei mehreren Vortragenden: kurze, natürliche Übergabesätze („Damit gebe ich an Lena weiter.“), keine eigene Übergabefolie. Die Referentenansicht kündigt die Übergabe selbst an.
+- **Rückfragen:** pro Folie (`questions`) die naheliegenden Fragen mit kurzen Antworten, sie stehen in der Referentenansicht unter „Falls gefragt“. Für das ganze Deck (`questions` oben) die 8–10 schwersten realistischen Fragen, auch kritische (was würde die Lehrkraft fragen?), Antwort höchstens 25 Wörter. Sie erscheinen auf der Quellen-Folie als Karten.
 - **Quellenverzeichnis:** `sources` als Objekte `{title, site, author, date, url, accessed}` (Buch: `type: 'book'`, `year`, `publisher`; Studie: `type: 'paper'`, `journal`, `doi`; mitgegeben: `given: true`), dazu `sourceLevel` und `lang` in der JSON-Datei. Daraus baut die Engine automatisch die letzte Folie im Design der Präsentation, das Leitobjekt rückt dort klein in die Ecke.
 - **Dazu:** `duration` nur, wenn eine Dauer vorgegeben ist (sonst zeigt die App eine Zeitvorgabe, die es gar nicht gibt), bei Partnern `speakers` und pro Folie oder Klick `speaker` (Redeanteile fair verteilen).
 - **Allgemein Nützliches gehört in die Engine**: eine fehlende Vorlage nach `engine/json.js` und `JSON.md`, Bausteine nach `kit.js`, `coreP.js` und ENGINE.md, nicht nur in ein Deck. So profitiert jede künftige Präsentation.
@@ -169,6 +186,7 @@ Warte nicht auf eine Freigabe, sondern baue weiter.
 4. `python engine/motion.py NAME`: prüft jeden Übergang und Klick Bild für Bild (Neues über noch sichtbarem Altem, Leitobjekt fährt über Text, Springen, Aufblitzen). Jeden **FEHLER** beheben.
 5. **Wichtige Übergänge** mit `--mid` prüfen (Bild mitten in der Bewegung): Verwandeln sich die Dinge glaubwürdig, ohne Knäuel oder Springen?
 6. `checks/NAME/referent.jpg`: Ist das Skript gut lesbar?
+7. **Faktencheck**, sobald alles steht, und nach jeder Änderung für die betroffenen Stellen: jede Zahl, jedes Zitat, jeder Name und jedes Datum auf der Folie **und** im Sprechtext gegen die Quelle. Ist die Zahl auf der Folie dieselbe wie im Sprechtext und in der Quelle? Ergeben Anteile 100 %? Steht die Aussage wirklich in dieser Quelle? Ergebnis als Tabelle (Folie, Angabe, Fundstelle, Status: ✓ bestätigt, ≈ gerundet oder sinngemäß, ✗ falsch, ? nicht prüfbar) in `handouts/NAME-faktencheck.md`. ✗ sofort korrigieren, ? in der Antwort nennen.
 
 Selbstkritik bei jeder Runde:
 - Ist das Konzept auf jeder Folie sichtbar? Bedeutet jedes bewegte Element etwas?
@@ -176,6 +194,7 @@ Selbstkritik bei jeder Runde:
 - Erscheint oder verschwindet irgendwo etwas aus dem bzw. ins Nichts?
 - Ist der Text knapp, groß genug, nicht auf Grafik und sauber ausgerichtet?
 - Sind die Farben ruhig, mit genug Kontrast und gleicher Bedeutung für gleiche Farbe?
+- Gedankenstriche, Slogan-Titel, Gegensatzformeln, Fließtext? Fachbegriffe beim ersten Auftreten erklärt?
 - Würde jemand Vorlage oder KI erkennen? Anzeichen: Standard-Icons, Emoji, Verläufe nur als Deko, alle Folien gleich gebaut, gezeichnete Objekte aus einfachen Formen, Etiketten in Großbuchstaben über jeder Folie, ein einzeln eingefärbtes Wort in der Überschrift, 01/02/03 ohne echte Reihenfolge, Inhalte in gleichen Kästen.
 - Sind Zahlen als Größen sichtbar (nicht nur als Text) und belegt? Passt jede Quellenzeile zu einem Eintrag im Verzeichnis?
 - Quellen-Folie: lesbar, nichts abgeschnitten, passt die Stufe zum Anlass?
@@ -184,13 +203,14 @@ Selbstkritik bei jeder Runde:
 ## 9. Liefern
 
 1. `python engine/check.py NAME --pdf` erzeugt `handouts/NAME.pdf` für die Lehrkraft (nur die Folien, jede fertig aufgebaut, ohne Sprechtext) und `handouts/NAME-quellen.txt`. Das PDF kurz ansehen: eine Seite pro Folie, nichts abgeschnitten. Eine Version mit Sprechtext zum Üben (`--sprechtext`, `handouts/NAME-sprechtext.pdf`) nur, wenn jemand danach fragt.
-2. Dateien hinlegen (`decks/NAME.html`, das PDF, die Quellen-Datei):
+2. Dateien hinlegen (`engine/decks/NAME.json`, `decks/NAME.html`, das PDF, die Quellen-Datei, den Faktencheck):
    - **Am PC:** Sie bleiben in `decks/` und `handouts/`. Nicht in den iCloud-Drive-Ordner kopieren: iCloud für Windows 7.x (die Version, die Sideloadly braucht) legt dort nur Ordner an und lädt keine Dateien hoch.
    - **Auf claude.ai** (Claude-App auf dem iPad oder im Browser): nach `/mnt/user-data/outputs/` kopieren und in der Antwort als Dateien anbieten.
 3. Kurze Nachricht auf Deutsch, locker und direkt:
    - das Konzept in zwei Sätzen
    - welche Dateien wo liegen
    - so kommt die Präsentation in die Praesi-App:
+     - **am einfachsten die `.json`-Datei:** in der App unter **Neu erstellen** → **Neue Präsentation** → **Fertige .json-Datei importieren**, oder über den Import-Knopf oben rechts. Die App baut daraus selbst die Präsentation mit der aktuellen Referentenansicht. Eigene Bilder müssen dafür als `data:`-Adresse in `media` stecken (`JSON.md`).
      - vom PC per USB-Kabel: iPad anschließen, **iTunes** öffnen, oben links aufs **iPad-Symbol** klicken, links **Dateifreigabe** → **Praesi** wählen und die HTML-Datei in die Liste ziehen. In Praesi steht sie dann unter **Importiert**.
      - aus der Claude-App: die HTML-Datei antippen, **Herunterladen** (Download) wählen, in der Vorschau, die sich öffnet, aufs Teilen-Symbol tippen und **Praesi** wählen. Fehlt Praesi dort: **In Dateien sichern** → **Auf meinem iPad** → **Praesi** → **Sichern**. In Praesi steht sie dann unter **Importiert**.
      - im Browser: die HTML-Datei öffnen und **Publikum** oder **Referent** wählen
@@ -227,6 +247,6 @@ So wird jede Präsentation besser als die letzte:
 ## Dateien in diesem Skill
 
 - `references/DESIGN.md`, `references/JSON.md`, `references/KATALOG.md`, `references/ENGINE.md`: Kopien. Im Projekt gelten die Dateien in `docs/`.
-- `references/styles.jpg`: alle 26 Design-Styles. `references/schriften.jpg`: alle verfügbaren Schriften.
+- `references/styles.jpg`: alle 28 Design-Styles mit ihrem Standard-Look (dieselben Bilder wie in der Vorlagen-Galerie der App). `references/schriften.jpg`: alle verfügbaren Schriften.
 - `references/beispiele/`: fertige Decks (`.js`, `.css`, Übersichtsbild `.jpg`, wenn vorhanden). `kerne/` enthält alte Spezialkerne, nur als Anregung.
 - `scripts/engine/`: Kopie der Engine (`build.py`, `check.py`, `json.js`, `json.css`, `kit.js`, `coreP.js`, `common.js`, `objects*.js`, `fx*.js`, `looks.css`, `styles/`, `shell.html`, Schriften).

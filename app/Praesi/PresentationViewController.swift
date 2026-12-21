@@ -33,6 +33,8 @@ final class PresentationViewController: UIViewController {
     private var containerFullScreen: NSLayoutConstraint!
     /// War in dieser Präsentation schon ein Fernseher verbunden? (für "getrennt" statt "kein Fernseher")
     private var tvWasConnected = false
+    /// Die Referentenansicht meldet ihre Farben (Nachricht "theme"); die Leiste oben passt sich an
+    private var barIsDark = true
     /// Sicherheitsnetz, siehe screenSharingChanged()
     private var sharingCheck: Task<Void, Never>?
     /// Gemerkte Wahl: Referentenansicht auch ohne Fernseher
@@ -173,10 +175,34 @@ final class PresentationViewController: UIViewController {
 
     /// Brücke: Nachricht mitlesen und an die jeweils andere Ansicht und die Partner-Geräte weitergeben
     private func route(_ json: String, from sender: DeckWebView) {
+        if applyTheme(json, from: sender) { return }
         state.update(fromMessage: json)
         let receiver = sender === iPadView ? tvView : iPadView
         if let receiver, receiver !== sender { receiver.deliver(json) }
         partner?.server.broadcast(json)
+    }
+
+    /// Farben der Präsentation für die Leiste über der Referentenansicht: {"type":"theme","bg":"#rrggbb","dark":true}.
+    /// Gibt true zurück, wenn es eine solche Nachricht war (sie geht dann nicht an andere Ansichten weiter).
+    private func applyTheme(_ json: String, from sender: DeckWebView) -> Bool {
+        guard json.contains("\"theme\""),
+              let object = try? JSONSerialization.jsonObject(with: Data(json.utf8)) as? [String: Any],
+              object["type"] as? String == "theme" else { return false }
+        guard sender === iPadView, let hex = object["bg"] as? String, let color = Self.color(hex: hex) else { return true }
+        barIsDark = object["dark"] as? Bool ?? true
+        bar.backgroundColor = color
+        bar.overrideUserInterfaceStyle = barIsDark ? .dark : .light
+        titleLabel.textColor = barIsDark ? .white : .black
+        updateChrome()
+        return true
+    }
+
+    private static func color(hex: String) -> UIColor? {
+        let digits = hex.trimmingCharacters(in: CharacterSet(charactersIn: "# "))
+        guard digits.count == 6, let value = UInt32(digits, radix: 16) else { return nil }
+        return UIColor(red: CGFloat((value >> 16) & 0xFF) / 255,
+                       green: CGFloat((value >> 8) & 0xFF) / 255,
+                       blue: CGFloat(value & 0xFF) / 255, alpha: 1)
     }
 
     /// Nachricht von einem Partner-Gerät (vom PartnerServer schon geprüft) an beide Ansichten
@@ -349,15 +375,18 @@ final class PresentationViewController: UIViewController {
         }
 
         let tvConnected = tvView != nil
+        // Farben passend zur Leiste (dunkel oder hell, je nach Präsentation)
         if tvConnected {
             tvLabel.text = "● Fernseher verbunden"
-            tvLabel.textColor = UIColor(red: 0.62, green: 0.88, blue: 0.65, alpha: 1)
+            tvLabel.textColor = barIsDark ? UIColor(red: 0.62, green: 0.88, blue: 0.65, alpha: 1)
+                                          : UIColor(red: 0.12, green: 0.45, blue: 0.25, alpha: 1)
         } else if tvWasConnected {
             tvLabel.text = "● Fernseher getrennt"
-            tvLabel.textColor = UIColor(red: 1.0, green: 0.7, blue: 0.7, alpha: 1)
+            tvLabel.textColor = barIsDark ? UIColor(red: 1.0, green: 0.7, blue: 0.7, alpha: 1)
+                                          : UIColor(red: 0.72, green: 0.18, blue: 0.16, alpha: 1)
         } else {
             tvLabel.text = "Kein Fernseher"
-            tvLabel.textColor = UIColor(white: 0.65, alpha: 1)
+            tvLabel.textColor = barIsDark ? UIColor(white: 0.65, alpha: 1) : UIColor(white: 0.38, alpha: 1)
         }
         showHereButton.isHidden = !(presenter && !tvConnected)
         setNeedsStatusBarAppearanceUpdate()

@@ -1,0 +1,66 @@
+"""Vorschaubilder für die Vorlagen-Galerie der App (Startbildschirm): die Titelfolie des Beispiel-Decks jedes Styles.
+
+Aufruf (im Projektordner):
+  python engine/previews.py              alle Styles
+  python engine/previews.py hud reise    nur diese
+
+Baut zuerst die Beispiel-Decks (python engine/build.py --gallery, nach checks/galerie/), öffnet jedes unsichtbar
+in Edge/Chrome wie check.py, wartet, bis die Titelfolie fertig aufgebaut ist, und speichert
+engine/galerie/previews/STYLE.jpg (768 x 432). Neu ausführen, wenn sich ein Style oder galerie.json ändert.
+Die App bekommt die Bilder über python engine/build.py --player.
+Zum Schluss setzt der Browser aus allen Vorschaubildern das Übersichtsbild für den Skill zusammen
+(skill/praesi-studio/references/styles.jpg, danach python skill/sync.py)."""
+import base64, os, subprocess, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from check import Browser, ROOT, url_of
+
+H = os.path.dirname(os.path.abspath(__file__))
+SRC = os.path.join(ROOT, 'checks', 'galerie')
+OUT = os.path.join(H, 'galerie', 'previews')
+SHEET = os.path.join(ROOT, 'skill', 'praesi-studio', 'references', 'styles.jpg')
+
+
+def overview(b):
+    """Alle Vorschaubilder mit Style-Namen auf einem Bild (vom Browser gesetzt, kein Zusatzpaket nötig)."""
+    tiles = sorted(f for f in os.listdir(OUT) if f.endswith('.jpg'))
+    page = ('<!DOCTYPE html><meta charset="utf-8"><style>body{margin:0;background:#14161c;font:600 20px system-ui,sans-serif;color:#e6e8ee}'
+            '.g{display:grid;grid-template-columns:repeat(4,480px);gap:12px;padding:12px}img{width:480px;height:270px;display:block}p{margin:6px 2px 4px}</style>'
+            '<div class="g">' + ''.join(f'<div><img src="{url_of(os.path.join(OUT, f))}"><p>{f[:-4]}</p></div>' for f in tiles) + '</div>')
+    os.makedirs(SRC, exist_ok=True)
+    p = os.path.join(SRC, 'styles.html')
+    open(p, 'w', encoding='utf-8').write(page)
+    b.size(1980, 1080); b.go(url_of(p)); b.wait(0.8)
+    b.size(1980, int(b.js('document.documentElement.scrollHeight') or 1080)); b.wait(0.4)
+    b.shot(SHEET)
+    print(f'Übersicht: {os.path.relpath(SHEET, ROOT)} ({len(tiles)} Styles)')
+
+
+def main():
+    subprocess.run([sys.executable, os.path.join(H, 'build.py'), '--gallery', SRC], check=True)
+    os.makedirs(OUT, exist_ok=True)
+    names = sys.argv[1:] or sorted(f[:-5] for f in os.listdir(SRC) if f.endswith('.html'))
+    b = Browser()
+    b.size(1280, 720)
+    try:
+        for n in names:
+            page = os.path.join(SRC, n + '.html')
+            if not os.path.exists(page):
+                print(f'{n}: kein Beispiel-Deck (Name wie in engine/styles/)')
+                continue
+            b.errors.clear()
+            b.go(url_of(page) + '#publikum')
+            b.settle(4.5, 8)
+            b.js("(()=>{const f=document.getElementById('fs');if(f)f.style.display='none'})()")
+            b.wait(0.3)
+            shot = b.call('Page.captureScreenshot', {'format': 'jpeg', 'quality': 80,
+                                                     'clip': {'x': 0, 'y': 0, 'width': 1280, 'height': 720, 'scale': 0.6}})
+            dest = os.path.join(OUT, n + '.jpg')
+            open(dest, 'wb').write(base64.b64decode(shot['data']))
+            print(f'{n}: {os.path.getsize(dest) // 1024} KB' + (f'  Fehler: {b.errors[0]}' if b.errors else ''))
+        overview(b)
+    finally:
+        b.close()
+
+
+if __name__ == '__main__':
+    main()

@@ -2,7 +2,7 @@
 
 ## Aufbau
 - `engine/shell.html`: Grundgerüst mit Start, Publikums- und Referentenansicht.
-- `engine/common.js`: gemeinsamer Teil für alle Präsentationen: Bewegung von Text, Referentenansicht (Skript, Timer, Übersicht, Rückfragen), Klick-Schritte, Synchronisation.
+- `engine/common.js`: gemeinsamer Teil für alle Präsentationen: Bewegung von Text, Referentenansicht (Skript, Zeitplan, Üben, Übersicht, Rückfragen), Klick-Schritte, Synchronisation.
 - `engine/kit.js`: Baukasten `K`. Farben, Formen, Diagramm-Bausteine, Karten, themenunabhängig.
 - `engine/coreP.js`: allgemeiner Kern. Ebenen (Punkte, Faden, Flächen, Hintergrund, Leitobjekt), die sich von Folie zu Folie verwandeln, dazu eine Kamera.
 - `engine/objects.js`: Leitobjekte (Buch, DNA, Globus, Waage, Baum, Sanduhr), 3D-Hilfen `O3`, Weltkarte `K.world`.
@@ -10,13 +10,14 @@
 - `engine/fx2.js` + `engine/fx2.css`: 34 weitere Effekte (Text, Anmerken, Daten, Bild, Ablauf), siehe „Mehr Effekte“.
 - `engine/objects2.js`: 19 weitere Leitobjekte (Zahnräder, Rakete, Glühbirne, Atom, Münzen …), siehe „Mehr Leitobjekte“.
 - `engine/looks.css`: Bild-Behandlungen (`img-*`) und Hintergründe (`bg-*`), siehe „Looks“.
-- `engine/styles/NAME.css`: 26 komplette Design-Styles (Farben, Schriften, Hintergrund), im Deck mit `"style": "NAME"`. Übersicht: `skill/praesi-studio/references/styles.jpg`.
+- `engine/styles/NAME.css`: 28 komplette Design-Styles (Farben, Schriften, Hintergrund), im Deck mit `"style": "NAME"`. Übersicht: `skill/praesi-studio/references/styles.jpg`.
 - `docs/KATALOG.md`: **welcher Baustein wofür**: Konzepte, Layouts, Auswahlregeln. Vor jeder neuen Präsentation lesen.
 - `engine/assets/world.js`: Ländergrenzen aller Staaten (Natural Earth 1:110 Mio., gemeinfrei). Wird nur eingebettet, wenn ein Deck `K.world(` oder `obj: 'globe'` benutzt.
 - `engine/json.js` + `engine/json.css`: **JSON-Decks** (Format in `docs/JSON.md`): Folienvorlagen, die aus reinen Daten eine Präsentation bauen. **Neue Präsentationen entstehen so.**
 - `engine/decks/NAME.js` (+ optional `NAME.css`, Medien in `engine/decks/NAME/`): eine Präsentation als Code (nur noch für Sonderfälle, die JSON nicht kann). Neu: `engine/decks/NAME.json`.
 - `engine/build.py` baut alles nach `decks/`: eine HTML-Datei pro Präsentation, Schriften und Medien eingebettet, offline lauffähig.
 - `engine/motion.py` prüft jeden Übergang und Klick etwa 60-mal pro Sekunde: Überlappung von Alt und Neu, Leitobjekt über Text, Sprünge, Aufblitzen (`python engine/motion.py NAME`, Bericht in `checks/NAME/bewegung.txt`).
+- `engine/galerie/`: Vorlagen-Galerie für den Startbildschirm der App: `galerie.json` (Kategorien, welcher Style in welche, Beispiel-Inhalt, Leitobjekt pro Style) und `previews/STYLE.jpg` (Vorschaubilder, gemacht von `engine/previews.py`). Siehe „Vorlagen-Galerie“.
 - `engine/check.py` klickt Präsentationen automatisch durch, prüft sie, macht Bilder und auf Wunsch das PDF für die Lehrkraft (nur die Folien).
 - Ältere Präsentationen mit eigenem Kern (Beispiele, nicht für neue Präsentationen): `coreX.js` (Sternbild), `coreY.js` (Roadtrip), `coreZ.js` (Schrift). Sie stehen in `build.py` unter `LEGACY`.
 
@@ -39,7 +40,7 @@ const DECK = {
   stageClass: 'meine-buehne bg-grid',          // optional: CSS-Klassen der Bühne (Hintergrundverlauf, bg-* aus looks.css)
   layers: { ... },                             // Grafik-Ebenen, Reihenfolge = Zeichenreihenfolge (erste ganz unten)
   slides: [ ... ],
-  duration: 10,                                // Vortragsdauer in Minuten (Timer zeigt "von 10:00")
+  duration: 10,                                // Vortragsdauer in Minuten (Referentenansicht streckt ihren Zeitplan darauf)
   speakers: ['Musab', 'Lena'],                 // optional: mehrere Vortragende
   questions: [{ q: 'Frage?', a: 'Antwort.' }], // optional: allgemeine Rückfragen
   sourceLevel: 'web',                          // Quellen-Stufe: 'web', 'mixed' oder 'academic' (siehe Quellenverzeichnis)
@@ -107,7 +108,7 @@ const DECK = {
   order: 'x'                      // Reihenfolge, in der Elemente losfahren
 }
 ```
-- `notes`: Text, Liste mit einem Eintrag pro Klick-Zustand, oder Objekt `{short, long, speaker}` (auch als Listeneintrag). Die Referentenansicht schaltet zwischen Stichpunkten (`short`) und ausformuliert (`long`) um. Mit `speakers` wählt jede Person auf ihrem Gerät „Skript: Name“ und sieht, wann sie dran ist.
+- `notes`: Text, Liste mit einem Eintrag pro Klick-Zustand, oder Objekt `{short, long, speaker}` (auch als Listeneintrag). Die Referentenansicht schaltet zwischen Stichpunkten (`short`) und ausformuliert (`long`) um. Mit `speakers` wählt jede Person auf ihrem Gerät „Skript: Name“ und sieht, wann sie dran ist. Zeilen-Markierungen im Sprechtext (am Zeilenanfang): `~ ` kürzbar (verschwindet, wenn man hinter dem Plan ist), `+ ` Zusatz (erscheint nur, wenn man vor dem Plan ist), `! ` Regieanweisung (grau, wird nicht gesprochen), `!! ` wichtige Regieanweisung (rot, fett), `@3` = 3 Sekunden Pause (zählt für den Zeitplan). Siehe „Referentenansicht“.
 - Fehlt die Form einer Ebene auf einer Folie, parkt die Ebene (`park` in den Ebenen-Optionen).
 - `dyn(u, o, t, T, k)`: `u` = Einheit mit allen eigenen Feldern, `o` = Ausgabe `{x, y, w, c, a}` (ändern), `t` = Sekunden seit dem Wechsel, `T` = laufende Zeit in Sekunden (0 in der Vorschau), `k` = Klick. Für mehrere Ebenen: `dyn: {dots: fn}`.
 - `order`: `'x'` (links nach rechts, Standard), `'y'`, `'index'`, `'random'` oder `[x, y]` (von diesem Punkt aus nach außen). Rückwärts läuft es umgekehrt.
@@ -213,7 +214,8 @@ Alles ist statisches CSS und kostet auf dem iPad praktisch keine Leistung.
 
 ### Design-Styles (`"style"` im `@deck`-Kopf)
 Ein Style setzt Farben (`--bg`, `--ink`, `--mute`, `--soft`, `--accent`, oft `--accent2`), Schriften und Hintergrund und lädt seine Schriften selbst. `NAME.css` des Decks kommt danach und darf alles ändern (z. B. nur `--accent`). Übersichtsbild: `skill/praesi-studio/references/styles.jpg`. Wann welcher passt: `docs/KATALOG.md`.
-`swiss`, `editorial`, `bauhaus`, `brutalist`, `blueprint`, `chalkboard`, `newspaper`, `dossier`, `museum`, `riso`, `neon`, `botanical`, `mono`, `retro70`, `deco`, `comic`, `terminal`, `datajournal`, `zen`, `science`, `manuscript`, `sport`, `pastel`, `luxury`, `kraft`, `space`.
+`swiss`, `editorial`, `bauhaus`, `brutalist`, `blueprint`, `chalkboard`, `newspaper`, `dossier`, `museum`, `riso`, `neon`, `botanical`, `mono`, `retro70`, `deco`, `comic`, `terminal`, `datajournal`, `zen`, `science`, `manuscript`, `sport`, `pastel`, `luxury`, `kraft`, `space`, `hud`, `reise`.
+Ein neuer Style muss auch in `engine/galerie/galerie.json` stehen (sonst bricht `build.py --player` ab), danach `python engine/previews.py STYLE` für sein Vorschaubild.
 
 ### Quellenverzeichnis (letzte Folie)
 Jede Präsentation endet mit ihren Quellen. Aus `sources` baut die Engine automatisch die letzte Folie, im Design der Präsentation: Farben aus `--ink`, `--mute`, `--soft`, `--accent`, Schriften aus `--fd`/`--fb` (darum diese Variablen in `NAME.css` immer setzen), Überschrift in der Sprache aus `lang` („Quellen“, „Sources“ …). Bei vielen Quellen entstehen zwei Spalten und mehrere Folien („Quellen 1/2“).
@@ -303,6 +305,24 @@ const Core = {
 Die Bühne ist immer 1920 × 1080 und wird skaliert. Eintrag in `LEGACY` in `build.py`.
 Das Quellenverzeichnis legt die Engine bei eigenen Kernen als deckende Ebene über die letzte Folie (Hintergrund `--bg`). `htmlSlides: true` nur setzen, wenn der Kern Folien zeigen kann, die nur aus `html` bestehen (wie der allgemeine Kern).
 
+## Referentenansicht (`#referent`, Code in `common.js` ab „Referent:“, Aussehen in `shell.html`)
+Aufbau im Querformat (iPad im Vollbild): links groß das Skript („Jetzt“ und „Mit dem nächsten Klick“), rechts die aktuelle Folie, darunter die nächste, darunter „Falls gefragt“ (Rückfragen der Folie) oder „Ablauf“ (die nächsten Folien mit geplanter Startzeit). Oben Uhr, Plan, Folie „n / m“ mit Titel und ein Fortschrittsbalken (Füllung = verstrichene Zeit, Strich = wo man laut Plan sein sollte). Unten die Werkzeuge und Zurück/Weiter.
+- **Farben** kommen aus dem Deck (`--bg`, `--ink`, `--accent`; ältere Decks `--startbg`/`--startink`). `themeUI()` prüft den Kontrast: Schrift auf dem Weiter-Knopf wird schwarz oder weiß, ein zu schwacher Akzent fällt auf die Schriftfarbe zurück. In der App meldet die Seite `{type:'theme', bg, dark}`, damit die Leiste oben dieselbe Farbe bekommt.
+- **Zeitplan** pro Klick-Zustand: Wörter ÷ 2,3 pro Sekunde + Pausen (`@N`) + 1,5 s. Mit `duration` wird alles auf die Zielzeit gestreckt („Ziel 10:00“), ohne heißt es „Ziel ≈ m:ss“. Bei unter 20 Wörtern Sprechtext gibt es keinen Plan, nur die Uhr. Ein Probelauf, der bis zum Ende geht und mindestens 3/4 der Zielzeit dauert, wird gespeichert (`localStorage` `praesi-runs-ID`, die letzten 5); danach rechnet der Plan mit den gemessenen Zeiten.
+- **Abweichung:** „Im Plan“ (unter 5 s), sonst „+m:ss hinter Plan“ bzw. „−m:ss vor Plan“. Ab 20 s hinter dem Plan werden `~`-Zeilen ausgeblendet, ab 20 s davor `+`-Zeilen eingeblendet (Chip oben sagt es an). Die Uhr startet mit dem ersten Weiter; Antippen hält sie an, „Uhr auf 0“ setzt Uhr und Probelauf zurück.
+- **Werkzeuge:** Stichpunkte/Ausformuliert (Standard: ausformuliert), Üben (jedes Antippen schaltet weiter: nur Anfangsbuchstaben → nur die Folie, Antippen des Skripts zeigt den Text → aus; Übungen nutzen immer den ausformulierten Text), Rückfragen (alle als Liste), Übersicht (alle Folien mit Titel), Video, A−/A+ (Skript-Größe, gespeichert), Umfrage.
+- **Quellen-Folie:** Hat das Deck `questions`, zeigt das Skript dort statt des Sprechtexts die Rückfragen als Karten (Antippen vergrößert eine), weil dort meist die Diskussion beginnt.
+- **Folientitel** für Zähler und Ablauf: `title` der Folie, sonst die erste Überschrift (`h1, h2, .h, h3`). JSON-Decks setzen `title` selbst (aus `title`, `question`, `tag`, Zahl + Beschriftung …).
+- **Größen:** Hochformat (ab 601 px Breite): beide Folien oben nebeneinander, darunter Skript und Rückfragen. Handy (bis 600 px Breite, z. B. Partner per Link): Skript groß, Folien klein, ohne Rückfragen-Kasten. Querformat unter 500 px Höhe: ohne nächste Folie und Rückfragen.
+- **Vorgabe für App-Vorschaubilder und PDF:** `Thumbnails.swift` und `PDFExport.swift` blenden alles außer `#cur` aus und ziehen `#cur` auf die volle Fläche. Darum muss `#cur` allein in seinem Behälter in `#pres>.left` liegen (keine Geschwister mit `position`, keine `::before/::after` daneben), und `#pres` wird beim Start `display:grid`.
+
+## Vorlagen-Galerie (Startbildschirm der App)
+`engine/galerie/galerie.json` ordnet jeden Style Kategorien zu (`groups`: Empfohlen, Schule, Geschichte, Technik, Natur & Reise, Kreativ, Gesellschaft, Alle), sagt, welche Styles unter „Empfohlen“ stehen (`pick`), welches Leitobjekt das Beispiel zeigt (`model`, `lib:NAME` oder `earth`) und enthält einen gemeinsamen Beispiel-Inhalt (4 Folien, Platzhalter ohne echte Fakten). `build.py` prüft, dass jeder Style genau einmal vorkommt und jede Gruppe existiert.
+- `python engine/build.py --player ORDNER` schreibt zusätzlich `gallery.json` (Name, Gruppen, Look, „Passt zu“ und Farben aus dem Style-CSS), `samples/STYLE.json` (Beispiel-Deck) und `previews/STYLE.jpg` in den Player-Ordner der App.
+- `python engine/build.py --gallery [ORDNER]` baut alle Beispiel-Decks als HTML (Standard `checks/galerie/`), zum Ansehen am PC.
+- `python engine/previews.py [STYLE …]` macht die Vorschaubilder neu (768 × 432 JPEG, Publikumsansicht nach dem Einschweben) und setzt daraus das Übersichtsbild `skill/praesi-studio/references/styles.jpg` zusammen. Nötig nach Änderungen an einem Style oder an `galerie.json`, danach `python skill/sync.py`.
+- Die App baut ein Beispiel erst beim Antippen von „Beispiel ansehen“ (mit `JSONDeckBuilder`, Zwischenspeicher `Caches/Vorlagen/`). Es landet nicht in „Meine Präsentationen“.
+
 ## Synchronisation (Reihenfolge)
 1. **App** (WKWebView): Nachrichten gehen als JSON-String an `window.webkit.messageHandlers.praesi.postMessage(...)`. Die App reicht sie an die andere Ansicht weiter, indem sie dort `window.__praesiRecv(objekt)` aufruft. In der App ist der BroadcastChannel abgeschaltet (sonst kämen Nachrichten doppelt an).
 2. **Gleiches Safari** (zwei Fenster): BroadcastChannel `praesi-<id>`.
@@ -316,7 +336,7 @@ Nachrichten: `{type:'state', idx, step, deck}`, `{type:'hello', role:'audience'|
 URL-Hash `#publikum` startet direkt die Publikumsansicht, `#referent` die Referentenansicht. Ohne Hash erscheint die Auswahl.
 `#pdf` (auf der Startseite: „Nur die Folien als PDF“) zeigt alle Folien untereinander, jede im Endzustand (`Core.renderStatic` mit dem letzten Klick), ohne Sprechtext. Drucken gibt eine Folie pro Seite (`@page` 1280 × 720 px = 960 × 540 pt). Die Seiten-Boxen haben `contain:strict`, sonst zählt Chrome beim Drucken die 1920 px breite Bühne mit und verkleinert alles. Diese Ansicht sendet und empfängt keine Sync-Nachrichten und reagiert nicht auf Tasten.
 Die App macht ihr PDF anders: Sie lädt `#referent` unsichtbar, schaltet jede Folie über `__praesiRecv` in den Endzustand und erzeugt pro Folie eine Seite. Das klappt auch mit älteren Präsentationen ohne `#pdf`.
-Auf Handys (unter 600 px Breite oder 500 px Höhe) zeigt die Referentenansicht das Skript groß und beide Folien klein. Am iPad im Vollbild greift das nie.
+Wie sich die Referentenansicht an Handy, Hochformat und Querformat anpasst: „Referentenansicht“.
 
 ## Startposition
 Wer eine Ansicht mitten im Vortrag neu lädt (z. B. die App beim An- oder Abstecken des Fernsehers), setzt vor dem Laden der Seite `window.__praesiStart = {idx, step, h, c}` (in der App per `WKUserScript` zu Dokumentbeginn). Die Ansicht startet dann auf dieser Folie bzw. diesem Klick statt auf Folie 1. `h`/`c` sind optional (Umfrage-Werte). Ungültige Werte werden ignoriert.

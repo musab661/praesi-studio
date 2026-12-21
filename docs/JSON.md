@@ -34,10 +34,10 @@ Decks als Code (`NAME.js`, `ENGINE.md`) funktionieren weiter. Sie sind nur noch 
 | `slides` | ja | Folien, siehe unten. Die Quellen-Folie hängt die Engine selbst an. |
 | `sources` | ja | Quellenverzeichnis, Einträge wie in `ENGINE.md` („Quellenverzeichnis“): Web `{title, site, author, date, url, accessed, short}`, Buch `{type: "book", author, year, title, publisher}`, Studie `{type: "paper", …}`, mitgegeben `given: true` |
 | `lang` | | `de` (Standard), `en`, `fr`, `es` … |
-| `style` | | einer der 26 Styles (`KATALOG.md`, Abschnitt 3). Ohne Style: Grundfarben. |
+| `style` | | einer der 28 Styles (`KATALOG.md`, Abschnitt 3). Ohne Style: Grundfarben. |
 | `colors` | | Farben überschreiben: `bg`, `ink`, `mute`, `soft`, `accent`, `accent2` (`"#hex"`) |
 | `object` | | Leitobjekt (optional): `{"obj": NAME, "state": {…Startwerte}, "ease": {…}}`. `model` = beliebiges 3D-Modell (`.glb` aus der Bibliothek `"lib:NAME"`, aus `media` oder direkt als Adresse `"https://…/x.glb"`, Abschnitt „3D-Leitobjekt“), `earth` (Erde, Abschnitt „Erde“) oder `clip` (Video). Beide 3D-Objekte gibt es in mehreren **Looks** (Abschnitt „Looks“): nicht jedes Thema will ein Foto-Objekt. **Nicht jedes Deck braucht ein 3D-Objekt:** Ohne `object` tragen Typografie, Zahlen, Diagramme, Bilder und Effekte die Präsentation. Die alten gezeichneten Objekte aus `ENGINE.md` laufen noch, sind aber nicht mehr empfohlen: Sie sehen nach Basic Shapes aus. |
-| `duration`, `speakers`, `questions`, `sourceLevel` | | wie in `ENGINE.md` |
+| `duration`, `speakers`, `questions`, `sourceLevel` | | wie in `ENGINE.md`. `duration` (Minuten) ist die Zielzeit: Die Referentenansicht streckt ihren Zeitplan darauf und zeigt „+0:40 hinter Plan“. Nur angeben, wenn die Zeit vorgegeben ist. `questions` erscheinen in der Referentenansicht auf der Quellen-Folie als Karten. |
 | `concept` | | das Konzept in zwei Sätzen (nur zum Nachlesen, wird nicht angezeigt) |
 | `media` | | Bilder: `{"FOTO": "foto.jpg"}`, Datei in `engine/decks/NAME/`. In Folien dann `"img": "FOTO"`. Auch `"img": "data:image/jpeg;base64,…"` geht. `build.py` bettet die Bilder ein. **In die App direkt importierte JSON-Dateien** brauchen Bilder als `data:`-Adresse in `media` (die App sieht keine Dateien daneben). |
 | `imageLook` | | ein Bild-Look für alle Bilder (`img-duotone`, `img-mono img-grain` …, `ENGINE.md` „Looks“). Standard `img-round`. |
@@ -166,10 +166,20 @@ Ein Foto-echtes Objekt passt nicht zu jedem Thema. `look` im Zustand von `model`
 ## Folien
 
 Jede Folie hat `layout` (Vorlage), Inhalt und `notes`. Dazu immer möglich:
-- `notes`: `{"short": "• Stichpunkt", "long": "Ausformuliert."}` oder eine Liste davon, **ein Eintrag pro Klick-Zustand** (Klick 0, 1, 2 …).
+- `notes`: `{"short": "• Stichpunkt", "long": "Ausformuliert."}` oder eine Liste davon, **ein Eintrag pro Klick-Zustand** (Klick 0, 1, 2 …). `long` ist der Text, den man 1:1 vorlesen kann (130–140 Wörter pro Minute); daraus rechnet die Referentenansicht den Zeitplan. Zeilen (mit `\n` getrennt) dürfen am Anfang eine Markierung haben:
+
+  | Zeilenanfang | Bedeutung in der Referentenansicht |
+  |---|---|
+  | `~ ` | kürzbar: wird ausgeblendet, wenn man über 20 s hinter dem Plan ist |
+  | `+ ` | Zusatz: wird nur eingeblendet, wenn man über 20 s vor dem Plan ist |
+  | `! ` | Regieanweisung (grau, kursiv, nicht sprechen), z. B. `! auf die Karte zeigen` |
+  | `!! ` | wichtige Regieanweisung (rot, fett), z. B. `!! Pause, Blickkontakt` |
+  | `@3` | 3 Sekunden Pause (als eigene Zeile): zählt nur im Zeitplan, wird nicht angezeigt. Sichtbare Pause: `!! Pause` |
+
+  Beispiel: `"long": "Libyen ist fast fünfmal so groß wie Deutschland.\n~ Davon ist aber 90 Prozent Wüste.\n@2\n!! Frage ans Publikum: Wer war schon mal dort?"`. Sparsam: pro Folie höchstens eine `~`- oder `+`-Zeile, die Kernaussage nie markieren.
 - `obj`: Zustand des Leitobjekts auf dieser Folie, z. B. `{"open": 1, "page": 2}`. Eine Liste = ein Zustand pro Klick. Nicht genannte Felder bleiben wie auf der Folie davor.
 - `place`: Platz des Leitobjekts, sonst wählt die Vorlage: `right`, `left`, `center`, `corner` (klein oben rechts), `low` (klein unten rechts), `off` (unsichtbar). Feiner: `{"at": "right", "x": 1400, "y": 500, "w": 600, "h": 700}`.
-- `tag` (Etikett oben links), `src` (Quellenzeile unten, z. B. `"Quelle: bpb, 2025"`), `questions`, `speaker`, `steps` (mehr Klicks erzwingen), `camera`, `html` (zusätzliches HTML, Notausgang).
+- `tag` (Etikett oben links), `src` (Quellenzeile unten, z. B. `"Quelle: bpb, 2025"`), `questions` (Rückfragen zu dieser Folie: stehen in der Referentenansicht unter „Falls gefragt“), `speaker`, `steps` (mehr Klicks erzwingen), `camera`, `html` (zusätzliches HTML, Notausgang). Den Folientitel für Zähler und Übersicht der Referentenansicht nimmt die Engine selbst aus `title`, `question`, `tag` oder Zahl + `label`.
 
 Klicks zählt die Engine selbst (Liste mit 4 Punkten = 3 Klicks, Zahl mit 3 Werten = 2 Klicks, `obj` mit 2 Zuständen = 1 Klick). Die Zahl der `notes`-Einträge muss dazu passen, `check.py` warnt sonst.
 

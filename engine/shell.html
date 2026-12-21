@@ -49,37 +49,97 @@ button{font:inherit;cursor:pointer}
 #fs{position:fixed;right:14px;bottom:14px;z-index:9;padding:12px 16px;border:0;border-radius:12px;background:rgba(127,127,127,.25);color:#fff;font-size:15px;transition:opacity .4s}
 #fs.hide{opacity:0;pointer-events:none}
 
-#pres{position:fixed;inset:0;display:none;background:#14161c;color:#eef0f6;padding:14px;gap:14px;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;font-family:system-ui,sans-serif}
-#pres .top{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;font-size:17px}
-#pres .count{font-weight:700}
-#timer{font:700 30px/1 system-ui,sans-serif;font-variant-numeric:tabular-nums;background:none;border:0;color:#fff;padding:6px 0}
-#timer.run{color:#9fe0a6}
-.chip{padding:8px 12px;border-radius:999px;background:#262a35;font-size:14px}
-.chip.ok{background:#1f4d2c;color:#c8f5d0}.chip.bad{background:#4d1f22;color:#ffd0d3}
-.tbtn{padding:10px 14px;border:0;border-radius:10px;background:#262a35;color:#fff;font-size:15px;min-height:44px}
-#pres .left{display:grid;grid-template-rows:minmax(0,1fr) auto;gap:12px;min-height:0}
+/* Referentenansicht: Farben aus der Präsentation (--bg, --ink, --accent), Schrift vom System, damit das Skript immer gut lesbar ist.
+   Wichtig für App-Vorschaubilder und PDF (Thumbnails.swift, PDFExport.swift): #cur steckt allein in #pres>.left, ohne Rand, Schatten nach innen oder weitere Ebenen dahinter. */
+:root{--p-bg:var(--bg,var(--startbg,#14161c));--p-ink:var(--ink,var(--startink,#eef0f6));--p-acc:var(--accent,#5b7cfa);--p-acct:var(--p-acc);--p-on:#fff;--p-late:#C8372F;--p-early:#237A4B;
+  --p-mute:color-mix(in srgb,var(--p-ink) 60%,var(--p-bg));--p-panel:color-mix(in srgb,var(--p-ink) 6%,var(--p-bg));--p-line:color-mix(in srgb,var(--p-ink) 15%,var(--p-bg))}
+#pres{position:fixed;inset:0;display:none;background:var(--p-bg);color:var(--p-ink);padding:12px 18px 14px;gap:14px 18px;font-family:system-ui,-apple-system,sans-serif;
+  grid-template-columns:minmax(0,1fr) minmax(0,35%);grid-template-rows:auto auto auto minmax(0,1fr) auto;grid-template-areas:"top top" "say cur" "say nxt" "say faq" "tools nav"}
+#pres>.left,#pres>.right,#pres>.bottom{display:contents}
+#pres [hidden]{display:none!important}
+#pres button{color:inherit}
+#pres button:focus-visible,#pres select:focus-visible{outline:3px solid var(--p-acct);outline-offset:2px}
+#pres .top{grid-area:top;position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:6px 22px;padding:0 0 16px}
+#pres #timer{font:600 56px/1 system-ui,-apple-system,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.02em;background:none;border:0;padding:2px 0;color:var(--p-mute)}
+#pres #timer.run{color:var(--p-ink)}
+.p-plan{display:grid;gap:3px;font-size:16px;line-height:1.2;color:var(--p-mute);font-variant-numeric:tabular-nums}
+#delta{font-size:24px;font-weight:600;color:var(--p-ink)}#delta.late{color:var(--p-late)}#delta.early{color:var(--p-early)}
+.p-mode{padding:7px 12px;border-radius:9px;font-size:15px;background:var(--p-panel);color:var(--p-mute)}
+.p-mode.late{background:color-mix(in srgb,var(--p-late) 13%,var(--p-bg));color:var(--p-late)}.p-mode.early{background:color-mix(in srgb,var(--p-early) 13%,var(--p-bg));color:var(--p-early)}
+.p-where{margin-left:auto;min-width:0;max-width:46%;text-align:right}
+#count{display:block;font-size:15px;color:var(--p-mute);font-variant-numeric:tabular-nums}
+#stitle{display:block;font-size:22px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pres .chip{display:inline-flex;align-items:center;gap:8px;padding:7px 13px;border-radius:999px;background:var(--p-panel);font-size:14px}
+#pres .chip::before{content:'';width:8px;height:8px;border-radius:50%;background:currentColor}
+#pres .chip.ok{color:var(--p-early)}#pres .chip.bad{color:var(--p-late)}
+#stWay,.native #stAud{display:none!important}
+.p-prog{position:absolute;left:0;right:0;bottom:0;height:6px;border-radius:3px;background:var(--p-line)}
+.p-prog i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:3px;background:var(--p-acc)}
+.p-prog u{position:absolute;top:-4px;bottom:-4px;left:0;width:3px;margin-left:-1px;border-radius:2px;background:var(--p-ink)}
+/* Skript */
+.p-say{grid-area:say;display:grid;grid-template-rows:minmax(0,1.3fr) minmax(0,1fr);gap:14px;min-height:0}
+.p-box{display:flex;flex-direction:column;min-height:0;border-radius:18px;padding:14px 24px 12px}
+.p-now{background:var(--p-bg);box-shadow:inset 0 0 0 2px var(--p-line)}
+.p-next{background:var(--p-panel)}
+.p-lbl{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:0 0 8px;font-size:15px;font-weight:600;color:var(--p-mute)}
+.p-next .p-lbl{color:var(--p-acct)}
+.p-lbl small{font-size:inherit;font-weight:400;color:var(--p-mute)}
+#notes,#nnote{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;font-size:40px}
+#notes p,#nnote p{margin:0 0 .42em;line-height:1.28}
+#notes p:last-child,#nnote p:last-child{margin-bottom:0}
+#nnote{color:color-mix(in srgb,var(--p-ink) 80%,var(--p-panel))}
+#pres .s-opt{color:var(--p-mute)}#pres .s-bonus{color:var(--p-early)}
+#pres .s-regie{font-size:.64em;font-style:italic;color:var(--p-mute)}
+#pres .s-hl{font-style:normal;font-weight:700;color:var(--p-late)}
+#pres .s-tag{display:inline-block;margin-right:.6em;font-size:.42em;font-weight:600;font-style:normal;vertical-align:.3em;color:var(--p-mute)}
+#pres .s-dim{opacity:.45}
+#pres .s-free{font-size:.6em;color:var(--p-mute)}
+#pres .p-who{padding:3px 12px;border-radius:999px;background:var(--p-acc);color:var(--p-on);font-weight:700}
+#pres .p-who.other{background:var(--p-panel);color:var(--p-mute);box-shadow:inset 0 0 0 1px var(--p-line)}
+#pres .p-who.soon{background:color-mix(in srgb,var(--p-early) 15%,var(--p-bg));color:var(--p-early)}
+#pres .p-learn{padding:3px 12px;border-radius:999px;background:var(--p-panel);color:var(--p-ink);font-weight:600}
+/* Rückfragen auf der Quellen-Folie: groß, antippen vergrößert eine Frage */
+#qcards{display:none}
+.p-say.qmode{grid-template-rows:auto minmax(0,1fr)}.p-say.qmode .p-next{display:none}.p-say.qmode .p-now{max-height:30vh}
+.p-say.qmode #qcards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:10px;min-height:0}
+#qcards .qc{display:block;min-height:0;overflow:hidden;padding:10px 16px;border:0;border-radius:14px;background:var(--p-panel);text-align:left;font:inherit;cursor:pointer}
+#qcards .qc b{display:block;margin:0 0 .2em;line-height:1.15}#qcards .qc b i{margin-right:.4em;font-style:normal;color:var(--p-acct)}
+#qcards .qc span{display:block;line-height:1.22;color:var(--p-mute)}
+.p-say.qmode #qcards.zoom{grid-template-columns:minmax(0,1fr);grid-auto-rows:minmax(0,1fr)}#qcards.zoom .qc:not(.big){display:none}#qcards.zoom .qc.big{padding:3vh 3vw}
+/* Folien */
+.p-curbox{grid-area:cur;position:relative;align-self:start;aspect-ratio:16/9}
+.p-nxtbox{grid-area:nxt;position:relative;align-self:start;aspect-ratio:16/9}
+#cur,#nxt{position:absolute;inset:0;border-radius:12px;background:var(--p-bg);box-shadow:0 0 0 1px var(--p-line)}
+.p-cap{position:absolute;left:10px;bottom:10px;z-index:3;padding:3px 10px;border-radius:999px;background:color-mix(in srgb,var(--p-bg) 86%,transparent);color:var(--p-ink);font-size:13px;font-weight:600;pointer-events:none}
 .mini{position:relative;overflow:hidden;border-radius:10px;background:#000}
 .mini .stage{pointer-events:none}
-#cur{min-height:0}
-#pres .nav{display:grid;grid-template-columns:1fr 2fr;gap:12px}
-#pres .nav button{min-height:88px;border:0;border-radius:16px;font-size:24px;font-weight:700}
-#prev{background:#2b303d;color:#fff}#next{background:#3B4FD8;color:#fff}
-#pres .right{display:grid;grid-template-rows:auto auto minmax(0,1fr);gap:10px;min-height:0}
-#pres .lbl{font-size:14px;color:#9aa3b8}
-#nxt{aspect-ratio:16/9}
-#notes{overflow:auto;background:#1c1f27;border-radius:12px;padding:16px 18px;font-size:var(--nfs,24px);line-height:1.4;white-space:pre-wrap}
-#pres .bottom{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-#pollCtl{display:none;gap:8px;align-items:center;background:#1f3a8a;border-radius:12px;padding:6px 10px;font-size:15px}
-#pollCtl b{min-width:2.2em;text-align:center;font-size:22px}
-#over{position:fixed;inset:0;background:rgba(10,12,16,.96);display:none;overflow:auto;padding:20px;z-index:20}
-#over .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
-#over .grid button{border:0;padding:0;background:none;color:#fff;text-align:left}
-#over .grid .mini{aspect-ratio:16/9;margin-bottom:6px}
-#notes .who{display:inline-block;margin:0 0 10px;padding:4px 12px;border-radius:999px;background:#2b3a6b;color:#d6deff;font-size:.68em;font-weight:700}
-#notes .who.other{background:#30333c;color:#aab1c2}#notes .who.soon{margin:14px 0 0;background:#1f4d2c;color:#c8f5d0}#notes .txt.dim{opacity:.45}
-#qa{position:fixed;inset:0;background:rgba(10,12,16,.96);display:none;overflow:auto;padding:20px;z-index:21}
-#qa .box{max-width:960px;margin:0 auto}#qa h3{font-size:16px;color:#9aa3b8;margin:22px 0 10px;font-weight:600}
-#qa .qa{background:#1c1f27;border-radius:12px;padding:14px 18px;margin:0 0 10px;font-size:var(--nfs,24px);line-height:1.35}#qa .qa p{margin:6px 0 0;color:#c4cad8}
+#nxt .endmask{background:color-mix(in srgb,var(--p-bg) 84%,transparent);color:var(--p-ink);font:700 120px system-ui,-apple-system,sans-serif}
+.p-faq{grid-area:faq;min-height:0;overflow:auto;overscroll-behavior:contain;font-size:17px;line-height:1.35}
+.p-faq h4{margin:0 0 4px;font-size:14px;font-weight:600;color:var(--p-mute)}
+.p-faq dl{margin:0}.p-faq dt{margin:10px 0 0;font-weight:600}.p-faq dd{margin:2px 0 0;color:var(--p-mute)}
+.p-flow{margin:0;padding:0;list-style:none}.p-flow li{display:flex;gap:10px;align-items:baseline;padding:5px 0;border-top:1px solid var(--p-line);color:var(--p-mute)}
+.p-flow li.now{color:var(--p-ink);font-weight:600}.p-flow b{min-width:1.6em;font-weight:600;font-variant-numeric:tabular-nums}
+.p-flow span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.p-flow time{font-variant-numeric:tabular-nums}
+/* Bedienung */
+.p-tools{grid-area:tools;display:flex;flex-wrap:wrap;align-items:center;align-self:center;gap:8px}
+.tbtn{padding:10px 14px;border:0;border-radius:10px;background:#262a35;color:#fff;font-size:15px;min-height:44px}
+#pres .tbtn,#qa .tbtn{background:var(--p-panel);color:var(--p-ink);box-shadow:inset 0 0 0 1px var(--p-line)}
+#pres .tbtn.on{background:color-mix(in srgb,var(--p-acc) 18%,var(--p-bg));box-shadow:inset 0 0 0 2px var(--p-acc)}
+#pres .tbtn.ic{min-width:48px;font-weight:700}
+#pres .nav{grid-area:nav;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:10px}
+#pres .nav button{min-height:76px;border:0;border-radius:16px;font-size:24px;font-weight:700}
+#prev{background:var(--p-panel);box-shadow:inset 0 0 0 1px var(--p-line)}#pres #next{background:var(--p-acc);color:var(--p-on)}
+#pollCtl{display:none;gap:6px;align-items:center;padding:4px 8px;border-radius:12px;background:var(--p-panel);font-size:15px}
+#pollCtl b{min-width:2.2em;text-align:center;font-size:20px}#pollCtl .tbtn{min-width:44px;background:var(--p-bg)}
+#over{position:fixed;inset:0;display:none;overflow:auto;padding:20px;z-index:20;background:color-mix(in srgb,var(--p-bg) 97%,transparent);color:var(--p-ink);font-family:system-ui,-apple-system,sans-serif}
+#over .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+#over .grid button{border:0;padding:0;background:none;color:inherit;text-align:left;font:inherit;font-size:15px;line-height:1.3}
+#over .grid .mini{aspect-ratio:16/9;margin-bottom:6px;background:var(--p-bg);box-shadow:0 0 0 1px var(--p-line)}
+#over .grid .now .mini{box-shadow:0 0 0 3px var(--p-acc)}
+#over .grid b{margin-right:.45em;color:var(--p-mute);font-variant-numeric:tabular-nums}
+#qa{position:fixed;inset:0;display:none;overflow:auto;padding:20px;z-index:21;background:color-mix(in srgb,var(--p-bg) 97%,transparent);color:var(--p-ink);font-family:system-ui,-apple-system,sans-serif}
+#qa .box{max-width:960px;margin:0 auto}#qa h3{margin:22px 0 10px;font-size:16px;font-weight:600;color:var(--p-mute)}
+#qa .qa{margin:0 0 10px;padding:14px 18px;border-radius:12px;background:var(--p-panel);font-size:var(--nfs,24px);line-height:1.35}#qa .qa p{margin:6px 0 0;color:var(--p-mute)}
 /* Nur die Folien (#pdf): jede Folie fertig aufgebaut auf einer eigenen Seite, ohne Sprechtext. Zum Drucken oder als PDF für die Lehrkraft. */
 #pdfv{display:none;min-height:100%;background:#2a2d35;color:#eef0f6;padding:0 16px 24px;font-family:system-ui,sans-serif}
 #pdfv .bar{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;max-width:1280px;margin:0 auto 16px;padding:14px 0;background:#2a2d35}
@@ -91,31 +151,29 @@ button{font:inherit;cursor:pointer}
 html,body{height:auto;background:#fff}#pdfv{padding:0;background:none}#pdfv .bar{display:none}
 #pdfv .pw{width:auto!important;height:auto!important;margin:0;border-radius:0;break-after:page}#pdfv .pw:last-child{break-after:auto}
 #pdfv .pg{transform:none!important}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
-@media (orientation:portrait){
-#pres{grid-template-columns:1fr;grid-template-rows:auto auto minmax(0,1fr) auto}
-#pres .left{grid-template-rows:auto auto}#cur{aspect-ratio:16/9}
-#pres .right{grid-template-columns:minmax(0,2fr) minmax(0,3fr);grid-template-rows:auto minmax(0,1fr)}
-#nxt{grid-column:1;grid-row:2;align-self:start}#notes{grid-column:2;grid-row:1/3}}
+/* iPad hochkant: beide Folien nebeneinander oben, Skript darunter über die ganze Breite */
+@media (orientation:portrait) and (min-width:601px){
+#pres{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto auto auto;grid-template-areas:"top top" "cur nxt" "say say" "faq faq" "tools tools" "nav nav"}
+.p-faq{max-height:16vh}.p-where{max-width:52%}}
 /* Handy (z. B. Partner im Browser): Skript groß, Folien klein. Greift nur unter 600 px Breite bzw. 500 px Höhe, also nie am iPad im Vollbild. */
 @media (max-width:600px){
-#pres{padding:10px;gap:8px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto auto}
-#pres .top{font-size:14px;gap:6px 10px}#timer{font-size:24px;padding:2px 0}.chip{padding:5px 10px;font-size:12px}
-#pres .left,#pres .right{display:contents}#pres .right>.lbl{display:none}
-#cur{grid-column:1;grid-row:2;align-self:start;aspect-ratio:16/9}
-#nxt{grid-column:2;grid-row:2;align-self:start}
-#nxt::after{content:'Als Nächstes';position:absolute;left:6px;bottom:6px;z-index:3;padding:2px 8px;border-radius:999px;background:rgba(20,22,28,.8);color:#eef0f6;font-size:11px}
-#notes{grid-column:1/-1;grid-row:3;padding:12px 14px}
-#pres .nav{grid-column:1/-1;grid-row:4}#pres .nav button{min-height:60px;font-size:20px}
-#pres .bottom{grid-row:5;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}#pres .bottom>*{flex:none}
-.tbtn{min-height:40px;padding:8px 12px;font-size:14px}}
+#pres{padding:8px 10px;gap:8px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto auto;grid-template-areas:"top top" "cur nxt" "say say" "tools tools" "nav nav"}
+#pres .top{gap:4px 14px;padding-bottom:12px}#pres #timer{font-size:34px}.p-plan{font-size:12px}#delta{font-size:16px}
+.p-mode{padding:4px 9px;font-size:12px}#stAud{display:none!important}
+.p-where{order:5;flex-basis:100%;max-width:none;margin:0;text-align:left}#count{display:inline;font-size:13px;margin-right:8px}#stitle{display:inline;font-size:15px}
+.p-say{grid-template-rows:minmax(0,1.6fr) minmax(0,1fr);gap:8px}.p-box{padding:9px 14px 8px;border-radius:14px}.p-lbl{font-size:13px;margin-bottom:4px}
+.p-faq{display:none}.p-cap{left:6px;bottom:6px;font-size:11px;padding:2px 8px}
+.p-tools{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.p-tools>*{flex:none}
+#pres .nav button{min-height:58px;font-size:20px;border-radius:14px}
+#pres .tbtn{min-height:40px;padding:8px 12px;font-size:14px}}
 @media (max-height:500px) and (min-width:601px){
-#pres{padding:8px 10px;gap:8px;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr)}
-#pres .top{font-size:13px;gap:4px 10px}#timer{font-size:20px;padding:0}.chip{padding:4px 9px;font-size:12px}
-#pres .left{gap:8px}#pres .nav button{min-height:50px;font-size:18px;border-radius:12px}
-#pres .right{grid-template-rows:minmax(0,1fr)}#pres .right>.lbl,#nxt{display:none}
-#notes{padding:10px 14px}
-#pres .bottom{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}#pres .bottom>*{flex:none}
-.tbtn{min-height:36px;padding:6px 11px;font-size:13px}}
+#pres{padding:6px 10px;gap:6px 10px;grid-template-columns:minmax(0,1fr) minmax(0,30%);grid-template-rows:auto auto minmax(0,1fr) auto;grid-template-areas:"top top" "say cur" "say faq" "tools nav"}
+#pres .top{gap:2px 14px;padding-bottom:10px}#pres #timer{font-size:28px}.p-plan{font-size:12px}#delta{font-size:15px}.p-mode{padding:3px 8px;font-size:12px}
+#count{font-size:12px}#stitle{font-size:15px}#pres .chip{padding:3px 9px;font-size:12px}
+.p-say{grid-template-rows:minmax(0,1fr)}.p-next,.p-nxtbox,.p-faq{display:none}.p-box{padding:8px 14px 6px;border-radius:12px}.p-lbl{font-size:12px;margin-bottom:2px}
+.p-tools{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.p-tools>*{flex:none}
+#pres .nav button{min-height:46px;font-size:17px;border-radius:12px}
+#pres .tbtn{min-height:36px;padding:6px 11px;font-size:13px}}
 /* ---- Theme ---- */
 __THEME_CSS__
 </style>
@@ -137,31 +195,38 @@ __THEME_CSS__
 <div id="pdfv"><div class="bar"><b id="pdfT"></b><span>Ohne Sprechtext. Im Druckfenster „Als PDF speichern“ wählen.</span><button class="tbtn" id="pdfPrint">Drucken oder als PDF speichern</button></div></div>
 <div id="pres">
   <div class="top">
-    <span class="count" id="count"></span>
-    <button id="timer" title="Timer starten oder pausieren">00:00</button>
-    <span class="lbl"></span>
-    <span class="chip bad" id="stAud">Publikum: nicht verbunden</span>
-    <span class="chip" id="stWay"></span>
+    <button id="timer" title="Uhr starten oder anhalten">00:00</button>
+    <div class="p-plan" id="plan"><span id="planTxt"></span><b id="delta"></b></div>
+    <span class="p-mode" id="pMode" hidden></span>
     <select class="tbtn" id="who" style="display:none" title="Wessen Skript?"></select>
+    <div class="p-where"><span class="count" id="count"></span><b id="stitle"></b></div>
+    <span class="chip bad" id="stAud">Publikum nicht verbunden</span>
+    <span class="chip" id="stWay"></span>
+    <div class="p-prog" id="prog"><i></i><u></u></div>
   </div>
-  <div class="left">
-    <div class="mini" id="cur"></div>
-    <div class="nav"><button id="prev">Zurück</button><button id="next">Weiter</button></div>
-  </div>
+  <div class="left"><div class="p-curbox"><div class="mini" id="cur"></div></div></div>
   <div class="right">
-    <div class="lbl">Als Nächstes</div>
-    <div class="mini" id="nxt"></div>
-    <div id="notes"></div>
+    <div class="p-say" id="say">
+      <div class="p-box p-now"><div class="p-lbl" id="nowLbl">Jetzt</div><div id="notes"></div></div>
+      <div class="p-box p-next"><div class="p-lbl" id="nextLbl">Mit dem nächsten Klick</div><div id="nnote"></div></div>
+      <div id="qcards"></div>
+    </div>
+    <div class="p-nxtbox"><div class="mini" id="nxt"></div><span class="p-cap">Als Nächstes</span></div>
+    <div class="p-faq" id="faq" hidden></div>
   </div>
   <div class="bottom">
-    <button class="tbtn" id="nMode" style="display:none">Ausformuliert zeigen</button>
-    <button class="tbtn" id="qBtn" style="display:none">Rückfragen</button>
-    <button class="tbtn" id="ovBtn">Übersicht</button>
-    <button class="tbtn" id="vidBtn">Video abspielen/pausieren</button>
-    <button class="tbtn" id="fMinus">Text kleiner</button>
-    <button class="tbtn" id="fPlus">Text größer</button>
-    <button class="tbtn" id="tReset">Timer zurücksetzen</button>
-    <div id="pollCtl">Ja-Stimmen <button class="tbtn" id="hMinus">−</button><b id="pollH">0</b><button class="tbtn" id="hPlus">+</button> Klasse <button class="tbtn" id="cMinus">−</button><b id="pollC">24</b><button class="tbtn" id="cPlus">+</button></div>
+    <div class="p-tools">
+      <button class="tbtn" id="nMode" style="display:none">Ausformuliert zeigen</button>
+      <button class="tbtn" id="learnBtn" title="Üben: erst Anfangsbuchstaben, dann nur die Folie">Üben</button>
+      <button class="tbtn" id="qBtn" style="display:none">Rückfragen</button>
+      <button class="tbtn" id="ovBtn">Übersicht</button>
+      <button class="tbtn" id="vidBtn">Video starten oder anhalten</button>
+      <button class="tbtn ic" id="fMinus" aria-label="Text kleiner" title="Text kleiner">A−</button>
+      <button class="tbtn ic" id="fPlus" aria-label="Text größer" title="Text größer">A+</button>
+      <button class="tbtn" id="tReset">Uhr auf 0</button>
+      <div id="pollCtl">Ja-Stimmen <button class="tbtn" id="hMinus">−</button><b id="pollH">0</b><button class="tbtn" id="hPlus">+</button> Klasse <button class="tbtn" id="cMinus">−</button><b id="pollC">24</b><button class="tbtn" id="cPlus">+</button></div>
+    </div>
+    <div class="nav"><button id="prev">Zurück</button><button id="next">Weiter</button></div>
   </div>
 </div>
 <div id="over"><div class="grid" id="ovGrid"></div></div>
