@@ -66,8 +66,10 @@ run(e,from,to,dl){const cs=getComputedStyle(e),lh=cs.lineHeight==='normal'?parse
   let di=0;const parts=[...to].reverse().map((ch,ci)=>{if(!/\d/.test(ch))return`<span class="fx-ch" data-ci="${ci}">${esc(ch)}</span>`;const old=+(fd[di]??0),pos=di++,turns=pos===0?2:pos===1?1:0,steps=(+ch-old+10)%10+10*turns,seq=[old];for(let i=1;i<=steps;i++)seq.push((old+i)%10);
       return`<span class="fx-col" data-fx-copy aria-hidden="true" data-ci="${ci}" style="${wd[ci]>0?`width:${(wd[ci]+2*sp).toFixed(2)}px;`:''}height:${P}px;margin:${-m}px ${wd[ci]>0?-sp:0}px"><span class="fx-strip" data-n="${seq.length-1}">${seq.map((d,j)=>`<span style="height:${P}px;line-height:${P}px">${j===seq.length-1?`<i class="fx-end">${d}</i>`:d}</span>`).join('')}</span></span>`}).reverse();
   e.innerHTML=parts.join('');let longest=0;
-  /* Jede Ziffer und jedes Zeichen genau dorthin, wo es nach dem Rollen als normaler Text steht (Schriften liegen in Spalten sonst ein paar Pixel anders) */
-  e.querySelectorAll('[data-ci]').forEach(c=>{const ci=+c.dataset.ci,st=c.querySelector('.fx-strip'),r=(st?c.querySelector('.fx-end'):c).getBoundingClientRect().top-(st?+st.dataset.n*P*k:0),d=(tp[ci]-r)/k;
+  /* Jede Ziffer und jedes Zeichen genau dorthin, wo es nach dem Rollen als normaler Text steht (Schriften liegen in Spalten sonst ein paar Pixel anders).
+     Gemessen wird die Schrift selbst (Range), nicht der Kasten drumherum: In der Spalte ist der Kasten so hoch wie die Spalte, die Ziffer sitzt darin mittig. */
+  const rg=document.createRange(),glyphTop=x=>{rg.selectNodeContents(x);return rg.getBoundingClientRect().top};
+  e.querySelectorAll('[data-ci]').forEach(c=>{const ci=+c.dataset.ci,st=c.querySelector('.fx-strip'),r=(st?glyphTop(c.querySelector('.fx-end')):c.getBoundingClientRect().top)-(st?+st.dataset.n*P*k:0),d=(tp[ci]-r)/k;
     if(Math.abs(d)>.3){c.style.position='relative';c.style.top=d.toFixed(2)+'px'}});
   e.querySelectorAll('.fx-strip').forEach((st,i,arr)=>{const n=+st.dataset.n,du=1100+n*45;longest=Math.max(longest,dl+du+(arr.length-1-i)*60);
     anim(e,st,[{transform:'translateY(0)'},{transform:`translateY(${-n*P}px)`}],{duration:du,delay:dl+(arr.length-1-i)*60,easing:SPR.soft,fill:'both'})});
@@ -82,8 +84,13 @@ spans(e,t){e.innerHTML=[...t].map(c=>`<span class="fx-m">${c===' '?'&nbsp;':esc(
 run(e,from,to){const A=this.spans(e,from),B=this.spans(e,to),used=new Set(),pairs=[];
   B.forEach((q,j)=>{if(q.c===' ')return;let best=-1,bd=1e9;A.forEach((p,i)=>{if(used.has(i)||p.c.toLowerCase()!==q.c.toLowerCase())return;const d=Math.abs(i/(A.length||1)-j/(B.length||1));if(d<bd){bd=d;best=i}});
     if(best>=0){used.add(best);pairs.push([A[best],q])}else pairs.push([null,q])});
+  const k0=(()=>{const r=e.getBoundingClientRect();return r.width/(e.offsetWidth||1)||1})();
   e.textContent='';const lay=copy(document.createElement('span'));lay.className='fx-lay';e.appendChild(lay);
-  const mk=(c,x,y)=>{const sp=document.createElement('span');sp.className='fx-l';sp.textContent=c;sp.style.left=x+'px';sp.style.top=y+'px';lay.appendChild(sp);return sp};
+  /* Frei gesetzte Buchstaben sind so hoch wie die Zeile, die Schrift sitzt darin tiefer als im Fließtext: Versatz einmal messen und abziehen */
+  let off=null;const rg=document.createRange();
+  const mk=(c,x,y)=>{const sp=document.createElement('span');sp.className='fx-l';sp.textContent=c;lay.appendChild(sp);
+    if(!off){sp.style.left='0px';sp.style.top='0px';rg.selectNodeContents(sp);const g=rg.getBoundingClientRect(),b=e.getBoundingClientRect();off={x:(g.left-b.left)/k0,y:(g.top-b.top)/k0}}
+    sp.style.left=(x-off.x).toFixed(2)+'px';sp.style.top=(y-off.y).toFixed(2)+'px';return sp};
   const near=q=>{let b=null,bd=1e9;pairs.forEach(([p])=>{if(p){const d=Math.abs(p.x-q.x);if(d<bd){bd=d;b=p}}});return b||A[0]||q};
   pairs.forEach(([p,q],n)=>{const st=p||near(q),sp=mk(q.c,st.x,st.y),dx=q.x-st.x,dy=q.y-st.y,dl=n*28;
     if(p)anim(e,sp,[{transform:'translate(0,0)'},{transform:`translate(${dx*.5}px,${dy*.5-30}px) rotate(${dx>0?6:-6}deg)`,offset:.5},{transform:`translate(${dx}px,${dy}px)`}],{duration:1200,delay:dl,easing:'cubic-bezier(.45,0,.25,1)',fill:'both'});

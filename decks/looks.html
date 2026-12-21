@@ -238,7 +238,7 @@ html,body{height:auto;background:#fff}#pdfv{padding:0;background:none}#pdfv .bar
   font-family:var(--fb),sans-serif;line-height:1.3;display:none}
 .fx-ch-b.me{align-self:flex-end;border-radius:1.1em 1.1em .25em 1.1em;background:var(--chat-me,var(--accent));color:var(--chat-me-ink,#fff)}
 .fx-ch-b.on{display:block;animation:fxbub .6s var(--spr-bouncy,ease) both}
-.fx-now .fx-ch-b.on{animation:none}
+.fx-now .fx-ch-b.on,.fx-ch-b.on.fx-ch-grow{animation:none}
 @keyframes fxbub{from{transform:scale(.6) translateY(20px);opacity:0}to{transform:none;opacity:1}}
 .fx-ch-ty i{display:inline-block;width:.4em;height:.4em;margin:0 .1em;border-radius:50%;background:currentColor;opacity:.4;animation:fxdot 1s ease-in-out infinite}
 .fx-ch-ty i:nth-child(2){animation-delay:.15s}.fx-ch-ty i:nth-child(3){animation-delay:.3s}
@@ -1357,8 +1357,10 @@ run(e,from,to,dl){const cs=getComputedStyle(e),lh=cs.lineHeight==='normal'?parse
   let di=0;const parts=[...to].reverse().map((ch,ci)=>{if(!/\d/.test(ch))return`<span class="fx-ch" data-ci="${ci}">${esc(ch)}</span>`;const old=+(fd[di]??0),pos=di++,turns=pos===0?2:pos===1?1:0,steps=(+ch-old+10)%10+10*turns,seq=[old];for(let i=1;i<=steps;i++)seq.push((old+i)%10);
       return`<span class="fx-col" data-fx-copy aria-hidden="true" data-ci="${ci}" style="${wd[ci]>0?`width:${(wd[ci]+2*sp).toFixed(2)}px;`:''}height:${P}px;margin:${-m}px ${wd[ci]>0?-sp:0}px"><span class="fx-strip" data-n="${seq.length-1}">${seq.map((d,j)=>`<span style="height:${P}px;line-height:${P}px">${j===seq.length-1?`<i class="fx-end">${d}</i>`:d}</span>`).join('')}</span></span>`}).reverse();
   e.innerHTML=parts.join('');let longest=0;
-  /* Jede Ziffer und jedes Zeichen genau dorthin, wo es nach dem Rollen als normaler Text steht (Schriften liegen in Spalten sonst ein paar Pixel anders) */
-  e.querySelectorAll('[data-ci]').forEach(c=>{const ci=+c.dataset.ci,st=c.querySelector('.fx-strip'),r=(st?c.querySelector('.fx-end'):c).getBoundingClientRect().top-(st?+st.dataset.n*P*k:0),d=(tp[ci]-r)/k;
+  /* Jede Ziffer und jedes Zeichen genau dorthin, wo es nach dem Rollen als normaler Text steht (Schriften liegen in Spalten sonst ein paar Pixel anders).
+     Gemessen wird die Schrift selbst (Range), nicht der Kasten drumherum: In der Spalte ist der Kasten so hoch wie die Spalte, die Ziffer sitzt darin mittig. */
+  const rg=document.createRange(),glyphTop=x=>{rg.selectNodeContents(x);return rg.getBoundingClientRect().top};
+  e.querySelectorAll('[data-ci]').forEach(c=>{const ci=+c.dataset.ci,st=c.querySelector('.fx-strip'),r=(st?glyphTop(c.querySelector('.fx-end')):c.getBoundingClientRect().top)-(st?+st.dataset.n*P*k:0),d=(tp[ci]-r)/k;
     if(Math.abs(d)>.3){c.style.position='relative';c.style.top=d.toFixed(2)+'px'}});
   e.querySelectorAll('.fx-strip').forEach((st,i,arr)=>{const n=+st.dataset.n,du=1100+n*45;longest=Math.max(longest,dl+du+(arr.length-1-i)*60);
     anim(e,st,[{transform:'translateY(0)'},{transform:`translateY(${-n*P}px)`}],{duration:du,delay:dl+(arr.length-1-i)*60,easing:SPR.soft,fill:'both'})});
@@ -1373,8 +1375,13 @@ spans(e,t){e.innerHTML=[...t].map(c=>`<span class="fx-m">${c===' '?'&nbsp;':esc(
 run(e,from,to){const A=this.spans(e,from),B=this.spans(e,to),used=new Set(),pairs=[];
   B.forEach((q,j)=>{if(q.c===' ')return;let best=-1,bd=1e9;A.forEach((p,i)=>{if(used.has(i)||p.c.toLowerCase()!==q.c.toLowerCase())return;const d=Math.abs(i/(A.length||1)-j/(B.length||1));if(d<bd){bd=d;best=i}});
     if(best>=0){used.add(best);pairs.push([A[best],q])}else pairs.push([null,q])});
+  const k0=(()=>{const r=e.getBoundingClientRect();return r.width/(e.offsetWidth||1)||1})();
   e.textContent='';const lay=copy(document.createElement('span'));lay.className='fx-lay';e.appendChild(lay);
-  const mk=(c,x,y)=>{const sp=document.createElement('span');sp.className='fx-l';sp.textContent=c;sp.style.left=x+'px';sp.style.top=y+'px';lay.appendChild(sp);return sp};
+  /* Frei gesetzte Buchstaben sind so hoch wie die Zeile, die Schrift sitzt darin tiefer als im Fließtext: Versatz einmal messen und abziehen */
+  let off=null;const rg=document.createRange();
+  const mk=(c,x,y)=>{const sp=document.createElement('span');sp.className='fx-l';sp.textContent=c;lay.appendChild(sp);
+    if(!off){sp.style.left='0px';sp.style.top='0px';rg.selectNodeContents(sp);const g=rg.getBoundingClientRect(),b=e.getBoundingClientRect();off={x:(g.left-b.left)/k0,y:(g.top-b.top)/k0}}
+    sp.style.left=(x-off.x).toFixed(2)+'px';sp.style.top=(y-off.y).toFixed(2)+'px';return sp};
   const near=q=>{let b=null,bd=1e9;pairs.forEach(([p])=>{if(p){const d=Math.abs(p.x-q.x);if(d<bd){bd=d;b=p}}});return b||A[0]||q};
   pairs.forEach(([p,q],n)=>{const st=p||near(q),sp=mk(q.c,st.x,st.y),dx=q.x-st.x,dy=q.y-st.y,dl=n*28;
     if(p)anim(e,sp,[{transform:'translate(0,0)'},{transform:`translate(${dx*.5}px,${dy*.5-30}px) rotate(${dx>0?6:-6}deg)`,offset:.5},{transform:`translate(${dx}px,${dy}px)`}],{duration:1200,delay:dl,easing:'cubic-bezier(.45,0,.25,1)',fill:'both'});
@@ -1472,8 +1479,14 @@ spans(e,t){const T=this.toks(t);e.innerHTML=T.map(c=>`<span class="fx-wt">${esc(
   return[...e.children].map((sp,i)=>{const r=sp.getBoundingClientRect();return{c:T[i],x:(r.left-b.left)/k,y:(r.top-b.top)/k,blank:/^\s+$/.test(T[i])}})},
 run(e,from,to){const A=this.spans(e,from),B=this.spans(e,to),used=new Set(),pairs=[];
   B.forEach((q,j)=>{if(q.blank)return;let best=-1;A.forEach((p,i)=>{if(best<0&&!used.has(i)&&!p.blank&&p.c.toLowerCase()===q.c.toLowerCase())best=i});if(best>=0){used.add(best);pairs.push([A[best],q])}else pairs.push([null,q])});
+  const k0=(()=>{const r=e.getBoundingClientRect();return r.width/(e.offsetWidth||1)||1})();
   e.textContent='';const lay=copy(el('span','fx-lay'));e.appendChild(lay);
-  const mk=(c,x,y)=>{const sp=el('span','fx-l');sp.textContent=c;sp.style.left=x+'px';sp.style.top=y+'px';lay.appendChild(sp);return sp};
+  /* Ein frei gesetztes Wort ist so hoch wie die Zeile, die Schrift sitzt darin tiefer als bei normalem Text.
+     Einmal messen, wo die Schrift im Kasten sitzt, und jedes Wort um genau diesen Versatz setzen (sonst springt es am Ende) */
+  let off=null;const rg=document.createRange();
+  const mk=(c,x,y)=>{const sp=el('span','fx-l');sp.textContent=c;lay.appendChild(sp);
+    if(!off){sp.style.left='0px';sp.style.top='0px';rg.selectNodeContents(sp);const g=rg.getBoundingClientRect(),b=e.getBoundingClientRect();off={x:(g.left-b.left)/k0,y:(g.top-b.top)/k0}}
+    sp.style.left=(x-off.x).toFixed(2)+'px';sp.style.top=(y-off.y).toFixed(2)+'px';return sp};
   const near=q=>{let b=null,bd=1e9;pairs.forEach(([p])=>{if(p){const d=Math.hypot(p.x-q.x,p.y-q.y);if(d<bd){bd=d;b=p}}});return b||A[0]||q};
   pairs.forEach(([p,q],n)=>{const st=p||near(q),sp=mk(q.c,st.x,st.y),dx=q.x-st.x,dy=q.y-st.y,dl=n*40,lift=Math.min(60,20+Math.abs(dx)*.08);
     if(p)anim(e,sp,[{transform:'translate(0,0)'},{transform:`translate(${dx*.5}px,${dy*.5-lift}px)`,offset:.5},{transform:`translate(${dx}px,${dy}px)`}],{duration:1300,delay:dl,easing:'cubic-bezier(.45,0,.25,1)',fill:'both'});
@@ -1675,8 +1688,12 @@ count:e=>kids(e).length,
 mount(e){e.classList.add('fx-chat');const w=el('div','fx-ch-in');kids(e).forEach(c=>{c.classList.add('fx-ch-b');w.appendChild(c)});e.appendChild(w);now(e,()=>this.set(e,0,false))},
 set(e,s,an,was){stop(e);const K2=kids(e);e.querySelectorAll('.fx-ch-ty').forEach(x=>x.remove());
   if(!an||s<was||s-was>1){K2.forEach((c,i)=>c.classList.toggle('on',i<=s));return}
-  K2.forEach((c,i)=>c.classList.toggle('on',i<s));const nx=K2[s],ty=copy(el('p','fx-ch-b fx-ch-ty on'+(nx.classList.contains('me')?' me':''),'<i></i><i></i><i></i>'));nx.before(ty);
-  later(e,900,()=>{ty.remove();nx.classList.add('on')})}};
+  K2.forEach((c,i)=>{c.classList.toggle('on',i<s);c.classList.remove('fx-ch-grow')});const nx=K2[s],me=nx.classList.contains('me'),ty=copy(el('p','fx-ch-b fx-ch-ty on'+(me?' me':''),'<i></i><i></i><i></i>'));nx.before(ty);
+  /* Die Tipp-Blase wird zur Nachricht: gleiche Ecke, gleiche Farbe, sie wächst auf die neue Größe, der Text blendet erst danach ein (kein Wegspringen) */
+  later(e,900,()=>{const a=ty.getBoundingClientRect();ty.remove();nx.classList.add('on','fx-ch-grow');const b=nx.getBoundingClientRect();if(!b.width||!b.height)return;
+    nx.style.transformOrigin=me?'100% 100%':'0 100%';const ink=getComputedStyle(nx).color;
+    anim(e,nx,[{transform:`scale(${(a.width/b.width).toFixed(4)},${(a.height/b.height).toFixed(4)})`},{transform:'none'}],{duration:520,easing:SPR.soft});
+    anim(e,nx,[{color:'transparent'},{color:'transparent',offset:.35},{color:ink}],{duration:520,easing:'ease-out'})})}};
 
 /* ================= BILD ================= */
 
@@ -2134,11 +2151,12 @@ function words(e){if(e._w)return e._w;const out=[];if(e.dataset.fx!==undefined){
     else if(c.nodeType===1&&c.namespaceURI==='http://www.w3.org/1999/xhtml'&&c.tagName!=='BR'&&c.dataset.fx===undefined)walk(c)});
   walk(e);e._w=out.length?out:[e];return e._w}
 function wordsIn(e,delay,dir){if(reduced)return;const ws=words(e),big=ws.length<4;
-  ws.forEach((w,k)=>w.animate([{opacity:0,filter:'blur(10px)',transform:`translateX(${(dir||0)*30}px) scale(${big?1.06:1.03})`},{opacity:1,filter:'blur(0px)',transform:'none'}],{duration:1050,delay:delay+k*45,easing:SPR.soft,fill:'backwards'}))}
+  /* translate/scale statt transform: Eigene Drehung des Elements (z. B. schräges Polaroid) bleibt erhalten und springt am Ende nicht hinein */
+  ws.forEach((w,k)=>w.animate([{opacity:0,filter:'blur(10px)',translate:`${(dir||0)*30}px 0px`,scale:`${big?1.06:1.03}`},{opacity:1,filter:'blur(0px)',translate:'0px 0px',scale:'1'}],{duration:1050,delay:delay+k*45,easing:SPR.soft,fill:'backwards'}))}
 function reveal(el,base,dir){el.querySelectorAll('[data-in]').forEach(e=>{if(!e.parentElement.closest('[data-in]'))wordsIn(e,(base||0)+(+e.dataset.in),dir)})}
 /* Alte Folie: verschwimmt und gleitet gegen die Fahrtrichtung weg */
 function textOut(el,dir,done){if(reduced){el.remove();done&&done();return}
-  const a=el.animate([{opacity:1,filter:'blur(0px)',transform:'none'},{opacity:0,filter:'blur(12px)',transform:`translateX(${-(dir||0)*70}px) scale(.985)`}],{duration:480,easing:'cubic-bezier(.3,0,.7,1)',fill:'forwards'});a.onfinish=()=>{el.remove();done&&done()}}
+  const a=el.animate([{opacity:1,filter:'blur(0px)',translate:'0px 0px',scale:'1'},{opacity:0,filter:'blur(12px)',translate:`${-(dir||0)*70}px 0px`,scale:'.985'}],{duration:480,easing:'cubic-bezier(.3,0,.7,1)',fill:'forwards'});a.onfinish=()=>{el.remove();done&&done()}}
 /* Gleiche data-id auf alter und neuer Folie: das Element wandert an seinen neuen Platz und verwandelt sich (Größe, Farbe), statt zu verschwinden.
    Gibt die neuen Elemente zurück, die so übernommen wurden (sie werden nicht noch einmal eingeblendet). */
 function morph(oldSec,newSec){const kept=new Set();if(!oldSec||!newSec||reduced)return kept;const sc=newSec.parentElement.getBoundingClientRect().width/1920||1;
@@ -2146,7 +2164,10 @@ function morph(oldSec,newSec){const kept=new Set();if(!oldSec||!newSec||reduced)
     const hid=o.closest('[data-step],[data-until]');if(hid&&+getComputedStyle(hid).opacity<.05)return;
     const a=o.getBoundingClientRect(),b=n.getBoundingClientRect();if(!a.width||!b.width)return;const co=getComputedStyle(o),cn=getComputedStyle(n);
     const s=o.textContent.trim()&&parseFloat(cn.fontSize)?parseFloat(co.fontSize)/parseFloat(cn.fontSize):a.width/b.width;
-    n.animate([{transformOrigin:'0 0',transform:`translate(${(a.left-b.left)/sc}px,${(a.top-b.top)/sc}px) scale(${s})`,color:co.color,opacity:+co.opacity||1},{transformOrigin:'0 0',transform:'none',color:cn.color,opacity:+cn.opacity}],{duration:1300,easing:SPR.soft});
+    /* translate/scale statt transform, damit eine eigene Drehung bleibt; bei eigener Drehung ohne Größenwechsel und mit eigenem Drehpunkt (sonst springt sie am Ende) */
+    const own=cn.transform&&cn.transform!=='none',k0={translate:`${(a.left-b.left)/sc}px ${(a.top-b.top)/sc}px`,scale:`${own?1:s}`,color:co.color,opacity:+co.opacity||1},k1={translate:'0px 0px',scale:'1',color:cn.color,opacity:+cn.opacity};
+    if(!own){k0.transformOrigin=k1.transformOrigin='0 0'}
+    n.animate([k0,k1],{duration:1300,easing:SPR.soft});
     o.style.visibility='hidden';kept.add(n)});
   return kept}
 function finalText(el){el.querySelectorAll('[data-count]').forEach(e=>e.textContent=fmt(e,+e.dataset.count))}
