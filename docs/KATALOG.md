@@ -99,7 +99,7 @@ Alle von Poly Haven (Fotoscans und Modelle von echten Gegenständen, Lizenz CC0)
 
 ## 3. Styles: welcher wann
 
-Erst Epoche und Fach, dann Stimmung. Styles verändern Farbe, Schrift, Hintergrund und das Studiolicht hinter dem Leitobjekt, nicht die Bewegung. Dunkle Styles (`museum`, `space`, `luxury`, `deco`, `neon`) lassen 3D-Modelle am stärksten wirken, wie im Fotostudio.
+Erst Epoche und Fach, dann Stimmung. Styles verändern Farbe, Schrift, Hintergrund und das Studiolicht hinter dem Leitobjekt, nicht die Bewegung. Dunkle Styles (`museum`, `space`, `luxury`, `deco`, `neon`, `hud`) lassen 3D-Modelle am stärksten wirken, wie im Fotostudio. Jeder Style bringt einen Look für das Leitobjekt mit (Foto, Hologramm, Comic, Ton, Strich, flach; `JSON.md`, „Looks“).
 
 | Style | Charakter | erste Wahl für |
 |---|---|---|
@@ -126,6 +126,8 @@ Erst Epoche und Fach, dann Stimmung. Styles verändern Farbe, Schrift, Hintergru
 | `retro70` | Orange, Braun | 70er, Musikgeschichte, Ölkrise |
 | `neon` | Nacht, Leuchtfarben | Großstadt, 80er, Gaming |
 | `space` | Weltraum | Astronomie, Raumfahrt, Zukunft |
+| `hud` | Helm-Display wie Jarvis: Eckmarken, Gradskala, Hologramm-Objekt | KI, Robotik, Technik, Medizintechnik, Zukunft |
+| `reise` | flache Illustration wie „Roadtrip“, sanfte Hügel, Objekt flach | Reisen, Geschichten, Biografien, Geografie, Fantasy |
 | `sport` | Übertragung | Sport, Olympia, Rekorde |
 | `luxury` | dunkel, Champagner | Mode, Marken, Kunstmarkt, Monarchie |
 | `brutalist` | roh, Mono | Internet, Systemkritik, Architektur |

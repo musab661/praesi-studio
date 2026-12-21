@@ -1,0 +1,11 @@
+/* @style {"fonts": ["archivo", "plexmono"], "preload": ["500 100px Archivo", "400 40px PlexMono"]} */
+/* HUD: wie das Helm-Display von Jarvis/Iron Man. Fast schwarzes Nachtblau, eisblaue dünne Linien, Bernstein nur für das, was gerade zählt, breite Technik-Schrift, Eckmarken und eine Gradskala oben wie im Visier. Leitobjekt als Hologramm. Passt zu: KI, Robotik, Technik, Raumfahrt, Medizintechnik, Zukunft, Gaming */
+:root{--look:holo;--look-c:#7FDBFF;--bg:#050A12;--ink:#E2F3FF;--mute:#93B3C7;--soft:#3F6479;--accent:#FFB547;--accent2:#7FDBFF;--num:#CBEFFF;--fd:Archivo;--fdw:500;--fb:Archivo;--fbw:400;--startbg:#050A12;--startink:#E2F3FF;--halo:#0C3553;--halo-a:.75;--h-track:.01em;--hud:rgba(127,219,255,.5)}
+.h{font-variation-settings:"wdth" 125}
+.j-num{font-variation-settings:"wdth" 125;font-weight:300;text-shadow:0 0 26px rgba(127,219,255,.32)}
+/* Visier: Licht in der Mitte, Ränder dunkler */
+.stage{background:radial-gradient(ellipse 62% 72% at 62% 46%,rgba(28,104,160,.26),transparent 72%),radial-gradient(ellipse 120% 120% at 50% 50%,transparent 55%,rgba(0,0,0,.55)),var(--bg)}
+/* Eckmarken (wie der Rahmen im Helm-Display), liegen im Rand, nie über Inhalt */
+.stage::before{content:'';position:absolute;inset:34px;pointer-events:none;background:linear-gradient(var(--hud),var(--hud)) 0 0/64px 2px,linear-gradient(var(--hud),var(--hud)) 0 0/2px 64px,linear-gradient(var(--hud),var(--hud)) 100% 0/64px 2px,linear-gradient(var(--hud),var(--hud)) 100% 0/2px 64px,linear-gradient(var(--hud),var(--hud)) 0 100%/64px 2px,linear-gradient(var(--hud),var(--hud)) 0 100%/2px 64px,linear-gradient(var(--hud),var(--hud)) 100% 100%/64px 2px,linear-gradient(var(--hud),var(--hud)) 100% 100%/2px 64px;background-repeat:no-repeat}
+/* Gradskala oben in der Mitte, läuft zu den Seiten aus */
+.stage::after{content:'';position:absolute;left:660px;top:40px;width:600px;height:14px;pointer-events:none;background:repeating-linear-gradient(90deg,var(--hud) 0 2px,transparent 2px 30px) 0 100%/100% 8px no-repeat,linear-gradient(var(--hud),var(--hud)) 50% 0/2px 14px no-repeat;-webkit-mask-image:linear-gradient(90deg,transparent,#000 30%,#000 70%,transparent);mask-image:linear-gradient(90deg,transparent,#000 30%,#000 70%,transparent)}

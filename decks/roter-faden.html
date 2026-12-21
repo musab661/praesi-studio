@@ -1186,7 +1186,7 @@ function m3Put(g,R,W,H,x,y,w,h,f,round){let img=R.c;f=cl(f,0,.45);
 /* Licht, das hinter dem Objekt auf die Wand fällt (Studiolicht), wandert mit dem Objekt */
 function m3Halo(g,s,r){if(!(s.halo>.01))return;const gr=g.createRadialGradient(s.x,s.y,0,s.x,s.y,r);gr.addColorStop(0,C(s.haloc,.62*cl(s.halo))),gr.addColorStop(.45,C(s.haloc,.26*cl(s.halo)));gr.addColorStop(1,C(s.haloc,0));g.fillStyle=gr;g.fillRect(s.x-r,s.y-r,2*r,2*r)}
 /* Auflösung passend zur Größe auf dem Bildschirm (in Stufen, damit nicht jedes Bild neu angelegt wird) */
-function m3Size(g,R,w,h){const tm=g.getTransform(),px=w*Math.hypot(tm.a,tm.b),W=Math.max(256,Math.min(1280,Math.ceil(px/128)*128)),H=Math.max(64,Math.round(W*h/w));if(R.W!==W||R.H!==H){R.r.setSize(W,H,false);R.W=W;R.H=H}return[W,H]}
+function m3Size(g,R,w,h){const tm=g.getTransform(),px=w*Math.hypot(tm.a,tm.b),W=Math.max(256,Math.min(1280,Math.ceil(px/128)*128)),H=Math.max(64,Math.round(W*h/w));R.k=W/Math.max(1,px);if(R.W!==W||R.H!==H){R.r.setSize(W,H,false);R.W=W;R.H=H}return[W,H]}
 /* ---------------- Looks: jedes Modell (und die Erde) in verschiedenen Bildsprachen ----------------
    look = "real" (Foto: echte Materialien, echtes Licht), "holo" (Hologramm wie Jarvis/Iron Man: leuchtende Kanten, Scanlinien, HUD-Ringe),
    "toon" (Comic/Illustration: flache Farbstufen, Kontur), "clay" (Knetmodell/Skulptur: eine matte Farbe), "ink" (Strichzeichnung auf Papier).
@@ -1209,9 +1209,22 @@ function l3Shared(){if(L3.ok)return L3;const T3=THREE,U={c:{value:new T3.Color(0
   L3.hull=new T3.ShaderMaterial({uniforms:L3.HU,vertexShader:'uniform float w;void main(){vec4 mv=modelViewMatrix*vec4(position,1.);vec3 n=normalize(normalMatrix*normal);mv.xyz+=n*w*max(.2,-mv.z);gl_Position=projectionMatrix*mv;}',
     fragmentShader:'uniform vec3 c;uniform float a;void main(){gl_FragColor=vec4(c,a);}',side:T3.BackSide,transparent:true});
   L3.line=new T3.LineBasicMaterial({color:0xffffff,transparent:true,opacity:1,depthWrite:false,toneMapped:false});
-  L3.paper=new T3.MeshBasicMaterial({color:0xffffff,polygonOffset:true,polygonOffsetFactor:1.5,polygonOffsetUnits:1.5,toneMapped:false});
+  /* Papier (Strich): Fläche in Hintergrundfarbe, Schattenseite schraffiert wie mit Feder gezeichnet (je dunkler, desto dicker die Striche, ganz dunkel kreuzschraffiert).
+     So wirken auch runde Objekte ohne Kanten (Apfel, Kanister) räumlich statt wie ein leerer Umriss. Abstand der Striche bleibt auf dem Bildschirm gleich. */
+  L3.PU={p:{value:new T3.Color(1,1,1)},i:{value:new T3.Color(0,0,0)},q:{value:6},h:{value:.8}};
+  L3.paper=new T3.ShaderMaterial({uniforms:L3.PU,polygonOffset:true,polygonOffsetFactor:1.5,polygonOffsetUnits:1.5,
+    vertexShader:'varying vec3 vN;void main(){vN=normalize(normalMatrix*normal);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader:'uniform vec3 p;uniform vec3 i;uniform float q;uniform float h;varying vec3 vN;'+
+      'float hat(float v,float w){float d=abs(fract(v)-.5);return smoothstep(.5-w-.12,.5-w+.04,d)*step(.001,w);}'+
+      'void main(){float ok=step(1e-4,dot(vN,vN));vec3 n=vN*inversesqrt(max(dot(vN,vN),1e-4));if(!gl_FrontFacing)n=-n;float l=dot(n,normalize(vec3(-.45,.6,.65)));float dk=clamp((.32-l)/.95,0.,1.);'+
+      'vec2 f=gl_FragCoord.xy/q;float m=hat((f.x+f.y)*.7071,.07+.2*dk)*smoothstep(.02,.12,dk);m=max(m,hat((f.x-f.y)*.7071,.06+.18*(dk-.5))*smoothstep(.5,.62,dk));'+
+      'gl_FragColor=vec4(mix(p,i,m*h*ok),1.);\n#include <colorspace_fragment>\n}'});
   const gm=new T3.DataTexture(new Uint8Array([70,70,70,255,165,165,165,255,255,255,255,255]),3,1,T3.RGBAFormat);gm.minFilter=gm.magFilter=T3.NearestFilter;gm.needsUpdate=true;L3.grad=gm;
+  const g2=new T3.DataTexture(new Uint8Array([105,105,105,255,255,255,255,255]),2,1,T3.RGBAFormat);g2.minFilter=g2.magFilter=T3.NearestFilter;g2.needsUpdate=true;L3.grad2=g2;
   L3.ok=true;return L3}
+/* Mittlere Farbe eines Materials (Grundfarbe mal Durchschnitt der Textur): für den flachen Look, eine Fläche pro Material */
+function l3Avg(q){const c=q.color?q.color.clone():new THREE.Color(1,1,1),im=q.map&&q.map.image;if(im&&(im.width||im.videoWidth)){try{const t=document.createElement('canvas');t.width=t.height=32;const x=t.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';x.drawImage(im,0,0,32,32);
+    const d=x.getImageData(0,0,32,32).data;let r=0,g=0,b=0,n=0;for(let i=0;i<d.length;i+=4){if(d[i+3]<128)continue;r+=d[i];g+=d[i+1];b+=d[i+2];n++}if(n)c.multiply(new THREE.Color().setRGB(r/n/255,g/n/255,b/n/255).convertSRGBToLinear())}catch(e){}}return c}
 /* Zusätze am Modell (erst, wenn ein Look sie braucht): Kanten als Linien, Kontur */
 function l3Extra(E,kind){const key='x_'+kind;if(E[key])return E[key];const S=l3Shared();E[key]=E.meshes.map(o=>{let x;
     if(kind==='edges')x=new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry,28),S.line);else x=new THREE.Mesh(o.geometry,S.hull);
@@ -1219,18 +1232,23 @@ function l3Extra(E,kind){const key='x_'+kind;if(E[key])return E[key];const S=l3S
 function l3Mats(E,look){if(E.lk[look])return E.lk[look];const S=l3Shared(),cache=new Map(),per=f=>E.orig.map(m=>[].concat(m).map(q=>{if(!cache.has(q))cache.set(q,f(q));return cache.get(q)})).map(a=>a.length>1?a:a[0]);
   const L=E.lk[look]=look==='holo'?{mats:E.orig.map(()=>S.holo),show:['edges']}:
     look==='toon'?{mats:per(q=>new THREE.MeshToonMaterial({color:q.color?q.color.clone():0xffffff,map:q.map||null,gradientMap:S.grad,transparent:!!q.transparent,opacity:q.opacity??1,alphaTest:q.alphaTest||0})),show:['hull']}:
-    look==='clay'?{mats:per(q=>{const m=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.88,metalness:0,normalMap:q.normalMap||null});E.clay=E.clay||[];E.clay.push(m);return m}),show:[]}:
-    look==='ink'?{mats:E.orig.map(()=>S.paper),show:['edges','hull']}:{mats:E.orig,show:[]};
+    look==='clay'?{mats:per(q=>{const m=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.9,metalness:0,normalMap:q.normalMap||null,envMapIntensity:.45});E.clay=E.clay||[];E.clay.push(m);return m}),show:[]}:
+    look==='ink'?{mats:E.orig.map(()=>S.paper),show:['edges','hull']}:
+    look==='flat'?{mats:per(q=>{const c0=l3Avg(q),lv=.2126*c0.r+.7152*c0.g+.0722*c0.b;if(lv<.07)c0.addScalar(.07-lv);/* sehr dunkle Flächen etwas anheben, sonst wird das Objekt zur Silhouette */
+      const m=new THREE.MeshToonMaterial({color:c0,gradientMap:S.grad2,transparent:!!q.transparent,opacity:q.opacity??1,alphaTest:q.alphaTest||0});m.userData.c0=m.color.clone();E.flat=E.flat||[];E.flat.push(m);return m}),show:[]}:{mats:E.orig,show:[]};
   L.show=L.show.flatMap(k=>l3Extra(E,k==='edges'?'edges':'hull'));return L}
 /* Look für einen Render-Durchgang einstellen (Materialien tauschen, Farben setzen) */
 function l3Use(E,look,s,T){const L=l3Mats(E,look);E.meshes.forEach((o,i)=>{o.material=L.mats[i]});E.extras.forEach(x=>{x.visible=false});L.show.forEach(x=>{x.visible=true});
   const col=lookCol(s,look),c=new THREE.Color(col[0]/255,col[1]/255,col[2]/255);
   if(look==='real'){E.amb.intensity=.12;return}
-  const S=l3Shared();E.amb.intensity=look==='toon'?.9:look==='clay'?.35:.12;
+  const S=l3Shared();E.amb.intensity=look==='toon'?.9:look==='flat'?.6:look==='clay'?.2:.12;
   if(look==='holo'){S.U.c.value.copy(c);S.U.t.value=T;S.U.k.value=1-(Math.sin(T*31)>.985?.35:0);S.line.color.copy(c).convertSRGBToLinear();S.line.opacity=.55}
-  if(look==='ink'){S.line.color.copy(c).convertSRGBToLinear();S.line.opacity=.9;S.HU.c.value.copy(c);S.HU.w.value=.0045;S.HU.a.value=1;const b=Array.isArray(s.bg)&&s.bg.length>2?s.bg:[255,255,255];S.paper.color.setRGB(b[0]/255,b[1]/255,b[2]/255).convertSRGBToLinear()}
+  if(look==='ink'){S.line.color.copy(c).convertSRGBToLinear();S.line.opacity=.9;S.HU.c.value.copy(c);S.HU.w.value=.0045;S.HU.a.value=1;const b=Array.isArray(s.bg)&&s.bg.length>2?s.bg:[255,255,255];S.PU.p.value.setRGB(b[0]/255,b[1]/255,b[2]/255).convertSRGBToLinear();S.PU.i.value.copy(c).convertSRGBToLinear();S.PU.q.value=Math.max(3.5,6*((M3.r&&M3.r.k)||1))}
   if(look==='toon'){S.HU.c.value.copy(c);S.HU.w.value=.0065;S.HU.a.value=1}
-  if(look==='clay')(E.clay||[]).forEach(m=>m.color.copy(c).convertSRGBToLinear())}
+  /* Flach: jede Fläche in ihrer eigenen Farbe, mit lc alles in einer Farbe */
+  if(look==='flat'){const one=Array.isArray(s.lc)&&s.lc.length>2;(E.flat||[]).forEach(m=>{if(one)m.color.copy(c).convertSRGBToLinear();else m.color.copy(m.userData.c0)})}
+  /* Ton auf hellem Grund: Farbe so weit abdunkeln, dass das Objekt sich klar abhebt (weiß auf weiß wäre unsichtbar) */
+  if(look==='clay'){const bl=bgLum(s),cv=(.2126*col[0]+.7152*col[1]+.0722*col[2])/255,f=bl>.55&&cv>bl-.36?Math.max(.4,(bl-.36)/Math.max(cv,.05)):1;(E.clay||[]).forEach(m=>m.color.copy(c).multiplyScalar(f).convertSRGBToLinear())}}
 /* Hologramm-Zubehör in 2D: Projektor-Ring unten, Lichtkegel, kreisende Skalen um das Objekt (wie ein HUD) */
 function l3Hud(g,s,w,h,T,a,col,back){if(a<.01)return;const cx=s.x,cy=s.y,r=Math.min(w,h)*.47,by=cy+h*.43,rx=w*.33,ry=h*.045,dark=bgLum(s)<.5;g.save();g.globalAlpha=a;
   if(dark)g.globalCompositeOperation='lighter';if(!back){l3Rings(g,cx,cy,r,T,col);g.restore();return}
@@ -1255,7 +1273,7 @@ draw(g,s,T,o){if(!begin(g,s))return;const w=s.w,h=s.h,al=cl(s.a);
   if(s.shadow>.01&&!holo){const gr=g.createRadialGradient(0,0,0,0,0,1);gr.addColorStop(0,`rgba(0,0,0,${.45*s.shadow})`);gr.addColorStop(1,'rgba(0,0,0,0)');g.save();g.translate(s.x,s.y+h*.47);g.scale(w*.42,h*.05);g.fillStyle=gr;g.beginPath();g.arc(0,0,1,0,TAU);g.fill();g.restore()}
   if(!R||!M.cur)return;
   const[W,H]=m3Size(g,R,w,h),rad=Math.PI/180;R.r.toneMappingExposure=1.05*Math.max(.2,s.exp);
-  const one=(key,alpha,k)=>{const[src,lk0]=key.split('\n'),look=lk0==='flat'?'toon':lk0,E=m3Model(src);if(!E.ok||alpha<.01)return;const cam=E.cam,V=(OBJ.model.views||{})[src]||{};cam.aspect=w/h;cam.updateProjectionMatrix();
+  const one=(key,alpha,k)=>{const[src,lk0]=key.split('\n'),look=lk0,E=m3Model(src);if(!E.ok||alpha<.01)return;const cam=E.cam,V=(OBJ.model.views||{})[src]||{};cam.aspect=w/h;cam.updateProjectionMatrix();
     /* Bibliotheksmodelle haben eine gute Grundansicht (views); rotX, rotY, zoom, fx, fy im Deck gelten zusätzlich dazu */
     E.piv.rotation.set((s.rotX+(V.rotX||0))*rad,(s.rotY+(V.rotY||0)+(o.stat?0:s.spin*T))*rad,0);
     const fit=Math.max(E.dims[1],E.dims[0]*h/w)*.5/Math.tan(cam.fov*rad/2)*1.12/Math.max(.2,s.zoom*(V.zoom||1)*k),tx=s.fx+(V.fx||0),ty=s.fy+(V.fy||0);

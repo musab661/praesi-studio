@@ -151,15 +151,17 @@ Ein Foto-echtes Objekt passt nicht zu jedem Thema. `look` im Zustand von `model`
 | `look` | wirkt wie | passt zu | Styles mit diesem Look |
 |---|---|---|---|
 | `real` | Foto: echte Materialien, Licht, Spiegelungen | Museum, Geschichte, Produkt, Daten | editorial, luxury, museum, deco, datajournal, botanical, science, brutalist |
-| `holo` | Hologramm wie Jarvis/Iron Man: leuchtende Kanten, Scanlinien, Lichtkegel, kreisende HUD-Skalen | Technik, KI, Zukunft, Raumfahrt, Gaming | neon, space, terminal |
+| `holo` | Hologramm wie Jarvis/Iron Man: leuchtende Kanten, Scanlinien, Lichtkegel, kreisende HUD-Skalen | Technik, KI, Zukunft, Raumfahrt, Gaming | hud, neon, space, terminal |
 | `toon` | Comic, Illustration: flache Farbstufen, dunkle Kontur | Kinder, Popkultur, Fantasy, Geschichten | comic, retro70, riso, bauhaus, sport |
-| `clay` | Knetmodell, Skulptur: eine matte Farbe | ruhige, edle, abstrakte Themen | pastel, zen, swiss, mono |
-| `ink` | Strichzeichnung: nur Linien auf Papier (Kreide auf Tafel, Blaupause) | Wissenschaft, Technik-Zeichnung, Historie | blueprint, manuscript, newspaper, chalkboard, dossier, kraft |
+| `clay` | Knetmodell, Skulptur: eine matte Farbe (auf hellem Grund automatisch dunkler, damit es sich abhebt) | ruhige, edle, abstrakte Themen | pastel, zen, swiss, mono |
+| `ink` | Strichzeichnung: Linien auf Papier, die Schattenseite schraffiert (Kreide auf Tafel, Blaupause) | Wissenschaft, Technik-Zeichnung, Historie | blueprint, manuscript, newspaper, chalkboard, dossier, kraft |
+| `flat` | flache Illustration wie im Deck „Roadtrip“: jede Fläche in ihrer Farbe, zwei Helligkeitsstufen, keine Kontur | Reisen, Geschichten, Erklären, Fantasy, jüngeres Publikum | reise |
 
 - `lc` = Farbe des Looks (Leuchten bei `holo`, Linien bei `ink`/`toon`, Farbe bei `clay`). Ohne `lc` kommt sie vom Style (`--look-c`, sonst Akzent- bzw. Schriftfarbe).
 - `hud: 0` schaltet die Ringe und den Lichtkegel beim Hologramm ab.
 - Wechselt `look` auf einer Folie (z. B. `real` → `holo` für „so funktioniert es innen“), blendet das Modell weich über. Wie bei `src`: sparsam, als bewusster Moment.
 - `holo` wirkt am besten auf dunklem Hintergrund. Auf hellem Hintergrund lieber `ink` oder `clay`.
+- `flat` passt zu Objekten mit klarer Form (Tier, Schiff, Glühbirne, Kamera, Pflanze). Statuen und Büsten mit vielen kleinen Details werden flach zum Klumpen: dort `real`, `clay` oder `ink`. Mit `lc` wird alles einfarbig.
 
 ## Folien
 
