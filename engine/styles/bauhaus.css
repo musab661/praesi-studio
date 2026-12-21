@@ -1,5 +1,5 @@
 /* @style {"fonts": ["archivo", "atkinson"], "preload": ["800 100px Archivo", "500 40px Atkinson"]} */
 /* Bauhaus: neutrales Papierweiß, Blau, Rot und Gelb aus der Werkstatt, kräftige breite Grotesk. Passt zu: Kunst, Design, Architektur, Moderne, Geometrie, Schule der 1920er */
-:root{--bg:#F1F0EC;--ink:#151515;--mute:#4A4A48;--soft:#8F8E89;--accent:#1E4D9B;--accent2:#C8372D;--accent3:#EDB021;--fd:Archivo;--fdw:800;--fb:Atkinson;--startbg:#F1F0EC;--startink:#151515;--halo:#FFFFFF;--halo-a:.9;--h-track:-.02em}
+:root{--look:toon;--bg:#F1F0EC;--ink:#151515;--mute:#4A4A48;--soft:#8F8E89;--accent:#1E4D9B;--accent2:#C8372D;--accent3:#EDB021;--fd:Archivo;--fdw:800;--fb:Atkinson;--startbg:#F1F0EC;--startink:#151515;--halo:#FFFFFF;--halo-a:.9;--h-track:-.02em}
 .stage{background:radial-gradient(ellipse 70% 80% at 72% 44%,#FBFBF9,rgba(251,251,249,0) 64%),var(--bg)}
 .h{font-variation-settings:"wdth" 112}

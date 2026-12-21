@@ -1,4 +1,4 @@
 /* @style {"fonts": ["news", "atkinson"], "preload": ["300 100px News", "400 40px Atkinson"]} */
 /* Dunkler Luxus: warmes Fast-Schwarz, feine leichte Serifen, Champagner nur für das Wichtigste. Passt zu: Mode, Marken, Wirtschaft, Kunstmarkt, Monarchie */
-:root{--bg:#13110F;--ink:#F3EEE6;--mute:#B9B1A5;--soft:#7A7268;--accent:#D8BE8A;--fd:News;--fdw:300;--fb:Atkinson;--fbw:400;--startbg:#13110F;--startink:#F3EEE6;--halo:#4B3D2B;--halo-a:.8;--h-track:-.02em}
+:root{--look:real;--bg:#13110F;--ink:#F3EEE6;--mute:#B9B1A5;--soft:#7A7268;--accent:#D8BE8A;--fd:News;--fdw:300;--fb:Atkinson;--fbw:400;--startbg:#13110F;--startink:#F3EEE6;--halo:#4B3D2B;--halo-a:.8;--h-track:-.02em}
 .stage{background:radial-gradient(ellipse 55% 75% at 72% 40%,#241F1A,transparent 72%),var(--bg)}

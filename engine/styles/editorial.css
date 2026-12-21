@@ -1,5 +1,5 @@
 /* @style {"fonts": ["news", "atkinson"], "preload": ["400 100px News", "500 40px Atkinson"]} */
 /* Magazin: helles Papierweiß, große feine Serifen-Überschrift, Ultramarin als einziger Akzent, viel Luft. Passt zu: Literatur, Kultur, Gesellschaft, Porträts, Reportage */
-:root{--bg:#F5F4F1;--ink:#141414;--mute:#55534F;--soft:#9C9993;--accent:#2B44B0;--fd:News;--fdw:400;--fb:Atkinson;--startbg:#F5F4F1;--startink:#141414;--halo:#FFFFFF;--halo-a:.9;--h-track:-.022em}
+:root{--look:real;--bg:#F5F4F1;--ink:#141414;--mute:#55534F;--soft:#9C9993;--accent:#2B44B0;--fd:News;--fdw:400;--fb:Atkinson;--startbg:#F5F4F1;--startink:#141414;--halo:#FFFFFF;--halo-a:.9;--h-track:-.022em}
 .stage{background:radial-gradient(ellipse 70% 85% at 72% 44%,#FFFFFF,rgba(255,255,255,0) 66%),var(--bg)}
 .tag{font-family:News,serif;font-style:italic;font-size:28px}

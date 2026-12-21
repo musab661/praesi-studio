@@ -1,5 +1,5 @@
 /* @style {"fonts": ["fraktur", "garamond"], "preload": ["400 100px Fraktur", "500 40px Garamond"]} */
 /* Handschrift des Mittelalters: Pergament, Fraktur-Titel, Text und Zahlen in klassischer Buchschrift, Rot für Wichtiges. Passt zu: Mittelalter, Reformation, Gutenberg, Klöster, Kreuzzüge */
-:root{--bg:#EEE2C6;--ink:#2A2016;--mute:#56452F;--soft:#9C8A6C;--accent:#9E2F23;--gold:#B8913E;--fd:Fraktur;--fdw:400;--fb:Garamond;--fbw:500;--startbg:#EEE2C6;--startink:#2A2016;--halo:#F7EDD6;--halo-a:.7;--h-track:0;--fq:Garamond;--fqw:500}
+:root{--look:ink;--bg:#EEE2C6;--ink:#2A2016;--mute:#56452F;--soft:#9C8A6C;--accent:#9E2F23;--gold:#B8913E;--fd:Fraktur;--fdw:400;--fb:Garamond;--fbw:500;--startbg:#EEE2C6;--startink:#2A2016;--halo:#F7EDD6;--halo-a:.7;--h-track:0;--fq:Garamond;--fqw:500}
 .stage{background:radial-gradient(ellipse at center,transparent 55%,rgba(90,60,25,.22) 100%),var(--noise),var(--bg);background-blend-mode:normal,multiply,normal}
 .t{font-size:1.06em}.j-num{font-family:Garamond,serif;font-weight:500}

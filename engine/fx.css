@@ -16,3 +16,5 @@
 .fx-flip{perspective:1800px}.fx-fi{position:absolute;inset:0;transform-style:preserve-3d}
 .fx-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-sizing:border-box}
 .fx-spot{position:absolute;left:0;top:0;width:1920px;height:1080px;pointer-events:none;z-index:6}
+/* ohne Endsprung (FX.ghost): echter Text unsichtbar an seinem Platz, Animation in einer Ebene darueber */
+.fx-ghost{-webkit-text-fill-color:transparent!important;text-shadow:none!important}.fx-glay{position:absolute;left:0;top:0;width:0;height:0;-webkit-text-fill-color:currentcolor;pointer-events:none;white-space:pre}.fx-gl{position:absolute;white-space:pre;display:block}

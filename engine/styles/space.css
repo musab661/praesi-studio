@@ -1,5 +1,5 @@
 /* @style {"fonts": ["archivo", "atkinson"], "preload": ["700 100px Archivo", "500 40px Atkinson"]} */
 /* Weltraum: tiefes Blau-Schwarz, Licht wie von einem Planeten, breite technische Grotesk (passt zur echten Erde, obj earth). Passt zu: Raumfahrt, Astronomie, Science-Fiction, Physik, Zukunft */
-:root{--bg:#0A0E1C;--ink:#EDF1FB;--mute:#A6B0CB;--soft:#69739A;--accent:#8FB8F2;--accent2:#E6B86A;--fd:Archivo;--fdw:700;--fb:Atkinson;--startbg:#0A0E1C;--startink:#EDF1FB;--halo:#24407A;--halo-a:.6;--h-track:-.01em}
+:root{--look:holo;--bg:#0A0E1C;--ink:#EDF1FB;--mute:#A6B0CB;--soft:#69739A;--accent:#8FB8F2;--accent2:#E6B86A;--fd:Archivo;--fdw:700;--fb:Atkinson;--startbg:#0A0E1C;--startink:#EDF1FB;--halo:#24407A;--halo-a:.6;--h-track:-.01em}
 .h{font-variation-settings:"wdth" 115}
 .stage{background:radial-gradient(ellipse 60% 75% at 72% 40%,rgba(70,95,170,.24),transparent 68%),radial-gradient(ellipse at 15% 90%,rgba(120,80,150,.14),transparent 50%),var(--bg)}

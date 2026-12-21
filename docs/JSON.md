@@ -36,7 +36,7 @@ Decks als Code (`NAME.js`, `ENGINE.md`) funktionieren weiter. Sie sind nur noch 
 | `lang` | | `de` (Standard), `en`, `fr`, `es` … |
 | `style` | | einer der 26 Styles (`KATALOG.md`, Abschnitt 3). Ohne Style: Grundfarben. |
 | `colors` | | Farben überschreiben: `bg`, `ink`, `mute`, `soft`, `accent`, `accent2` (`"#hex"`) |
-| `object` | | Leitobjekt: `{"obj": NAME, "state": {…Startwerte}, "ease": {…}}`. **Nur echte Objekte:** `model` mit einem Modell aus der Bibliothek (`"src": "lib:NAME"`, Abschnitt „3D-Leitobjekt“, Liste in `KATALOG.md` 2a), `earth` (echte Erde, Abschnitt „Erde“) oder `clip` (echtes Video). Die alten gezeichneten Objekte aus `ENGINE.md` laufen noch, sind aber nicht mehr empfohlen: Sie sehen nach Basic Shapes aus. |
+| `object` | | Leitobjekt (optional): `{"obj": NAME, "state": {…Startwerte}, "ease": {…}}`. `model` = beliebiges 3D-Modell (`.glb` aus der Bibliothek `"lib:NAME"`, aus `media` oder direkt als Adresse `"https://…/x.glb"`, Abschnitt „3D-Leitobjekt“), `earth` (Erde, Abschnitt „Erde“) oder `clip` (Video). Beide 3D-Objekte gibt es in mehreren **Looks** (Abschnitt „Looks“): nicht jedes Thema will ein Foto-Objekt. **Nicht jedes Deck braucht ein 3D-Objekt:** Ohne `object` tragen Typografie, Zahlen, Diagramme, Bilder und Effekte die Präsentation. Die alten gezeichneten Objekte aus `ENGINE.md` laufen noch, sind aber nicht mehr empfohlen: Sie sehen nach Basic Shapes aus. |
 | `duration`, `speakers`, `questions`, `sourceLevel` | | wie in `ENGINE.md` |
 | `concept` | | das Konzept in zwei Sätzen (nur zum Nachlesen, wird nicht angezeigt) |
 | `media` | | Bilder: `{"FOTO": "foto.jpg"}`, Datei in `engine/decks/NAME/`. In Folien dann `"img": "FOTO"`. Auch `"img": "data:image/jpeg;base64,…"` geht. `build.py` bettet die Bilder ein. **In die App direkt importierte JSON-Dateien** brauchen Bilder als `data:`-Adresse in `media` (die App sieht keine Dateien daneben). |
@@ -100,6 +100,14 @@ Jedes Bibliotheksmodell hat eine gute Grundansicht (`view` in `library.json`). `
 | `tint`, `tintA` | einfärben (0 … 1) |
 | `wire`, `wirec` | 0 → 1: Modell wird zum Drahtgitter (Röntgen-Blick), Farbe des Gitters |
 | `shadow` | weicher Schatten darunter, `fade` = weicher Rand, wenn angeschnitten (Standard 0.12) |
+| `look`, `lc`, `hud` | Bildsprache, Farbe dazu, HUD-Ringe beim Hologramm (0 … 1), siehe „Looks“ |
+
+**Jedes `.glb` geht, nicht nur die Bibliothek.** `"src"` kann sein:
+- `"lib:NAME"`: Bibliothek (`engine/library/`, offline, mit guter Grundansicht)
+- ein Schlüssel aus `media` (eigene Datei in `engine/decks/NAME/`)
+- eine Adresse `"https://…/modell.glb"` (Sketchfab-Download, Poly Haven, GitHub, eigener Server). `build.py` lädt sie einmal und bettet sie ein, die Präsentation läuft danach offline. In der App direkt importierte JSON-Dateien laden die Adresse beim Abspielen (braucht Internet).
+- eine `data:model/gltf-binary;base64,…`-Adresse
+Die Engine passt jedes Modell automatisch in den Ausschnitt (Größe und Mitte). Nur `.glb` (alles in einer Datei), kein `.gltf` mit getrennten Texturen. Lizenz der Quelle prüfen und ins Quellenverzeichnis schreiben.
 
 **Neues Modell holen, nie zeichnen:** Passt kein Bibliotheksmodell, eins von Poly Haven (polyhaven.com/models, CC0) in die Bibliothek holen:
 `python engine/lib.py add POLYHAVEN-ID NAME --title "Deutscher Titel" --topics "thema1,thema2"`
@@ -132,7 +140,26 @@ Die **echte Erde** mit Satellitenbildern (Tag, Nacht mit Stadtlichtern, Wolken, 
 | `night` | 0 → 1: Nachtseite mit Stadtlichtern |
 | `light` | Richtung der Sonne in Grad, `atmo` = Atmosphäre (0 … 1), `halo`/`haloc` = Schein dahinter |
 
+| `look`, `lc`, `sea` | Bildsprache (siehe „Looks“): `real` (Satellitenbild), `holo` (Kugel aus Lichtpunkten mit Gradnetz), `flat` (flache Illustration, auch bei `toon`, `clay`, `ink`). `lc` = Landfarbe bzw. Leuchtfarbe, `sea` = Meer |
+
 Lizenz: Die Texturen sind von Solar System Scope (CC BY 4.0, nach NASA-Daten). Die Engine schreibt den Eintrag selbst ins Quellenverzeichnis, wenn er fehlt.
+
+## Looks: dieselben Objekte in verschiedenen Bildsprachen
+
+Ein Foto-echtes Objekt passt nicht zu jedem Thema. `look` im Zustand von `model` und `earth` wählt die Bildsprache. Ohne `look` entscheidet der Style (CSS `--look`), so passt es automatisch.
+
+| `look` | wirkt wie | passt zu | Styles mit diesem Look |
+|---|---|---|---|
+| `real` | Foto: echte Materialien, Licht, Spiegelungen | Museum, Geschichte, Produkt, Daten | editorial, luxury, museum, deco, datajournal, botanical, science, brutalist |
+| `holo` | Hologramm wie Jarvis/Iron Man: leuchtende Kanten, Scanlinien, Lichtkegel, kreisende HUD-Skalen | Technik, KI, Zukunft, Raumfahrt, Gaming | neon, space, terminal |
+| `toon` | Comic, Illustration: flache Farbstufen, dunkle Kontur | Kinder, Popkultur, Fantasy, Geschichten | comic, retro70, riso, bauhaus, sport |
+| `clay` | Knetmodell, Skulptur: eine matte Farbe | ruhige, edle, abstrakte Themen | pastel, zen, swiss, mono |
+| `ink` | Strichzeichnung: nur Linien auf Papier (Kreide auf Tafel, Blaupause) | Wissenschaft, Technik-Zeichnung, Historie | blueprint, manuscript, newspaper, chalkboard, dossier, kraft |
+
+- `lc` = Farbe des Looks (Leuchten bei `holo`, Linien bei `ink`/`toon`, Farbe bei `clay`). Ohne `lc` kommt sie vom Style (`--look-c`, sonst Akzent- bzw. Schriftfarbe).
+- `hud: 0` schaltet die Ringe und den Lichtkegel beim Hologramm ab.
+- Wechselt `look` auf einer Folie (z. B. `real` → `holo` für „so funktioniert es innen“), blendet das Modell weich über. Wie bei `src`: sparsam, als bewusster Moment.
+- `holo` wirkt am besten auf dunklem Hintergrund. Auf hellem Hintergrund lieber `ink` oder `clay`.
 
 ## Folien
 
@@ -174,7 +201,7 @@ Jedes Textfeld ist ein String oder ein Objekt mit Effekt:
 - Wenig Text: Überschriften bis etwa 8 Wörter, Punkte bis etwa 6 Wörter, höchstens 5 Punkte.
 - Vorlagen abwechseln, nie zweimal dieselbe direkt hintereinander (außer bewusst).
 - Das Leitobjekt spielt auf jeder Folie mit (`obj`), nicht nur Deko. Auf `big` und `stage` ist es groß: Da passiert etwas.
-- Das Leitobjekt ist echt: Bibliotheksmodell, Erde oder Video. Nie ein Objekt selbst zeichnen lassen (sieht nach Basic Shapes aus). Passt nichts, mit `lib.py` ein Modell holen.
+- Das Leitobjekt ist ein echtes Modell (Bibliothek, eigene `.glb` oder Adresse), die Erde oder ein Video, im passenden Look. Nie ein Objekt aus Grundformen zeichnen lassen (sieht nach Basic Shapes aus). Passt kein Objekt zum Thema, lieber ohne `object` arbeiten als ein beliebiges nehmen.
 - Ein Style, ein Leitobjekt, 2–3 Effekte, ein Bild-Look pro Deck. Lieber ruhig und sauber als viel.
 - Keine Muster von KI-Vorlagen: kein `tag` über jeder Folie, keine Großbuchstaben-Etiketten, kein einzeln eingefärbtes Wort in Überschriften, Nummern (01, 02 …) nur, wenn der Inhalt wirklich eine Reihenfolge ist.
 - Jede Zahl bekommt `src`, und `src` nennt einen Eintrag aus `sources` (`site` oder `short`).

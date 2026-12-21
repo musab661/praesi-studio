@@ -1,5 +1,5 @@
 /* @style {"fonts": ["chalk", "atkinson", "hand"], "preload": ["700 100px Chalk", "500 40px Atkinson", "600 40px Hand"]} */
 /* Kreidetafel: dunkles Tafelgrün mit Kreidestaub, Kreideschrift für Überschriften, gut lesbarer Text, Handschrift für Anmerkungen. Passt zu: Schule, Mathematik, Erklären, Lernen, Pädagogik */
-:root{--bg:#263A31;--ink:#F1EFE6;--mute:#CBD3C9;--soft:#8FA096;--accent:#F2D27A;--fd:Chalk;--fdw:700;--fb:Atkinson;--startbg:#263A31;--startink:#F1EFE6;--mark:rgba(242,210,122,.5);--halo:#3E5A4C;--halo-a:.7;--h-track:0}
+:root{--look:ink;--bg:#263A31;--ink:#F1EFE6;--mute:#CBD3C9;--soft:#8FA096;--accent:#F2D27A;--fd:Chalk;--fdw:700;--fb:Atkinson;--startbg:#263A31;--startink:#F1EFE6;--mark:rgba(242,210,122,.5);--halo:#3E5A4C;--halo-a:.7;--h-track:0}
 .stage{background:radial-gradient(ellipse 60% 70% at 70% 42%,rgba(255,255,255,.07),transparent 65%),radial-gradient(ellipse at 20% 85%,rgba(255,255,255,.04),transparent 50%),var(--noise),var(--bg);background-blend-mode:normal,normal,soft-light,normal}
 .hand{font-family:Hand,cursive;font-style:normal;font-weight:600}

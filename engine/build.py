@@ -142,13 +142,17 @@ OBJ_NAMES = set(re.findall(r'^OBJ\.(\w+)\s*=', rd('objects.js') + NL + rd('objec
 JSON_LAYOUTS = ['title', 'number', 'text', 'big', 'quote', 'question', 'compare', 'cards', 'chart', 'image', 'stage', 'custom']
 LIBDIR = os.path.join(H, 'library')
 EARTH_TEX = ['lib:earth-day', 'lib:earth-data', 'lib:earth-night', 'lib:earth-clouds']
-def lib_refs(spec):
-    """Alle "lib:NAME"-Verweise eines JSON-Decks (Leitobjekt-Zustände), dazu die Erd-Texturen für obj "earth"."""
+def obj_states(spec):
+    """Alle Zustände des Leitobjekts (Start und Folien)"""
     o = spec.get('object') or {}
     states = [o.get('state') or {}]
     for sl in spec.get('slides') or []:
         ob = sl.get('obj')
         states += [x for x in (ob if isinstance(ob, list) else [ob]) if isinstance(x, dict)]
+    return states
+def lib_refs(spec):
+    o = spec.get('object') or {}
+    states = obj_states(spec)
     refs = {st['src'] for st in states if isinstance(st.get('src'), str) and st['src'].startswith('lib:')}
     if o.get('obj') == 'earth': refs |= set(EARTH_TEX)
     return refs
@@ -166,9 +170,25 @@ def lib_data(key, name):
         return None
     have = sorted(os.path.splitext(f)[0] for f in os.listdir(LIBDIR) if f.endswith('.glb')) if os.path.isdir(LIBDIR) else []
     sys.exit(f'{name}: Modell "{key}" gibt es nicht in engine/library/. Vorhanden: {", ".join(have)}')
+def fetch_data(url, MIME):
+    """Datei aus dem Netz als data:-Adresse (höchstens 40 MB), sonst None"""
+    import urllib.request
+    try:
+        req = urllib.request.Request(url, headers={'User-Agent': 'praesi-build'})
+        with urllib.request.urlopen(req, timeout=60) as r:
+            b = r.read(40 * 1024 * 1024 + 1)
+            if len(b) > 40 * 1024 * 1024: raise ValueError('größer als 40 MB')
+            ct = (r.headers.get_content_type() or '').lower()
+        ext = url.split('?')[0].rsplit('.', 1)[-1].lower()
+        mime = MIME.get(ext) or ('image/jpeg' if ext in ('jpg', 'jpeg') else ct if ct and ct != 'application/octet-stream' else 'application/octet-stream')
+        print(f'  geladen und eingebettet: {url} ({len(b) / 1e6:.1f} MB)')
+        return f'data:{mime};base64,' + base64.b64encode(b).decode()
+    except Exception as e:
+        print(f'  Hinweis: {url} ließ sich nicht laden ({e}). Die Präsentation lädt die Datei beim Abspielen (braucht Internet).')
+        return None
 def json_deck(name, path):
     """JSON-Deck (Format stagelo-deck/1, docs/JSON.md) prüfen und in Deck-Quelltext für den allgemeinen Kern verwandeln."""
-    try: spec = json.load(open(path, encoding='utf-8'))
+    try: spec = json.load(open(path, encoding='utf-8-sig'))  # utf-8-sig: auch Dateien mit BOM (Windows-Editor) lesen
     except json.JSONDecodeError as e: sys.exit(f'{name}.json: kein gültiges JSON ({e.msg}, Zeile {e.lineno}, Spalte {e.colno})')
     err = []
     if not isinstance(spec.get('slides'), list) or not spec['slides']: err.append('"slides" fehlt oder ist leer')
@@ -187,6 +207,20 @@ def json_deck(name, path):
     MIME = {'png': 'image/png', 'webp': 'image/webp', 'gif': 'image/gif', 'svg': 'image/svg+xml', 'mp4': 'video/mp4', 'm4v': 'video/mp4', 'mov': 'video/quicktime', 'webm': 'video/webm', 'glb': 'model/gltf-binary'}
     spec['media'] = {k: f if re.match(r'data:|https?:', f) else f'data:{MIME.get(f.rsplit(".", 1)[-1].lower(), "image/jpeg")};base64,' + base64.b64encode(open(media_file(f, name), 'rb').read()).decode()
                      for k, f in (spec.get('media') or {}).items()}
+    # Dateien aus dem Netz ("src": "https://…/modell.glb", Bilder, Videos) einmal laden und einbetten: Die Präsentation läuft danach offline.
+    # Klappt das Laden nicht, bleibt die Adresse stehen (dann lädt die Präsentation sie beim Abspielen, mit Internet).
+    for k, f in list(spec['media'].items()):
+        if re.match(r'https?:', f): spec['media'][k] = fetch_data(f, MIME) or f
+    for st in obj_states(spec):
+        u = st.get('src')
+        if isinstance(u, str) and re.match(r'https?:', u) and u not in spec['media']:
+            d = fetch_data(u, MIME)
+            if d: spec['media'][u] = d
+    for sl in spec.get('slides') or []:
+        u = sl.get('img')
+        if isinstance(u, str) and re.match(r'https?:', u) and u not in spec['media']:
+            d = fetch_data(u, MIME)
+            if d: spec['media'][u] = d
     # Modelle und Texturen aus der Bibliothek (engine/library/): "src": "lib:NAME" braucht keinen Eintrag in "media"
     refs = lib_refs(spec)
     for k in sorted(refs):

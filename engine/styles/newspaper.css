@@ -1,5 +1,5 @@
 /* @style {"fonts": ["fatface", "news"], "preload": ["400 100px Fatface", "400 40px News"]} */
 /* Zeitung: Zeitungspapier, fette Schlagzeile unter einer kräftigen Kopflinie, Text in Zeitungs-Serifen, Schwarz mit wenig Rot. Passt zu: Zeitgeschichte, Medien, Pressefreiheit, Nachrichten, Propaganda */
-:root{--bg:#ECEAE3;--ink:#16161A;--mute:#3F3F45;--soft:#86857F;--accent:#A33A2F;--fd:Fatface;--fdw:400;--fb:News;--fbw:400;--startbg:#ECEAE3;--startink:#16161A;--halo:#F6F5F0;--halo-a:.7;--h-track:-.005em}
+:root{--look:ink;--bg:#ECEAE3;--ink:#16161A;--mute:#3F3F45;--soft:#86857F;--accent:#A33A2F;--fd:Fatface;--fdw:400;--fb:News;--fbw:400;--startbg:#ECEAE3;--startink:#16161A;--halo:#F6F5F0;--halo-a:.7;--h-track:-.005em}
 .stage{background:linear-gradient(#16161A,#16161A) 200px 104px/1520px 5px no-repeat,var(--noise),var(--bg);background-blend-mode:normal,multiply,normal}
 .tag{font-family:News,serif;font-weight:600;color:var(--ink);top:56px;font-size:26px}
