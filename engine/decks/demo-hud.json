@@ -1,0 +1,175 @@
+{
+ "format": "stagelo-deck/1",
+ "title": "Jarvis-Look",
+ "style": "hud",
+ "sourceLevel": "web",
+ "object": {
+  "obj": "model",
+  "state": {
+   "src": "lib:circuit"
+  }
+ },
+ "sources": [
+  {
+   "title": "Testquelle",
+   "site": "Test",
+   "short": "Test",
+   "url": "https://example.org",
+   "accessed": "2026-12-21"
+  }
+ ],
+ "slides": [
+  {
+   "layout": "title",
+   "title": "Jarvis-Look",
+   "sub": "Testdeck für den Style hud",
+   "notes": {
+    "short": "• Titel",
+    "long": "Titel"
+   }
+  },
+  {
+   "layout": "number",
+   "tag": "Zählwerk",
+   "value": {
+    "text": "1.759.540",
+    "fx": "roll"
+   },
+   "label": "Muss am Ende ohne Ruck stehen bleiben",
+   "src": "Quelle: Test",
+   "notes": {
+    "short": "• Zahl ansehen, besonders das Ende",
+    "long": "Zahl ansehen, besonders das Ende"
+   }
+  },
+  {
+   "layout": "number",
+   "tag": "Zählwerk mit Klicks",
+   "value": {
+    "text": "12 %",
+    "fx": "roll",
+    "v": [
+     "12 %",
+     "48 %",
+     "97 %"
+    ]
+   },
+   "label": "Bei jedem Klick weiterzählen",
+   "src": "Quelle: Test",
+   "notes": [
+    {
+     "short": "• a",
+     "long": "a"
+    },
+    {
+     "short": "• b",
+     "long": "b"
+    },
+    {
+     "short": "• c",
+     "long": "c"
+    }
+   ]
+  },
+  {
+   "layout": "text",
+   "title": "Was du prüfen sollst",
+   "points": [
+    "Die Zahl dreht hoch und steht dann still",
+    "Das Modell leuchtet wie ein Hologramm",
+    "Ecken und Skala bleiben am Rand"
+   ],
+   "notes": [
+    {
+     "short": "• Die Zahl dreht hoch und steht dann still",
+     "long": "Die Zahl dreht hoch und steht dann still"
+    },
+    {
+     "short": "• Das Modell leuchtet wie ein Hologramm",
+     "long": "Das Modell leuchtet wie ein Hologramm"
+    },
+    {
+     "short": "• Ecken und Skala bleiben am Rand",
+     "long": "Ecken und Skala bleiben am Rand"
+    }
+   ]
+  },
+  {
+   "layout": "big",
+   "text": "Ein großer Satz mit **Wirkung**.",
+   "notes": {
+    "short": "• Groß",
+    "long": "Groß"
+   }
+  },
+  {
+   "layout": "chart",
+   "title": "Balken",
+   "bars": [
+    {
+     "label": "Eins",
+     "value": [
+      10,
+      48
+     ],
+     "hl": true
+    },
+    {
+     "label": "Zwei",
+     "value": [
+      37,
+      37
+     ]
+    },
+    {
+     "label": "Drei",
+     "value": [
+      12,
+      12
+     ]
+    }
+   ],
+   "src": "Quelle: Test",
+   "notes": [
+    {
+     "short": "• a",
+     "long": "a"
+    },
+    {
+     "short": "• b",
+     "long": "b"
+    }
+   ]
+  },
+  {
+   "layout": "stage",
+   "text": "Nur das Objekt",
+   "obj": {
+    "rotY": 40
+   },
+   "notes": {
+    "short": "• Objekt",
+    "long": "Objekt"
+   }
+  },
+  {
+   "layout": "text",
+   "title": "Wörter tauschen",
+   "text": "Wir brauchen [[Energie|Wasser|Zeit]]",
+   "notes": [
+    {
+     "short": "• a",
+     "long": "a"
+    },
+    {
+     "short": "• b",
+     "long": "b"
+    },
+    {
+     "short": "• c",
+     "long": "c"
+    }
+   ]
+  }
+ ]
+}

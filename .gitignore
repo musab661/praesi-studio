@@ -87,3 +87,6 @@ checks/zz-lib*
 engine/decks/zz-earth*
 decks/zz-earth*
 checks/zz-earth*
+
+# Testdecks für neue Styles: JSON liegt im Repo, gebautes HTML nicht (python engine/build.py demo-hud)
+decks/demo-*
