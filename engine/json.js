@@ -96,7 +96,7 @@ function image(s,o,spec){const src=imgSrc(s.img,spec),look=s.look||spec.imageLoo
 function stage(s){const t=s.text||s.title;return t?{html:el('p','t ink',t,box(X,900,1100,`font-size:${fit(t,1100,52,34,1,.5)}px`))}:{html:''}}
 function custom(s){return{html:s.html||'',steps:s.steps||0}}
 const BUILD={title,number,text,big,quote,question,compare,cards,chart,image,stage,custom};
-function imgSrc(k,spec){if(!k)return'';if(/^data:|^https?:/.test(k))return k;const f=(spec.media||{})[k]||'';if(/^data:|^https?:/.test(f))return f;const ext=(f.split('.').pop()||'jpg').toLowerCase();
+function imgSrc(k,spec){if(!k)return'';const f0=(spec.media||{})[k];if(f0&&/^data:/.test(f0))return f0;/* Adresse aus dem Netz, beim Bauen eingebettet */if(/^data:|^https?:/.test(k))return k;const f=(spec.media||{})[k]||'';if(/^data:|^https?:/.test(f))return f;const ext=(f.split('.').pop()||'jpg').toLowerCase();
   const mime={png:'image/png',webp:'image/webp',gif:'image/gif',svg:'image/svg+xml'}[ext]||'image/jpeg';return `data:${mime};base64,__${k}__`}
 /* ---------- Leitobjekt ---------- */
 function objLayer(spec){const o=spec.object;if(!o)return null;const name=o.obj;if(!OBJ[name])throw new Error('Unbekanntes Leitobjekt "'+name+'". Vorhanden: '+Object.keys(OBJ).join(', '));

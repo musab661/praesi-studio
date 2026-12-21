@@ -1,5 +1,5 @@
 /* @style {"fonts": ["archivo", "atkinson", "plexmono"], "preload": ["700 100px Archivo", "500 40px Atkinson"]} */
 /* Datenjournalismus: helles Grau wie eine Grafikseite, sachliche schmale Grotesk, Blau und Orange für Daten, Quellen in Monospace. Passt zu: Wirtschaft, Wahlen, Umfragen, Klima-Daten, Gesellschaft in Zahlen */
-:root{--bg:#F4F3F0;--ink:#1A2130;--mute:#535C6E;--soft:#9AA0AC;--accent:#2F6FB0;--accent2:#E08A3C;--fd:Archivo;--fdw:700;--fb:Atkinson;--startbg:#F4F3F0;--startink:#1A2130;--halo:#FFFFFF;--halo-a:.85;--h-track:-.02em}
+:root{--look:real;--bg:#F4F3F0;--ink:#1A2130;--mute:#535C6E;--soft:#9AA0AC;--accent:#2F6FB0;--accent2:#E08A3C;--fd:Archivo;--fdw:700;--fb:Atkinson;--startbg:#F4F3F0;--startink:#1A2130;--halo:#FFFFFF;--halo-a:.85;--h-track:-.02em}
 .h{font-variation-settings:"wdth" 92}.src,.tag{font-family:PlexMono,monospace}
 .stage{background:radial-gradient(ellipse 70% 85% at 72% 44%,#FFFFFF,rgba(255,255,255,0) 66%),var(--bg)}

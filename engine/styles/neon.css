@@ -1,5 +1,5 @@
 /* @style {"fonts": ["archivo", "atkinson"], "preload": ["800 100px Archivo", "500 40px Atkinson"]} */
 /* Neon-Nacht: Nachtblau, gedämpftes Pink und Türkis als Licht im Raum, breite Grotesk. Passt zu: Nachtleben, Großstadt, 80er, Gaming, Cyberpunk, Musik */
-:root{--bg:#100F24;--ink:#EEEFFA;--mute:#AAAFCF;--soft:#6C7096;--accent:#F08FB4;--accent2:#6FD3D6;--fd:Archivo;--fdw:800;--fb:Atkinson;--startbg:#100F24;--startink:#EEEFFA;--halo:#5A2A6E;--halo-a:.75;--h-track:-.01em}
+:root{--look:holo;--look-c:#6FD3D6;--bg:#100F24;--ink:#EEEFFA;--mute:#AAAFCF;--soft:#6C7096;--accent:#F08FB4;--accent2:#6FD3D6;--fd:Archivo;--fdw:800;--fb:Atkinson;--startbg:#100F24;--startink:#EEEFFA;--halo:#5A2A6E;--halo-a:.75;--h-track:-.01em}
 .h{font-variation-settings:"wdth" 120}
 .stage{background:radial-gradient(ellipse 55% 70% at 72% 42%,rgba(240,143,180,.16),transparent 70%),radial-gradient(ellipse at 12% 92%,rgba(111,211,214,.1),transparent 50%),var(--bg)}

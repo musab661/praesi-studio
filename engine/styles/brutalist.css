@@ -1,6 +1,6 @@
 /* @style {"fonts": ["archivo", "plexmono"], "preload": ["900 100px Archivo", "500 40px PlexMono"]} */
 /* Brutalistisch: Betongrau, schwarzer Balken, schmale schwere Grotesk, Monospace, gelbe Markierung, keine Rundungen. Passt zu: Technik, Internet, Protest, Architektur, Kritik am System */
-:root{--bg:#D8D7D2;--ink:#0F0F0F;--mute:#333331;--soft:#6E6E6A;--accent:#0F0F0F;--mark:#F2D541;--fd:Archivo;--fdw:900;--fb:PlexMono;--fbw:500;--startbg:#D8D7D2;--startink:#0F0F0F;--halo:#ECEBE6;--halo-a:.6;--h-track:-.035em}
+:root{--look:real;--bg:#D8D7D2;--ink:#0F0F0F;--mute:#333331;--soft:#6E6E6A;--accent:#0F0F0F;--mark:#F2D541;--fd:Archivo;--fdw:900;--fb:PlexMono;--fbw:500;--startbg:#D8D7D2;--startink:#0F0F0F;--halo:#ECEBE6;--halo-a:.6;--h-track:-.035em}
 .h{font-variation-settings:"wdth" 70}
 .stage{background:linear-gradient(#0F0F0F,#0F0F0F) 0 0/100% 10px no-repeat,var(--bg)}
 .tag{font-family:PlexMono,monospace;background:#0F0F0F;color:#D8D7D2;padding:6px 12px;font-size:22px}

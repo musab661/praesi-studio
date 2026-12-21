@@ -55,18 +55,17 @@ R.words={
 mount(e){e.classList.add('fx-words');e.textContent=vals(e)[0]},
 set(e,s,an,was){stop(e);const v=vals(e);if(!an){e.textContent=v[s];return}this.run(e,v[was]||'',v[s])},
 toks:t=>t.split(/(\s+)/).filter(x=>x!==''),
-spans(e,t){const T=this.toks(t);e.innerHTML=T.map(c=>`<span class="fx-wt">${esc(c)}</span>`).join('');const b=e.getBoundingClientRect(),k=b.width/e.offsetWidth||1;
-  return[...e.children].map((sp,i)=>{const r=sp.getBoundingClientRect();return{c:T[i],x:(r.left-b.left)/k,y:(r.top-b.top)/k,blank:/^\s+$/.test(T[i])}})},
-run(e,from,to){const A=this.spans(e,from),B=this.spans(e,to),used=new Set(),pairs=[];
+/* Plätze der Wörter im durchgehenden Text messen (nicht in eigenen <span>: auf dem iPad stünden sie dort anders, dann rutscht am Ende alles), siehe FX.ghost */
+run(e,from,to){const TA=this.toks(from),TB=this.toks(to),A0=FX.glyphs(e,from,TA),B0=FX.glyphs(e,to,TB);if(!FX.shown(B0))return;const L=FX.ghost(e),used=new Set(),pairs=[];
+  const cv=G=>G.map(g=>{const[x,y]=g.r?L.pos(g.r):[0,0];return{c:g.c,x,y,blank:/^\s+$/.test(g.c)}}),A=cv(A0),B=cv(B0);
   B.forEach((q,j)=>{if(q.blank)return;let best=-1;A.forEach((p,i)=>{if(best<0&&!used.has(i)&&!p.blank&&p.c.toLowerCase()===q.c.toLowerCase())best=i});if(best>=0){used.add(best);pairs.push([A[best],q])}else pairs.push([null,q])});
-  e.textContent='';const lay=copy(el('span','fx-lay'));e.appendChild(lay);
-  const mk=(c,x,y)=>{const sp=el('span','fx-l');sp.textContent=c;sp.style.left=x+'px';sp.style.top=y+'px';lay.appendChild(sp);return sp};
+  const lay=L.lay,mk=(c,x,y)=>{const sp=el('span','fx-l');sp.textContent=c;L.put(sp,x,y);lay.appendChild(sp);return sp};
   const near=q=>{let b=null,bd=1e9;pairs.forEach(([p])=>{if(p){const d=Math.hypot(p.x-q.x,p.y-q.y);if(d<bd){bd=d;b=p}}});return b||A[0]||q};
   pairs.forEach(([p,q],n)=>{const st=p||near(q),sp=mk(q.c,st.x,st.y),dx=q.x-st.x,dy=q.y-st.y,dl=n*40,lift=Math.min(60,20+Math.abs(dx)*.08);
     if(p)anim(e,sp,[{transform:'translate(0,0)'},{transform:`translate(${dx*.5}px,${dy*.5-lift}px)`,offset:.5},{transform:`translate(${dx}px,${dy}px)`}],{duration:1300,delay:dl,easing:'cubic-bezier(.45,0,.25,1)',fill:'both'});
     else anim(e,sp,[{transform:'translate(0,0) scale(.3)',opacity:0},{transform:`translate(${dx}px,${dy}px) scale(1)`,opacity:1}],{duration:1100,delay:dl+300,easing:SPR.soft,fill:'both'})});
   A.forEach((p,i)=>{if(used.has(i)||p.blank)return;const sp=mk(p.c,p.x,p.y);anim(e,sp,[{opacity:1,transform:'none'},{opacity:0,transform:'translateY(24px) scale(.7)'}],{duration:650,easing:'ease-in',fill:'forwards'})});
-  later(e,1400+pairs.length*40+300,()=>{e.textContent=to})}};
+  later(e,1400+pairs.length*40+300,()=>L.done())}};
 
 /* glitch: kurzes digitales Flackern beim Wechsel (Fake News, Fehler, Manipulation, digital). Sparsam einsetzen */
 R.glitch={

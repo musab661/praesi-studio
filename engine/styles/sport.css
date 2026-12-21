@@ -1,6 +1,6 @@
 /* @style {"fonts": ["bebas", "archivo"], "preload": ["400 100px Bebas", "500 40px Archivo"]} */
 /* Sport-Übertragung: dunkel, schmale Plakatschrift, ein schräger Lichtstreif, kräftige Akzente. Passt zu: Sport, Olympia, Wettbewerb, Rekorde, Fußball */
-:root{--bg:#13161E;--ink:#F3F4F7;--mute:#B0B6C4;--soft:#6C7486;--accent:#E8A33D;--accent2:#3FA7A0;--fd:Bebas;--fdw:400;--fb:Archivo;--fbw:500;--startbg:#13161E;--startink:#F3F4F7;--halo:#3A3020;--halo-a:.7;--h-track:.005em}
+:root{--look:toon;--bg:#13161E;--ink:#F3F4F7;--mute:#B0B6C4;--soft:#6C7486;--accent:#E8A33D;--accent2:#3FA7A0;--fd:Bebas;--fdw:400;--fb:Archivo;--fbw:500;--startbg:#13161E;--startink:#F3F4F7;--halo:#3A3020;--halo-a:.7;--h-track:.005em}
 .t,.src,.tag{font-variation-settings:"wdth" 85}
 .stage{background:linear-gradient(115deg,transparent 0 60%,rgba(232,163,61,.07) 60% 74%,transparent 74%),var(--bg)}
 .h{line-height:.88}.tag{color:var(--accent)}
