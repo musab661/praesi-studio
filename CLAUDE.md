@@ -9,7 +9,11 @@ Mein eigenes Präsentations-System:
 3. **iPad-App** (`app/`, noch zu bauen): Präsentation über AirPlay/Apple TV oder Kabel. Der Fernseher zeigt nur die Folien, das iPad zeigt die Referentenansicht. Genau wie die Referentenansicht bei PowerPoint.
 4. **Skill** (`skill/`, noch zu bauen): damit Claude aus nur einem Thema die bestmögliche Präsentation baut.
 
-Lies vor jeder größeren Aufgabe `docs/DESIGN.md` (was ich will) und je nach Aufgabe `docs/APP.md` oder `docs/ENGINE.md`. Für neue Präsentationen zusätzlich `docs/JSON.md` (Präsentationen entstehen als JSON-Datei) und `docs/KATALOG.md` (welcher Baustein wofür).
+Welche Doku du liest, hängt von der Aufgabe ab, und zwar nur die nötigen Abschnitte:
+- Präsentation erstellen oder verbessern: Skill `praesi-studio`.
+- Engine ändern: Projekt-Skill `engine-arbeit` (`.claude/skills/`).
+- iPad-App ändern, bauen, IPA: Projekt-Skill `app-arbeit`.
+- `docs/DESIGN.md` (was ich will) nur bei Design- oder Animationsfragen.
 
 ## Meine Geräte und Grenzen
 - Windows-PC mit Ubuntu-VM, **kein Mac**. iPad Pro 5. Generation (M1). Handy mit Hotspot. WireGuard ist eingerichtet.
@@ -23,7 +27,16 @@ Lies vor jeder größeren Aufgabe `docs/DESIGN.md` (was ich will) und je nach Au
 - Engine-Änderungen: danach `python engine/build.py` ausführen und die Decks in `decks/` prüfen.
 - Keine Geheimnisse (Apple-ID, Passwörter) in Dateien oder Git speichern.
 
-## Skills immer zuerst prüfen
-- Bei jeder Nachricht, jedem Befehl und jedem Prompt von mir zuerst prüfen, welche Skills helfen können: erst die installierten Skills (Skill-Liste), dann mit dem Skill `find-skills` nach weiteren passenden suchen.
-- Alle passenden Skills benutzen, so viele wie sinnvoll zur Aufgabe beitragen. Kurz sagen, welche Skills du benutzt und warum.
+## Skills
+- Die installierten Skills stehen dir automatisch zur Verfügung. Prüf bei jeder Aufgabe kurz, welche passen, benutz sie und sag in einem Satz, welche.
+- `find-skills` (Suche nach neuen Skills) nur bei einer neuen Art von Aufgabe, für die kein installierter Skill passt, oder wenn ich danach frage. Nicht bei jeder Nachricht: Jede Suche schickt den ganzen Verlauf erneut mit und kostet Kontingent.
 - Einen neuen Skill erst installieren, nachdem du mir gesagt hast, woher er kommt (Repo/Autor), was er macht und ob die Sicherheitsprüfung Warnungen zeigt, und ich Ja gesagt habe.
+
+## Kontext sparen
+- Große Dateien nicht komplett lesen, wenn ein Abschnitt reicht (erst Überschriften oder `grep`).
+- Lange Ausgaben (Prüfläufe über viele Decks, Logs, große Suchen) an einen Subagent geben, der nur eine kurze Zusammenfassung zurückgibt. Kleine Aufgaben selbst machen, Subagents kosten auch Kontingent.
+- Keine ganzen Dateien oder langen Logs in die Antwort kopieren, nur die relevanten Zeilen.
+- Wenn eine Aufgabe fertig ist und ich etwas Neues anfange: mir `/clear` oder eine neue Sitzung empfehlen. Vorher wichtige Erkenntnisse hier oder in `docs/` festhalten.
+
+# Compact instructions
+Beim Zusammenfassen behalten: offene Aufgaben, PR-Nummern und Branches, getroffene Entscheidungen von mir, was getestet ist und was nicht, geänderte Dateien. Weglassen: Datei-Inhalte, lange Ausgaben, verworfene Ansätze.
