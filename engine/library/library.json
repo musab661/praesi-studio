@@ -1,0 +1,739 @@
+{
+ "_info": "3D-Modelle für das Leitobjekt \"model\": src \"lib:NAME\". Quelle Poly Haven (polyhaven.com), Lizenz CC0, heruntergeladen mit engine/lib.py (Powered by Poly Haven). \"view\" = gute Grundansicht; rotX, rotY, zoom, fx, fy im Deck gelten zusätzlich. Erde (obj \"earth\"): earth-*.jpg, Solar System Scope (solarsystemscope.com/textures), CC BY 4.0, nach NASA-Daten.",
+ "models": {
+  "apple": {
+   "file": "apple.glb",
+   "title": "Apfel",
+   "topics": [
+    "Ernährung",
+    "Biologie",
+    "Newton",
+    "Gesundheit",
+    "Landwirtschaft"
+   ],
+   "source": "https://polyhaven.com/a/food_apple_01",
+   "asset": "food_apple_01",
+   "authors": [
+    "Oliver Harries"
+   ],
+   "license": "CC0",
+   "res": "1k",
+   "kb": 435,
+   "view": {
+    "rotY": -20,
+    "rotX": 14
+   }
+  },
+  "books": {
+   "file": "books.glb",
+   "title": "Lexikon-Bücher",
+   "topics": [
+    "Bildung",
+    "Wissen",
+    "Literatur",
+    "Bibliothek",
+    "Schule"
+   ],
+   "source": "https://polyhaven.com/a/book_encyclopedia_set_01",
+   "asset": "book_encyclopedia_set_01",
+   "authors": [
+    "John Malcolm"
+   ],
+   "license": "CC0",
+   "res": "1k",
+   "kb": 3032,
+   "view": {
+    "rotY": -32,
+    "rotX": 12
+   }
+  },
+  "bottle": {
+   "file": "bottle.glb",
+   "title": "Plastikkanister",
+   "topics": [
+    "Plastikmüll",
+    "Umwelt",
+    "Recycling",
+    "Konsum",
+    "Meer"
+   ],
+   "source": "https://polyhaven.com/a/plastic_bottle_gallon",
+   "asset": "plastic_bottle_gallon",
+   "authors": [
+    "Rahul Chaudhary"
+   ],
+   "license": "CC0",
+   "res": "1k",
+   "kb": 506,
+   "view": {
+    "rotY": -30,
+    "rotX": 8
+   }
+  },
+  "bulb": {
+   "file": "bulb.glb",
+   "title": "Glühbirne",
+   "topics": [
+    "Idee",
+    "Elektrizität",
+    "Erfindungen",
+    "Energie",
+    "Edison"
+   ],
+   "source": "https://polyhaven.com/a/lightbulb_01",
+   "asset": "lightbulb_01",
+   "authors": [
+    "Josh Dean"
+   ],
+   "license": "CC0",
+   "res": "1k",
+   "kb": 560,
+   "view": {
+    "rotY": -20,
+    "rotX": 4
+   }
+  },
+  "bust": {
+   "file": "bust.glb",
+   "title": "Marmorbüste",
+   "topics": [
+    "Antike",
+    "Philosophie",
+    "Kunst",
+    "Renaissance",
+    "Biografie"
+   ],
+   "source": "https://polyhaven.com/a/marble_bust_01",
+   "asset": "marble_bust_01",
+   "authors": [
+    "Rico Cilliers"
+   ],
+   "license": "CC0",
+   "res": "1k",
+   "kb": 849,
+   "view": {
+    "rotY": -22,
+    "rotX": 4
+   }
+  },
+  "camera": {
+   "file": "camera.glb",
+   "title": "Alte Kamera",
+   "topics": [
+    "Fotografie",
+    "Medien",
+    "Kunst",
+    "Journalismus",
+    "Erinnerung"
+   ],
+   "source": "https://polyhaven.com/a/Camera_01",
+   "asset": "Camera_01",
+   "authors": [
+    "Rajil Jose Macatangay"
+   ],
+   "license": "CC0",
+   "res": "1k",
+   "kb": 2250,
+   "view": {
+    "rotY": -38,
+    "rotX": 18,
+    "zoom": 1.15
+   }
+  },
+  "circuit": {
+   "file": "circuit.glb",
+   "title": "Platine",
+   "topics": [
+    "Informatik",
+    "Elektronik",
+    "Technik",
+    "Halbleiter",
+    "Computer"
+   ],
+   "source": "https://polyhaven.com/a/circuit_board",
+   "asset": "circuit_board",
+   "authors": [
+    "Benny Weimer"
+   ],
+   "license": "CC0",
+   "res": "1k",
+   "kb": 1668,
+   "view": {
+    "rotY": -20,
+    "rotX": 48,
+    "zoom": 1.15
+   }
+  },
+  "compass": {
+   "file": "compass.glb",
+   "title": "Kompass",
+   "topics": [
+    "Navigation",
+    "Entdeckungen",
+    "Orientierung",
+    "Entscheidung",
+    "Magnetismus"
+   ],
+   "source": "https://polyhaven.com/a/seadogs_compass",
+   "asset": "seadogs_compass",
+   "authors": [
+    "Benny Weimer"
+   ],
+   "license": "CC0",
+   "res": "1k",
+   "kb": 993,
+   "view": {
+    "rotY": -18,
+    "rotX": 34
+   }
+  },
+  "diya": {
+   "file": "diya.glb",
+   "title": "Messing-Diya",
+   "topics": [
+    "Religion",
+    "Hinduismus",
+    "Diwali",
+    "Licht",
+    "Kultur"
+   ],
+   "source": "https://polyhaven.com/a/brass_diya_lantern",
+   "asset": "brass_diya_lantern",
+   "authors": [
+    "Bhargav Kubal"
+   ],
+   "license": "CC0",
+   "res": "1k",
+   "kb": 984,
+   "view": {
+    "rotY": -20,
+    "rotX": 6,
+    "zoom": 3.1,
+    "fy": -0.36
+   }
+  },
+  "elephant": {
+   "file": "elephant.glb",
+   "title": "Holzelefant",
+   "topics": [
+    "Tiere",
+    "Afrika",
+    "Indien",
+    "Artenschutz",
+    "Kultur"
+   ],
+   "source": "https://polyhaven.com/a/carved_wooden_elephant",
+   "asset": "carved_wooden_elephant",
+   "authors": [
+    "Greg Zaal"
+   ],
+   "license": "CC0",
+   "res": "1k",
+   "kb": 539,
+   "view": {
+    "rotY": -38,
+    "rotX": 8
+   }
+  },
+  "gamepad": {
+   "file": "gamepad.glb",
+   "title": "Gamepad",
+   "topics": [
+    "Videospiele",
+    "Medien",
+    "Jugend",
+    "Unterhaltung",
+    "Digitalisierung"
+   ],
+   "source": "https://polyhaven.com/a/gamepad",
+   "asset": "gamepad",
+   "authors": [
+    "Josh Dean"
+   ],
+   "license": "CC0",
+   "res": "1k",
+   "kb": 477,
+   "view": {
+    "rotY": -12,
+    "rotX": 55,
+    "zoom": 3.4,
+    "focus": [
+     0.076,
+     0,
+     0.4
+    ]
+   }
+  },
+  "gasmask": {
+   "file": "gasmask.glb",
+   "title": "Gasmaske",
+   "topics": [
+    "Erster Weltkrieg",
+    "Chemie",
+    "Krieg",
+    "Luftverschmutzung",
+    "Schutz"
+   ],
+   "source": "https://polyhaven.com/a/old_gas_mask",
+   "asset": "old_gas_mask",
+   "authors": [
+    "Michał Wiśniewski"
+   ],
+   "license": "CC0",
+   "res": "1k",
+   "kb": 920,
+   "view": {
+    "rotY": -25,
+    "rotX": 4,
+    "zoom": 2.3,
+    "fy": 0.3
+   }
+  },
+  "horse": {
+   "file": "horse.glb",
+   "title": "Pferdekopf-Skulptur",
+   "topics": [
+    "Kunst",
+    "Antike",
+    "Pferde",
+    "Skulptur",
+    "Mythologie"
+   ],
+   "source": "https://polyhaven.com/a/horse_head",
+   "asset": "horse_head",
+   "authors": [
+    "Tina"
+   ],
+   "license": "CC0",
+   "res": "1k",
+   "kb": 613,
+   "view": {
+    "rotY": -30,
+    "rotX": 6
+   }
+  },
+  "laptop": {
+   "file": "laptop.glb",
+   "title": "Alter Laptop",
+   "topics": [
+    "Informatik",
+    "Internet",
+    "Digitalisierung",
+    "Computer",
+    "Technik"
+   ],
+   "source": "https://polyhaven.com/a/classic_laptop",
+   "asset": "classic_laptop",
+   "authors": [
+    "Arrangemonk"
+   ],
+   "license": "CC0",
+   "res": "1k",
+   "kb": 984,
+   "view": {
+    "rotY": -32,
+    "rotX": 16
+   }
+  },
+  "megaphone": {
+   "file": "megaphone.glb",
+   "title": "Megafon",
+   "topics": [
+    "Protest",
+    "Demokratie",
+    "Politik",
+    "Rhetorik",
+    "Kommunikation"
+   ],
+   "source": "https://polyhaven.com/a/Megaphone_01",
+   "asset": "Megaphone_01",
+   "authors": [
+    "Ethan Simon-Law"
+   ],
+   "license": "CC0",
+   "res": "1k",
+   "kb": 726,
+   "view": {
+    "rotY": -35,
+    "rotX": 10
+   }
+  },
+  "microscope": {
+   "file": "microscope.glb",
+   "title": "Mikroskop",
+   "topics": [
+    "Biologie",
+    "Zellen",
+    "Medizin",
+    "Forschung",
+    "Bakterien"
+   ],
+   "source": "https://polyhaven.com/a/vintage_microscope",
+   "asset": "vintage_microscope",
+   "authors": [
+    "Luis José Fernández Rodríguez"
+   ],
+   "license": "CC0",
+   "res": "1k",
+   "kb": 1259,
+   "view": {
+    "rotY": -28,
+    "rotX": 6
+   }
+  },
+  "moonrock": {
+   "file": "moonrock.glb",
+   "title": "Mondgestein",
+   "topics": [
+    "Raumfahrt",
+    "Mond",
+    "Geologie",
+    "Astronomie",
+    "Apollo"
+   ],
+   "source": "https://polyhaven.com/a/moon_rock_01",
+   "asset": "moon_rock_01",
+   "authors": [
+    "Greg Zaal",
+    "Rico Cilliers",
+    "Jenelle van Heerden",
+    "Dario Barresi"
+   ],
+   "license": "CC0",
+   "res": "1k",
+   "kb": 732,
+   "view": {
+    "rotY": -20,
+    "rotX": 28,
+    "zoom": 1.2
+   }
+  },
+  "multimeter": {
+   "file": "multimeter.glb",
+   "title": "Messgerät",
+   "topics": [
+    "Physik",
+    "Elektrizität",
+    "Messen",
+    "Experiment",
+    "Technik"
+   ],
+   "source": "https://polyhaven.com/a/retro_multimeter",
+   "asset": "retro_multimeter",
+   "authors": [
+    "elli moeller"
+   ],
+   "license": "CC0",
+   "res": "1k",
+   "kb": 600,
+   "view": {
+    "rotY": -25,
+    "rotX": 12
+   }
+  },
+  "notebook": {
+   "file": "notebook.glb",
+   "title": "Notizbuch",
+   "topics": [
+    "Tagebuch",
+    "Schreiben",
+    "Literatur",
+    "Notizen",
+    "Biografie"
+   ],
+   "source": "https://polyhaven.com/a/binder_notebook",
+   "asset": "binder_notebook",
+   "authors": [
+    "DaDrood"
+   ],
+   "license": "CC0",
+   "res": "1k",
+   "kb": 818,
+   "view": {
+    "rotY": -10,
+    "rotX": 62,
+    "zoom": 1.35
+   }
+  },
+  "oillamp": {
+   "file": "oillamp.glb",
+   "title": "Öllampe",
+   "topics": [
+    "Aufklärung",
+    "Geschichte",
+    "Licht",
+    "Energie",
+    "Erfindungen"
+   ],
+   "source": "https://polyhaven.com/a/vintage_oil_lamp",
+   "asset": "vintage_oil_lamp",
+   "authors": [
+    "Monsta3D"
+   ],
+   "license": "CC0",
+   "res": "1k",
+   "kb": 675,
+   "view": {
+    "rotY": -20,
+    "rotX": 6
+   }
+  },
+  "plant": {
+   "file": "plant.glb",
+   "title": "Topfpflanze",
+   "topics": [
+    "Photosynthese",
+    "Pflanzen",
+    "Biologie",
+    "Wachstum",
+    "Natur"
+   ],
+   "source": "https://polyhaven.com/a/potted_plant_04",
+   "asset": "potted_plant_04",
+   "authors": [
+    "James Ray Cock"
+   ],
+   "license": "CC0",
+   "res": "1k",
+   "kb": 785,
+   "view": {
+    "rotY": -20,
+    "rotX": 14
+   }
+  },
+  "register": {
+   "file": "register.glb",
+   "title": "Registrierkasse",
+   "topics": [
+    "Wirtschaft",
+    "Handel",
+    "Konsum",
+    "Geld",
+    "Einzelhandel"
+   ],
+   "source": "https://polyhaven.com/a/CashRegister_01",
+   "asset": "CashRegister_01",
+   "authors": [
+    "Joe Seabuhr"
+   ],
+   "license": "CC0",
+   "res": "1k",
+   "kb": 932,
+   "view": {
+    "rotY": -30,
+    "rotX": 10
+   }
+  },
+  "shell": {
+   "file": "shell.glb",
+   "title": "Meeresschnecke",
+   "topics": [
+    "Meer",
+    "Biologie",
+    "Evolution",
+    "Ozean",
+    "Artenvielfalt"
+   ],
+   "source": "https://polyhaven.com/a/lambis_shell",
+   "asset": "lambis_shell",
+   "authors": [
+    "Kuutti Siitonen"
+   ],
+   "license": "CC0",
+   "res": "1k",
+   "kb": 818,
+   "view": {
+    "rotY": -25,
+    "rotX": 32,
+    "zoom": 1.15
+   }
+  },
+  "ship": {
+   "file": "ship.glb",
+   "title": "Segelschiff",
+   "topics": [
+    "Entdeckungen",
+    "Kolonialismus",
+    "Handel",
+    "Seefahrt",
+    "Frühe Neuzeit"
+   ],
+   "source": "https://polyhaven.com/a/dutch_ship_medium",
+   "asset": "dutch_ship_medium",
+   "authors": [
+    "James Ray Cock",
+    "Rico Cilliers",
+    "Nicolò Zubbini"
+   ],
+   "license": "CC0",
+   "res": "1k",
+   "kb": 4023,
+   "view": {
+    "rotY": -58,
+    "rotX": 8
+   }
+  },
+  "spinningwheel": {
+   "file": "spinningwheel.glb",
+   "title": "Spinnrad",
+   "topics": [
+    "Industrialisierung",
+    "Handwerk",
+    "Textil",
+    "Arbeit",
+    "Wirtschaft"
+   ],
+   "source": "https://polyhaven.com/a/spinning_wheel_01",
+   "asset": "spinning_wheel_01",
+   "authors": [
+    "Sofia Pahaoja"
+   ],
+   "license": "CC0",
+   "res": "1k",
+   "kb": 2026,
+   "view": {
+    "rotY": -38,
+    "rotX": 8
+   }
+  },
+  "statue": {
+   "file": "statue.glb",
+   "title": "Gotische Statue",
+   "topics": [
+    "Mittelalter",
+    "Religion",
+    "Kirche",
+    "Kunst",
+    "Architektur"
+   ],
+   "source": "https://polyhaven.com/a/gothic_statue",
+   "asset": "gothic_statue",
+   "authors": [
+    "Benny Weimer"
+   ],
+   "license": "CC0",
+   "res": "1k",
+   "kb": 1823,
+   "view": {
+    "rotY": -20,
+    "rotX": 4
+   }
+  },
+  "suitcase": {
+   "file": "suitcase.glb",
+   "title": "Koffer",
+   "topics": [
+    "Migration",
+    "Flucht",
+    "Reisen",
+    "Tourismus",
+    "Heimat"
+   ],
+   "source": "https://polyhaven.com/a/vintage_suitcase",
+   "asset": "vintage_suitcase",
+   "authors": [
+    "Maximilian Schuster"
+   ],
+   "license": "CC0",
+   "res": "1k",
+   "kb": 1341,
+   "view": {
+    "rotY": -25,
+    "rotX": 16,
+    "zoom": 0.92
+   }
+  },
+  "tv": {
+   "file": "tv.glb",
+   "title": "Röhrenfernseher",
+   "topics": [
+    "Medien",
+    "Fernsehen",
+    "Propaganda",
+    "Werbung",
+    "Nachkriegszeit"
+   ],
+   "source": "https://polyhaven.com/a/Television_01",
+   "asset": "Television_01",
+   "authors": [
+    "Gabriel Radić"
+   ],
+   "license": "CC0",
+   "res": "1k",
+   "kb": 481,
+   "view": {
+    "rotY": -26,
+    "rotX": 8
+   }
+  },
+  "ukulele": {
+   "file": "ukulele.glb",
+   "title": "Ukulele",
+   "topics": [
+    "Musik",
+    "Kultur",
+    "Hawaii",
+    "Instrumente",
+    "Freizeit"
+   ],
+   "source": "https://polyhaven.com/a/Ukulele_01",
+   "asset": "Ukulele_01",
+   "authors": [
+    "Joseph Burgan"
+   ],
+   "license": "CC0",
+   "res": "1k",
+   "kb": 751,
+   "view": {
+    "rotY": -22,
+    "rotX": 6
+   }
+  },
+  "vase": {
+   "file": "vase.glb",
+   "title": "Antike Vase",
+   "topics": [
+    "Antike",
+    "Griechenland",
+    "Kunst",
+    "Archäologie",
+    "Handwerk"
+   ],
+   "source": "https://polyhaven.com/a/antique_ceramic_vase_01",
+   "asset": "antique_ceramic_vase_01",
+   "authors": [
+    "James Ray Cock"
+   ],
+   "license": "CC0",
+   "res": "1k",
+   "kb": 476,
+   "view": {
+    "rotY": -20,
+    "rotX": 6
+   }
+  },
+  "watch": {
+   "file": "watch.glb",
+   "title": "Taschenuhr",
+   "topics": [
+    "Zeit",
+    "Geschichte",
+    "Industrialisierung",
+    "Pünktlichkeit",
+    "Physik"
+   ],
+   "source": "https://polyhaven.com/a/vintage_pocket_watch",
+   "asset": "vintage_pocket_watch",
+   "authors": [
+    "Tal Swicegood"
+   ],
+   "license": "CC0",
+   "res": "1k",
+   "kb": 819,
+   "view": {
+    "rotY": -14,
+    "rotX": 10
+   }
+  }
+ }
+}

@@ -62,6 +62,10 @@ jobs:
           test -f build/Build/Products/Release-iphoneos/Praesi.app/Player/template.html.txt
           test -f build/Build/Products/Release-iphoneos/Praesi.app/Player/fonts/mono.css.txt
           test -f build/Build/Products/Release-iphoneos/Praesi.app/Player/styles/mono.css.txt
+          # Modell-Bibliothek und Erde für "lib:NAME" und obj "earth"
+          test -f build/Build/Products/Release-iphoneos/Praesi.app/Player/library/library.json
+          test -f build/Build/Products/Release-iphoneos/Praesi.app/Player/library/bulb.glb
+          test -f build/Build/Products/Release-iphoneos/Praesi.app/Player/library/earth-day.jpg
 
       - name: IPA packen
         working-directory: app

@@ -1,5 +1,4 @@
-/* @style {"fonts": ["garamond", "body"], "preload": ["400 100px Garamond"]} */
-/* Zen: Reispapier, viel Leerraum, Tusche-Schwarz, ein Siegelrot. Passt zu: Japan, Philosophie, Achtsamkeit, Religion, Kunst */
-:root{--bg:#F5F1E8;--ink:#1A1A1A;--mute:#5C5952;--soft:#A6A196;--accent:#B5382C;--fd:Garamond;--fdw:400;--fb:Body;--startbg:#F5F1E8;--startink:#1A1A1A}
-.stage{background:var(--noise),radial-gradient(circle at 1760px 930px,#B5382C 0 26px,transparent 27px),var(--bg);background-blend-mode:soft-light,normal,normal}
-.h{letter-spacing:.01em;font-weight:400}.t{font-weight:400}
+/* @style {"fonts": ["garamond", "atkinson"], "preload": ["400 100px Garamond", "400 40px Atkinson"]} */
+/* Zen: Reispapier, viel Leerraum, Tusche-Schwarz, Siegelrot nur für das Wichtigste. Passt zu: Japan, Philosophie, Achtsamkeit, Religion, Kunst */
+:root{--look:clay;--bg:#F3EFE6;--ink:#1A1A1A;--mute:#55524B;--soft:#A39E93;--accent:#B5382C;--fd:Garamond;--fdw:400;--fb:Atkinson;--fbw:400;--startbg:#F3EFE6;--startink:#1A1A1A;--halo:#FBF9F4;--halo-a:.8;--h-track:.005em}
+.stage{background:var(--noise),radial-gradient(ellipse 70% 85% at 72% 44%,#FBF9F4,rgba(251,249,244,0) 66%),var(--bg);background-blend-mode:soft-light,normal,normal}

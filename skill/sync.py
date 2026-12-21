@@ -15,8 +15,8 @@ import os, shutil, sys, zipfile
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 SK = os.path.join(ROOT, 'skill', 'praesi-studio')
 J = os.path.join
-ENGINE = ['shell.html', 'common.js', 'kit.js', 'objects.js', 'objects2.js', 'fx.js', 'fx.css', 'fx2.js', 'fx2.css', 'looks.css', 'json.js', 'json.css', 'coreP.js', 'build.py', 'check.py', 'motion.py']
-FONTS = ['display.ttf', 'body.ttf', 'montserrat.ttf', 'world.js']  # world.js: Ländergrenzen für Globus und K.world
+ENGINE = ['shell.html', 'common.js', 'kit.js', 'objects.js', 'objects2.js', 'fx.js', 'fx.css', 'fx2.js', 'fx2.css', 'looks.css', 'json.js', 'json.css', 'coreP.js', 'build.py', 'check.py', 'motion.py', 'lib.py']
+FONTS = ['display.ttf', 'body.ttf', 'montserrat.ttf', 'world.js', 'three.js']  # world.js: Ländergrenzen für Erde, Globus und K.world; three.js: 3D (model, earth)
 OLD_CORES = ['coreX.js', 'coreY.js', 'coreZ.js']
 
 def copy(src, dst_dir):
@@ -32,6 +32,9 @@ def main():
     shutil.copytree(J(ROOT, 'engine', 'styles'), J(eng, 'styles'), dirs_exist_ok=True)
     fdir = J(ROOT, 'engine', 'assets', 'fonts')
     for f in sorted(os.listdir(fdir)): copy(J(fdir, f), J(eng, 'assets', 'fonts'))
+    # Modell-Bibliothek (lib:NAME) und Erd-Texturen. In die ZIP-Dateien kommen nur Katalog und Erde, die .glb-Modelle (35 MB)
+    # nicht: Die App setzt sie beim Import einer .json selbst ein, und build.py baut ohne sie (mit Hinweis).
+    shutil.copytree(J(ROOT, 'engine', 'library'), J(eng, 'library'), dirs_exist_ok=True)
     os.makedirs(J(eng, 'decks'), exist_ok=True)
     open(J(eng, 'decks', 'LIESMICH.txt'), 'w', encoding='utf-8').write(
         'Hier entstehen neue Präsentationen: NAME.json (Format: references/JSON.md, Medien in NAME/).\n'
@@ -39,7 +42,7 @@ def main():
     for f in ('DESIGN.md', 'JSON.md', 'KATALOG.md', 'ENGINE.md'): copy(J(ROOT, 'docs', f), J(SK, 'references'))
     bsp = J(SK, 'references', 'beispiele')
     for f in sorted(os.listdir(J(ROOT, 'engine', 'decks'))):
-        if f.endswith(('.js', '.css', '.json')):
+        if f.endswith(('.js', '.css', '.json')) and not f.startswith('zz-') and '-test' not in f:  # zz-… und …-test: Testdecks, keine Beispiele
             copy(J(ROOT, 'engine', 'decks', f), bsp)
             sheet = J(ROOT, 'checks', os.path.splitext(f)[0], 'uebersicht.jpg')  # Übersichtsbild, falls geprüft
             if f.endswith(('.js', '.json')) and os.path.exists(sheet): shutil.copy2(sheet, J(bsp, os.path.splitext(f)[0] + '.jpg'))
@@ -49,6 +52,7 @@ def main():
     shutil.rmtree(dst, ignore_errors=True); shutil.copytree(SK, dst)
     # 3. ZIP-Dateien (Pfade immer mit /, SKILL.md als erster Eintrag)
     files = sorted(os.path.relpath(J(b, f), SK).replace(os.sep, '/') for b, _, fs in os.walk(SK) for f in fs)
+    files = [f for f in files if not (f.startswith('scripts/engine/library/') and f.endswith('.glb'))]
     zips = (('praesi-studio-upload.zip', ''), ('praesi-studio.zip', 'praesi-studio/'))
     for name, prefix in zips:
         with zipfile.ZipFile(J(ROOT, 'skill', name), 'w', zipfile.ZIP_DEFLATED) as z:

@@ -1,4 +1,5 @@
-/* @style {"fonts": ["marker", "body"], "preload": ["400 100px Marker"]} */
-/* Pappe und Marker: Packpapier, Filzstift, Klebeband (DIY, Protest, Umwelt). Passt zu: Klimaprotest, Upcycling, Graswurzelbewegungen, Bürgerrechte, Do it yourself */
-:root{--bg:#C6A378;--ink:#22201C;--mute:#3F3830;--soft:#6E5D46;--accent:#F4F1EA;--mark:rgba(244,241,234,.6);--fd:Marker;--fdw:400;--fb:Body;--startbg:#C6A378;--startink:#22201C}
-.stage{background:var(--noise),linear-gradient(160deg,#CDAA7F,#B89065);background-blend-mode:multiply}.t{color:var(--ink);font-weight:600}
+/* @style {"fonts": ["marker", "atkinson"], "preload": ["400 100px Marker", "600 40px Atkinson"]} */
+/* Pappe und Marker: Packpapier, Filzstift-Titel, kräftiger lesbarer Text (DIY, Protest, Umwelt). Passt zu: Klimaprotest, Upcycling, Graswurzelbewegungen, Bürgerrechte, Do it yourself */
+:root{--look:ink;--bg:#C4A176;--ink:#211F1B;--mute:#3B342C;--soft:#6B5A44;--accent:#F6F3EC;--mark:rgba(246,243,236,.6);--fd:Marker;--fdw:400;--fb:Atkinson;--fbw:600;--startbg:#C4A176;--startink:#211F1B;--halo:#D9BC92;--halo-a:.7;--h-track:0}
+.stage{background:var(--noise),radial-gradient(ellipse 70% 80% at 70% 42%,#D3B288,transparent 70%),linear-gradient(160deg,#CBA87C,#B58D62);background-blend-mode:multiply,normal,normal}
+.t{color:var(--ink)}

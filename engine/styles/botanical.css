@@ -1,4 +1,4 @@
-/* @style {"fonts": ["lora", "body"], "preload": ["600 100px Lora"]} */
-/* Botanisch: Salbei und Creme, warme Serifen, natürliche Ruhe. Passt zu: Biologie, Ökologie, Ernährung, Gesundheit, Nachhaltigkeit */
-:root{--bg:#EEF0E6;--ink:#24321F;--mute:#55654E;--soft:#97A28E;--accent:#7A8F4E;--accent2:#C47F4A;--fd:Lora;--fdw:600;--fb:Body;--startbg:#EEF0E6;--startink:#24321F}
-.stage{background:radial-gradient(ellipse at 90% 100%,rgba(122,143,78,.16),transparent 45%),radial-gradient(ellipse at 0% 0%,rgba(196,127,74,.08),transparent 40%),var(--bg)}.h{font-style:italic}
+/* @style {"fonts": ["news", "atkinson"], "preload": ["500 100px News", "500 40px Atkinson"]} */
+/* Botanisch: helles Salbeigrün wie ein Herbarbogen, Blattgrün, ruhige Serifen. Passt zu: Biologie, Ökologie, Ernährung, Gesundheit, Nachhaltigkeit */
+:root{--look:real;--bg:#EDF0E8;--ink:#1E2B1D;--mute:#4D5B4A;--soft:#8D9A89;--accent:#3F7A3A;--accent2:#B8742E;--fd:News;--fdw:500;--fb:Atkinson;--startbg:#EDF0E8;--startink:#1E2B1D;--halo:#FFFFFF;--halo-a:.85;--h-track:-.015em}
+.stage{background:radial-gradient(ellipse 70% 85% at 72% 42%,#F8FAF5,rgba(248,250,245,0) 65%),linear-gradient(180deg,#EDF0E8,#E3E8DC)}

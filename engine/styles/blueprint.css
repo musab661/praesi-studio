@@ -1,5 +1,5 @@
-/* @style {"fonts": ["grotesk", "mono"], "preload": ["600 100px Grotesk"]} */
-/* Blaupause: tiefes Blau mit Raster, weiße Linien, technische Schrift. Passt zu: Ingenieurwesen, Erfindungen, Architektur, Informatik, Pläne */
-:root{--bg:#1D4677;--ink:#F2F6FB;--mute:#B9CBE3;--soft:#7E9CC4;--accent:#F2C14E;--fd:Grotesk;--fdw:600;--fb:Mono;--startbg:#1D4677;--startink:#F2F6FB;--bg-line:rgba(255,255,255,.1);--link:#B9CBE3}
-.stage{background:linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px) 0 0/30px 30px,linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px) 0 0/30px 30px,linear-gradient(rgba(255,255,255,.14) 2px,transparent 2px) 0 0/150px 150px,linear-gradient(90deg,rgba(255,255,255,.14) 2px,transparent 2px) 0 0/150px 150px,var(--bg)}
-.tag{font-family:Mono,monospace;text-transform:uppercase;letter-spacing:.2em}
+/* @style {"fonts": ["archivo", "atkinson", "plexmono"], "preload": ["600 100px Archivo", "500 40px Atkinson"]} */
+/* Blaupause: tiefes Blau mit feinem Raster, weiße Linien, sachliche Grotesk, Maße in Monospace. Passt zu: Ingenieurwesen, Erfindungen, Architektur, Informatik, Pläne */
+:root{--look:ink;--bg:#18406E;--ink:#F2F6FB;--mute:#BCD0E8;--soft:#7E9CC4;--accent:#FFD166;--fd:Archivo;--fdw:600;--fb:Atkinson;--startbg:#18406E;--startink:#F2F6FB;--bg-line:rgba(255,255,255,.1);--link:#BCD0E8;--halo:#3F78B8;--halo-a:.55;--h-track:-.01em}
+.stage{background:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px) 0 0/40px 40px,linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px) 0 0/40px 40px,linear-gradient(rgba(255,255,255,.1) 1px,transparent 1px) 0 0/200px 200px,linear-gradient(90deg,rgba(255,255,255,.1) 1px,transparent 1px) 0 0/200px 200px,radial-gradient(ellipse 80% 90% at 70% 40%,#22568F,transparent 70%),var(--bg)}
+.h{font-variation-settings:"wdth" 88}.tag,.src{font-family:PlexMono,monospace}

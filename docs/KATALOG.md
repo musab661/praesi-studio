@@ -6,7 +6,7 @@ Die Engine hat jetzt weit über 100 Bausteine. Das ist nur dann ein Vorteil, wen
 
 1. **Kernbild finden** (Abschnitt 2): Welches Bild steckt im Inhalt? Daraus folgt das Konzept und meist schon das Leitobjekt.
 2. **Style wählen** (Abschnitt 3): nach Epoche, Fach und Stimmung, nicht nach Lieblingsfarbe. Danach höchstens `--accent` und ein, zwei Farben im Deck-CSS anpassen.
-3. **Leitobjekt wählen**: genau eins. Fertig (`book`, `helix`, `globe`, `scale`, `tree`, `hourglass`, dazu die 19 aus `objects2.js`) oder eigenes `draw`.
+3. **Leitobjekt wählen**: genau eins, und zwar ein echtes: ein 3D-Modell aus der Bibliothek (`"obj": "model"`, `"src": "lib:NAME"`, Liste in Abschnitt 2a), die echte Erde (`"obj": "earth"`) oder ein Video (`"obj": "clip"`). Die alten gezeichneten Objekte (`book`, `gears`, `bulb`, `globe` …) nicht mehr verwenden: Sie sehen nach einfachen Formen und KI aus.
 4. **Effekte wählen**: zwei bis drei Effekte, die eine Bedeutung tragen (Abschnitt 4). Jeder darf mehrmals vorkommen, aber nicht jeder auf jeder Folie.
 5. **Layouts pro Folie** (Abschnitt 5): Abwechslung, aber ein festes Raster für die ganze Präsentation.
 
@@ -29,48 +29,77 @@ Die Engine hat jetzt weit über 100 Bausteine. Das ist nur dann ein Vorteil, wen
 
 ## 2. Konzepte: vom Thema zum Kernbild
 
-Ein Konzept ist ein Bild, das sich durch die ganze Präsentation verwandelt und dabei den Inhalt erklärt. Die Liste ist ein Startpunkt, kein Menü zum Abhaken: Kombinieren und Abwandeln ist erwünscht. Spalte „Bausteine“ = guter Startpunkt in der Engine.
+Ein Konzept ist ein Bild, das sich durch die ganze Präsentation verwandelt und dabei den Inhalt erklärt. Das Leitobjekt ist dabei immer ein **echtes** Objekt (3D-Modell, Erde, Video). Es verwandelt sich nicht durch Zeichnen, sondern wie in einem Erklärvideo mit einer Kamera: Drehen, Heranzoomen auf ein Detail, Licht wechseln, Aufleuchten, Röntgenblick (`wire`), Überblenden in ein anderes Modell (`src` wechseln). Die Liste ist ein Startpunkt, kein Menü zum Abhaken.
 
-| # | Kernbild | passt zu | Bausteine |
+| Kernbild | passt zu | Leitobjekt | so spielt es mit |
 |---|---|---|---|
-| 1 | **Pegel steigt**: ein Gefäß füllt sich Folie für Folie | Klima, Schulden, Ressourcen, Druck, Wartezeit | `vessel`, `fill`, `thermo` |
-| 2 | **Kettenreaktion**: Steine fallen, jede Ursache stößt die nächste an | Geschichte (Weltkriege), Finanzkrise, Ökosysteme | `domino`, `link`, `thread` |
-| 3 | **Aufstieg**: ein Weg führt auf einen Gipfel, jede Etappe ein Abschnitt | Biografie, Karriere, Projekt, Lernziel | `mountain`, `route` |
-| 4 | **Maschine**: Zahnräder greifen ineinander, eines blockiert | Wirtschaftskreislauf, Staat, Körper, Lieferkette | `gears`, `link`, `focus` |
-| 5 | **Akte öffnet sich**: Beweise werden aufgedeckt und gestempelt | Kalter Krieg, Kriminalfall, Skandal, Justiz | `book` (Akte) oder eigenes Objekt, `redact`, `stamp`, `type` |
-| 6 | **Zeitmaschine**: ein Kalender reißt Blätter ab, Bilder werden farbig | Zeitgeschichte, Vorher/Nachher, Wandel einer Stadt | `calendar`, `colorize`, `compare`, `hourglass` |
-| 7 | **Ein Licht geht an**: eine Idee leuchtet auf, wird heller, flackert | Erfindungen, Aufklärung, Wissenschaft, Innovation | `bulb`, `spot` |
-| 8 | **Start**: eine Rakete zündet, steigt, wirft Ballast ab | Raumfahrt, Start-ups, Wachstum, Ehrgeiz | `rocket`, `roll`, `field` |
-| 9 | **Waage kippt**: Argumente fallen in die Schalen | Ethik, Pro/Contra, Gerichtsurteile, Abwägungen | `scale`, `focus`, `mark` |
-| 10 | **Kompass dreht**: Orientierung ändert sich mit jeder Entdeckung | Entdeckungsreisen, Werte, Berufswahl, Politik-Richtungen | `compass`, `globe`, `route` |
-| 11 | **Kette bricht**: ein Glied nach dem anderen gibt nach | Sklaverei, Befreiung, Mauerfall, Lieferketten | `chain`, `stamp`, `calendar` |
-| 12 | **Atom im Kern**: vom Ganzen ins Innerste und wieder zurück | Chemie, Kernkraft, Physik, „was hält die Welt zusammen“ | `atom`, `camera`-Zoom, `lens` |
-| 13 | **Stadt wächst**: Häuser steigen, Lichter gehen an | Urbanisierung, Industrialisierung, Wohnungsnot | `skyline`, `race`, `pan` |
-| 14 | **Münzstapel**: Geld häuft sich ungleich an | Ungleichheit, Steuern, Inflation, Taschengeld | `coins`, `waffle`, `dots` mit `r0` |
-| 15 | **Herzschlag**: Tempo zeigt Zustand (ruhig, Stress, Stillstand) | Medizin, Sport, Krisen, Emotionen in Literatur | `heart`, `signal`, `meter` |
-| 16 | **Wetterlage**: die Wolke wird dunkler, es regnet, Sonne kommt | Stimmung, Klima, Konjunktur, Romanhandlung | `cloud`, `thermo` |
-| 17 | **Kerze brennt herunter**: Zeit läuft ab, Erinnerung bleibt | Gedenken, Religion, Fristen, Vergänglichkeit | `candle`, `clock`, `write` |
-| 18 | **Batterie leert sich**: Kraft geht aus und wird neu geladen | Energiewende, Burn-out, Schlaf, E-Mobilität | `battery`, `meter`, `ring` |
-| 19 | **Schloss und Schlüssel**: etwas wird geschützt oder geknackt | Datenschutz, Verschlüsselung, Freiheit, Geheimnis | `lock`, `scramble`, `pixel` |
-| 20 | **Feder schreibt Geschichte**: Zeilen entstehen, Wörter werden gestrichen | Verfassung, Literatur, Verträge, Briefe | `quill`, `type` mit `strike`, `write`, `mark` |
-| 21 | **Sonnensystem**: Dinge kreisen um ein Zentrum, das Zentrum wechselt | Weltbild (geo/helio), Machtzentren, Ego, Abhängigkeit | `orbit`, `focus` |
-| 22 | **Chatverlauf**: die Geschichte erzählt sich in Nachrichten | Social Media, Mobbing, Fake News, Dialog im Drama | `chat`, `glitch`, `img-phone` |
-| 23 | **Schwarzweiß wird Farbe**: das Damals bekommt Gegenwart | Geschichte trifft Heute, Restaurierung, Erinnerung | `colorize`, `develop`, `img-sepia` |
-| 24 | **Lupe auf das Detail**: ein großes Bild, Klick für Klick ein Detail | Kunstwerk, Karte, Foto, Quelle analysieren | `lens`, `spot`, `pan`, `ping` |
-| 25 | **Netz knüpft sich**: Begriffe verbinden sich zu einem System | Ökologie, Ursachen eines Konflikts, Begriffsklärung | `link`, `dots` mit `lines` |
-| 26 | **Wörter wandern**: Satzbau und Bedeutung verschieben sich | Sprache, Grammatik, Rhetorik, Propaganda | `words`, `letters`, `slot` |
-| 27 | **Strichliste**: zählen macht Ausmaß greifbar | Opferzahlen (respektvoll), Tage, Stimmen, Rekorde | `tally`, `waffle`, `roll` |
-| 28 | **Zerfall und Zusammensetzen**: ein Bild zerbricht und ordnet sich neu | Krise, Revolution, Identität, Puzzle eines Rätsels | `tiles`, `shapes` |
-| 29 | **Rennen**: Akteure überholen sich über die Zeit | Wirtschaftsmächte, Energiequellen, Sport, Parteien | `race`, `flap`, `clock` |
-| 30 | **Wachstum**: aus einem Samen wird ein Baum, Herbst, Wurzeln | Evolution, Familie, Nachhaltigkeit, Bildung | `tree`, `thread` |
-| 31 | **Globale Ströme**: Bögen zwischen Orten, Länder leuchten auf | Migration, Handel, Pandemie, Kolonialismus | `globe`, `route`, `ping` |
-| 32 | **Erbgut**: ein Strang dreht sich, öffnet sich, mutiert | Genetik, Medizin, Herkunft, Identität | `helix`, `scramble` (Basenfolge) |
+| **Ein Licht geht an** | Erfindungen, Ideen, Aufklärung, Energie | `lib:bulb`, `lib:oillamp` | `emit` 0 → 1 → 2,5 und `bloom` steigen mit jeder Erkenntnis |
+| **Die Welt im Blick** | Länder, Migration, Handel, Klima, Kolonialismus | `earth` | dreht sich zum Land (`lon`, `lat`), `zoom`, Land leuchtet (`hl`), Orte (`pts`), Wege (`arcs` + `arcp`), Nacht mit Stadtlichtern (`night`) |
+| **Ins Innere schauen** | Zellen, Medizin, Technik, Computer | `lib:microscope`, `lib:circuit` | `zoom` + `fx`/`fy` auf ein Detail, `wire` 1 = Röntgenblick |
+| **Die Zeit läuft** | Geschichte, Industrialisierung, Fristen | `lib:watch` | dreht sich, `zoom` aufs Zifferblatt, Licht wird wärmer (`light`) |
+| **Kurs setzen** | Entdeckungen, Entscheidungen, Orientierung | `lib:compass`, `lib:ship` | Drehung pro Abschnitt, `zoom`, dann Überblendung zu `earth`-Folien |
+| **Ein Gesicht der Geschichte** | Antike, Philosophie, Biografie | `lib:bust`, `lib:statue`, `lib:horse` | Licht wandert von links nach rechts (zwei Seiten einer Person), `rim` lässt die Kante leuchten |
+| **Stimme erheben** | Protest, Demokratie, Rhetorik | `lib:megaphone` | dreht sich zum Publikum, `zoom` |
+| **Unterwegs** | Migration, Flucht, Reisen | `lib:suitcase` | Überblendung zu `earth`-Folien mit `arcs` |
+| **Was übrig bleibt** | Plastik, Umwelt, Meere | `lib:bottle` → `lib:shell` | Überblendung (`src` wechseln): Müll, dann das Meer, das es trifft |
+| **Medien im Wandel** | Fernsehen, Propaganda, Digitalisierung | `lib:tv` → `lib:laptop` → `lib:gamepad` | ein Objekt pro Epoche, Überblendung beim Wechsel |
+| **Wachsen** | Photosynthese, Pflanzen, Ernährung | `lib:plant`, `lib:apple` | Licht wandert wie die Sonne (`light`), `zoom` aufs Blatt |
+| **Wissen sammeln** | Bildung, Literatur, Schule | `lib:books`, `lib:notebook` | Drehung, `zoom` auf die Buchrücken |
+| **Geld und Handel** | Wirtschaft, Konsum, Einzelhandel | `lib:register` | `zoom` auf Tasten und Lade, `tint` |
+| **Krieg und Schutz** | Weltkriege, Chemie, Luft | `lib:gasmask` | Licht wird dunkler (`exp`), `rim`, langsame Drehung |
+| **Licht im Glauben** | Religion, Feste, Rituale | `lib:diya`, `lib:oillamp` | Flamme geht an (`emit`, `bloom`) |
+| **Handwerk wird Maschine** | Industrialisierung, Textil, Arbeit | `lib:spinningwheel` | `zoom` aufs Rad, Überblendung zu `lib:watch` (Takt der Fabrik) |
+| **Ausgrabung** | Antike, Archäologie, Kunst | `lib:vase` | Licht von der Seite, langsame Drehung |
+| **Die Kamera läuft** | Fotografie, Journalismus, Erinnerung | `lib:camera` | `zoom` aufs Objektiv |
+| **Messen und verstehen** | Physik, Elektrizität, Experiment | `lib:multimeter` | `zoom` auf die Anzeige |
+| **Vom Mond aus** | Raumfahrt, Geologie, Apollo | `lib:moonrock` ↔ `earth` | Überblendung zwischen Mond und Erde |
+| **Akte öffnet sich** | Kalter Krieg, Kriminalfall, Justiz | `lib:camera` oder `lib:notebook` + Effekte | `redact`, `stamp`, `type` tragen die Geschichte |
+| **Wörter wandern** | Sprache, Rhetorik, Propaganda | Objekt klein am Rand | `words`, `letters`, `slot` |
+| **Rennen** | Wirtschaftsmächte, Energie, Parteien | passend zum Thema | `race`, `flap` |
 
-Neues Konzept erfinden, wenn keins wirklich passt: Frag „Was würde ein Erklärvideo zu diesem Thema als durchgehendes Bild nehmen?“ und prüfe, ob das Bild sich in **jedem** Abschnitt sinnvoll verwandeln kann. Ein eigenes Objekt mit `draw` ist ausdrücklich erlaubt.
+Neues Konzept erfinden, wenn keins wirklich passt: Frag „Was würde ein Erklärvideo zu diesem Thema als durchgehendes Bild nehmen?“ und prüfe, ob das Objekt in **jedem** Abschnitt etwas Sinnvolles tun kann. Fehlt das passende Modell: `python engine/lib.py add POLYHAVEN_ID NAME --title "…" --topics "…"` (Poly Haven, CC0, kostenlos) oder ein Video als `clip` (Pexels). **Nie selbst zeichnen.**
+
+### 2a. Bibliothek: echte 3D-Modelle (`"obj": "model"`, `"src": "lib:NAME"`)
+Alle von Poly Haven (Fotoscans und Modelle von echten Gegenständen, Lizenz CC0). Jedes Modell hat eine gute Grundansicht, `rotY`, `rotX`, `zoom`, `fx`, `fy` im Deck gelten zusätzlich. Liste im Terminal: `python engine/lib.py`.
+
+| src | Objekt | Themen |
+|---|---|---|
+| `lib:apple` | Apfel | Ernährung, Biologie, Newton, Gesundheit, Landwirtschaft |
+| `lib:books` | Lexikon-Bücher | Bildung, Wissen, Literatur, Bibliothek, Schule |
+| `lib:bottle` | Plastikkanister | Plastikmüll, Umwelt, Recycling, Konsum, Meer |
+| `lib:bulb` | Glühbirne | Idee, Elektrizität, Erfindungen, Energie, Edison |
+| `lib:bust` | Marmorbüste | Antike, Philosophie, Kunst, Renaissance, Biografie |
+| `lib:camera` | Alte Kamera | Fotografie, Medien, Kunst, Journalismus, Erinnerung |
+| `lib:circuit` | Platine | Informatik, Elektronik, Technik, Halbleiter, Computer |
+| `lib:compass` | Kompass | Navigation, Entdeckungen, Orientierung, Entscheidung, Magnetismus |
+| `lib:diya` | Messing-Diya | Religion, Hinduismus, Diwali, Licht, Kultur |
+| `lib:elephant` | Holzelefant | Tiere, Afrika, Indien, Artenschutz, Kultur |
+| `lib:gamepad` | Gamepad | Videospiele, Medien, Jugend, Unterhaltung, Digitalisierung |
+| `lib:gasmask` | Gasmaske | Erster Weltkrieg, Chemie, Krieg, Luftverschmutzung, Schutz |
+| `lib:horse` | Pferdekopf-Skulptur | Kunst, Antike, Pferde, Skulptur, Mythologie |
+| `lib:laptop` | Alter Laptop | Informatik, Internet, Digitalisierung, Computer, Technik |
+| `lib:megaphone` | Megafon | Protest, Demokratie, Politik, Rhetorik, Kommunikation |
+| `lib:microscope` | Mikroskop | Biologie, Zellen, Medizin, Forschung, Bakterien |
+| `lib:moonrock` | Mondgestein | Raumfahrt, Mond, Geologie, Astronomie, Apollo |
+| `lib:multimeter` | Messgerät | Physik, Elektrizität, Messen, Experiment, Technik |
+| `lib:notebook` | Notizbuch | Tagebuch, Schreiben, Literatur, Notizen, Biografie |
+| `lib:oillamp` | Öllampe | Aufklärung, Geschichte, Licht, Energie, Erfindungen |
+| `lib:plant` | Topfpflanze | Photosynthese, Pflanzen, Biologie, Wachstum, Natur |
+| `lib:register` | Registrierkasse | Wirtschaft, Handel, Konsum, Geld, Einzelhandel |
+| `lib:shell` | Meeresschnecke | Meer, Biologie, Evolution, Ozean, Artenvielfalt |
+| `lib:ship` | Segelschiff | Entdeckungen, Kolonialismus, Handel, Seefahrt, Frühe Neuzeit |
+| `lib:spinningwheel` | Spinnrad | Industrialisierung, Handwerk, Textil, Arbeit, Wirtschaft |
+| `lib:statue` | Gotische Statue | Mittelalter, Religion, Kirche, Kunst, Architektur |
+| `lib:suitcase` | Koffer | Migration, Flucht, Reisen, Tourismus, Heimat |
+| `lib:tv` | Röhrenfernseher | Medien, Fernsehen, Propaganda, Werbung, Nachkriegszeit |
+| `lib:ukulele` | Ukulele | Musik, Kultur, Hawaii, Instrumente, Freizeit |
+| `lib:vase` | Antike Vase | Antike, Griechenland, Kunst, Archäologie, Handwerk |
+| `lib:watch` | Taschenuhr | Zeit, Geschichte, Industrialisierung, Pünktlichkeit, Physik |
+| `earth` (eigenes obj) | Erde aus Satellitenbildern | Geografie, Länder, Migration, Handel, Klima, Raumfahrt (Texturen: Solar System Scope, CC BY 4.0) |
 
 ## 3. Styles: welcher wann
 
-Erst Epoche und Fach, dann Stimmung. Styles verändern Farbe, Schrift und Hintergrund, nicht die Bewegung.
+Erst Epoche und Fach, dann Stimmung. Styles verändern Farbe, Schrift, Hintergrund und das Studiolicht hinter dem Leitobjekt, nicht die Bewegung. Dunkle Styles (`museum`, `space`, `luxury`, `deco`, `neon`, `hud`) lassen 3D-Modelle am stärksten wirken, wie im Fotostudio. Jeder Style bringt einen Look für das Leitobjekt mit (Foto, Hologramm, Comic, Ton, Strich, flach; `JSON.md`, „Looks“).
 
 | Style | Charakter | erste Wahl für |
 |---|---|---|
@@ -97,6 +126,8 @@ Erst Epoche und Fach, dann Stimmung. Styles verändern Farbe, Schrift und Hinter
 | `retro70` | Orange, Braun | 70er, Musikgeschichte, Ölkrise |
 | `neon` | Nacht, Leuchtfarben | Großstadt, 80er, Gaming |
 | `space` | Weltraum | Astronomie, Raumfahrt, Zukunft |
+| `hud` | Helm-Display wie Jarvis: Eckmarken, Gradskala, Hologramm-Objekt | KI, Robotik, Technik, Medizintechnik, Zukunft |
+| `reise` | flache Illustration wie „Roadtrip“, sanfte Hügel, Objekt flach | Reisen, Geschichten, Biografien, Geografie, Fantasy |
 | `sport` | Übertragung | Sport, Olympia, Rekorde |
 | `luxury` | dunkel, Champagner | Mode, Marken, Kunstmarkt, Monarchie |
 | `brutalist` | roh, Mono | Internet, Systemkritik, Architektur |
@@ -153,16 +184,18 @@ Ränder links und rechts 170–200 px, oben 70 (Etikett), unten 1000 (Quelle). I
 
 ## 6. Rezepte (fertige Kombinationen zum Abwandeln)
 
-- **Kalter Krieg (Geschichte)**: `dossier` · Leitobjekt eigene Akte oder `book` mit `cover` in Manila · `redact` + `stamp` + `calendar` · Bilder `img-mono img-grain` · Layouts L1, L5, L16, L7.
-- **Klimawandel (Erdkunde)**: `datajournal` · `vessel` (Meeresspiegel) oder `thermo` · `race` + `ring` + `compare` · Bilder `img-round` · L2, L11, L12, L20.
-- **Künstliche Intelligenz (Informatik)**: `mono` · eigenes Objekt (neuronales Netz aus `dots` mit `lines`) · `scramble` + `words` + `meter` · L3, L13, L10.
-- **Gedichtanalyse (Deutsch/Englisch)**: `editorial` · `quill` · `mark` + `write` + `focus` · L9, L14, L4.
-- **Weimarer Republik**: `deco` · `scale` (Kräfte) oder `domino` (Weg in die Diktatur) · `calendar` + `flap` · Bilder `img-sepia img-vignette` · L1, L6, L16.
-- **Herz-Kreislauf (Biologie)**: `science` · `heart` · `signal` + `meter` + `lens` · L3, L4, L11.
-- **Social Media und Jugend (Ethik/Englisch)**: `riso` oder `pastel` · Handy als eigenes Objekt oder `img-phone` · `chat` + `waffle` + `glitch` (einmal) · L17, L2, L7.
-- **Industrialisierung**: `newspaper` oder `blueprint` · `gears` oder `skyline` · `race` + `colorize` · L5, L11, L13.
-- **Reformation**: `manuscript` · `book` · `type` mit `strike` + `stamp` · L1, L9, L14.
-- **Raumfahrt**: `space` · `rocket` oder `orbit` · `roll` + `clock` + `route` · Ebene `field` · L4, L2, L19.
+Leitobjekte nur aus der Bibliothek (`lib:NAME`, Abschnitt 2a), die Erde (`earth`) oder ein echtes Video (`clip`).
+
+- **Kalter Krieg (Geschichte)**: `dossier` · `lib:camera` (Spionage, dreht sich zur Linse) · `redact` + `stamp` + `calendar` · Bilder `img-mono img-grain` · Layouts L1, L5, L16, L7.
+- **Klimawandel (Erdkunde)**: `datajournal` · `earth` (dreht sich zu betroffenen Regionen, `night` für Energieverbrauch) · `race` + `ring` + `compare` · Bilder `img-round` · L2, L11, L12, L20.
+- **Künstliche Intelligenz (Informatik)**: `mono` · `lib:circuit` (Platine, `wire` als Röntgen-Blick, nah heran an den Chip) · `scramble` + `words` + `meter` · L3, L13, L10.
+- **Gedichtanalyse (Deutsch/Englisch)**: `editorial` · `lib:notebook` oder `lib:books` · `mark` + `write` + `focus` · L9, L14, L4.
+- **Weimarer Republik**: `deco` · `lib:megaphone` (Propaganda, Massenmedien) · `calendar` + `flap` · Bilder `img-sepia img-vignette` · L1, L6, L16.
+- **Zelle und Mikroskopie (Biologie)**: `science` · `lib:microscope` (zoomt aufs Objektiv) · `signal` + `meter` + `lens` · L3, L4, L11.
+- **Social Media und Jugend (Ethik/Englisch)**: `riso` oder `pastel` · `lib:laptop` oder `lib:gamepad` · `chat` + `waffle` + `glitch` (einmal) · L17, L2, L7.
+- **Industrialisierung**: `newspaper` oder `blueprint` · `lib:spinningwheel` (Handarbeit), Wendepunkt: Verwandlung per `src` in eine Maschine, wenn ein passendes Modell geholt wurde · `race` + `colorize` · L5, L11, L13.
+- **Reformation**: `manuscript` · `lib:books` (Buchdruck, die Kamera fährt an den Buchrücken entlang) · `type` mit `strike` + `stamp` · L1, L9, L14.
+- **Raumfahrt**: `space` · `earth` (Bahnen als `arcs`) oder `lib:moonrock` · `roll` + `clock` + `route` · Ebene `field` · L4, L2, L19.
 
 ## 7. Prüfen der Auswahl (vor dem Bauen, eine Minute)
 
@@ -172,3 +205,4 @@ Ränder links und rechts 170–200 px, oben 70 (Etikett), unten 1000 (Quelle). I
 4. Sind es höchstens 3 Effekte und 1 Bild-Look?
 5. Wechseln die Layouts, ohne das Raster zu brechen?
 6. Würde dieses Deck neben den Beispiel-Decks eigenständig aussehen?
+7. Ist das Leitobjekt echt (Bibliothek, Erde, Video) und nirgends selbst gezeichnet?

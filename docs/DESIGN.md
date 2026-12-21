@@ -16,15 +16,32 @@ Diese Regeln habe ich Claude Schritt für Schritt beigebracht. Sie gelten für j
 - Lebendig, smooth und trotzdem simpel. Keine typischen PowerPoint-Effekte (einfach reinfliegen, einblenden von unten) und keine harten, plötzlichen Wechsel.
 - **Nichts erscheint aus dem Nichts und nichts verschwindet ins Nichts.** Elemente stammen voneinander ab: Wenn aus 100 Punkten 20 werden, verschmelzen je 5 zu einem größeren. Wenn aus wenigen viele werden, teilen sie sich.
 - Ein Element, das sich durch die ganze Präsentation zieht und sich verwandelt, wirkt wie eine durchgehende Folie.
-- Formwechsel, Farbwechsel, Hervorheben und Rest zurücknehmen. Wo es passt: ruhige Dauerbewegung oder interaktive Elemente.
+- Tempo: Text baut sich in etwa einer halben Sekunde auf, Folienwechsel unter einer Sekunde. Lieber wenige, gute Bewegungen als viele.
+- Formwechsel, Farbwechsel, Hervorheben und Rest zurücknehmen: Was schon besprochen ist, tritt zurück (wird blasser), das Neue steht vorn. Wo es passt: ruhige Dauerbewegung oder interaktive Elemente.
 - Nicht ständig Bewegung. Bewegung hat einen Grund.
 
 ## Leitobjekt (in jeder Präsentation)
-- **Jede Präsentation hat ein Leitobjekt:** einen Gegenstand, der zum Thema und Kontext passt und konstant durch die ganze Präsentation da ist und animiert wird. Beispiele: ein heiliges Buch bei Religion (öffnet sich, blättert um, leuchtet), ein DNA-Strang bei Genetik (dreht sich, öffnet sich, mutiert), ein Globus bei Globalisierung, eine Waage bei einer Abwägung, ein Baum bei Wachstum oder Natur, eine Sanduhr bei Zeit und Geschichte.
-- Das Objekt **spielt mit**: Es reagiert auf den Inhalt jeder Folie (blättert zum nächsten Kapitel, zoomt auf ein Land, kippt bei einem Argument), statt nur Deko in der Ecke zu sein. Es wandert, wenn der Text Platz braucht, und bleibt dabei dasselbe Objekt.
-- Passt kein fertiges Objekt, bekommt die Präsentation ein eigenes (Herz, Zahnrad, Rakete, Glühbirne …).
-- Dazu Effekte direkt auf der Folie, wo sie etwas bedeuten: Text, der sich selbst tippt und korrigiert, eine Fallblatt-Anzeige, ein Zählwerk, Buchstaben, die sich zu einem neuen Wort umbauen, Karten, die sich umdrehen, ein Spotlight, das den Blick lenkt.
-- Schriften passend zum Thema wählen (Fraktur für Gutenberg, Schreibmaschine für Akten, Kreide für Schule, römische Inschrift für die Antike), aber immer gut lesbar.
+- **Jede Präsentation hat ein Leitobjekt:** einen Gegenstand, der zum Thema und Kontext passt und konstant durch die ganze Präsentation da ist und animiert wird. Beispiele: eine Taschenuhr bei Zeit und Geschichte, ein Mikroskop bei Biologie, die Erde bei Globalisierung, eine Marmorbüste bei Antike oder Philosophie, eine Glühbirne bei Erfindungen.
+- **Das Leitobjekt ist echt, nicht gezeichnet.** Ein echtes 3D-Modell (Bibliothek in `engine/library/`, eigene `.glb` oder eine Adresse zu einer `.glb`), die Erde oder ein echtes Video. Claude zeichnet keine Objekte mehr selbst (keine Formen aus Kreisen und Rechtecken): Die sahen nach „Basic Shapes“ und nach KI aus.
+- **Echt heißt nicht foto-realistisch.** Hyperrealistisch wirkt schnell tot. Dasselbe Modell gibt es in mehreren Looks, passend zur Präsentation: Foto (`real`), Hologramm wie Jarvis (`holo`), Comic/Fantasy (`toon`), Skulptur (`clay`), Strichzeichnung (`ink`), flache Illustration wie „Roadtrip“ (`flat`); die Erde als Satellitenbild, Hologramm oder flache Illustration. Der Style bringt einen passenden Look mit (`JSON.md`, „Looks“).
+- **Nicht jede Präsentation braucht ein 3D-Objekt.** Das System ist allgemein: Wenn kein Gegenstand zum Thema passt, tragen Typografie, Zahlen, Diagramme, Bilder und Effekte die Präsentation (wie bei „Roadtrip“).
+- Das Objekt **spielt mit**: Es reagiert auf den Inhalt jeder Folie (dreht sich zu einem Detail, zoomt hinein, das Licht wechselt, die Glühbirne geht an, die Erde dreht sich zum Land), statt nur Deko in der Ecke zu sein. Es wandert, wenn der Text Platz braucht, und bleibt dabei dasselbe Objekt. Es darf sich in ein anderes verwandeln (Überblendung, z. B. Fernseher → Laptop für „Medien im Wandel“).
+- Passt kein Modell aus der Bibliothek, wird ein echtes dazugeholt (kostenlos, freie Lizenz: Poly Haven mit `python engine/lib.py add …`, Videos von Pexels), nie selbst gezeichnet.
+- Dazu Effekte direkt auf der Folie, wo sie etwas bedeuten: Text, der sich selbst tippt und korrigiert, eine Fallblatt-Anzeige, ein Zählwerk, Buchstaben, die sich zu einem neuen Wort umbauen, ein Spotlight, das den Blick lenkt.
+- Schriften passend zum Thema wählen (Fraktur für Gutenberg, Schreibmaschine für Akten, Kreide für Schule), aber immer gut lesbar. Fließtext in einer Schrift, die man auch hinten im Raum liest.
+
+## Was nicht passieren darf (aus meiner Kritik, Stand 20.12.2026)
+| Kritik | Regel |
+|---|---|
+| Leitobjekte sind „Basic Shapes“, „richtig KI“, „erstell die nicht selber“ | Nur echte 3D-Modelle, die echte Erde, echte Videos oder Fotos. Die alten gezeichneten Objekte (`book`, `gears`, `bulb`, `globe` …) nicht mehr verwenden. |
+| „Es muss clean aussehen, es muss gut aussehen“ | Ruhige Flächen mit Licht statt Deko-Formen (keine Kreise, Strahlen, Rahmen als Schmuck). Das Objekt ist der Star, Text und Hintergrund bleiben still. |
+| Alles sieht nach KI-Vorlage aus | Kein eingefärbtes Einzelwort in Überschriften, keine Etiketten in Großbuchstaben, keine gleichförmigen Karten-Kästen, keine Nummern 01/02/03, wenn es keine Reihenfolge ist, keine Standard-Farbkombi (Creme + Serifen + Terrakotta, Fast-Schwarz + Neon). |
+| Folieninhalte überlappen beim Übergang („alles, auch Text“) | Die alte Folie ist weg, bevor die neue kommt. Fixes immer allgemein in der Engine, nie nur in einem Deck. |
+| „So verbuggt“ | Jede Änderung: `check.py` und `motion.py` ohne Fehler, Bilder ansehen. Was nicht auf dem echten iPad lief, gilt als ungetestet. |
+| „Nach der Animation glitscht es in Position“ (iPad, 21.12.2026) | Animationen enden genau dort, wo der Text danach steht: Der echte Text steht während der Animation schon unsichtbar an seinem Platz, gemessen wird im durchgehenden Text (`FX.ghost` in `fx.js`), nie Text am Ende gegen anders gesetzte `<span>` austauschen. |
+| „Immer nur diese bestimmten Modelle, alles hyperrealistisch“ (21.12.2026) | Jede `.glb` geht (auch per Adresse), jedes Modell in mehreren Looks, 3D ist kein Muss. |
+| „Jarvis-mäßig“, „Fantasie oder wie Roadtrip“ (21.12.2026) | Style `hud` (Helm-Display, Objekt als Hologramm) und Style `reise` (flach wie Roadtrip, Look `flat`). Gezeichnet wird dabei nichts: Es ist immer ein echtes Modell, nur anders dargestellt. |
+| Kosten | Nur kostenlose, freie Quellen und Programme (CC0, CC BY, OFL, MIT). Keine Abos, kein Freemium. |
 
 ## Klick-Aufbau innerhalb einer Folie
 Folien bauen sich per Klick auf (Beispiel: erst ein Graph, ich erkläre, Klick, daneben erscheint der Vergleich). Bewährte Techniken:

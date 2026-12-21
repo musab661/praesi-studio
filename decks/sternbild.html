@@ -354,11 +354,12 @@ function words(e){if(e._w)return e._w;const out=[];if(e.dataset.fx!==undefined){
     else if(c.nodeType===1&&c.namespaceURI==='http://www.w3.org/1999/xhtml'&&c.tagName!=='BR'&&c.dataset.fx===undefined)walk(c)});
   walk(e);e._w=out.length?out:[e];return e._w}
 function wordsIn(e,delay,dir){if(reduced)return;const ws=words(e),big=ws.length<4;
-  ws.forEach((w,k)=>w.animate([{opacity:0,filter:'blur(16px)',transform:`translateX(${(dir||0)*46}px) scale(${big?1.12:1.06})`},{opacity:1,filter:'blur(0px)',transform:'none'}],{duration:1600,delay:delay+k*55,easing:SPR.soft,fill:'backwards'}))}
+  /* translate/scale statt transform: Eigene Drehung des Elements (z. B. schräges Polaroid) bleibt erhalten und springt am Ende nicht hinein */
+  ws.forEach((w,k)=>w.animate([{opacity:0,filter:'blur(10px)',translate:`${(dir||0)*30}px 0px`,scale:`${big?1.06:1.03}`},{opacity:1,filter:'blur(0px)',translate:'0px 0px',scale:'1'}],{duration:1050,delay:delay+k*45,easing:SPR.soft,fill:'backwards'}))}
 function reveal(el,base,dir){el.querySelectorAll('[data-in]').forEach(e=>{if(!e.parentElement.closest('[data-in]'))wordsIn(e,(base||0)+(+e.dataset.in),dir)})}
 /* Alte Folie: verschwimmt und gleitet gegen die Fahrtrichtung weg */
 function textOut(el,dir,done){if(reduced){el.remove();done&&done();return}
-  const a=el.animate([{opacity:1,filter:'blur(0px)',transform:'none'},{opacity:0,filter:'blur(12px)',transform:`translateX(${-(dir||0)*70}px) scale(.985)`}],{duration:480,easing:'cubic-bezier(.3,0,.7,1)',fill:'forwards'});a.onfinish=()=>{el.remove();done&&done()}}
+  const a=el.animate([{opacity:1,filter:'blur(0px)',translate:'0px 0px',scale:'1'},{opacity:0,filter:'blur(12px)',translate:`${-(dir||0)*70}px 0px`,scale:'.985'}],{duration:480,easing:'cubic-bezier(.3,0,.7,1)',fill:'forwards'});a.onfinish=()=>{el.remove();done&&done()}}
 /* Gleiche data-id auf alter und neuer Folie: das Element wandert an seinen neuen Platz und verwandelt sich (Größe, Farbe), statt zu verschwinden.
    Gibt die neuen Elemente zurück, die so übernommen wurden (sie werden nicht noch einmal eingeblendet). */
 function morph(oldSec,newSec){const kept=new Set();if(!oldSec||!newSec||reduced)return kept;const sc=newSec.parentElement.getBoundingClientRect().width/1920||1;
@@ -366,7 +367,10 @@ function morph(oldSec,newSec){const kept=new Set();if(!oldSec||!newSec||reduced)
     const hid=o.closest('[data-step],[data-until]');if(hid&&+getComputedStyle(hid).opacity<.05)return;
     const a=o.getBoundingClientRect(),b=n.getBoundingClientRect();if(!a.width||!b.width)return;const co=getComputedStyle(o),cn=getComputedStyle(n);
     const s=o.textContent.trim()&&parseFloat(cn.fontSize)?parseFloat(co.fontSize)/parseFloat(cn.fontSize):a.width/b.width;
-    n.animate([{transformOrigin:'0 0',transform:`translate(${(a.left-b.left)/sc}px,${(a.top-b.top)/sc}px) scale(${s})`,color:co.color,opacity:+co.opacity||1},{transformOrigin:'0 0',transform:'none',color:cn.color,opacity:+cn.opacity}],{duration:1300,easing:SPR.soft});
+    /* translate/scale statt transform, damit eine eigene Drehung bleibt; bei eigener Drehung ohne Größenwechsel und mit eigenem Drehpunkt (sonst springt sie am Ende) */
+    const own=cn.transform&&cn.transform!=='none',k0={translate:`${(a.left-b.left)/sc}px ${(a.top-b.top)/sc}px`,scale:`${own?1:s}`,color:co.color,opacity:+co.opacity||1},k1={translate:'0px 0px',scale:'1',color:cn.color,opacity:+cn.opacity};
+    if(!own){k0.transformOrigin=k1.transformOrigin='0 0'}
+    n.animate([k0,k1],{duration:1300,easing:SPR.soft});
     o.style.visibility='hidden';kept.add(n)});
   return kept}
 function finalText(el){el.querySelectorAll('[data-count]').forEach(e=>e.textContent=fmt(e,+e.dataset.count))}

@@ -84,6 +84,10 @@ const DECK = {
 | `western` | `Western` | Rye | 400 | Wilder Westen, Zirkus (nur groß) |
 | `neon` | `Neon` | Monoton | 400 | Neonröhren, 80er, Retro (nur groß) |
 | `arabic` | `Arabic` | Amiri | 400, 700 | arabische Schrift (Naskh) mit lateinischer: Islam, Koran-Zitate, Arabisch |
+| `atkinson` | `Atkinson` | Atkinson Hyperlegible Next | 200–800 + kursiv | für Lesbarkeit gebaut, auch hinten im Raum: der ruhige Fließtext vieler Styles |
+| `news` | `News` | Newsreader | 200–800 + kursiv | redaktionelle Serifen (groß fein, klein robust): Zitate, Zahlen, Geschichte |
+| `archivo` | `Archivo` | Archivo | 100–900 | Grotesk mit Breiten-Achse: `font-variation-settings: "wdth" 62` (schmal) bis `125` (breit) |
+| `plexmono` | `PlexMono` | IBM Plex Mono | 400, 500, 600 | Daten, Technik, Quellenzeilen |
 
   Neue Schrift: Datei (OFL oder Apache, am besten WOFF2) nach `engine/assets/fonts/`, Lizenztext daneben, Eintrag in `FONTS`.
 - `media`: Platzhalter `__FOTO__` wird durch die Datei in Base64 ersetzt, z. B. `<img src="data:image/jpeg;base64,__FOTO__" style="…">`. Dateien liegen in `engine/decks/NAME/` oder `engine/assets/`.

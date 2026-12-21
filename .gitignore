@@ -81,3 +81,12 @@ checks/model-test*
 # Heruntergeladene App-Builds und Berichte von unslop-anything (nur lokal)
 builds/
 .unslop-anything/
+engine/decks/zz-lib*
+decks/zz-lib*
+checks/zz-lib*
+engine/decks/zz-earth*
+decks/zz-earth*
+checks/zz-earth*
+
+# Testdecks für neue Styles: JSON liegt im Repo, gebautes HTML nicht (python engine/build.py demo-hud)
+decks/demo-*

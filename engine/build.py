@@ -56,6 +56,11 @@ FONTS = {
     'western':   ('Western', F + 'Rye-Regular.woff2', '400'),                     # Rye: Wilder Westen, Americana, Zirkus
     'neon':      ('Neon', F + 'Monoton-Regular.woff2', '400'),                    # Monoton: Neonröhren, 80er, Retro (nur groß)
     'arabic':    ('Arabic', [(F + 'Amiri-Regular.woff2', '400', 'normal'), (F + 'Amiri-Bold.woff2', '700', 'normal')]),  # Amiri: klassisches arabisches Naskh (mit lateinischer Schrift), Zitate
+    # --- Dezember 2026: weniger "Standard-KI-Schriften", mehr Lesbarkeit ---
+    'atkinson':  ('Atkinson', F + 'AtkinsonNext-VF.woff2', '200 800', F + 'AtkinsonNext-Italic-VF.woff2'),  # Atkinson Hyperlegible Next: für Lesbarkeit gebaut (auch hinten im Raum), Fließtext
+    'news':      ('News', F + 'Newsreader-VF.woff2', '200 800', F + 'Newsreader-Italic-VF.woff2'),  # Newsreader: redaktionelle Serifen mit optischen Größen (groß fein, klein robust)
+    'archivo':   ('Archivo', F + 'Archivo-VF.woff2', '100 900'),          # Archivo: Grotesk mit Breiten-Achse (font-variation-settings "wdth" 62–125), schmal bis breit
+    'plexmono':  ('PlexMono', [(F + 'IBMPlexMono-Regular.woff2', '400', 'normal'), (F + 'IBMPlexMono-Medium.woff2', '500', 'normal'), (F + 'IBMPlexMono-SemiBold.woff2', '600', 'normal')]),  # IBM Plex Mono: Daten, Technik, Beschriftungen
 }
 def fontface(key):
     fam, f, *rest = FONTS[key]
@@ -71,12 +76,14 @@ BASE_P = '''
 .pcv{position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:1}
 .slide>[data-step],.slide>[data-until]{inset:0}
 .slide [data-step]>*,.slide [data-until]>*{position:absolute;margin:0}
-.h{font-family:var(--fd),sans-serif;font-weight:var(--fdw,400);line-height:.95;color:var(--ink)}
-.t{font-family:var(--fb),system-ui,sans-serif;font-weight:500;color:var(--mute);line-height:1.25}
+.h{font-family:var(--fd),sans-serif;font-weight:var(--fdw,400);line-height:.95;color:var(--ink);letter-spacing:var(--h-track,-.012em);text-wrap:balance}
+.t{font-family:var(--fb),system-ui,sans-serif;font-weight:var(--fbw,500);color:var(--mute);line-height:1.25;text-wrap:pretty}
 .src{font-family:var(--fb),system-ui,sans-serif;font-size:22px;color:var(--soft);left:200px;top:1000px}
-.tag{font-family:var(--fb),system-ui,sans-serif;font-weight:600;font-size:24px;color:var(--soft);left:200px;top:70px}
+.tag{font-family:var(--fb),system-ui,sans-serif;font-weight:500;font-size:26px;color:var(--soft);left:200px;top:70px;letter-spacing:0;text-transform:none}
 .hand{font-family:var(--fb),system-ui,sans-serif;font-weight:700;font-style:italic;color:var(--accent)}
-.acc{color:var(--accent)}.ink{color:var(--ink)}'''
+.acc{color:var(--accent)}.ink{color:var(--ink)}
+/* Ein einzelnes Wort in der Überschrift einzufärben wirkt wie eine KI-Vorlage: in Überschriften bleibt **Akzent** in Textfarbe */
+.h .acc{color:inherit}'''
 CSS_X = '''
 :root{--startbg:#0E1424;--startink:#E8ECF5;--bg:#0E1424;--ink:#E8ECF5;--mute:#9AA6C2;--soft:#6E7A98;--accent:#7FE0C2;--fd:Mont;--fdw:800;--fb:Mont}#aud{background:#0E1424}
 .x-stage{background:radial-gradient(ellipse at 60% 40%,#17213A 0%,#0E1424 60%,#0A0F1C 100%)}
@@ -133,9 +140,55 @@ PLAYER = None
 os.makedirs(OUT, exist_ok=True)
 OBJ_NAMES = set(re.findall(r'^OBJ\.(\w+)\s*=', rd('objects.js') + NL + rd('objects2.js'), re.M))
 JSON_LAYOUTS = ['title', 'number', 'text', 'big', 'quote', 'question', 'compare', 'cards', 'chart', 'image', 'stage', 'custom']
+LIBDIR = os.path.join(H, 'library')
+EARTH_TEX = ['lib:earth-day', 'lib:earth-data', 'lib:earth-night', 'lib:earth-clouds']
+def obj_states(spec):
+    """Alle Zustände des Leitobjekts (Start und Folien)"""
+    o = spec.get('object') or {}
+    states = [o.get('state') or {}]
+    for sl in spec.get('slides') or []:
+        ob = sl.get('obj')
+        states += [x for x in (ob if isinstance(ob, list) else [ob]) if isinstance(x, dict)]
+    return states
+def lib_refs(spec):
+    o = spec.get('object') or {}
+    states = obj_states(spec)
+    refs = {st['src'] for st in states if isinstance(st.get('src'), str) and st['src'].startswith('lib:')}
+    if o.get('obj') == 'earth': refs |= set(EARTH_TEX)
+    return refs
+def lib_cat():
+    f = os.path.join(LIBDIR, 'library.json')
+    return json.load(open(f, encoding='utf-8')) if os.path.exists(f) else {'models': {}}
+def lib_data(key, name):
+    n = key[4:]
+    for ext, mime in (('.glb', 'model/gltf-binary'), ('.jpg', 'image/jpeg')):
+        f = os.path.join(LIBDIR, n + ext)
+        if os.path.exists(f): return f'data:{mime};base64,' + base64.b64encode(open(f, 'rb').read()).decode()
+    if n in lib_cat().get('models', {}):
+        # Skill ohne Modell-Dateien (claude.ai): Das Modell steht im Katalog, die Datei fehlt nur hier. Die App setzt es beim Import selbst ein.
+        print(f'  Hinweis: {key} steht im Katalog, die Datei fehlt hier. Die Vorschau zeigt das Modell nicht, die App setzt es beim Import der .json selbst ein.')
+        return None
+    have = sorted(os.path.splitext(f)[0] for f in os.listdir(LIBDIR) if f.endswith('.glb')) if os.path.isdir(LIBDIR) else []
+    sys.exit(f'{name}: Modell "{key}" gibt es nicht in engine/library/. Vorhanden: {", ".join(have)}')
+def fetch_data(url, MIME):
+    """Datei aus dem Netz als data:-Adresse (höchstens 40 MB), sonst None"""
+    import urllib.request
+    try:
+        req = urllib.request.Request(url, headers={'User-Agent': 'praesi-build'})
+        with urllib.request.urlopen(req, timeout=60) as r:
+            b = r.read(40 * 1024 * 1024 + 1)
+            if len(b) > 40 * 1024 * 1024: raise ValueError('größer als 40 MB')
+            ct = (r.headers.get_content_type() or '').lower()
+        ext = url.split('?')[0].rsplit('.', 1)[-1].lower()
+        mime = MIME.get(ext) or ('image/jpeg' if ext in ('jpg', 'jpeg') else ct if ct and ct != 'application/octet-stream' else 'application/octet-stream')
+        print(f'  geladen und eingebettet: {url} ({len(b) / 1e6:.1f} MB)')
+        return f'data:{mime};base64,' + base64.b64encode(b).decode()
+    except Exception as e:
+        print(f'  Hinweis: {url} ließ sich nicht laden ({e}). Die Präsentation lädt die Datei beim Abspielen (braucht Internet).')
+        return None
 def json_deck(name, path):
     """JSON-Deck (Format stagelo-deck/1, docs/JSON.md) prüfen und in Deck-Quelltext für den allgemeinen Kern verwandeln."""
-    try: spec = json.load(open(path, encoding='utf-8'))
+    try: spec = json.load(open(path, encoding='utf-8-sig'))  # utf-8-sig: auch Dateien mit BOM (Windows-Editor) lesen
     except json.JSONDecodeError as e: sys.exit(f'{name}.json: kein gültiges JSON ({e.msg}, Zeile {e.lineno}, Spalte {e.colno})')
     err = []
     if not isinstance(spec.get('slides'), list) or not spec['slides']: err.append('"slides" fehlt oder ist leer')
@@ -154,6 +207,27 @@ def json_deck(name, path):
     MIME = {'png': 'image/png', 'webp': 'image/webp', 'gif': 'image/gif', 'svg': 'image/svg+xml', 'mp4': 'video/mp4', 'm4v': 'video/mp4', 'mov': 'video/quicktime', 'webm': 'video/webm', 'glb': 'model/gltf-binary'}
     spec['media'] = {k: f if re.match(r'data:|https?:', f) else f'data:{MIME.get(f.rsplit(".", 1)[-1].lower(), "image/jpeg")};base64,' + base64.b64encode(open(media_file(f, name), 'rb').read()).decode()
                      for k, f in (spec.get('media') or {}).items()}
+    # Dateien aus dem Netz ("src": "https://…/modell.glb", Bilder, Videos) einmal laden und einbetten: Die Präsentation läuft danach offline.
+    # Klappt das Laden nicht, bleibt die Adresse stehen (dann lädt die Präsentation sie beim Abspielen, mit Internet).
+    for k, f in list(spec['media'].items()):
+        if re.match(r'https?:', f): spec['media'][k] = fetch_data(f, MIME) or f
+    for st in obj_states(spec):
+        u = st.get('src')
+        if isinstance(u, str) and re.match(r'https?:', u) and u not in spec['media']:
+            d = fetch_data(u, MIME)
+            if d: spec['media'][u] = d
+    for sl in spec.get('slides') or []:
+        u = sl.get('img')
+        if isinstance(u, str) and re.match(r'https?:', u) and u not in spec['media']:
+            d = fetch_data(u, MIME)
+            if d: spec['media'][u] = d
+    # Modelle und Texturen aus der Bibliothek (engine/library/): "src": "lib:NAME" braucht keinen Eintrag in "media"
+    refs = lib_refs(spec)
+    for k in sorted(refs):
+        d = lib_data(k, name)
+        if d: spec['media'][k] = d
+    views = {k: v.get('view', {}) for k, v in (lib_cat()['models'].items()) if 'lib:' + k in refs}
+    if views: spec['views'] = {'lib:' + k: v for k, v in views.items()}
     meta = {k: spec[k] for k in ('title', 'lang', 'style', 'fonts') if k in spec}
     css = ''
     cols = spec.get('colors') or {}
@@ -185,8 +259,9 @@ def assemble(P, spec, data, deck_css=''):
     pre = st['preload'] or ([] if st['fonts'] else ['400 100px Display', '500 40px Body'])
     data = data.replace('</', '<\\/')
     deck = 'const DECK=(()=>{' + NL + 'const DECK=PJ.fromJSON(' + data + ');' + NL + ';return DECK})();' + (NL + 'DECK.fonts=(DECK.fonts||[]).concat(' + json.dumps(pre) + ');' if pre else '')
-    world = (spec.get('object') or {}).get('obj') == 'globe' or 'K.world(' in data
-    three = (spec.get('object') or {}).get('obj') == 'model'
+    obj = (spec.get('object') or {}).get('obj')
+    world = obj in ('globe', 'earth') or 'K.world(' in data
+    three = obj in ('model', 'earth')
     title = str(spec.get('title', '')).replace('&', '&amp;').replace('<', '&lt;')
     return (P['template'].replace('__P_STYLE__', st['css'] + (NL + deck_css if deck_css else '')).replace('__P_WORLD__', (P['world'] if world else '') + (NL + P['three'] if three else ''))
             .replace('__FONTFACES__', NL.join(P['fonts'][f] for f in want)).replace('__LANG__', spec.get('lang') or 'de')
@@ -199,6 +274,10 @@ def export_player(dest):
     w = lambda rel, t: open(os.path.join(dest, rel), 'w', encoding='utf-8', newline=NL).write(t)
     w('template.html.txt', P['template']); w('world.js.txt', P['world']); w('three.js.txt', P['three'])
     for k, v in P['styles'].items(): w(f'styles/{k}.css.txt', v['css'])
+    # Modell-Bibliothek: die App bettet "lib:NAME" selbst ein (JSONDeckBuilder.swift)
+    os.makedirs(os.path.join(dest, 'library'))
+    for f in sorted(os.listdir(LIBDIR)):
+        if f.endswith(('.glb', '.jpg')) or f == 'library.json': shutil.copy(os.path.join(LIBDIR, f), os.path.join(dest, 'library', f))
     for k, v in P['fonts'].items(): w(f'fonts/{k}.css.txt', v)
     w('styles.json', json.dumps({k: {'fonts': v['fonts'], 'preload': v['preload']} for k, v in P['styles'].items()}, ensure_ascii=False, indent=1))
     print(f'Abspieler für die App: {dest} ({sum(len(x) for x in [P["template"], P["world"]] + list(P["fonts"].values())) / 1e6:.1f} MB)')
@@ -250,7 +329,7 @@ for path in decks:
     m = re.match(r'\s*/\*\s*@deck\s*(\{.*?\})\s*\*/', src, re.S)
     if not m: sys.exit(f'{name}.js: erste Zeile muss /* @deck {{...}} */ sein')
     meta = json.loads(m.group(1))
-    build(name, src, meta, own_css, bool(re.search(r"K\.world\(|obj\s*:\s*['\"]globe", src)), three=bool(re.search(r"obj\s*:\s*['\"]model", src)))
+    build(name, src, meta, own_css, bool(re.search(r"K\.world\(|obj\s*:\s*['\"](globe|earth)", src)), three=bool(re.search(r"obj\s*:\s*['\"](model|earth)", src)))
 for name, title, lang, fonts, cores, css in LEGACY:
     if only and name != only: continue
     if not all(os.path.exists(os.path.join(H, c)) for c in cores): continue  # z. B. in der Skill-Kopie ohne alte Kerne

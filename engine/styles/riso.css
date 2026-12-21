@@ -1,5 +1,5 @@
-/* @style {"fonts": ["bricolage", "body"], "preload": ["800 100px Bricolage"]} */
-/* Risografie: Papier, zwei Druckfarben (Pink, Blau), Körnung, leicht versetzt. Passt zu: Jugendkultur, Kunst, Musik, Kreatives, Aktivismus */
-:root{--bg:#F3EEE4;--ink:#24304F;--mute:#4D587A;--soft:#9C9AA6;--accent:#E0607E;--accent2:#2E6FA8;--duo-light:#E8738F;--duo-dark:#2E6FA8;--fd:Bricolage;--fdw:800;--fb:Body;--startbg:#F3EEE4;--startink:#24304F}
+/* @style {"fonts": ["bricolage", "atkinson"], "preload": ["800 100px Bricolage", "500 40px Atkinson"]} */
+/* Risografie: Papier, zwei Druckfarben (Pink, Blau), Körnung, leicht versetzter Druck. Passt zu: Jugendkultur, Kunst, Musik, Kreatives, Aktivismus */
+:root{--look:toon;--bg:#F2EDE3;--ink:#24304F;--mute:#4A5677;--soft:#9C9AA6;--accent:#E0607E;--accent2:#2E6FA8;--duo-light:#E8738F;--duo-dark:#2E6FA8;--fd:Bricolage;--fdw:800;--fb:Atkinson;--startbg:#F2EDE3;--startink:#24304F;--halo:#FFFFFF;--halo-a:.7;--h-track:-.02em}
 .stage{background:var(--noise),var(--bg);background-blend-mode:multiply}
-.h{text-shadow:4px 3px 0 color-mix(in srgb,var(--accent) 55%,transparent)}
+.h{text-shadow:3px 2px 0 color-mix(in srgb,var(--accent) 50%,transparent)}

@@ -1,0 +1,5 @@
+/* @style {"fonts": ["display", "body"], "preload": ["400 100px Display", "500 40px Body"]} */
+/* Reise: flache Illustration wie im Deck „Roadtrip“. Helles Salbeigrün, dunkles Grün als Schrift, Koralle als einziger Akzent, sanfte Hügel am unteren Rand. Leitobjekt flach in Farbflächen (Look flat). Passt zu: Reisen, Geschichten, Biografien, Geografie, Erklären für Jüngere, Fantasy */
+:root{--look:flat;--bg:#EEF1EC;--ink:#22302C;--mute:#5E716B;--soft:#8A9A94;--accent:#E07A5F;--accent2:#6F8F87;--fd:Display;--fdw:400;--fb:Body;--startbg:#EEF1EC;--startink:#22302C;--halo:#FFFFFF;--halo-a:.7;--h-track:-.01em}
+/* Hügel: zwei weiche Wellen ganz unten, hinter allem */
+.stage{background:radial-gradient(ellipse 46% 15% at 18% 104%,#D9E1DA 98%,transparent 100%),radial-gradient(ellipse 58% 13% at 78% 106%,#DDE4DD 98%,transparent 100%),radial-gradient(ellipse 70% 60% at 65% 40%,#F6F8F4,transparent 70%),var(--bg)}
