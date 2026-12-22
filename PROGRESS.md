@@ -4,8 +4,8 @@ Zuerst lesen, wenn du an diesem Auftrag weiterarbeitest. Immer nur **eine Phase 
 
 | Phase | Inhalt | Status |
 |---|---|---|
-| 1 | Animations- und Renderfehler | fertig (22.12.2026), Test auf dem echten iPad steht aus |
-| 2 | Frühere Elemente zurückholen (Punkte, Linien …) | offen |
+| 1 | Animations- und Renderfehler | fertig, PR 12 gemergt (22.12.2026) |
+| 2 | Frühere Elemente zurückholen (Punkte, Linien …) | in Arbeit |
 | 3 | Wirklich verschiedene Stile | offen (erst mindestens 5 Konzepte zeigen, OK abwarten) |
 | 4 | Interaktive 3D-Modelle | offen |
 | 5 | Skill praesi-studio anpassen, zwei Test-Präsentationen | offen |
@@ -70,3 +70,22 @@ Er soll passend zum Thema Stil, durchgehendes Element und 3D-Einsatz wählen (ni
 
 **Nicht geprüft:** echtes iPad und AirPlay (Musab). `swiss` hat im Hintergrund noch Stufen von einem Farbwert, mit bloßem Auge nicht zu sehen.
 Letzter Lauf: 0 Fehler, 2 Warnungen (teilt sich eine Fläche, wird ihr Rand im ersten Bild um höchstens einen Pixel kräftiger).
+
+### Phase 2 (22.12.2026)
+**Gesucht in:** Git-Historie (alle gelöschten Dateien, Vergleich der Meilensteine 4.12. bis 22.12.), allen Decks, `/mnt/project-files`, Musabs erstem Claude-Chat vom 3./4.12. (Versionen, die nie im Repo lagen).
+
+**Warum es weg war:** Fast nichts wurde gelöscht. Seit dem 16.12. entstehen Präsentationen als JSON, und JSON kannte nur zwei Ebenen: Leitobjekt (`object`) und Sternenstaub (`field`). Punkte, Faden und Flächen gingen nur noch in Decks als Code, die seitdem niemand mehr schreibt. Dadurch blieb überall „links Text, rechts Modell“ übrig.
+
+| Element (wann) | Stand vor Phase 2 |
+|---|---|
+| Punkteschwarm: Linie, Karte, Zeitreihe, Säulen, Anteil, Zahl aus Punkten, ein Punkt (3./4.12.) | nur im Code-Deck `punkte`, aus JSON nicht erreichbar |
+| Sechs Klick-Techniken: daneben aufbauen, neu skalieren, verwandeln, hineinzoomen, Anmerkung einzeichnen, Fokus wechseln (4.12.) | nur im Code-Deck `klick-aufbau` |
+| Eine Linie durchs ganze Deck: Balken, Kurve mit Ausschlägen, Ring, Waage, Rahmen (3.12.) | Kurve, Waage, Ring und Rahmen ganz weg (nie im Repo), der Rest nur im Code-Deck `roter-faden` |
+| Stimmzettel: Stapel, Zettel, die sich umdrehen (4.12.) | ganz weg |
+| Balken: 160 Balken wie eine Stimme, Streifen, Stufen (4.12.) | ganz weg |
+| Sternbild: Sterne verbinden sich Strich für Strich (4.12.) | nur als eigener Kern `coreX.js` |
+| Roadtrip: Straße, Punkt fährt von Station zu Station, Kamera fährt mit (4.12.) | nur als eigener Kern `coreY.js` (Style `reise` hat nur die Farben) |
+| Schrift: Buchstaben fliegen von Folie zu Folie, Strich wandert mit (4.12.) | nur als eigener Kern `coreZ.js` |
+| Flächen: Torte wird zu Balken, Kreise nach Größe (4.12.) | nur im Code (`shapes`), aus JSON nicht erreichbar |
+
+**Bewusst nicht zurückgeholt** (Musab am 4.12.: gefällt nicht oder soll raus): Kamerafahrt mit gelbem Stern, Farbkreise als Folienwechsel, Hände zählen.

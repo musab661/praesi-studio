@@ -219,6 +219,8 @@ function morph(oldSec,newSec){const kept=new Set();if(!oldSec||!newSec||reduced)
       /* deckt das Neue (Bild, Kasten, derselbe Text), bleibt das Alte darunter stehen, bis es verdeckt ist. Sonst schiene der Hintergrund durch */solid:eq&&A.n===B.n||n.tagName==='IMG'||boxy(n)}});
   M.forEach(m=>{m.was=m.ok&&!m.same?[...(m.o._mc||[]),m.o].map(q=>[q,opAll(q,oldSec)]):[]});
   M.forEach(m=>{if(!m.ok)return;const n=m.n;
+    /* data-fly: Die Buchstaben der alten Überschrift bauen die neue (FX.fly) */
+    if(!m.same&&n.dataset.fly!==undefined&&m.o.dataset.fly!==undefined&&FX.fly(m.o,n)){m.o.style.visibility='hidden';kept.add(n);return}
     /* Eigene Drehung: ohne Größenwechsel und mit eigenem Drehpunkt (sonst springt sie am Ende) */
     if(!m.own)n.style.transformOrigin='0 0';glide(n,'mo',{},{from:{o:m.same?Math.min(1,m.op):1,...m.g},duration:T,easing:ease,done(){n.style.transformOrigin=''}});
     if(m.same){const a=cssCol(m.c0),b=cssCol(m.c1);if(a&&b&&m.c0!==m.c1)flow(n,'moc',1,T,x=>{const k=K.clamp(x[0]);n.style.color=k>=1?'':`rgba(${[0,1,2].map(i=>Math.round(a[i]+(b[i]-a[i])*k)).join()},${(a[3]+(b[3]-a[3])*k).toFixed(3)})`},{from:0,ease})}

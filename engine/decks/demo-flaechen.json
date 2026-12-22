@@ -1,0 +1,119 @@
+{
+ "format": "stagelo-deck/1",
+ "lang": "de",
+ "sourceLevel": "web",
+ "title": "Flächen, die sich verwandeln",
+ "style": "swiss",
+ "letters": true,
+ "concept": "Eine Fläche teilt sich, wächst und verschmilzt. Die Buchstaben jeder Überschrift bauen die nächste.",
+ "slides": [
+  {
+   "layout": "title",
+   "title": "Flächen, die sich verwandeln",
+   "sub": "Demo der zurückgeholten Bausteine",
+   "shapes": {
+    "form": "one",
+    "place": "right"
+   },
+   "notes": "Eine einzige Fläche."
+  },
+  {
+   "layout": "figure",
+   "title": "Torte, Säulen, Kreise",
+   "shapes": [
+    {
+     "form": "pie",
+     "values": [
+      45,
+      30,
+      15,
+      10
+     ],
+     "labels": [
+      "Wind",
+      "Sonne",
+      "Biogas",
+      "Wasser"
+     ],
+     "suf": " %"
+    },
+    {
+     "form": "columns"
+    },
+    {
+     "form": "circles"
+    }
+   ],
+   "notes": [
+    "Aus der Fläche wird eine Torte.",
+    "Die Stücke klappen zu Säulen auf.",
+    "Und werden zu Kreisen, deren Fläche dem Wert entspricht."
+   ]
+  },
+  {
+   "layout": "figure",
+   "title": "Bahnen, die sich füllen",
+   "shapes": [
+    {
+     "form": "lanes",
+     "values": [
+      82,
+      54,
+      31
+     ],
+     "labels": [
+      "Erstens",
+      "Zweitens",
+      "Drittens"
+     ],
+     "suf": " %"
+    }
+   ],
+   "notes": "Dieselben Flächen als Bahnen."
+  },
+  {
+   "layout": "figure",
+   "title": "Treppe",
+   "shapes": {
+    "form": "steps",
+    "n": 4
+   },
+   "notes": "Und als Stufen."
+  },
+  {
+   "layout": "text",
+   "title": "Länder als Flächen",
+   "text": "Vier Nachbarn, einer davon im Licht.",
+   "shapes": {
+    "form": "map",
+    "countries": [
+     "DE",
+     "FR",
+     "CH",
+     "AT"
+    ],
+    "hl": [
+     "AT"
+    ]
+   },
+   "notes": "Vier Länder als Flächen, Österreich leuchtet."
+  },
+  {
+   "layout": "question",
+   "question": "Und jetzt du",
+   "shapes": {
+    "form": "one"
+   },
+   "notes": "Alles wird wieder eins."
+  }
+ ],
+ "sources": [
+  {
+   "title": "praesi-studio: Engine und Bausteine",
+   "site": "GitHub",
+   "url": "https://github.com/musab661/praesi-studio",
+   "accessed": "2026-12-22",
+   "short": "praesi-studio"
+  }
+ ]
+}

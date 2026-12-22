@@ -1,0 +1,88 @@
+{
+ "format": "stagelo-deck/1",
+ "lang": "de",
+ "sourceLevel": "web",
+ "title": "Unterwegs mit der Straße",
+ "style": "reise",
+ "concept": "Eine Straße läuft unter der ganzen Präsentation durch. Jede Folie ist eine Station.",
+ "road": {
+  "look": "road"
+ },
+ "slides": [
+  {
+   "layout": "title",
+   "title": "Unterwegs",
+   "sub": "Demo der zurückgeholten Bausteine",
+   "road": {
+    "label": "Start"
+   },
+   "notes": "Das Auto steht am Start."
+  },
+  {
+   "layout": "number",
+   "value": "3 Stationen",
+   "label": "Bei jedem Folienwechsel fährt die Kamera mit",
+   "road": {
+    "label": "Station 1"
+   },
+   "notes": "Erste Station."
+  },
+  {
+   "layout": "figure",
+   "title": "Schilder am Straßenrand",
+   "text": "Zwölf Markierungen, drei davon leuchten.",
+   "road": {
+    "label": "Station 2",
+    "marks": {
+     "n": 12,
+     "hl": [
+      2,
+      5,
+      8
+     ]
+    }
+   },
+   "notes": "Zweite Station."
+  },
+  {
+   "layout": "cards",
+   "title": "Was die Straße kann",
+   "cards": [
+    {
+     "text": "Kamerafahrt statt Schnitt",
+     "head": "Fahren"
+    },
+    {
+     "text": "Markierungen am Rand",
+     "head": "Zeigen"
+    },
+    {
+     "text": "Fahne am Ziel",
+     "head": "Ankommen"
+    }
+   ],
+   "road": {
+    "label": "Station 3"
+   },
+   "notes": "Dritte Station."
+  },
+  {
+   "layout": "question",
+   "question": "Wohin geht die nächste Fahrt?",
+   "road": {
+    "label": "Ziel",
+    "flag": true
+   },
+   "notes": "Ziel erreicht."
+  }
+ ],
+ "sources": [
+  {
+   "title": "praesi-studio: Engine und Bausteine",
+   "site": "GitHub",
+   "url": "https://github.com/musab661/praesi-studio",
+   "accessed": "2026-12-22",
+   "short": "praesi-studio"
+  }
+ ]
+}

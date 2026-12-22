@@ -27,3 +27,18 @@
 
 /* Leitobjekt links: Inhalt nach rechts versetzt */
 .j-shift{position:absolute;left:780px;top:0;width:1140px;height:1080px}.j-shift>*{position:absolute;margin:0}.j-shift>[data-step],.j-shift>[data-until]{inset:0}
+
+/* Beschriftung von Punkten, Linie und Flächen: Name in ruhiger Farbe, der wichtige Wert im Akzent */
+.j-fl{position:absolute;font-family:var(--fb),system-ui,sans-serif;font-weight:500;line-height:1.18;color:var(--mute);text-wrap:balance}
+.j-fl[data-al=c]{text-align:center}.j-fl[data-al=r]{text-align:right}
+.j-fl-v{font-family:var(--fd),sans-serif;font-weight:var(--fdw,400);line-height:1;letter-spacing:var(--h-track,-.012em);font-variant-numeric:lining-nums;white-space:nowrap}
+.j-chip span{background:var(--bg);border-radius:.3em;padding:.12em .42em;margin:0 -.1em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.j-halo{text-shadow:0 0 6px var(--bg),0 0 14px var(--bg),0 0 14px var(--bg)}
+/* Stift: Kringel, Pfeil und Handschrift */
+.j-ps{left:0;top:0;width:1920px;height:1080px;overflow:visible;fill:none;stroke:var(--pen,var(--accent2,var(--accent)));stroke-width:7;stroke-linecap:round;stroke-linejoin:round}
+.j-ht{font-family:Hand,var(--fb),cursive;font-weight:600;line-height:1.05;color:var(--pen,var(--accent2,var(--accent)));white-space:nowrap}
+/* Strich unter der fliegenden Überschrift */
+.j-bar{height:12px;background:var(--accent)}
+/* Straße: Die Quelle rückt unter den Weg, der Hinweis auf der Quellenfolie nach oben rechts */
+.r-stage .src{top:1026px!important}
+.r-stage .q-f{left:auto;right:200px;top:190px}
