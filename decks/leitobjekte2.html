@@ -38,7 +38,7 @@ button{font:inherit;cursor:pointer}
 .q-m{margin:0;font-size:28px;line-height:1.3;font-weight:500;color:var(--q-ink)}
 .q-s{margin:2px 0 0;font-size:24px;line-height:1.3;font-weight:400;color:var(--q-mute)}
 .q-u{margin:4px 0 0;font-size:22px;line-height:1.32;color:var(--q-soft);overflow-wrap:anywhere}
-.q-f{left:200px;top:1000px;font-size:22px;color:var(--q-soft)}
+.q-f{left:200px;top:1000px;font-size:22px;color:var(--q-soft);outline:.35em solid transparent}
 
 #start{position:fixed;inset:0;display:grid;place-items:center;padding:24px;background:var(--startbg,#fff);color:var(--startink,#13213F)}
 #start .box{max-width:720px;width:100%}
@@ -1337,9 +1337,30 @@ function l3Hud(g,s,w,h,T,a,col,back){if(a<.01)return;const cx=s.x,cy=s.y,r=Math.
 function l3Rings(g,cx,cy,r,T,col){
   [[1,.32,1.1,3],[1.07,-.22,.7,1.6],[1.14,.14,1.6,1.2]].forEach(([k,sp,len,lw],i)=>{const a0=T*sp+i*2.1;g.lineWidth=lw;g.strokeStyle=C(col,.5-.1*i);g.beginPath();g.arc(cx,cy,r*k,a0,a0+len);g.stroke();g.beginPath();g.arc(cx,cy,r*k,a0+Math.PI,a0+Math.PI+len*.4);g.stroke()});
   g.strokeStyle=C(col,.32);g.lineWidth=1.4;g.beginPath();for(let i=0;i<72;i++){const t=i/72*TAU+T*.05,l=i%6?7:16,r1=r*1.21;g.moveTo(cx+Math.cos(t)*r1,cy+Math.sin(t)*r1);g.lineTo(cx+Math.cos(t)*(r1+l),cy+Math.sin(t)*(r1+l))}g.stroke()}
-OBJ.model={dur:1.8,turn:360,state:{x:960,y:540,w:800,h:900,rotY:0,rotX:0,spin:6,zoom:1,fx:0,fy:0,light:-35,rim:.5,exp:1,emit:1,bloom:0,bloomc:'#FFC46B',halo:0,haloc:'#ffffff',tint:'#ffffff',tintA:0,wire:0,wirec:'#8FB8F2',shadow:.5,fade:.12,look:'',lc:'',hud:1,bg:'#ffffff',src:'',a:1},
+/* Blick auf das Modell einstellen (Drehung des Modells und Kamera). Gibt die Kamera zurück */
+function m3View(E,s,src,w,h,spin,k){const cam=E.cam,V=(OBJ.model.views||{})[src]||{},rad=Math.PI/180,box=s.fitw>0;cam.aspect=w/h;
+    /* Bibliotheksmodelle haben eine gute Grundansicht (views); rotX, rotY, zoom, fx, fy im Deck gelten zusätzlich dazu */
+    E.piv.rotation.set((s.rotX+(V.rotX||0))*rad,(s.rotY+(V.rotY||0)+(spin||0))*rad,0);
+    /* fitw, fith: Das ganze Modell passt bei zoom 1 in einen Kasten dieser Größe (px), egal wie es gedreht ist. Sonst füllt es das Bild */
+    const half=box?Math.max(E.dims[1]*h/(s.fith||h*.8),Math.max(E.dims[0],E.dims[2])*h/s.fitw)*.5/(V.focus?V.zoom||1:1):Math.max(E.dims[1],E.dims[0]*h/w)*.5*1.12/(V.zoom||1);
+    const fit=half/Math.tan(cam.fov*rad/2)/Math.max(.2,s.zoom*k),tx=s.fx+(box?0:V.fx||0),ty=s.fy+(box?0:V.fy||0);
+    /* fx/fy zeigen auf einen Teil des Modells (so, wie er in der Grundansicht zu sehen ist), in Anteilen der größten Abmessung des Modells. Dreht sich das Modell, bleibt dieser Teil in der Mitte:
+       Die Kamera folgt dem Punkt, statt auf eine leere Stelle zu schauen (z. B. Gamepad mit langem Kabel). */
+    const fp=E.fp||(E.fp=new THREE.Vector3()),qr=E.qr||(E.qr=new THREE.Quaternion()),er=E.er||(E.er=new THREE.Euler());fp.set(tx,ty,0);
+    /* view.focus = [x, y, z]: genauer Punkt im Modell (z. B. das Gamepad am Ende seines Kabels), um den sich alles dreht */
+    if(V.focus){fp.set(V.focus[0]||0,V.focus[1]||0,V.focus[2]||0).applyQuaternion(E.piv.quaternion);fp.x+=s.fx;fp.y+=s.fy}
+    else if(tx||ty){er.set((V.rotX||0)*rad,(V.rotY||0)*rad,0);qr.setFromEuler(er).invert();fp.applyQuaternion(qr).applyQuaternion(E.piv.quaternion)}
+    cam.position.set(fp.x,fp.y,fp.z+fit+(box?0:E.dims[2]/2));cam.lookAt(fp.x,fp.y,fp.z);
+    /* ox, oy: Lage im Bild verschieben (Anteile von Breite und Höhe), ohne die Perspektive zu ändern */
+    if(s.ox||s.oy)cam.setViewOffset(w,h,-s.ox*w,-s.oy*h,w,h);else{if(cam.view)cam.view.enabled=false;cam.updateProjectionMatrix()}return cam}
+OBJ.model={dur:1.8,turn:360,state:{x:960,y:540,w:800,h:900,rotY:0,rotX:0,spin:6,zoom:1,fx:0,fy:0,ox:0,oy:0,fitw:0,fith:0,light:-35,rim:.5,exp:1,emit:1,bloom:0,bloomc:'#FFC46B',halo:0,haloc:'#ffffff',tint:'#ffffff',tintA:0,wire:0,wirec:'#8FB8F2',shadow:.5,fade:.12,look:'',lc:'',hud:1,bg:'#ffffff',src:'',a:1},
 ease:{rotY:'eio',rotX:'eio',zoom:'soft',wire:'eio',emit:'eio',bloom:'eio',halo:'eio'},
 init(){return{}},
+/* Für Beschriftungen am Modell. p = Punkt im Modell [x, y, z] → Lage auf der Bühne [x, y, Abstand zur Kamera]; hit = welcher Punkt des Modells liegt an dieser Stelle der Bühne (null: keiner).
+   dims = Maße des Modells (größtes Maß 1), null solange es lädt */
+dims(src){const R=m3R(),E=R&&src?m3Model(src):null;return E&&E.ok?E.dims:null},
+points(s,spin,P){const E=m3Model(s.src);if(!E.ok)return null;const cam=m3View(E,s,s.src,s.w,s.h,spin,1),v=new THREE.Vector3();E.piv.updateMatrixWorld(true);cam.updateMatrixWorld(true);return P.map(p=>{v.set(p[0],p[1],p[2]).applyMatrix4(E.piv.matrixWorld);const d=v.distanceTo(cam.position);v.project(cam);return[s.x+v.x*s.w/2,s.y-v.y*s.h/2,d]})},
+hit(s,spin,x,y){const E=m3Model(s.src);if(!E.ok)return null;const cam=m3View(E,s,s.src,s.w,s.h,spin,1);E.sc.updateMatrixWorld(true);cam.updateMatrixWorld(true);const r=M3.ray||(M3.ray=new THREE.Raycaster());r.setFromCamera(new THREE.Vector2((x-s.x)/s.w*2,(s.y-y)/s.h*2),cam);const q=r.intersectObjects(E.meshes,false)[0];if(!q)return null;const p=E.piv.worldToLocal(q.point.clone());return[p.x,p.y,p.z]},
 /* Von der Bühne aufgerufen, solange sich nichts bewegt: Zustände der nächsten Folien. true = fertig vorbereitet */
 warm(s,f){const R=m3R();if(!R||!s.src||!(s.a>0))return true;const W=Math.max(256,Math.min(1280,Math.ceil(s.w*f)));m3Grow(R,W,Math.max(64,Math.round(W*s.h/s.w)));return m3Ready(s.src+'\n'+lookOf(s),s)},
 draw(g,s,T,o){if(!begin(g,s))return;const w=s.w,h=s.h,al=cl(s.a);
@@ -1356,17 +1377,7 @@ draw(g,s,T,o){if(!begin(g,s))return;const w=s.w,h=s.h,al=cl(s.a);
   if(s.shadow>.01&&ra>.004){g.save();g.translate(s.x,s.y+h*.47);g.scale(w*.42,h*.05);K.glow(g,0,0,1,[0,0,0],.45*s.shadow*ra,1);g.restore()}
   if(!R||!M.ls.length)return;
   const[W,H]=m3Size(g,R,w,h),rad=Math.PI/180;R.r.toneMappingExposure=1.05*Math.max(.2,s.exp);
-  const one=(key,alpha,k)=>{const[src,lk0]=key.split('\n'),look=lk0,E=m3Model(src);if(!E.ok||alpha<.01)return;const cam=E.cam,V=(OBJ.model.views||{})[src]||{};cam.aspect=w/h;cam.updateProjectionMatrix();
-    /* Bibliotheksmodelle haben eine gute Grundansicht (views); rotX, rotY, zoom, fx, fy im Deck gelten zusätzlich dazu */
-    E.piv.rotation.set((s.rotX+(V.rotX||0))*rad,(s.rotY+(V.rotY||0)+o.spin)*rad,0);
-    const fit=Math.max(E.dims[1],E.dims[0]*h/w)*.5/Math.tan(cam.fov*rad/2)*1.12/Math.max(.2,s.zoom*(V.zoom||1)*k),tx=s.fx+(V.fx||0),ty=s.fy+(V.fy||0);
-    /* fx/fy zeigen auf einen Teil des Modells (so, wie er in der Grundansicht zu sehen ist), in Anteilen der größten Abmessung des Modells. Dreht sich das Modell, bleibt dieser Teil in der Mitte:
-       Die Kamera folgt dem Punkt, statt auf eine leere Stelle zu schauen (z. B. Gamepad mit langem Kabel). */
-    const fp=E.fp||(E.fp=new THREE.Vector3()),qr=E.qr||(E.qr=new THREE.Quaternion()),er=E.er||(E.er=new THREE.Euler());fp.set(tx,ty,0);
-    /* view.focus = [x, y, z]: genauer Punkt im Modell (z. B. das Gamepad am Ende seines Kabels), um den sich alles dreht */
-    if(V.focus){fp.set(V.focus[0]||0,V.focus[1]||0,V.focus[2]||0).applyQuaternion(E.piv.quaternion);fp.x+=s.fx;fp.y+=s.fy}
-    else if(tx||ty){er.set((V.rotX||0)*rad,(V.rotY||0)*rad,0);qr.setFromEuler(er).invert();fp.applyQuaternion(qr).applyQuaternion(E.piv.quaternion)}
-    cam.position.set(fp.x,fp.y,fp.z+fit+E.dims[2]/2);cam.lookAt(fp.x,fp.y,fp.z);
+  const one=(key,alpha,k)=>{const[src,lk0]=key.split('\n'),look=lk0,E=m3Model(src);if(!E.ok||alpha<.01)return;const cam=m3View(E,s,src,w,h,o.spin,k);
     E.key.position.set(Math.sin(s.light*rad)*3,2.5,Math.cos(s.light*rad)*3);E.rim.position.set(-Math.sin(s.light*rad)*3,1.6,-3);E.rim.intensity=2.4*cl(s.rim,0,2);
     const tc=new THREE.Color(...s.tint.map(v=>v/255)),wa=cl(s.wire),em=Math.max(0,s.emit);
     E.mats.forEach(q=>{const m=q.m;if(q.c){m.color.copy(q.c).lerp(tc,cl(s.tintA))}m.transparent=q.tr||wa>.01;m.opacity=q.op*(1-.85*wa);m.depthWrite=q.dw&&wa<.5;if(q.em)m.emissiveIntensity=q.ei*em});
@@ -1697,14 +1708,20 @@ paint(e,[x,y,l]){const r=Math.exp(l),d=+(e.dataset.dim||.62),c=e.dataset.color||
   for(let i=0;i<=8;i++){const t=i/8;G.addColorStop(t,`rgba(${c},${(d*t*t*(3-2*t)).toFixed(4)})`)}g.clearRect(0,0,480,270);g.fillStyle=G;g.fillRect(0,0,480,270)},
 set(e,s,an){flow(e,'p',this.pos(e,s),an?1300:0,x=>this.paint(e,x),{ease:E.move})}};
 
+/* Gemessen wird mit achsparallelen Rechtecken. Liegt der Text auf einem schiefen Blatt oder fährt die Kamera schräg, stimmten sie nicht, und die Buchstaben rutschten am Ende ein Stück.
+   level stellt gedrehte Eltern für die Dauer der Messung gerade (im selben Augenblick wieder zurück, zu sehen ist davon nichts) */
+const level=(e,f)=>{const L=[];for(let p=e;p&&p.nodeType===1&&!p.classList.contains('stage');p=p.parentElement){const c=getComputedStyle(p),m=/^matrix\(([^)]+)/.exec(c.transform),r=c.rotate&&c.rotate!=='none'&&c.rotate!=='0deg',b=m?Math.abs(+m[1].split(',')[1])>1e-5:c.transform.startsWith('matrix3d');
+    if(r||b){L.push([p,p.style.rotate,p.style.transform]);if(r)p.style.rotate='none';if(b)p.style.transform='none'}}
+  try{return f()}finally{L.forEach(([p,r,m])=>{p.style.rotate=r;p.style.transform=m})}};
+
 return{
-  mount(sec){all(sec).forEach(e=>{if(!e._fx){e._fx={s:0};R[e.dataset.fx].mount(e)}})},
-  set(sec,k,an,dir){all(sec).forEach(e=>{const s=stateOf(e,k);if(s===e._fx.s)return;const was=e._fx.s;e._fx.s=s;R[e.dataset.fx].set(e,s,an&&!reduced,was,dir)})},
+  mount(sec){all(sec).forEach(e=>{if(!e._fx){e._fx={s:0};level(e,()=>R[e.dataset.fx].mount(e))}})},
+  set(sec,k,an,dir){all(sec).forEach(e=>{const s=stateOf(e,k);if(s===e._fx.s)return;const was=e._fx.s;e._fx.s=s;level(e,()=>R[e.dataset.fx].set(e,s,an&&!reduced,was,dir))})},
   /* Element wird sichtbar: Einleitung (fresh = vorwärts und auf Klick 0) oder einblenden */
   appear(root,base,fresh,skipSteps){const list=root.matches&&root.matches('[data-fx]')?[root]:[];list.push(...root.querySelectorAll('[data-fx]'));
     list.forEach(e=>{const T=R[e.dataset.fx];if(!T||reduced||e.dataset.fx==='spot')return;if(skipSteps&&e.closest('[data-step],[data-until]'))return;
       const host=e.closest('[data-in]');if(!host)return;const dl=base+(host!==root?+(host.dataset.in||0):0);
-      if(fresh&&T.intro){glide(e,'fx',{},{from:{o:0},duration:450,delay:dl,easing:EZ.in});T.intro(e,dl);return}
+      if(fresh&&T.intro){glide(e,'fx',{},{from:{o:0},duration:450,delay:dl,easing:EZ.in});level(e,()=>T.intro(e,dl));return}
       glide(e,'fx',{},{from:{o:0},duration:700,delay:dl,easing:EZ.in,flat:true})})},
   types:R,fly,glyphs,widths,stagePos,whole,tally,at,paintP,ghost,shown,open,close,clear,retext,span,copy,esc,mod,E};
 })();
@@ -2465,13 +2482,17 @@ paint(g,S,L,t,T,stat){const P=L.pal,line=L.look==='line',ax=L.at??420,ay=L.y??96
 stat(S,id,L,i){S.x=stopX(L,i);S.v=0;S.i=i;S.on=SL.map((_,j)=>j===i?1:0)}
 };
 const TYPES={dots:Dots,thread:Thread,field:Field,shapes:Shapes,object:Obj,road:Road};
+/* Ein Design (design.js) bringt seine eigene Ebene mit (L.impl, gleiche Funktionen wie oben) und seine eigene Art, Text kommen und gehen zu lassen (D.way):
+   in(e,dl,dir,first) Element erscheint, out(e) verschwindet, leave(st,el,dir) alte Folie geht und entfernt sich selbst, back(st,old,el) eine gehende Folie kommt zurück,
+   still(st,el,i,k) Standbild, step(st,el,k) Klickstand geändert (oder Folie neu), base = Wartezeit bis zum neuen Text. Was fehlt, läuft wie immer */
+const typ=L=>L.impl||TYPES[L.type],WAY=D.way||{},comeIn=(e,dl,dir,first)=>WAY.in?WAY.in(e,dl,dir,first):wordsIn(e,dl,dir);
 /* Alte Folie verlassen: Auf der Straße bleibt sie an ihrer Station stehen und fährt aus dem Bild, sonst verschwimmt sie */
 /* Eine Folie, die gerade ausblendet, kommt zurück. Haben beide Folien ein gemeinsames Element (data-id), blendet nicht die ganze Folie ein, sondern nur alles andere: Das gemeinsame
    ist ja schon voll zu sehen und würde sonst mit einem Schlag blasser */
 const back=(old,el)=>{const c=el._ch&&el._ch.sec,q=old&&c&&[...el.querySelectorAll('[data-id]')].some(n=>old.querySelector(`[data-id="${CSS.escape(n.dataset.id)}"]`));if(!q){secIn(el);morph(old,el);return}
   const from={o:c[0],x:c[1],y:c[2],s:c[3],b:c[4],r:c[5]};el._out=false;glide(el,'sec',{},{});const kept=[...morph(old,el)];
   (function walk(p){for(const e of p.children){if(kept.includes(e))continue;if(kept.some(m=>e.contains(m)))walk(e);else glide(e,'sec',{},{from,duration:560,easing:K.bez(.2,.6,.2,1)})}})(el)};
-const leave=(el,dir)=>{if(ROAD&&!reduced)el._out=true;else textOut(el,dir)};
+const leave=(st,el,dir)=>{if(WAY.leave&&!reduced){el._out=true;WAY.leave(st,el,dir)}else if(ROAD&&!reduced)el._out=true;else textOut(el,dir)};
 
 /* ---------- Text und Klick-Elemente ---------- */
 /* st-now = gerade dazugekommen, st-past = schon besprochen (Listen und Karten treten dann zurück: ein Fokuspunkt pro Klick) */
@@ -2486,23 +2507,23 @@ function stepVis(el,k,anim){el.querySelectorAll('[data-step],[data-until]').forE
   if(on===was)return;
   /* Kommt ein Element zurück, das gerade noch verschwindet (vis), macht es von dort aus kehrt: keine Wartezeit, keine neue Einleitung */
   const vis=opNow(e)>.03,dl=vis?0:+(e.dataset.in||250);
-  if(on){fade(e,true,dl,400);wordsIn(e,dl,0);if(!vis){FX.appear(e,dl,true);counts(e).forEach(c=>countUp(c,dl))}
+  if(on){if(WAY.in){fade(e,true,0,0);WAY.in(e,dl,0)}else{fade(e,true,dl,400);wordsIn(e,dl,0)}if(!vis){FX.appear(e,dl,true);counts(e).forEach(c=>countUp(c,dl))}
     e.querySelectorAll('.draw').forEach(d=>pen(d,1,1100,vis?undefined:0,dl+200+(+d.dataset.dl||0)))}
-  else{fade(e,false,0,420);wordsOut(e)}})}
+  else if(WAY.out)WAY.out(e);else{fade(e,false,0,420);wordsOut(e)}})}
 /* JSON-Decks: zu breite Wörter (breite Schriften) nach dem Einhängen etwas kleiner setzen */
 const fitSec=el=>{if(typeof PJ!=='undefined'&&PJ.fitText)PJ.fitText(el)};
 const rawSec=i=>{const el=document.createElement('section');el.className='slide';el.innerHTML=SL[i].html||'';return el};
-function buildSec(i,pre){const el=pre&&pre.get(i)||rawSec(i);if(pre)pre.delete(i);FX.mount(el);return el}
+function buildSec(i,pre){const el=pre&&pre.get(i)||rawSec(i);if(pre)pre.delete(i);el._n=i;FX.mount(el);return el}
 
 /* ---------- Zeichnen ---------- */
 function sizeCanvas(c){const k=c.parentElement.getBoundingClientRect().width/1920||.2,f=Math.max(.35,Math.min(2,k*(devicePixelRatio||1)));const W=Math.round(1920*f);if(c.width!==W){c.width=W;c.height=Math.round(1080*f)}return f}
 function paintAll(st,t,T,stat){const c=st._cv,f=sizeCanvas(c),g=c.getContext('2d'),cam=st._cam;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,c.width,c.height);
   for(const[id,L]of LAY){const S=st._L[id];if(!S)continue;
-    if(L.type==='field'||L.type==='road'){g.setTransform(f,0,0,f,0,0);TYPES[L.type].paint(g,S,L,t,T,stat,cam);continue}
-    g.setTransform(f*cam.z,0,0,f*cam.z,f*(960-cam.x*cam.z),f*(540-cam.y*cam.z));TYPES[L.type].paint(g,S,L,t,T,stat,cam)}}
+    if(L.type==='field'||L.type==='road'||L.impl&&L.impl.screen){g.setTransform(f,0,0,f,0,0);typ(L).paint(g,S,L,t,T,stat,cam);continue}
+    g.setTransform(f*cam.z,0,0,f*cam.z,f*(960-cam.x*cam.z),f*(540-cam.y*cam.z));typ(L).paint(g,S,L,t,T,stat,cam)}}
 
 /* Bild ohne Bewegung: für Vorschauen, Übersicht, PDF und den ersten Stand */
-function still(st,i,k){st.querySelectorAll(':scope>.slide').forEach(x=>x.remove());const el=buildSec(i,st._pre);st.appendChild(el);fitSec(el);finalText(el);stepVis(el,k,false);FX.set(el,k,false);return el}
+function still(st,i,k){st.querySelectorAll(':scope>.slide').forEach(x=>x.remove());const el=buildSec(i,st._pre);st.appendChild(el);fitSec(el);finalText(el);stepVis(el,k,false);FX.set(el,k,false);if(WAY.still)WAY.still(st,el,i,k);return el}
 
 const busyStage=st=>!reduced&&(st._tl<st._end||MO.busy()||document.getAnimations().some(a=>a.playState==='running'&&a.effect&&a.effect.getComputedTiming().endTime!==Infinity));
 /* Vorausschauen: Solange sich nichts bewegt, werden die Folien direkt daneben vorbereitet (Text und Bilder der nächsten Folie einlesen, 3D-Modelle laden).
@@ -2510,6 +2531,7 @@ const busyStage=st=>!reduced&&(st._tl<st._end||MO.busy()||document.getAnimations
 function ahead(st){clearTimeout(st._ah);const i=st._i,pre=st._pre||(st._pre=new Map()),near=[i+1,i+2,i-1].filter(j=>SL[j]),todo=[];
   for(const j of pre.keys())if(!near.includes(j))pre.delete(j);
   for(const j of near){if(j<i+2)todo.push(()=>{if(pre.has(j)||j===st._i)return true;const el=rawSec(j);pre.set(j,el);el.querySelectorAll('img').forEach(m=>{if(m.decode)m.decode().catch(()=>{})});return true});
+    for(const[,L]of LAY)if(L.impl&&L.impl.warm)todo.push(()=>L.impl.warm(j,st._cv.width/1920));
     for(const[id,L]of LAY)if(L.type==='object'){const o=OBJ[L.obj];if(!o||!o.warm)continue;const seen=new Set();for(let k=0;k<=(SL[j].steps||0);k++){const q=objTarget(id,L,j,k),key=q.src+'|'+q.look;if(!seen.has(key)){seen.add(key);todo.push(()=>o.warm(q,st._cv.width/1920))}}}}
   let n=0;const go=()=>{if(st._i!==i||!st.isConnected||!todo.length)return;let wait=150;if(!busyStage(st)){let ok=true;try{ok=todo[0]()}catch(e){}if(ok!==false||++n>150){todo.shift();n=0;wait=40}}st._ah=setTimeout(go,wait)};st._ah=setTimeout(go,500)}
 
@@ -2518,7 +2540,7 @@ return{id:D.id,fonts:D.fonts,slides:SL,video:D.video,speakers:D.speakers,questio
 init(st,live){if(D.stageClass)st.classList.add(...String(D.stageClass).split(/\s+/).filter(Boolean));const c=document.createElement('canvas');c.className='pcv';st.appendChild(c);st._cv=c;st._L={};st._cam={x:960,y:540,z:1,vx:0,vy:0,vz:0};st._i=-1;
   st._redraw=()=>{if(st._static)st._static();else if(st._i>=0)paintAll(st,st._tl,st._T,false)};addEventListener('praesi-asset',()=>{if(st.isConnected)st._redraw()});
   if(!live)return;
-  for(const[id,L]of LAY)st._L[id]=TYPES[L.type].init(st,id,L);
+  for(const[id,L]of LAY)st._L[id]=typ(L).init(st,id,L);
   /* Eigene Bühnenzeit: st._T läuft durch, st._tl zählt ab dem letzten Klick. Pro Bild höchstens 50 ms: Hängt der Browser (großes 3D-Modell, neue Bilder),
      bleibt die Bewegung kurz stehen und läuft danach weiter, statt den verpassten Teil zu überspringen */
   st._T=10;st._tl=0;st._end=0;let last=0,odd=false;
@@ -2527,34 +2549,34 @@ init(st,live){if(D.stageClass)st.classList.add(...String(D.stageClass).split(/\s
     const dt=Math.min(.05,Math.max(.001,(now-(last||now-16))/1000));last=now;const T=st._T+=dt,t=st._tl+=dt,s=SL[st._i],cam=st._cam,ct=st._camT;
     /* Kamera: weiche Feder zum Ziel */
     if(reduced)Object.assign(cam,{x:ct.x,y:ct.y,z:ct.z});else{const w=4.2;for(const a of['x','y','z']){const va='v'+a;cam[va]+=(w*w*(ct[a]-cam[a])-1.7*w*cam[va])*dt;cam[a]+=cam[va]*dt}}
-    for(const[id,L]of LAY)TYPES[L.type].update(st,st._L[id],id,L,s,t,T,dt);
+    for(const[id,L]of LAY)typ(L).update(st,st._L[id],id,L,s,t,T,dt);
     paintAll(st,t,T,false)};
   requestAnimationFrame(loop)},
 /* Läuft gerade noch eine Bewegung? (für die Prüfskripte) */
 busy:busyStage,
 renderStatic(st,i,k){k=k||0;const el=still(st,i,k);el.querySelectorAll('.video-slot').forEach(v=>{v.classList.add('video-ph');v.textContent='Video'});
   const cam=camOf(SL[i],k);st._cam={...cam,vx:0,vy:0,vz:0};
-  for(const[id,L]of LAY){if(!st._L[id])st._L[id]=['field','road'].includes(L.type)?TYPES[L.type].init(st,id,L):{};TYPES[L.type].stat(st._L[id],id,L,i,k)}
+  for(const[id,L]of LAY){if(!st._L[id])st._L[id]=L.impl||['field','road'].includes(L.type)?typ(L).init(st,id,L):{};typ(L).stat(st._L[id],id,L,i,k)}
   st._static=()=>paintAll(st,60,0,true);st._static()},
 /* dir 1 vor, -1 zurück, 0 Start. now = sofort im Endzustand (erstes Bild der Referentenansicht, PDF aus der App) */
 show(st,i,dir,k,now){k=k||0;const same=st._i===i,first=st._i<0,old=st._sec;st._i=i;st._tl=0;st._camT=camOf(SL[i],k);
   if(first||now)Object.assign(st._cam,st._camT,{vx:0,vy:0,vz:0});
-  ahead(st);let end=0;for(const[id,L]of LAY)end=Math.max(end,TYPES[L.type].show(st,st._L[id],id,L,i,k,dir,first,same,st._T)||0);st._end=end;
-  if(now||reduced){st._tl=60;for(const[id,L]of LAY)TYPES[L.type].update(st,st._L[id],id,L,SL[i],60,st._T,0);paintAll(st,60,st._T,false);const el=still(st,i,k);el._i=i;return st._sec=el}
-  if(same){stepVis(old,k,true);FX.set(old,k,true,dir);return old}
+  ahead(st);let end=0;for(const[id,L]of LAY)end=Math.max(end,typ(L).show(st,st._L[id],id,L,i,k,dir,first,same,st._T)||0);st._end=end;
+  if(now||reduced){st._tl=60;for(const[id,L]of LAY)typ(L).update(st,st._L[id],id,L,SL[i],60,st._T,0);paintAll(st,60,st._T,false);const el=still(st,i,k);el._i=i;return st._sec=el}
+  if(same){stepVis(old,k,true);if(WAY.step)WAY.step(st,old,k);FX.set(old,k,true,dir);return old}
   /* Schnell zurück: Die Folie blendet gerade noch aus, dann kehrt genau sie um, statt noch einmal neu zu erscheinen */
   let el=[...st.querySelectorAll(':scope>.slide')].reverse().find(x=>x._i===i&&x._out);
-  if(el){el.querySelectorAll('[data-id]').forEach(n=>{n.style.visibility=''});back(old,el);stepVis(el,k,true);FX.set(el,k,true,dir);st._sec=el;leave(old,dir);return el}
-  el=buildSec(i,st._pre);el._i=i;st.appendChild(el);fitSec(el);st._sec=el;const base=first?900:ROAD?1150:550;if(ROAD&&st._L.road)Road.sections(st,st._L.road,ROAD);
+  if(el){el.querySelectorAll('[data-id]').forEach(n=>{n.style.visibility=''});if(WAY.back){el._out=false;WAY.back(st,old,el)}else back(old,el);stepVis(el,k,true);if(WAY.step)WAY.step(st,el,k);FX.set(el,k,true,dir);st._sec=el;leave(st,old,dir);return el}
+  el=buildSec(i,st._pre);el._i=i;st.appendChild(el);fitSec(el);st._sec=el;const base=first?900:WAY.base||(ROAD?1150:550);if(ROAD&&st._L.road)Road.sections(st,st._L.road,ROAD);
   /* Elemente mit gleicher data-id wandern von der alten Folie herüber, statt neu zu erscheinen */
   const kept=morph(old,el),isKept=e=>{for(const m of kept)if(m===e||m.contains(e))return true;return false};
-  el.querySelectorAll('[data-in]:not([data-step]):not([data-until])').forEach(e=>{if(!e.parentElement.closest('[data-in]')&&!isKept(e))wordsIn(e,base+(+e.dataset.in),dir)});
-  stepVis(el,0,false);if(k>0)stepVis(el,k,false);FX.set(el,k,false);FX.appear(el,base,dir>=0&&k===0,true);
+  el.querySelectorAll('[data-in]:not([data-step]):not([data-until])').forEach(e=>{if(!e.parentElement.closest('[data-in]')&&!isKept(e))comeIn(e,base+(+e.dataset.in),dir,first)});
+  stepVis(el,0,false);if(k>0)stepVis(el,k,false);if(WAY.step)WAY.step(st,el,k);FX.set(el,k,false);FX.appear(el,base,dir>=0&&k===0,true);
   /* Klick-Elemente, die schon beim Betreten sichtbar sind (data-step="0"), blenden genauso verzögert ein wie der übrige Text, statt sofort über der alten Folie zu stehen */
   el.querySelectorAll('[data-step],[data-until]').forEach(e=>{if(!e._on||isKept(e)||e.parentElement.closest('[data-step],[data-until]'))return;const dl=base+(+(e.dataset.in||0));
-    glide(e,'in',{},{from:{o:0},duration:400,delay:dl,easing:EZ.in,flat:true});wordsIn(e,dl,dir);FX.appear(e,dl,dir>=0&&k===0)});
+    if(!WAY.in)glide(e,'in',{},{from:{o:0},duration:400,delay:dl,easing:EZ.in,flat:true});comeIn(e,dl,dir,first);FX.appear(e,dl,dir>=0&&k===0)});
   if(dir>=0)el.querySelectorAll('[data-count]').forEach(e=>{if(isKept(e))countSet(e);else if(!e.closest('[data-step],[data-until]'))countUp(e,base+(+e.dataset.in||0))});else finalText(el);
-  if(old)leave(old,dir);
+  if(old)leave(st,old,dir);
   return el}
 };
 })();
@@ -2610,7 +2632,7 @@ const QS=(()=>{const L=Core.sources||[];if(!L.length)return[];
   /* Schriften für Kerne ohne die Variablen --fd/--fb: aus Core.fonts ("800 100px Mont") */
   const fam=f=>{const m=String(f||'').match(/(\d{3})?\s*[\d.]+px(?:\/\S+)?\s+(.+)$/);return m?[m[2].replace(/"/g,"'"),m[1]||'']:['','']},[fh,fw]=fam((Core.fonts||[])[0]),[fb]=fam((Core.fonts||[])[1]||(Core.fonts||[])[0]);
   const fv=(fh?`--q-fh:${fh};`:'')+(fw?`--q-fhw:${fw};`:'')+(fb?`--q-fb:${fb};`:''),idx=[];
-  pages.forEach((pg,k)=>{let s,i;if(!k&&at>=0){s=Core.slides[at];i=at}else{s={quellen:true,auto:true};i=k?idx[k-1]+1:Core.slides.length;Core.slides.splice(i,0,s)}
+  pages.forEach((pg,k)=>{let s,i;if(!k&&at>=0){s=Core.slides[at];i=at}else{s={quellen:true,auto:true};/* weitere Quellen-Seiten sehen aus wie die erste */const q=idx.length&&Core.slides[idx[0]];if(q&&q.st)s.st=q.st;i=k?idx[k-1]+1:Core.slides.length;Core.slides.splice(i,0,s)}
     idx.push(i);s.steps=0;s.html=(s.html||'')+`<div class="quellen" style="${fv}">${quellenHTML(pg,k,pages.length,acc1)}</div>`;if(s.notes==null)s.notes={...note,speaker:note.speaker||sp}});
   return idx})();
 /* Kerne, die keine reinen HTML-Folien zeigen können (eigene Kerne): Quellen-Folie als deckende Ebene über dem Kern */
