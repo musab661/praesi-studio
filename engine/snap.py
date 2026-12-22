@@ -87,7 +87,7 @@ S.clip=()=>{const st=box(),out=[],k=st.getBoundingClientRect().width/1920||1,tw=
     let op=1,air=null,bad='';const lim=1.5*k,cut=q=>Math.max(q.left-ink.l,ink.r-q.right,q.top-ink.t,ink.b-q.bottom);
     for(let e=p;e&&e!==st;e=e.parentElement){const s=getComputedStyle(e);op*=+s.opacity;if(s.display==='none'||op<.08){bad='';break}const r=e.getBoundingClientRect(),o=s.outlineStyle!=='none'?parseFloat(s.outlineWidth)*z:0,q={left:r.left-o,top:r.top-o,right:r.right+o,bottom:r.bottom+o};
       air=air?{left:Math.min(air.left,q.left),top:Math.min(air.top,q.top),right:Math.max(air.right,q.right),bottom:Math.max(air.bottom,q.bottom)}:q;
-      if(/hidden|clip/.test(s.overflowX+s.overflowY)&&cut(r)>lim&&!e.classList.contains('stage'))bad=bad||'overflow';
+      if(/hidden|clip/.test(s.overflowX+s.overflowY)&&cut(r)>lim&&!e.classList.contains('stage')&&!e.querySelector('.stage')/* der Folienrand darf abschneiden */)bad=bad||'overflow';
       const layer=+s.opacity<.999||s.filter!=='none'||/transform|opacity|filter/.test(s.willChange);if(layer&&cut(air)>lim)bad=bad||'Ebene in Safari'}
     if(bad){const key=bad+t;if(!seen.has(key)){seen.add(key);out.push([bad,t.replace(/\s+/g,' ').slice(0,40),(p.closest('[data-fx]')||{dataset:{}}).dataset.fx||''])}}}
   return out};

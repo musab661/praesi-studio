@@ -69,3 +69,4 @@ Er soll passend zum Thema Stil, durchgehendes Element und 3D-Einsatz wählen (ni
 **Geprüft (nur am Rechner):** in Chrome jedes Zwischenbild, vor, zurück und schnell durcheinander: alle Effekte (Testdeck), alle 24 Folienlayouts, die Demo-Decks; bei den Decks mit 3D-Modell und Video nur einzelne Folien. In der Safari-Engine (WebKitGTK) die Effekte, die drei alten Decks und die Referentenansicht mit 3D und Video.
 
 **Nicht geprüft:** echtes iPad und AirPlay (Musab). `swiss` hat im Hintergrund noch Stufen von einem Farbwert, mit bloßem Auge nicht zu sehen.
+Letzter Lauf: 0 Fehler, 2 Warnungen (teilt sich eine Fläche, wird ihr Rand im ersten Bild um höchstens einen Pixel kräftiger).
