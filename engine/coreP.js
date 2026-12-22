@@ -60,7 +60,8 @@ update(st,S,id,L,s,t,T,dt){S.units.forEach(u=>u.cur=curDots(id,L,u,s,t,T,S.k));c
   for(const p of S.ps){const g=p.u.cur,pr=reduced?1:(t-p.dl)/p.du;let gx=g.x,gy=g.y;
     if(pr<1){const e=K.eio(K.clamp(pr)),dx=g.x-p.sx,dy=g.y-p.sy,Ln=Math.hypot(dx,dy)||1,bow=Math.sin(Math.PI*e)*p.cv*Math.min(1,Ln/500),eg=e*e*e,es=1-Math.pow(1-e,3);
       gx=p.sx+dx*e-dy/Ln*bow+p.ox*mo;gy=p.sy+dy*e+dx/Ln*bow+p.oy*mo;p.w=p.sw+(g.w-p.sw)*(g.w>p.sw?eg:es);p.c=K.mix(p.sc,g.c,e);p.a=lerp(p.sa,g.a,e)}
-    else{p.w=g.w;p.c=g.c;p.a=g.a}
+    /* Schaltet eine Folie einzelne Punkte um (dyn), gehen Farbe und Größe weich über */
+    else if(now){p.w=g.w;p.c=g.c;p.a=g.a}else{const m=1-Math.exp(-dt*11);p.w+=(g.w-p.w)*m;p.c=K.mix(p.c,g.c,m);p.a+=(g.a-p.a)*m}
     if(now){p.x=gx;p.y=gy;p.vx=p.vy=0}else{const w=p.om;p.vx+=(w*w*(gx-p.x)-w*p.vx)*dt;p.vy+=(w*w*(gy-p.y)-w*p.vy)*dt;p.x+=p.vx*dt;p.y+=p.vy*dt}}
   /* Verschmolzene Teilchen liegen übereinander, gezeichnet wird dann nur eins (q = Sichtbarkeit). Die übrigen verschwinden erst, wenn sie wirklich angekommen sind,
      und zeigen sich beim Teilen erst, wenn sie unter ihrem bisherigen Vertreter hervorkommen (sonst bekäme der Punkt beim Klick mit einem Schlag einen dickeren Rand) */

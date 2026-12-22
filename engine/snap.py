@@ -51,14 +51,17 @@ const box=()=>document.querySelector('#aud .stage')||document.querySelector('#pr
 const nums=()=>{const k=innerWidth/W,L=[...document.querySelectorAll('.fx-sc')].filter(q=>q.closest('.fx-ghost')&&!q.closest('.fx-scramble'));document.querySelectorAll('[data-count],.fx-rc-n').forEach(q=>{const f=(q._flow&&q._flow.count)||(q.parentElement._flow&&q.parentElement._flow.v);if(f&&f.on)L.push(q)});
   return L.map(q=>q.getBoundingClientRect()).filter(r=>r.width).map(r=>[r.left/k-2,r.top/k-2,r.right/k+2,r.bottom/k+2].map(Math.round))};
 /* Unterschied zweier Bilder: Summe der größten Farbdifferenz je Bildpunkt, kleines Rauschen zählt nicht. no = Bereiche, die nicht zählen */
-const dif=(a,b,no,M)=>{let s=0,X=null;if(no.length){X=new Uint8Array(W*H);no.forEach(([x0,y0,x1,y1])=>{for(let y=Math.max(0,y0);y<Math.min(H,y1);y++)X.fill(1,y*W+Math.max(0,x0),y*W+Math.min(W,Math.max(0,x1)))})}
+/* In der Referentenansicht zählen nur die laufende Folie und die Vorschau: Uhr und Sprechtext wechseln dort absichtlich sofort */
+let O=null;const only=()=>{const k=innerWidth/W,R=[...document.querySelectorAll('#cur,#nxt')].map(q=>q.getBoundingClientRect()).filter(r=>r.width);O=null;if(!R.length)return;O=new Uint8Array(W*H).fill(1);
+  R.forEach(r=>{for(let y=Math.max(0,Math.ceil(r.top/k));y<Math.min(H,r.bottom/k|0);y++)O.fill(0,y*W+Math.max(0,Math.ceil(r.left/k)),y*W+Math.min(W,r.right/k|0))})};
+const dif=(a,b,no,M)=>{let s=0,X=O;if(no.length){X=O?O.slice():new Uint8Array(W*H);no.forEach(([x0,y0,x1,y1])=>{for(let y=Math.max(0,y0);y<Math.min(H,y1);y++)X.fill(1,y*W+Math.max(0,x0),y*W+Math.min(W,Math.max(0,x1)))})}
   for(let i=0,p=0;p<W*H;p++,i+=4){if(X&&X[p])continue;const d=Math.max(Math.abs(a[i]-b[i]),Math.abs(a[i+1]-b[i+1]),Math.abs(a[i+2]-b[i+2]));if(d>8){s+=d;if(M)M[p]=d}}return s/255};
 S.reset=()=>{S.F=[]};
 /* Am Anfang und Ende einer Zählung steht dort dieselbe Zahl: Dann zählt der Bereich mit, sonst fiele ein Versatz der ganzen Zahl nicht auf */
 const mask=(p,q)=>p.length&&q.length?p.concat(q):[];
 /* Bewegte sich an den Stellen aus M auch zwischen diesen beiden Bildern schon (oder noch) etwas, und sei es nur ein Hauch? Anteil an der Änderung in M */
 const hint=(a,b,M)=>{let s=0,n=0;for(let i=0,p=0;p<W*H;p++,i+=4)if(M[p]){n+=M[p];const d=Math.max(Math.abs(a[i]-b[i]),Math.abs(a[i+1]-b[i+1]),Math.abs(a[i+2]-b[i+2]));if(d>1)s+=d}return s/n};
-S.push=async(b64,lim,fac)=>{const im=await createImageBitmap(await (await fetch('data:image/jpeg;base64,'+b64)).blob());g.drawImage(im,0,0,W,H);const d=g.getImageData(0,0,W,H).data,F=S.F,l=F[F.length-1],no=nums();
+S.push=async(b64,lim,fac)=>{const im=await createImageBitmap(await (await fetch('data:image/jpeg;base64,'+b64)).blob());g.drawImage(im,0,0,W,H);const d=g.getImageData(0,0,W,H).data,F=S.F,l=F[F.length-1],no=nums();only();
   F.push({d,no,e:l?dif(l.d,d,mask(l.no,no)):0});if(F.length>7)F.shift();const mv=F[F.length-1].e;if(F.length<7)return{e:mv};
   const e=F.map(q=>q.e),c=3;let kind='';if(e[c]>lim&&e[c]>fac*Math.max(e[c-2],e[c-1],e[c+1],e[c+2]))kind='Sprung';
   else if(e[c]>lim&&e[c+1]>lim&&Math.min(e[c],e[c+1])>fac*Math.max(e[c-1],e[c-2],e[c+2],e[c+3])&&dif(F[c-1].d,F[c+1].d,F[c-1].no.concat(F[c].no,F[c+1].no))<.25*e[c])kind='Blitz';
@@ -133,8 +136,9 @@ class Film:
         if any(f in ABRUPT for f in h['fx']): return
         n = len(self.found) + 1; x, y, w, hh = (round(v) for v in h['box']); fx = f'[{", ".join(h["fx"])}] ' if h['fx'] else ''
         word = {'Sprung': 'springt', 'Blitz': 'blitzt auf', 'Start': 'läuft ohne weichen Anfang los', 'Stopp': 'stoppt hart'}[h['kind']]
+        # Ein harter Anfang ist nur eine Warnung: Feiner Text ändert sich schon beim ersten Pixel Bewegung so stark wie bei vollem Tempo
         self.found.append((self.last[2], self.last[3]))
-        self.report.append(f'{"FEHLER" if h["e"] >= 3 * LIMIT and (h["hard"] >= 40 or h["e"] >= 200) else "WARNUNG"} {where}, {how} geklickt, {t} ms: {word} (Änderung {h["e"]}, in den Bildern daneben {h["nb"]}), Bereich x {x}, y {y}, {w}×{hh} px: {fx}{h["what"] or "?"} · Bild {n}')
+        self.report.append(f'{"FEHLER" if h["kind"] != "Start" and h["e"] >= 3 * LIMIT and (h["hard"] >= 40 or h["e"] >= 200) else "WARNUNG"} {where}, {how} geklickt, {t} ms: {word} (Änderung {h["e"]}, in den Bildern daneben {h["nb"]}), Bereich x {x}, y {y}, {w}×{hh} px: {fx}{h["what"] or "?"} · Bild {n}')
 
     def slide(self, i, only_fwd):
         n, R, L, w = self.steps[i], 'ArrowRight', 'ArrowLeft', f'Folie {i + 1}'
@@ -166,6 +170,7 @@ def run(name, rng, only_fwd, jobs, view):
             try: i = queue.pop(0)
             except IndexError: break
             a, p = len(f.report), len(f.found); f.slide(i, only_fwd); parts[i] = (f.report[a:], f.found[p:])
+            if len(todo) > 3: print(f'  Folie {i + 1} geprüft, {len(set(f.report[a:]))} Funde ({sum(map(bool, parts.values()))} von {len(todo)})', file=sys.stderr, flush=True)
         errs.extend(f.b.errors)
     try:
         with ThreadPoolExecutor(max(1, min(jobs, len(todo)))) as ex: list(ex.map(work, range(max(1, min(jobs, len(todo))))))

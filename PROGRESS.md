@@ -4,7 +4,7 @@ Zuerst lesen, wenn du an diesem Auftrag weiterarbeitest. Immer nur **eine Phase 
 
 | Phase | Inhalt | Status |
 |---|---|---|
-| 1 | Animations- und Renderfehler | in Arbeit |
+| 1 | Animations- und Renderfehler | fertig (22.12.2026), Test auf dem echten iPad steht aus |
 | 2 | Frühere Elemente zurückholen (Punkte, Linien …) | offen |
 | 3 | Wirklich verschiedene Stile | offen (erst mindestens 5 Konzepte zeigen, OK abwarten) |
 | 4 | Interaktive 3D-Modelle | offen |
@@ -57,9 +57,15 @@ Er soll passend zum Thema Stil, durchgehendes Element und 3D-Einsatz wählen (ni
 | a) Zahlen wackelten beim Zählen | Ziffern sind verschieden breit | Jede Ziffer hat ihren festen Platz |
 | a) kleiner Ruck am Ende (Chrome, Edge) | Chrome setzt alles mit eigener Ebene auf ganze Pixel | Was sich bewegt, liegt auf ganzen Bühnen-Pixeln (`mvOn` in `common.js`, `FX.whole` in `fx.js`) |
 | a) Überschrift im Vergleich wurde beim Klick schlagartig farbig | Umfärben startete beim ersten Mal am Ziel | `tint` beginnt bei der eigenen Farbe |
+| a) große Zahlen sprangen beim Zählen 12 bis 16 Pixel nach unten und am Ende zurück | In zentrierten Kästen und auf Klick-Elementen maß die Engine die Zeile falsch | `place` in `fx.js` misst jetzt immer die echte Zeile |
+| a) einzelne Punkte wechselten schlagartig die Farbe | vom Deck geschaltet, ohne Übergang | Farbe und Größe gehen in `coreP.js` weich über |
 | b) abgeschnittene Buchstaben | Safari schneidet Text am Kastenrand ab, sobald er eine eigene Ebene hat oder durchscheinend ist | unsichtbare Kontur (`mv`, `lu` in `shell.html`) |
 | c) Ringe im Hintergrund | Safari rastert Verläufe ohne Korn, dazu Knicke in den Verläufen | `softBg`, `K.soft`, `K.glow`: weicher Auslauf und feines Korn |
 
 **Referentenansicht:** Die laufende Folie links zeigt dieselben Bewegungen live, die Vorschau rechts blendet über.
 
 **Prüfwerkzeuge:** `engine/testdeck_bewegung.py` (Testdeck), `engine/snap.py` (jedes Zwischenbild: Sprünge, Aufblitzen, harter Anfang oder Halt, abgeschnittene Buchstaben; vor, zurück, schnell durcheinander; auch `--referent`).
+
+**Geprüft (nur am Rechner):** in Chrome jedes Zwischenbild, vor, zurück und schnell durcheinander: alle Effekte (Testdeck), alle 24 Folienlayouts, die Demo-Decks; bei den Decks mit 3D-Modell und Video nur einzelne Folien. In der Safari-Engine (WebKitGTK) die Effekte, die drei alten Decks und die Referentenansicht mit 3D und Video.
+
+**Nicht geprüft:** echtes iPad und AirPlay (Musab). `swiss` hat im Hintergrund noch Stufen von einem Farbwert, mit bloßem Auge nicht zu sehen.

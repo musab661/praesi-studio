@@ -28,7 +28,8 @@ const rectAt=(n,a,b)=>{rg.setStart(n,a);rg.setEnd(n,b);return[...rg.getClientRec
 /* Genaue Plätze von Textteilen, L = [{n: Textknoten, a, b}] in Lesereihenfolge. Safari rundet die Lage einzelner Zeichen im Text auf ganze Pixel: Alles, was dort landete,
    rutschte am Ende um bis zu 1 Pixel an seinen echten Platz. Deshalb zwei Messungen: der Zeilenanfang über einen Kasten um die ganze Zeile (nicht gerundet) und die
    Abstände in der Zeile als Mittel aus unsichtbaren Kopien, die je 1/16 Pixel weiter rechts beginnen (so hebt sich die Rundung auf; bei langem Text weniger Kopien) */
-const LN=()=>document.createElement('fx-ln');
+/* static: Kinder von [data-step] sind sonst absolut gesetzt, dann hätte die Zeile eine andere Höhe */
+const LN=()=>{const x=document.createElement('fx-ln');x.style.position='static';return x};
 function place(L){const SHIFTS=L.length>90?4:L.length>40?8:16,R=L.map(q=>rectAt(q.n,q.a,q.b)),G=[];let g=null;
   L.forEach((q,i)=>{const r=R[i];if(!(r.width>.1))return;if(!g||g.n!==q.n||Math.abs(r.top-g.top)>r.height*.4)G.push(g={n:q.n,top:r.top,a:q.a,b:q.b,i:[]});g.b=Math.max(g.b,q.b);g.i.push(i)});
   if(!G.length)return R;
@@ -36,7 +37,7 @@ function place(L){const SHIFTS=L.length>90?4:L.length>40?8:16,R=L.map(q=>rectAt(
     ls.forEach((q,j)=>{const z=j+1<ls.length?ls[j+1].a:t.length;if(q.a>p)w.push(document.createTextNode(t.slice(p,q.a)));q.box=LN();q.box.textContent=t.slice(q.a,z);w.push(q.box);p=z;
       q.cp=Array.from({length:SHIFTS},(_,m)=>{const c=span('fx-gl',t.slice(q.a,q.b));c.style.cssText='left:0;top:0;visibility:hidden;text-indent:'+m/SHIFTS+'px';return c})});
     /* Steht der Text direkt in einem flex- oder grid-Kasten, wäre jede Zeile ein eigener Kasten mit anderer Höhe. Ein gemeinsamer Block hält die Lage wie im Original */
-    let bl=null;if(/flex|grid/.test(getComputedStyle(n.parentNode).display)){bl=LN();bl.style.cssText='display:block;min-width:auto';n.replaceWith(bl);bl.append(...w)}else n.replaceWith(...w);
+    let bl=null;if(/flex|grid/.test(getComputedStyle(n.parentNode).display)){bl=LN();bl.style.cssText='position:static;display:block;min-width:auto';n.replaceWith(bl);bl.append(...w)}else n.replaceWith(...w);
     ls.forEach(q=>q.box.parentNode.append(...q.cp));return[n,w,ls,bl]});
   G.forEach(q=>{const B=[...q.box.getClientRects()].filter(r=>r.width>.1),X=new Map(),len=q.b-q.a,at=p=>{if(!X.has(p))X.set(p,q.cp.reduce((m,c)=>{const r=p<len?rectAt(c.firstChild,p,p+1):rectAt(c.firstChild,p-1,p);return m+(p<len?r.left:r.right)},0)/SHIFTS+(p&&p<len?bias:0));return X.get(p)};
     /* Abgerundet wird immer nach links: im Mittel fehlt ein halber Schritt */
