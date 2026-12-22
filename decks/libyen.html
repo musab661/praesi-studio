@@ -5860,8 +5860,9 @@ function retext(e,from,to,o){const S0=e._sc,r0=S0&&S0.L.lay.getBoundingClientRec
 const letters=e=>{const N=[];(function walk(n){for(const c of n.childNodes){if(c.nodeType===3)N.push(c);else if(c.nodeType===1&&!c.hasAttribute('data-fx-copy'))walk(c)}})(e);
   const G=N.flatMap(n=>{const c=getComputedStyle(n.parentNode).color;let i=0;return[...n.data].map(ch=>({c:ch,n,a:i,b:i+=ch.length,col:c}))}).filter(g=>g.c.trim()),R=G.length?place(G):[];return G.map((g,i)=>({c:g.c,col:g.col,r:R[i]})).filter(g=>g.r&&g.r.width>.1)};
 function fly(o,e){const A=o._sc&&o._sc.fly?o._sc.it.filter(q=>!q.gone).map(q=>({c:q.c,col:getComputedStyle(q.el).color,r:q.el.getBoundingClientRect()})):letters(o);clear(e);const B=letters(e);if(!A.length||!B.length)return false;
-  const L=ghost(e),S=e._sc={L,it:[],fly:true},mid=r=>{const[x,y]=L.pos(r);return[x+r.width/L.k/2,y+r.height/L.k/2]},used=new Set(),D=1150,gap=Math.min(26,420/B.length);
-  const go=(g,from,to,dl,at,gone)=>{const el=span('fx-l',g.c),[x,y]=L.pos(at.r),c1=mid(at.r);L.put(el,x,y);el.style.transformOrigin='50% 50%';L.lay.appendChild(el);const h=at.r.height,a=mid(from.r),b=mid(to.r),sa=from.r.height/h,sb=to.r.height/h,d=Math.hypot(b[0]-a[0],b[1]-a[1]),up=Math.min(70,d*.16);
+  const L=ghost(e),S=e._sc={L,it:[],fly:true},mid=r=>{const[x,y]=L.pos(r);return[x+r.width/L.k/2,y+r.height/L.k/2]},used=new Set(),D=1150,gap=Math.min(26,420/B.length),pr=L.lay.appendChild(span('fx-l','H')),rg=document.createRange();rg.selectNodeContents(pr);const hN=rg.getBoundingClientRect().height||B[0].r.height;pr.remove();
+  /* Alle Buchstaben haben die Schriftgröße der neuen Überschrift, alte und kleinere (Einheit neben einer Zahl) werden dafür skaliert */
+  const go=(g,from,to,dl,at,gone)=>{const el=span('fx-l',g.c),c1=mid(at.r),z=hN/at.r.height/L.k/2;L.put(el,c1[0]-at.r.width*z,c1[1]-at.r.height*z);el.style.transformOrigin='50% 50%';L.lay.appendChild(el);const a=mid(from.r),b=mid(to.r),sa=from.r.height/hN,sb=to.r.height/hN,d=Math.hypot(b[0]-a[0],b[1]-a[1]),up=Math.min(70,d*.16);
     flow(el,'p',[...b,sb,gone?0:1,1],D,q=>{el.style.transform=`translate(${(q[0]-c1[0]).toFixed(2)}px,${(q[1]-c1[1]).toFixed(2)}px) scale(${Math.max(0,q[2]).toFixed(4)})`;el.style.opacity=K.clamp(q[3]).toFixed(3);const k=K.clamp(q[4]);el.style.color=k>=1||from.col===to.col?to.col:`color-mix(in srgb,${to.col} ${(k*100).toFixed(1)}%,${from.col})`},
       {from:[...a,sa,from.o??1,0],dl,ease:E.move,add:p=>[0,-up*Math.sin(Math.PI*p),0,0,0]});S.it.push({c:g.c,el,gone})};
   const find=(b,j,same)=>{let h=null,bd=1e9;A.forEach((q,i)=>{if(used.has(q)||!same(q.c,b.c))return;const d=Math.abs(i/A.length-j/B.length);if(d<bd){bd=d;h=q}});if(h)used.add(h);return h},near=(r,X)=>{const c=mid(r);let h=X[0],bd=1e18;X.forEach(q=>{const m=mid(q.r),d=(m[0]-c[0])**2+(m[1]-c[1])**2;if(d<bd){bd=d;h=q}});return h};
@@ -6508,7 +6509,7 @@ zoom(st,A,c){const n=st.n||100,m=Array.isArray(st.hl)?st.hl.length:st.hl||10,per
   const gc=Math.ceil(Math.sqrt(g)),gs=Math.min(A[2]*.26/gc,110),gx=A[0]+A[2]-gs*(gc-.5);for(let j=0;j<g;j++)us.push(size({x:gx+(j%gc)*gs,y:cy+(Math.floor(j/gc)-(Math.ceil(g/gc)-1)/2)*gs,c:off,wt:per},gs*1.5,c.look,st.size));
   const L=st.labels||[];return{units:us,labels:[L[0]&&lab('z'+L[0],L[0],A[0]+sp*cl/2,cy+rows*sp/2+30,Math.max(360,sp*cl),{fs:36,on:true}),L[1]&&lab('z'+L[1],L[1],gx+gs*(gc-1)/2,cy+Math.ceil(g/gc)*gs/2+30,420,{fs:32})].filter(Boolean)}},
 /* lose verstreut, treibt leise (Anfang, bevor sich etwas ordnet) */
-cloud(st,A,c){const n=Math.min(c.n,st.n||170),B=st.place?A:[60,60,1800,960],r=K.rng(st.seed??4),cl=Math.ceil(Math.sqrt(n*B[2]/B[3])),rows=Math.ceil(n/cl),on=col(st.color,'accent'),off=col(st.off,'off');
+cloud(st,A,c){const n=Math.min(c.n,st.n||170),B=st.place||Array.isArray(c.def)?A:[60,60,1800,960],r=K.rng(st.seed??4),cl=Math.ceil(Math.sqrt(n*B[2]/B[3])),rows=Math.ceil(n/cl),on=col(st.color,'accent'),off=col(st.off,'off');
   return{units:Array.from({length:n},(_,i)=>{const z=r(),u={x:B[0]+((i%cl)+.1+r()*.8)*B[2]/cl,y:B[1]+(Math.floor(i/cl)+.1+r()*.8)*B[3]/rows,c:K.mix(off,on,r()<.3?1:r()*.35),a:st.a??.35+.65*z,q:{float:14}};size(u,(10+z*22)*(c.look==='card'?2.2:1.2),c.look,st.size);if(u.bw)u.rot=(r()-.5)*1.2;return u})}},
 /* Netz: Knoten und Verbindungen, die sich nacheinander zeichnen. nodes: ["A", {"t": "B", "x": 0…100, "y": 0…100}], links: ["A-B", [0, 2]], show = nur die ersten Knoten */
 net(st,A,c){let N=st.nodes,un=!N;const m=N?N.length:st.n||26,r=K.rng(st.seed??7);
@@ -6774,7 +6775,7 @@ function figures(spec){const out={layers:{},slides:spec.slides.map(()=>({steps:0
   return out}
 /* Beschriftung der Figuren: ein Element je Text, das seinen Platz pro Klick kennt (data-pos) und dorthin gleitet */
 function figLabels(R){const M=new Map();R.forEach((r,k)=>(r.labels||[]).forEach(l=>{const key=[l.key,l.al,l.kind,l.t,l.col].join('|');if(!M.has(key))M.set(key,{l,pos:R.map(()=>0)});M.get(key).pos[k]=[l.x,l.y,l.w,l.fs,l.o??1,l.on?1:0]}));
-  return[...M.values()].map(({l,pos})=>`<div class="j-fl j-fl-${l.kind}${l.halo?' j-halo':''}${l.chip?' j-chip':''}" data-fx="jlab" data-in="950" data-al="${l.al}" data-pos="${esc(JSON.stringify(pos))}"${l.num!=null?` data-num="${l.num}"`:''}${l.col?` style="color:${l.col}" data-fix`:''}>${l.chip?`<span>${esc(l.t)}</span>`:esc(l.t)}</div>`).join('')}
+  return[...M.values()].map(({l,pos})=>`<div class="j-fl j-fl-${l.kind}${l.halo?' j-halo':''}${l.chip?' j-chip':''}" data-fx="jlab" data-in="1150" data-al="${l.al}" data-pos="${esc(JSON.stringify(pos))}"${l.num!=null?` data-num="${l.num}"`:''}${l.col?` style="color:${l.col}" data-fix`:''}>${l.chip?`<span>${esc(l.t)}</span>`:esc(l.t)}</div>`).join('')}
 /* ---------- Stift: Kringel, Pfeil, Unterstreichung wie von Hand ----------
    "pen": [{"on": "146 Mio.", "kind": "circle", "text": "6-mal so viel", "side": "right", "step": 1}]. on = Text auf der Folie (auch Beschriftungen einer Figur) oder [x, y, Breite, Höhe] */
 const PENS=['circle','underline','box','strike','cross','check','arrow'];
@@ -6786,8 +6787,10 @@ function penBox(sec,on,step){const S=sec.getBoundingClientRect(),k=S.width/1920;
   /* Text suchen, auch über mehrere Textstücke hinweg */
   const T=[],w=document.createTreeWalker(sec,4);let all='';while(w.nextNode()){const n=w.currentNode;if(n.parentElement.closest('.j-pen,.j-fl,[data-fx-copy]'))continue;T.push([n,all.length]);all+=N(n.data)}const i=all.indexOf(N(q));if(i<0)return null;
   const at=(p,end)=>{for(let j=T.length-1;j>=0;j--)if(end?p>T[j][1]:p>=T[j][1])return[T[j][0],Math.min(p-T[j][1],T[j][0].data.length)]};g.setStart(...at(i));g.setEnd(...at(i+q.length,true));const r=g.getBoundingClientRect();return out(r.left,r.top,r.right,r.bottom)}
+/* Wo steht schon Text? Jede Zeile als Rechteck */
+function penTexts(sec){const S=sec.getBoundingClientRect(),k=S.width/1920,w=document.createTreeWalker(sec,4),g=document.createRange(),L=[];while(w.nextNode()){const n=w.currentNode;if(!n.data.trim()||n.parentElement.closest('.j-pen'))continue;g.selectNodeContents(n);for(const r of g.getClientRects())if(r.width>1)L.push({x:(r.left-S.left)/k,y:(r.top-S.top)/k,w:r.width/k,h:r.height/k})}return L}
 function penPath(kind,b,r){const j=a=>(r()-.5)*a,{x,y,w,h}=b,f=n=>n.toFixed(1);
-  if(kind==='underline')return[`M${f(x-6+j(4))} ${f(y+h+4+j(4))} C${f(x+w*.3)} ${f(y+h+10+j(6))} ${f(x+w*.7)} ${f(y+h-1+j(6))} ${f(x+w+8+j(4))} ${f(y+h+5+j(4))}`];
+  if(kind==='underline'){const u=y+h*(h>120?.9:1);return[`M${f(x-6+j(4))} ${f(u+4+j(4))} C${f(x+w*.3)} ${f(u+10+j(6))} ${f(x+w*.7)} ${f(u-1+j(6))} ${f(x+w+8+j(4))} ${f(u+5+j(4))}`]}
   if(kind==='strike')return[`M${f(x-10)} ${f(y+h*.58+j(4))} C${f(x+w*.35)} ${f(y+h*.5+j(6))} ${f(x+w*.65)} ${f(y+h*.62+j(6))} ${f(x+w+10)} ${f(y+h*.52+j(4))}`];
   if(kind==='box'){const p=16;return[`M${f(x-p+j(6))} ${f(y-p*.6+j(6))} L${f(x+w+p+j(6))} ${f(y-p*.6+j(6))} L${f(x+w+p+j(6))} ${f(y+h+p*.6+j(6))} L${f(x-p+j(6))} ${f(y+h+p*.6+j(6))} L${f(x-p+j(5))} ${f(y-p*.6-4)}`]}
   if(kind==='cross'){const p=8;return[`M${f(x-p)} ${f(y-p)} Q${f(x+w*.5+j(20))} ${f(y+h*.45)} ${f(x+w+p)} ${f(y+h+p)}`,`M${f(x+w+p)} ${f(y-p)} Q${f(x+w*.5+j(20))} ${f(y+h*.55)} ${f(x-p)} ${f(y+h+p)}`]}
@@ -6798,7 +6801,9 @@ function buildPens(sec,n){const L=[...sec.querySelectorAll('.j-pen')].filter(e=>
   L.forEach(e=>{e._pb=1;const p=JSON.parse(e.dataset.pen),kind=p.kind||'circle',step=+e.dataset.step,b=penBox(sec,p.on,step),r=K.rng(+e.dataset.seed*7+3);if(!b){console.error('pen: "'+p.on+'" steht nicht auf der Folie');return}
     const D=penPath(kind,b,r),pad=kind==='circle'?Math.max(26,b.w*.09)+6:kind==='box'?20:12,padY=kind==='circle'?Math.max(16,b.h*.12)+6:12;let txt=null;
     if(p.text){txt=document.createElement('p');txt.className='j-ht';txt.textContent=p.text;txt.style.fontSize=(p.fs||52)+'px';e.appendChild(txt);const w=txt.offsetWidth,h=txt.offsetHeight,cx=b.x+b.w/2,cy=b.y+b.h/2,room={right:1880-(b.x+b.w+pad),left:b.x-pad-40},side=p.side||(room.right>w+150?'right':room.left>w+150?'left':b.y>300?'above':'below');
-      let x,y;if(p.at)[x,y]=p.at;else if(side==='right'){x=b.x+b.w+pad+120;y=cy-h/2-(p.lift??90)}else if(side==='left'){x=b.x-pad-120-w;y=cy-h/2-(p.lift??90)}else{x=Math.min(1860-w,cx+60);y=side==='above'?b.y-padY-100-h:b.y+b.h+padY+90}x=K.clamp(x,60,1880-w);y=K.clamp(y,40,1040-h);txt.style.left=x+'px';txt.style.top=y+'px';
+      /* Plätze der Reihe nach, der erste ohne Text darunter gewinnt. at und lift legen ihn fest */
+      const seat=(s,l,d)=>s==='right'?[b.x+b.w+pad+d,cy-h/2-l]:s==='left'?[b.x-pad-d-w,cy-h/2-l]:[cx+60,s==='above'?b.y-padY-100-h:b.y+b.h+padY+90],T=penTexts(sec),lifts=p.lift!=null?[p.lift]:[90,0,-90,150,-150],all=p.at?[p.at]:[side,...(p.side?[]:['right','left','above','below'])].flatMap(s=>[120,260,420].flatMap(d=>lifts.map(l=>seat(s,l,d)))),
+        free=([x,y])=>x>=60&&x<=1880-w&&y>=40&&y<=1040-h&&!T.some(q=>x<q.x+q.w+16&&x+w+16>q.x&&y<q.y+q.h+4&&y+h+4>q.y);let[x,y]=all.find(free)||all[0];x=K.clamp(x,60,1880-w);y=K.clamp(y,40,1040-h);txt.style.left=x+'px';txt.style.top=y+'px';
       /* Pfeil vom Text zum Ziel: vom nächsten Rand des Textes zum Rand des Kringels, leicht gebogen */
       if(p.arrow!==false){const tx=x>cx?x-14:x+w<cx?x+w+14:x+w/2,ty=x>cx||x+w<cx?y+h*.55:y+h/2<cy?y+h+8:y-8,dx=tx-cx,dy=ty-cy,z=Math.min((b.w/2+pad+8)/Math.max(1,Math.abs(dx)),(b.h/2+padY+8)/Math.max(1,Math.abs(dy))),ex=cx+dx*z,ey=cy+dy*z,ln=Math.hypot(tx-ex,ty-ey);
         if(ln>30){const nx=-(ty-ey)/ln,ny=(tx-ex)/ln,bw=ln*.2*(dx>0?-1:1),mx=(tx+ex)/2+nx*bw,my=(ty+ey)/2+ny*bw,a=Math.atan2(ey-my,ex-mx),s=Math.min(26,ln*.3);D.push(`M${tx.toFixed(1)} ${ty.toFixed(1)} Q${mx.toFixed(1)} ${my.toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)}`,`M${(ex-s*Math.cos(a-.5)).toFixed(1)} ${(ey-s*Math.sin(a-.5)).toFixed(1)} L${ex.toFixed(1)} ${ey.toFixed(1)} L${(ex-s*Math.cos(a+.5)).toFixed(1)} ${(ey-s*Math.sin(a+.5)).toFixed(1)}`)}}}
@@ -6869,7 +6874,7 @@ intro(e,dl){if(e._P[e._fx.s])this.tally(e,dl)},
 set(e,s,an){const q=e._P[s],o=e._ch&&e._ch.lab?e._ch.lab[0]:1,go=(q,d)=>{const x0=e._flow.lp.x.slice();this.seat(e,q);const g=q.slice(0,2).concat(q[3]);flow(e,'lp',g,d,(x,p)=>{e.style.transform=p>=1?'':`translate(${(x[0]-g[0]).toFixed(2)}px,${(x[1]-g[1]).toFixed(2)}px) scale(${(x[2]/g[2]).toFixed(4)})`},{ease:K.bez(.45,0,.15,1)});return x0};
   if(!an){if(q){go(q,0);this.tone(e,q,0)}FX.clear(e);glide(e,'lab',{o:q?q[4]:0},{duration:0,flat:true});return}
   if(!q){glide(e,'lab',{o:0},{duration:380,easing:EZ.out,flat:true});return}
-  if(o<.03){go(q,0);this.tone(e,q,0);glide(e,'lab',{o:q[4]},{duration:600,delay:700,easing:EZ.in,flat:true});this.tally(e,700);return}
+  if(o<.03){go(q,0);this.tone(e,q,0);glide(e,'lab',{o:q[4]},{duration:600,delay:1000,easing:EZ.in,flat:true});this.tally(e,1000);return}
   if(q.slice(0,4).join()!==e._q.slice(0,4).join()){mvOn(e);go(q,1150)}this.tone(e,q,600);glide(e,'lab',{o:q[4]},{duration:600,easing:EZ.in,flat:true})}};
 /* Vergleich: zwei Spalten, Klick 1 Fokus links, Klick 2 Fokus rechts (eigener kleiner Effekt, nutzt das fx-System) */
 /* jin: nur weich einblenden (für Grafik ohne Text, damit sie nicht vor dem Wechsel da ist) */
@@ -6915,7 +6920,7 @@ function dotsShape(id,L,i,k){const key=id+':'+i+':'+k;if(prepDots.has(key))retur
   const us=raw.map((u,j)=>({...u,j,c:K.rgb(u.c??L.color??'#333'),a:u.a??1}));alloc(us,L.n);
   /* bw, bh = feste Breite und Höhe (Balken, Zettel), rot = Drehung, pile = Stapel: jedes Teilchen liegt so viele px über dem vorigen,
      lk = Aussehen dieser Einheit (sonst das der Ebene): So wird aus einem Punkt ein Zettel oder Balken. rd = Eckenrundung, ca = 1 Papier */
-  us.forEach(u=>{u.w=u.bw??(u.r0?2*u.r0*Math.sqrt(u.n):2*(u.r??L.r??4));u.h=u.bh??u.w;u.rot=u.rot||0;u.lk=u.lk??L.look;u.rd=u.round??(u.lk==='card'?.07:u.lk==='bar'?L.round??.32:.5);u.ca=u.lk==='card'?1:0;u.key=u.key??(u.x+u.y*.0001)});
+  us.forEach(u=>{u.w=u.bw??(u.r0?2*u.r0*Math.sqrt(u.n):2*(u.r??L.r??4));u.h=u.bh??u.w;u.rot=u.rot||0;u.lk=u.lk??L.look;u.rd=u.round??(u.lk==='card'?.07:u.lk==='square'&&L.look!=='square'?.08:u.lk==='bar'?L.round??.32:.5);u.ca=u.lk==='card'?1:0;u.key=u.key??(u.x+u.y*.0001)});
   const out={units:us,lines};prepDots.set(key,out);return out}
 function curDots(id,L,u,s,t,T,k,dir){const o={x:u.x,y:u.y,w:u.w,h:u.h,rot:u.rot,c:u.c,a:u.a};const d=dynOf(s,id);if(d)d(u,o,t,T,k,dir);
   const dr=L.drift??(u.lk==='bar'?0:u.lk==='card'?.8:2.4);if(T&&!reduced&&dr){const[dx,dy]=K.drift(T,u.x,u.y,dr);o.x+=dx;o.y+=dy}return o}
@@ -7138,7 +7143,7 @@ const roadY=(L,x)=>(L.amp??44)*(Math.sin(x/820+1)+.6*Math.sin(x/370+2)),stopX=(L
 const hill=(x,a,ph)=>{const q=2*Math.PI*x/HILL;return a*(.55*Math.sin(q+ph)+.3*Math.sin(2*q+ph*2.3)+.15*Math.sin(3*q+ph*.7))};
 const Road={
 init(){return{x:0,v:0,x0:0,v0:0,x1:0,du:0,on:SL.map(()=>0),i:0}},
-show(st,S,id,L,i,k,dir,first){const to=stopX(L,i);S.i=i;if(first)S.x=to;if(to!==S.x1||first){S.x0=S.x;S.v0=S.v;S.x1=to;S.du=first?0:Math.min(3.4,1.25+Math.abs(to-S.x)/(L.gap??2400)*1.05);return S.du+.9}return 0},
+show(st,S,id,L,i,k,dir,first){const to=stopX(L,i);S.i=i;if(first)S.x=to;S.x0=S.x;S.v0=S.v;S.x1=to;S.du=first||Math.abs(to-S.x)<.5?0:Math.min(3.4,1.25+Math.abs(to-S.x)/(L.gap??2400)*1.05);return S.du?S.du+.9:0},
 update(st,S,id,L,s,t,T,dt){const now=reduced||!dt,p=now||!S.du?1:K.clamp(t/S.du),x=p>=1&&t>COAST?S.x1:S.x0+(S.x1-S.x0)*K.eio(p)+(now?0:S.v0*coast(t));S.v=dt?(x-S.x)/dt:0;S.x=x;
   S.on.forEach((v,i)=>{const to=i===S.i&&(now||t>S.du*.72)?1:0;S.on[i]=now?to:K.clamp(v+(to?1:-1)*dt/(to?.9:.5))});this.sections(st,S,L)},
 /* Folientext an seine Station stellen. Wer aus dem Bild gefahren ist, wird entfernt */
@@ -7427,8 +7432,9 @@ const glide=(e,key,to,o)=>{o=o||{};if(!e._ch){e._ch={};e._cs=[];e._oi=e.style.op
 const gliding=(e,key)=>{const F=e._flow&&e._flow['ch:'+key];return!!(F&&F.on)};
 const fade=(e,on,dl,dur)=>glide(e,'step',{o:on?1:0},{duration:dur??450,delay:dl,easing:on?EZ.in:EZ.out,flat:true});
 /* Text umfärben und zurück: k 1 = Zielfarbe (CSS), 0 = eigene Farbe */
-const tint=(e,on,dur,col)=>{const c=col||'var(--accent)',F=e._flow&&e._flow.tint;if(on&&!(F&&F.x[0]>0))e._c0=getComputedStyle(e).color||'currentColor';
-  flow(e,'tint',on?1:0,dur,x=>{const k=K.clamp(x[0]);e.style.color=k<=0?'':k>=1?c:`color-mix(in srgb,${c} ${(k*100).toFixed(1)}%,${e._c0})`},{from:F?undefined:0/* beim ersten Mal von der eigenen Farbe aus */})};
+const tint=(e,on,dur,col)=>{const c=col||'var(--accent)',F=e._flow&&e._flow.tint;if(on&&!(F&&F.x[0]>0))e._c0=getComputedStyle(e).color;
+  /* War das Element beim ersten Färben noch nicht eingehängt, ist seine eigene Farbe unbekannt: jetzt messen */if(!e._c0&&e.isConnected){const s=e.style.color;e.style.color='';e._c0=getComputedStyle(e).color;e.style.color=s}
+  flow(e,'tint',on?1:0,dur,x=>{const k=K.clamp(x[0]);e.style.color=k<=0?'':k>=1?c:`color-mix(in srgb,${c} ${(k*100).toFixed(1)}%,${e._c0||'currentColor'})`},{from:F?undefined:0/* beim ersten Mal von der eigenen Farbe aus */})};
 /* Zahl zählt hoch (data-count). Zählt sie gerade schon, geht es vom aktuellen Wert aus weiter */
 function countUp(e,delay,dur){const F=e._flow&&e._flow.count,on=F&&F.on,end=+e.dataset.count,T=reduced?null:on?e._ta:typeof FX!=='undefined'&&FX.tally?FX.tally(e,v=>fmt(e,v),end,e.dataset.pre||''):null;e._ta=T;
   flow(e,'count',end,dur||1700,x=>{if(T)T.show(x[0]);else e.textContent=fmt(e,x[0])},{from:on?undefined:0,dl:delay,ease:K.eout,done(){e._ta=null;if(T)T.done()}})}

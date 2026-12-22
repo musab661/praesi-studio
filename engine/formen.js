@@ -120,7 +120,7 @@ zoom(st,A,c){const n=st.n||100,m=Array.isArray(st.hl)?st.hl.length:st.hl||10,per
   const gc=Math.ceil(Math.sqrt(g)),gs=Math.min(A[2]*.26/gc,110),gx=A[0]+A[2]-gs*(gc-.5);for(let j=0;j<g;j++)us.push(size({x:gx+(j%gc)*gs,y:cy+(Math.floor(j/gc)-(Math.ceil(g/gc)-1)/2)*gs,c:off,wt:per},gs*1.5,c.look,st.size));
   const L=st.labels||[];return{units:us,labels:[L[0]&&lab('z'+L[0],L[0],A[0]+sp*cl/2,cy+rows*sp/2+30,Math.max(360,sp*cl),{fs:36,on:true}),L[1]&&lab('z'+L[1],L[1],gx+gs*(gc-1)/2,cy+Math.ceil(g/gc)*gs/2+30,420,{fs:32})].filter(Boolean)}},
 /* lose verstreut, treibt leise (Anfang, bevor sich etwas ordnet) */
-cloud(st,A,c){const n=Math.min(c.n,st.n||170),B=st.place?A:[60,60,1800,960],r=K.rng(st.seed??4),cl=Math.ceil(Math.sqrt(n*B[2]/B[3])),rows=Math.ceil(n/cl),on=col(st.color,'accent'),off=col(st.off,'off');
+cloud(st,A,c){const n=Math.min(c.n,st.n||170),B=st.place||Array.isArray(c.def)?A:[60,60,1800,960],r=K.rng(st.seed??4),cl=Math.ceil(Math.sqrt(n*B[2]/B[3])),rows=Math.ceil(n/cl),on=col(st.color,'accent'),off=col(st.off,'off');
   return{units:Array.from({length:n},(_,i)=>{const z=r(),u={x:B[0]+((i%cl)+.1+r()*.8)*B[2]/cl,y:B[1]+(Math.floor(i/cl)+.1+r()*.8)*B[3]/rows,c:K.mix(off,on,r()<.3?1:r()*.35),a:st.a??.35+.65*z,q:{float:14}};size(u,(10+z*22)*(c.look==='card'?2.2:1.2),c.look,st.size);if(u.bw)u.rot=(r()-.5)*1.2;return u})}},
 /* Netz: Knoten und Verbindungen, die sich nacheinander zeichnen. nodes: ["A", {"t": "B", "x": 0…100, "y": 0…100}], links: ["A-B", [0, 2]], show = nur die ersten Knoten */
 net(st,A,c){let N=st.nodes,un=!N;const m=N?N.length:st.n||26,r=K.rng(st.seed??7);

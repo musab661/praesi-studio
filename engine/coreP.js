@@ -32,7 +32,7 @@ function dotsShape(id,L,i,k){const key=id+':'+i+':'+k;if(prepDots.has(key))retur
   const us=raw.map((u,j)=>({...u,j,c:K.rgb(u.c??L.color??'#333'),a:u.a??1}));alloc(us,L.n);
   /* bw, bh = feste Breite und Höhe (Balken, Zettel), rot = Drehung, pile = Stapel: jedes Teilchen liegt so viele px über dem vorigen,
      lk = Aussehen dieser Einheit (sonst das der Ebene): So wird aus einem Punkt ein Zettel oder Balken. rd = Eckenrundung, ca = 1 Papier */
-  us.forEach(u=>{u.w=u.bw??(u.r0?2*u.r0*Math.sqrt(u.n):2*(u.r??L.r??4));u.h=u.bh??u.w;u.rot=u.rot||0;u.lk=u.lk??L.look;u.rd=u.round??(u.lk==='card'?.07:u.lk==='bar'?L.round??.32:.5);u.ca=u.lk==='card'?1:0;u.key=u.key??(u.x+u.y*.0001)});
+  us.forEach(u=>{u.w=u.bw??(u.r0?2*u.r0*Math.sqrt(u.n):2*(u.r??L.r??4));u.h=u.bh??u.w;u.rot=u.rot||0;u.lk=u.lk??L.look;u.rd=u.round??(u.lk==='card'?.07:u.lk==='square'&&L.look!=='square'?.08:u.lk==='bar'?L.round??.32:.5);u.ca=u.lk==='card'?1:0;u.key=u.key??(u.x+u.y*.0001)});
   const out={units:us,lines};prepDots.set(key,out);return out}
 function curDots(id,L,u,s,t,T,k,dir){const o={x:u.x,y:u.y,w:u.w,h:u.h,rot:u.rot,c:u.c,a:u.a};const d=dynOf(s,id);if(d)d(u,o,t,T,k,dir);
   const dr=L.drift??(u.lk==='bar'?0:u.lk==='card'?.8:2.4);if(T&&!reduced&&dr){const[dx,dy]=K.drift(T,u.x,u.y,dr);o.x+=dx;o.y+=dy}return o}
@@ -255,7 +255,7 @@ const roadY=(L,x)=>(L.amp??44)*(Math.sin(x/820+1)+.6*Math.sin(x/370+2)),stopX=(L
 const hill=(x,a,ph)=>{const q=2*Math.PI*x/HILL;return a*(.55*Math.sin(q+ph)+.3*Math.sin(2*q+ph*2.3)+.15*Math.sin(3*q+ph*.7))};
 const Road={
 init(){return{x:0,v:0,x0:0,v0:0,x1:0,du:0,on:SL.map(()=>0),i:0}},
-show(st,S,id,L,i,k,dir,first){const to=stopX(L,i);S.i=i;if(first)S.x=to;if(to!==S.x1||first){S.x0=S.x;S.v0=S.v;S.x1=to;S.du=first?0:Math.min(3.4,1.25+Math.abs(to-S.x)/(L.gap??2400)*1.05);return S.du+.9}return 0},
+show(st,S,id,L,i,k,dir,first){const to=stopX(L,i);S.i=i;if(first)S.x=to;S.x0=S.x;S.v0=S.v;S.x1=to;S.du=first||Math.abs(to-S.x)<.5?0:Math.min(3.4,1.25+Math.abs(to-S.x)/(L.gap??2400)*1.05);return S.du?S.du+.9:0},
 update(st,S,id,L,s,t,T,dt){const now=reduced||!dt,p=now||!S.du?1:K.clamp(t/S.du),x=p>=1&&t>COAST?S.x1:S.x0+(S.x1-S.x0)*K.eio(p)+(now?0:S.v0*coast(t));S.v=dt?(x-S.x)/dt:0;S.x=x;
   S.on.forEach((v,i)=>{const to=i===S.i&&(now||t>S.du*.72)?1:0;S.on[i]=now?to:K.clamp(v+(to?1:-1)*dt/(to?.9:.5))});this.sections(st,S,L)},
 /* Folientext an seine Station stellen. Wer aus dem Bild gefahren ist, wird entfernt */

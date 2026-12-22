@@ -617,8 +617,9 @@ const glide=(e,key,to,o)=>{o=o||{};if(!e._ch){e._ch={};e._cs=[];e._oi=e.style.op
 const gliding=(e,key)=>{const F=e._flow&&e._flow['ch:'+key];return!!(F&&F.on)};
 const fade=(e,on,dl,dur)=>glide(e,'step',{o:on?1:0},{duration:dur??450,delay:dl,easing:on?EZ.in:EZ.out,flat:true});
 /* Text umfärben und zurück: k 1 = Zielfarbe (CSS), 0 = eigene Farbe */
-const tint=(e,on,dur,col)=>{const c=col||'var(--accent)',F=e._flow&&e._flow.tint;if(on&&!(F&&F.x[0]>0))e._c0=getComputedStyle(e).color||'currentColor';
-  flow(e,'tint',on?1:0,dur,x=>{const k=K.clamp(x[0]);e.style.color=k<=0?'':k>=1?c:`color-mix(in srgb,${c} ${(k*100).toFixed(1)}%,${e._c0})`},{from:F?undefined:0/* beim ersten Mal von der eigenen Farbe aus */})};
+const tint=(e,on,dur,col)=>{const c=col||'var(--accent)',F=e._flow&&e._flow.tint;if(on&&!(F&&F.x[0]>0))e._c0=getComputedStyle(e).color;
+  /* War das Element beim ersten Färben noch nicht eingehängt, ist seine eigene Farbe unbekannt: jetzt messen */if(!e._c0&&e.isConnected){const s=e.style.color;e.style.color='';e._c0=getComputedStyle(e).color;e.style.color=s}
+  flow(e,'tint',on?1:0,dur,x=>{const k=K.clamp(x[0]);e.style.color=k<=0?'':k>=1?c:`color-mix(in srgb,${c} ${(k*100).toFixed(1)}%,${e._c0||'currentColor'})`},{from:F?undefined:0/* beim ersten Mal von der eigenen Farbe aus */})};
 /* Zahl zählt hoch (data-count). Zählt sie gerade schon, geht es vom aktuellen Wert aus weiter */
 function countUp(e,delay,dur){const F=e._flow&&e._flow.count,on=F&&F.on,end=+e.dataset.count,T=reduced?null:on?e._ta:typeof FX!=='undefined'&&FX.tally?FX.tally(e,v=>fmt(e,v),end,e.dataset.pre||''):null;e._ta=T;
   flow(e,'count',end,dur||1700,x=>{if(T)T.show(x[0]);else e.textContent=fmt(e,x[0])},{from:on?undefined:0,dl:delay,ease:K.eout,done(){e._ta=null;if(T)T.done()}})}

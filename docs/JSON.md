@@ -6,7 +6,7 @@ Neue Präsentationen entstehen als **eine JSON-Datei** `engine/decks/NAME.json`.
 
 `python engine/build.py NAME` prüft die Datei (verständliche Fehlermeldung, wenn etwas fehlt) und baut daraus `decks/NAME.html` wie bisher. Prüfen mit `python engine/check.py NAME`. Ein vollständiges Beispiel mit allen Vorlagen: `engine/decks/vorlagen.json`.
 
-Decks als Code (`NAME.js`, `ENGINE.md`) funktionieren weiter. Sie sind nur noch für Sonderfälle da, die JSON nicht kann (eigene Punkte-, Faden- oder Flächen-Ebenen, eigene Objekte mit `draw`).
+Decks als Code (`NAME.js`, `ENGINE.md`) funktionieren weiter. Sie sind nur noch für Sonderfälle da, die JSON nicht kann (eigene Objekte mit `draw`, eigene Punktwolken Teilchen für Teilchen). Punkte, Linie, Flächen, Straße, fliegende Buchstaben und Stift gehen in JSON, siehe „Punkte, Linie, Flächen“.
 
 ## Aufbau
 
@@ -163,6 +163,80 @@ Ein Foto-echtes Objekt passt nicht zu jedem Thema. `look` im Zustand von `model`
 - `holo` wirkt am besten auf dunklem Hintergrund. Auf hellem Hintergrund lieber `ink` oder `clay`.
 - `flat` passt zu Objekten mit klarer Form (Tier, Schiff, Glühbirne, Kamera, Pflanze). Statuen und Büsten mit vielen kleinen Details werden flach zum Klumpen: dort `real`, `clay` oder `ink`. Mit `lc` wird alles einfarbig.
 
+## Punkte, Linie, Flächen
+
+Ein durchgehendes Element muss kein 3D-Modell sein. Hier baut **dieselbe Sache** jedes Bild der Präsentation: Punkte laufen von der Karte ins Balkendiagramm, ein Faden zeichnet erst die Kurve und dann die Waage, eine Fläche teilt sich zur Torte. Nichts erscheint aus dem Nichts, alles entsteht aus dem Bild davor. Demos: `engine/decks/demo-punkte.json`, `demo-linie.json`, `demo-flaechen.json`, `demo-strasse.json`.
+
+Pro Folie stehen die Zustände in `dots`, `line` oder `shapes`: ein Objekt oder eine Liste, **ein Eintrag pro Klick**. Jeder Eintrag ergänzt den vorigen, man nennt nur, was sich ändert:
+
+```json
+{"layout": "figure", "title": "Säulen aus einzelnen Punkten",
+ "dots": [
+  {"form": "stacks", "values": [146], "labels": ["A"], "suf": " €", "unitLabel": "1 Punkt = 1 €"},
+  {"values": [146, 22], "labels": ["A", "B"]},
+  {"values": [146, 22, 467], "labels": ["A", "B", "C"], "unit": 5, "unitLabel": "1 Punkt = 5 €"}]}
+```
+
+Einstellungen für das ganze Deck (alle optional) stehen auf der obersten Ebene:
+- `"dots": {"look": "dot", "color": "accent", "n": 400}`. `look`: `dot`, `star` (Leuchtpunkte, nur fürs ganze Deck), `square`, `card` (Zettel mit Papierkante, drehen sich beim Farbwechsel um), `bar` (Balken). `look` geht auch pro Folie: Aus Punkten werden Zettel, aus Zetteln Balken. `n` wählt die Engine selbst (400 bis 900). Mehr Punkte als `n` sind ein Fehler.
+- `"line": {"width": 7}`.
+- `"rest": "off"` in einem der drei: Auf Folien ohne eigenen Zustand ist nichts zu sehen. Standard: Kommt das Element auf mindestens der Hälfte der Folien vor, ruht es dort sichtbar (Punkte als ein Punkt oben rechts, die Linie blass am unteren Rand), sonst nicht.
+
+Felder für jede Form: `form`, `place`, `color` und `off` (Farbe des Rests), `caption` (Zeile darunter). Farben: `accent`, `accent2`, `ink`, `mute`, `soft`, `off` oder `#hex`. `place`: `right`, `left`, `full`, `center`, `low`, `top` oder `[x, y, Breite, Höhe]`. Ohne Angabe wählt die Vorlage: `title` und `question` unten, `number` und `text` rechts, `figure` unter der Überschrift, `stage` und `custom` die ganze Folie.
+
+**`dots`**
+
+| `form` | Felder | Bild |
+|---|---|---|
+| `grid` | `n` (100), `hl`, `cols` | Raster, `hl` leuchten nacheinander auf („67 von 100“) |
+| `ring`, `bar` | `n`, `hl`, bei `bar` `rows` | dieselben Punkte als Ring oder Balken |
+| `zoom` | `n`, `hl`, `per` | die hervorgehobenen treten groß nach vorn, je `per` andere verschmelzen zu einem grauen |
+| `stacks` | `values`, `labels`, `unit`, `unitLabel`, `suf`, `pre`, `dec`, `hl` | Säulen, in die die Punkte rieseln. `card` = Stapel, `bar` = Balken |
+| `groups` | wie `stacks` | Haufen, Fläche entspricht dem Wert |
+| `row` | `n`, `hl`, `ends` oder `labels` | Reihe, z. B. ein Punkt pro Jahr |
+| `map` | `country` (`"DE"`, `"Libyen"`), `marks` = `[{"at": [Länge, Breite], "label": "Berlin"}]`, `wave: false` | Land aus Punkten, die Farbe läuft von der ersten Marke aus los |
+| `text` | `text` | Wort oder Zahl aus Punkten, in der Schrift des Styles |
+| `net` | `nodes`, `links` (`["A-B", …]`), `show`, `hl` | Netz mit Namen. `show` = wie viele Knoten schon da sind, so wächst es |
+| `stars` | `points` (0 bis 100), `links`, `labels` | Sternbild in fester Lage |
+| `wave` | | ruhige Linie aus Punkten. `look: "bar"` = Balken wie eine Stimme |
+| `cloud`, `frame`, `path` (`d` = SVG-Pfad), `one` | | verstreut, Rahmen, eigene Form, ein großer Punkt |
+
+`groups` statt `form` stellt mehrere Formen nebeneinander, `focus` setzt eine ins Licht: `[{"groups": [{"form": "grid", "n": 100, "hl": 67, "title": "67 von 100"}]}, {"groups": [… dieselbe, …zweite]}, {"focus": 1}]`. Steht dieselbe Gruppe schon da, wird sie nicht noch einmal aufgebaut. Geht mit `dots` und `shapes`.
+
+**`line`** (ein einziger Faden, der nie abreißt)
+
+| `form` | Felder | Bild |
+|---|---|---|
+| `chart`, `bars` | `values`, `labels`, `hl`, `suf` | Kurve, Säulen aus dem Faden |
+| `ring` | `value`, `max` | Anteil |
+| `timeline` | `items` = `[{"t": "1989", "text": "Mauerfall"}]`, `hl` | Zeitstrahl, `hl` = Station, an der man steht |
+| `scale` | `tilt` (−1 bis 1), `labels` (links, rechts) | Waage |
+| `steps` | `labels`, `hl` | Treppe |
+| `map` | `country`, `marks` | Umriss eines Landes |
+| `digits` | `text` (Ziffern, `?`, `%`) | Zahl in einem Zug |
+| `spikes`, `pulse`, `discs` | `n`, `hl` | Ausschläge, Herzschlag, Schlaufen |
+| `knot`, `frame`, `wave`, `flat`, `path` (`d`) | | Knoten, Rahmen, Welle, gerade, eigene Form |
+
+**`shapes`** (Flächen, die ineinander übergehen): `pie`, `donut`, `columns`, `circles`, `lanes` (waagerechte Bahnen), `area`, `steps`, `map` (`countries`, `hl`), `blob`, `one`. Dieselben `values` mit neuer `form` = Torte klappt zu Säulen auf.
+
+### Straße
+
+`"road": {"look": "road"}` auf der obersten Ebene (oder `"line"` für einen schlichten Weg): Unter der ganzen Präsentation läuft eine Straße, jede Folie ist eine Station, die Kamera fährt mit. Pro Folie optional `"road": {"label": "1949", "marks": {"n": 12, "hl": [2, 5]}, "flag": "Ziel"}`. `marks` = Schilder am Rand (`hl` = welche leuchten, ab 0), `flag` = Fahne am Ende (`true` = ohne Text), nur auf der letzten Folie. Passt zu Biografien, Reisen, Geschichte, Projektverläufen. Unten 260 px frei lassen.
+
+### Fliegende Buchstaben
+
+`"letters": true` auf der obersten Ebene: Die Buchstaben jeder Überschrift bauen die nächste, ein Strich wandert mit. `{"bar": false}` = ohne Strich. Überschriften ohne `fx` und unter etwa 40 Zeichen.
+
+### Stift
+
+`"pen"` auf einer Folie kreist ein, unterstreicht und beschriftet wie von Hand, jeder Eintrag ein Klick (danach, wenn die Folie fertig aufgebaut ist, oder mit eigenem `step`; `until` = Klick, bei dem es wieder verschwindet):
+
+```json
+"pen": [{"on": "467 €", "kind": "circle", "text": "mehr als dreimal so viel", "side": "left"}]
+```
+
+`on` = Text, der auf der Folie steht (auch Beschriftungen einer Figur), `title`, `number`, `label`, `quote` oder `[x, y, Breite, Höhe]`. `kind`: `circle`, `underline`, `box`, `strike`, `cross`, `check`, `arrow` (nur Text mit Pfeil). `text` = Handschrift mit Pfeil, `side` = `left`, `right`, `above`, `below`. Höchstens einer pro Folie, sonst wirkt keiner.
+
 ## Folien
 
 Jede Folie hat `layout` (Vorlage), Inhalt und `notes`. Dazu immer möglich:
@@ -198,6 +272,7 @@ Klicks zählt die Engine selbst (Liste mit 4 Punkten = 3 Klicks, Zahl mit 3 Wert
 | `chart` | `title`, `bars` = `[{label, value, hl, color}]`, `suf`, `dec`, `max` | Ecke | Balken (L11). `value` als Liste = Werte pro Klick, Balken sortieren sich um. `hl: true` = Akzentfarbe |
 | `chart` + `kind` | `kind: "ring"`, `"waffle"` oder `"meter"`, `value` (Zahl oder Liste), `label`, `suf` | Ecke | Anteil als Ring, 100 Kästchen, Tacho |
 | `image` | `img`, `title`, `text`, `fit: "full"`, `look`, `credit` | Ecke | Bild links mit Text rechts, oder Vollbild (L5, L6) |
+| `figure` | `title`, `text` (optional, eine Zeile) | Ecke | Überschrift, darunter die ganze Breite für `dots`, `line` oder `shapes` |
 | `stage` | `text` (optional) | groß in der Mitte | nur das Leitobjekt in Bewegung (L19) |
 | `custom` | `html`, `steps` | bleibt | freie Folie wie in `ENGINE.md` (nur, wenn keine Vorlage passt) |
 

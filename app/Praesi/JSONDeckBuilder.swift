@@ -61,6 +61,9 @@ enum JSONDeckBuilder {
         for f in (deckFonts ?? (style.fonts.isEmpty ? ["display", "body"] : [])) + style.fonts where !want.contains(f) {
             want.append(f)
         }
+        // Handschrift für Anmerkungen mit dem Stift ("pen")
+        let usesPen = (spec["slides"] as? [[String: Any]] ?? []).contains { $0["pen"] != nil }
+        if usesPen && !want.contains("hand") { want.append("hand") }
         var faces: [String] = []
         for f in want {
             if let face = player.font(f) { faces.append(face) } else { problems.append("unbekannte Schrift „\(f)“") }
@@ -112,6 +115,7 @@ enum JSONDeckBuilder {
             deck += "\nDECK.fonts=(DECK.fonts||[]).concat([" + preload.map { "\"\($0)\"" }.joined(separator: ", ") + "]);"
         }
         let world = object == "globe" || object == "earth" || deckData.contains("K.world(")
+            || deckData.contains("\"country\"") || deckData.contains("\"countries\"")
         var worldJS = ""
         if world { worldJS = try player.world() }
         // three.js nur für echte 3D-Modelle (obj "model") und die echte Erde (obj "earth")

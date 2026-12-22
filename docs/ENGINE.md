@@ -12,7 +12,8 @@
 - `engine/looks.css`: Bild-Behandlungen (`img-*`) und Hintergründe (`bg-*`), siehe „Looks“.
 - `engine/styles/NAME.css`: 28 komplette Design-Styles (Farben, Schriften, Hintergrund), im Deck mit `"style": "NAME"`. Übersicht: `skill/praesi-studio/references/styles.jpg`.
 - `docs/KATALOG.md`: **welcher Baustein wofür**: Konzepte, Layouts, Auswahlregeln. Vor jeder neuen Präsentation lesen.
-- `engine/assets/world.js`: Ländergrenzen aller Staaten (Natural Earth 1:110 Mio., gemeinfrei). Wird nur eingebettet, wenn ein Deck `K.world(` oder `obj: 'globe'` benutzt.
+- `engine/assets/world.js`: Ländergrenzen aller Staaten (Natural Earth 1:110 Mio., gemeinfrei). Wird nur eingebettet, wenn ein Deck `K.world(`, `"country"` oder `obj: 'globe'` benutzt.
+- `engine/formen.js`: fertige Formen für Punkte, Linie und Flächen (`FORM`), aus denen JSON-Decks ihr durchgehendes Element bauen (`docs/JSON.md`, „Punkte, Linie, Flächen“).
 - `engine/json.js` + `engine/json.css`: **JSON-Decks** (Format in `docs/JSON.md`): Folienvorlagen, die aus reinen Daten eine Präsentation bauen. **Neue Präsentationen entstehen so.**
 - `engine/decks/NAME.js` (+ optional `NAME.css`, Medien in `engine/decks/NAME/`): eine Präsentation als Code (nur noch für Sonderfälle, die JSON nicht kann). Neu: `engine/decks/NAME.json`.
 - `engine/build.py` baut alles nach `decks/`: eine HTML-Datei pro Präsentation, Schriften und Medien eingebettet, offline lauffähig.
@@ -238,8 +239,11 @@ Jede Präsentation endet mit ihren Quellen. Aus `sources` baut die Engine automa
 Alle Ebenen bleiben über die ganze Präsentation bestehen und verwandeln sich. Darum erscheint nichts aus dem Nichts.
 
 **`dots`**: Teilchen, die zu Einheiten verschmelzen und sich teilen.
-- Optionen: `n` (Teilchenzahl, fest für die ganze Präsentation), `origin {x, y, r, c}` (Start auf Folie 1), `color`, `r`, `look` (`'dot'`, `'star'`, `'square'` oder eigene Zeichenfunktion `(g, p, r, v, T) => {}`), `drift` (leises Treiben in px, 0 = aus, Standard 2,4), `lineColor`, `lineAlpha`, `lineWidth`, `park {x, y, r, c, a}`.
+- Optionen: `n` (Teilchenzahl, fest für die ganze Präsentation), `origin {x, y, r, c}` (Start auf Folie 1), `color`, `r`, `look` (`'dot'`, `'star'`, `'square'`, `'card'` = Zettel, der sich beim Farbwechsel umdreht, `'bar'` = Balken, oder eigene Zeichenfunktion `(g, p, r, v, T) => {}`), `drift` (leises Treiben in px, 0 = aus, Standard 2,4), `lineColor`, `lineAlpha`, `lineWidth`, `park {x, y, r, c, a}`.
 - Form pro Folie: Liste von Einheiten `{x, y, r, c, a, wt, r0, key, focus, …eigene Felder}` oder `{units: [...], lines: [[i, j, Farbe?], …]}`. Die Linien zeichnen sich nacheinander wie mit einem Stift. `wt` verteilt die Teilchen (mehr Gewicht = mehr Teilchen). Mit `r0` wächst eine Einheit mit ihrer Teilchenzahl (Fläche passt zur Menge). Weniger Einheiten als vorher = Teilchen verschmelzen, mehr = sie teilen sich.
+
+- Zettel und Balken: Einheiten haben dann Breite und Höhe (`bw`, `bh`), Drehung (`rot`), Stapelabstand (`pile`, px pro Teilchen), Eckenrundung (`round`, 0 bis 0,5) und können mit `lk` ein anderes Aussehen als die Ebene haben. `id` = feste Rolle: Wer auf der Folie davor hervorgehoben war, ist es danach wieder.
+- Fertige Formen und Bewegungen (Raster, Säulen, Karte, Netz …) baut `formen.js`: `FORM.build('dots', {form: 'grid', n: 100, hl: 67}, {n: 400, look: 'dot', k: 0})` gibt `{units, lines, labels}`, `FORM.dyn` ist die passende `dyn`-Funktion. JSON-Decks benutzen genau das.
 
 **`thread`**: ein einziger Faden, der in jede Form gezogen wird.
 - Optionen: `n` (Punkte, z. B. 1800), `width`, `color`, `pale` (Farbe der Verbindungsstücke), `start [x, y]`, `tremble` (Zittern, 0 = aus), `park {y}`.
@@ -249,6 +253,10 @@ Alle Ebenen bleiben über die ganze Präsentation bestehen und verwandeln sich. 
 - Optionen: `n` (Punkte pro Fläche, Standard 120), `color`, `stroke`, `strokeColor`, `width` (für offene Linien, Standard 5), `drift` (Standard 1,6), `origin {x, y}` (woraus die ersten Flächen wachsen).
 - Form pro Folie: Liste `{key, pts, c, a, stroke, sc, open, from}`. Gleicher `key` = dieselbe Fläche verwandelt sich. Neue Flächen wachsen aus `from` (oder der nächstgelegenen) heraus. Wegfallende verschmelzen mit der nächstgelegenen. `open: true` = Linie statt Fläche. Ecken bleiben exakt.
 - Beispiel Torte → Balken: `K.pieShapes(werte, …)` und `K.barShapes(werte, …)` erzeugen dieselben keys.
+
+**`road`**: eine Straße unter der ganzen Präsentation, jede Folie ist eine Station (früher nur in `coreY.js`). Die Ebene muss `road` heißen, weil die Folien an ihr hängen und mitfahren (`glide(el, 'road', …)`).
+- Optionen: `look` (`'road'` oder `'line'`), `gap` (Abstand der Stationen, 2400 px), `at` (x des Punkts, 420), `y` (968), `amp`, `width`, `hills: false`, `flagAt`, `pal` (Farben und Schriften, setzt `json.js` aus dem Style).
+- Pro Folie `road: {label, marks: {n, hl, ends, x, w}, flag}`.
 
 **`object`** (Leitobjekt): ein Gegenstand zum Thema, der durch die ganze Präsentation bleibt und sich verwandelt (heiliges Buch bei Religion, DNA bei Genetik, Globus bei Globalisierung). Siehe auch `docs/DESIGN.md`.
 - Ebene: `buch: {type: 'object', obj: 'book', state: {…Startwerte}, park: {…}}`. Pro Folie ein Zustand (Wert oder `k => ({…})`), z. B. `buch: k => ({open: 1, page: k})`. Nur die genannten Felder ändern sich.

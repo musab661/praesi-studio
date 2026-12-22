@@ -1578,8 +1578,9 @@ function retext(e,from,to,o){const S0=e._sc,r0=S0&&S0.L.lay.getBoundingClientRec
 const letters=e=>{const N=[];(function walk(n){for(const c of n.childNodes){if(c.nodeType===3)N.push(c);else if(c.nodeType===1&&!c.hasAttribute('data-fx-copy'))walk(c)}})(e);
   const G=N.flatMap(n=>{const c=getComputedStyle(n.parentNode).color;let i=0;return[...n.data].map(ch=>({c:ch,n,a:i,b:i+=ch.length,col:c}))}).filter(g=>g.c.trim()),R=G.length?place(G):[];return G.map((g,i)=>({c:g.c,col:g.col,r:R[i]})).filter(g=>g.r&&g.r.width>.1)};
 function fly(o,e){const A=o._sc&&o._sc.fly?o._sc.it.filter(q=>!q.gone).map(q=>({c:q.c,col:getComputedStyle(q.el).color,r:q.el.getBoundingClientRect()})):letters(o);clear(e);const B=letters(e);if(!A.length||!B.length)return false;
-  const L=ghost(e),S=e._sc={L,it:[],fly:true},mid=r=>{const[x,y]=L.pos(r);return[x+r.width/L.k/2,y+r.height/L.k/2]},used=new Set(),D=1150,gap=Math.min(26,420/B.length);
-  const go=(g,from,to,dl,at,gone)=>{const el=span('fx-l',g.c),[x,y]=L.pos(at.r),c1=mid(at.r);L.put(el,x,y);el.style.transformOrigin='50% 50%';L.lay.appendChild(el);const h=at.r.height,a=mid(from.r),b=mid(to.r),sa=from.r.height/h,sb=to.r.height/h,d=Math.hypot(b[0]-a[0],b[1]-a[1]),up=Math.min(70,d*.16);
+  const L=ghost(e),S=e._sc={L,it:[],fly:true},mid=r=>{const[x,y]=L.pos(r);return[x+r.width/L.k/2,y+r.height/L.k/2]},used=new Set(),D=1150,gap=Math.min(26,420/B.length),pr=L.lay.appendChild(span('fx-l','H')),rg=document.createRange();rg.selectNodeContents(pr);const hN=rg.getBoundingClientRect().height||B[0].r.height;pr.remove();
+  /* Alle Buchstaben haben die Schriftgröße der neuen Überschrift, alte und kleinere (Einheit neben einer Zahl) werden dafür skaliert */
+  const go=(g,from,to,dl,at,gone)=>{const el=span('fx-l',g.c),c1=mid(at.r),z=hN/at.r.height/L.k/2;L.put(el,c1[0]-at.r.width*z,c1[1]-at.r.height*z);el.style.transformOrigin='50% 50%';L.lay.appendChild(el);const a=mid(from.r),b=mid(to.r),sa=from.r.height/hN,sb=to.r.height/hN,d=Math.hypot(b[0]-a[0],b[1]-a[1]),up=Math.min(70,d*.16);
     flow(el,'p',[...b,sb,gone?0:1,1],D,q=>{el.style.transform=`translate(${(q[0]-c1[0]).toFixed(2)}px,${(q[1]-c1[1]).toFixed(2)}px) scale(${Math.max(0,q[2]).toFixed(4)})`;el.style.opacity=K.clamp(q[3]).toFixed(3);const k=K.clamp(q[4]);el.style.color=k>=1||from.col===to.col?to.col:`color-mix(in srgb,${to.col} ${(k*100).toFixed(1)}%,${from.col})`},
       {from:[...a,sa,from.o??1,0],dl,ease:E.move,add:p=>[0,-up*Math.sin(Math.PI*p),0,0,0]});S.it.push({c:g.c,el,gone})};
   const find=(b,j,same)=>{let h=null,bd=1e9;A.forEach((q,i)=>{if(used.has(q)||!same(q.c,b.c))return;const d=Math.abs(i/A.length-j/B.length);if(d<bd){bd=d;h=q}});if(h)used.add(h);return h},near=(r,X)=>{const c=mid(r);let h=X[0],bd=1e18;X.forEach(q=>{const m=mid(q.r),d=(m[0]-c[0])**2+(m[1]-c[1])**2;if(d<bd){bd=d;h=q}});return h};
@@ -2207,7 +2208,7 @@ function dotsShape(id,L,i,k){const key=id+':'+i+':'+k;if(prepDots.has(key))retur
   const us=raw.map((u,j)=>({...u,j,c:K.rgb(u.c??L.color??'#333'),a:u.a??1}));alloc(us,L.n);
   /* bw, bh = feste Breite und Höhe (Balken, Zettel), rot = Drehung, pile = Stapel: jedes Teilchen liegt so viele px über dem vorigen,
      lk = Aussehen dieser Einheit (sonst das der Ebene): So wird aus einem Punkt ein Zettel oder Balken. rd = Eckenrundung, ca = 1 Papier */
-  us.forEach(u=>{u.w=u.bw??(u.r0?2*u.r0*Math.sqrt(u.n):2*(u.r??L.r??4));u.h=u.bh??u.w;u.rot=u.rot||0;u.lk=u.lk??L.look;u.rd=u.round??(u.lk==='card'?.07:u.lk==='bar'?L.round??.32:.5);u.ca=u.lk==='card'?1:0;u.key=u.key??(u.x+u.y*.0001)});
+  us.forEach(u=>{u.w=u.bw??(u.r0?2*u.r0*Math.sqrt(u.n):2*(u.r??L.r??4));u.h=u.bh??u.w;u.rot=u.rot||0;u.lk=u.lk??L.look;u.rd=u.round??(u.lk==='card'?.07:u.lk==='square'&&L.look!=='square'?.08:u.lk==='bar'?L.round??.32:.5);u.ca=u.lk==='card'?1:0;u.key=u.key??(u.x+u.y*.0001)});
   const out={units:us,lines};prepDots.set(key,out);return out}
 function curDots(id,L,u,s,t,T,k,dir){const o={x:u.x,y:u.y,w:u.w,h:u.h,rot:u.rot,c:u.c,a:u.a};const d=dynOf(s,id);if(d)d(u,o,t,T,k,dir);
   const dr=L.drift??(u.lk==='bar'?0:u.lk==='card'?.8:2.4);if(T&&!reduced&&dr){const[dx,dy]=K.drift(T,u.x,u.y,dr);o.x+=dx;o.y+=dy}return o}
@@ -2430,7 +2431,7 @@ const roadY=(L,x)=>(L.amp??44)*(Math.sin(x/820+1)+.6*Math.sin(x/370+2)),stopX=(L
 const hill=(x,a,ph)=>{const q=2*Math.PI*x/HILL;return a*(.55*Math.sin(q+ph)+.3*Math.sin(2*q+ph*2.3)+.15*Math.sin(3*q+ph*.7))};
 const Road={
 init(){return{x:0,v:0,x0:0,v0:0,x1:0,du:0,on:SL.map(()=>0),i:0}},
-show(st,S,id,L,i,k,dir,first){const to=stopX(L,i);S.i=i;if(first)S.x=to;if(to!==S.x1||first){S.x0=S.x;S.v0=S.v;S.x1=to;S.du=first?0:Math.min(3.4,1.25+Math.abs(to-S.x)/(L.gap??2400)*1.05);return S.du+.9}return 0},
+show(st,S,id,L,i,k,dir,first){const to=stopX(L,i);S.i=i;if(first)S.x=to;S.x0=S.x;S.v0=S.v;S.x1=to;S.du=first||Math.abs(to-S.x)<.5?0:Math.min(3.4,1.25+Math.abs(to-S.x)/(L.gap??2400)*1.05);return S.du?S.du+.9:0},
 update(st,S,id,L,s,t,T,dt){const now=reduced||!dt,p=now||!S.du?1:K.clamp(t/S.du),x=p>=1&&t>COAST?S.x1:S.x0+(S.x1-S.x0)*K.eio(p)+(now?0:S.v0*coast(t));S.v=dt?(x-S.x)/dt:0;S.x=x;
   S.on.forEach((v,i)=>{const to=i===S.i&&(now||t>S.du*.72)?1:0;S.on[i]=now?to:K.clamp(v+(to?1:-1)*dt/(to?.9:.5))});this.sections(st,S,L)},
 /* Folientext an seine Station stellen. Wer aus dem Bild gefahren ist, wird entfernt */
@@ -2719,8 +2720,9 @@ const glide=(e,key,to,o)=>{o=o||{};if(!e._ch){e._ch={};e._cs=[];e._oi=e.style.op
 const gliding=(e,key)=>{const F=e._flow&&e._flow['ch:'+key];return!!(F&&F.on)};
 const fade=(e,on,dl,dur)=>glide(e,'step',{o:on?1:0},{duration:dur??450,delay:dl,easing:on?EZ.in:EZ.out,flat:true});
 /* Text umfärben und zurück: k 1 = Zielfarbe (CSS), 0 = eigene Farbe */
-const tint=(e,on,dur,col)=>{const c=col||'var(--accent)',F=e._flow&&e._flow.tint;if(on&&!(F&&F.x[0]>0))e._c0=getComputedStyle(e).color||'currentColor';
-  flow(e,'tint',on?1:0,dur,x=>{const k=K.clamp(x[0]);e.style.color=k<=0?'':k>=1?c:`color-mix(in srgb,${c} ${(k*100).toFixed(1)}%,${e._c0})`},{from:F?undefined:0/* beim ersten Mal von der eigenen Farbe aus */})};
+const tint=(e,on,dur,col)=>{const c=col||'var(--accent)',F=e._flow&&e._flow.tint;if(on&&!(F&&F.x[0]>0))e._c0=getComputedStyle(e).color;
+  /* War das Element beim ersten Färben noch nicht eingehängt, ist seine eigene Farbe unbekannt: jetzt messen */if(!e._c0&&e.isConnected){const s=e.style.color;e.style.color='';e._c0=getComputedStyle(e).color;e.style.color=s}
+  flow(e,'tint',on?1:0,dur,x=>{const k=K.clamp(x[0]);e.style.color=k<=0?'':k>=1?c:`color-mix(in srgb,${c} ${(k*100).toFixed(1)}%,${e._c0||'currentColor'})`},{from:F?undefined:0/* beim ersten Mal von der eigenen Farbe aus */})};
 /* Zahl zählt hoch (data-count). Zählt sie gerade schon, geht es vom aktuellen Wert aus weiter */
 function countUp(e,delay,dur){const F=e._flow&&e._flow.count,on=F&&F.on,end=+e.dataset.count,T=reduced?null:on?e._ta:typeof FX!=='undefined'&&FX.tally?FX.tally(e,v=>fmt(e,v),end,e.dataset.pre||''):null;e._ta=T;
   flow(e,'count',end,dur||1700,x=>{if(T)T.show(x[0]);else e.textContent=fmt(e,x[0])},{from:on?undefined:0,dl:delay,ease:K.eout,done(){e._ta=null;if(T)T.done()}})}

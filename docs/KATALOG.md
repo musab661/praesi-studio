@@ -6,7 +6,7 @@ Die Engine hat jetzt weit über 100 Bausteine. Das ist nur dann ein Vorteil, wen
 
 1. **Kernbild finden** (Abschnitt 2): Welches Bild steckt im Inhalt? Daraus folgt das Konzept und meist schon das Leitobjekt.
 2. **Style wählen** (Abschnitt 3): nach Epoche, Fach und Stimmung, nicht nach Lieblingsfarbe. Danach höchstens `--accent` und ein, zwei Farben im Deck-CSS anpassen.
-3. **Leitobjekt wählen**: genau eins, und zwar ein echtes: ein 3D-Modell aus der Bibliothek (`"obj": "model"`, `"src": "lib:NAME"`, Liste in Abschnitt 2a), die echte Erde (`"obj": "earth"`) oder ein Video (`"obj": "clip"`). Die alten gezeichneten Objekte (`book`, `gears`, `bulb`, `globe` …) nicht mehr verwenden: Sie sehen nach einfachen Formen und KI aus.
+3. **Durchgehendes Element wählen**: genau eins, das sich durch alle Folien zieht und verwandelt. Das kann ein Leitobjekt sein, muss aber nicht: Punkte, eine Linie, Flächen, eine Straße oder die Buchstaben der Überschriften tragen eine Präsentation genauso (Abschnitt 2b). Wenn Leitobjekt, dann ein echtes: ein 3D-Modell aus der Bibliothek (`"obj": "model"`, `"src": "lib:NAME"`, Liste in Abschnitt 2a), die echte Erde (`"obj": "earth"`) oder ein Video (`"obj": "clip"`). Die alten gezeichneten Objekte (`book`, `gears`, `bulb`, `globe` …) nicht mehr verwenden: Sie sehen nach einfachen Formen und KI aus.
 4. **Effekte wählen**: zwei bis drei Effekte, die eine Bedeutung tragen (Abschnitt 4). Jeder darf mehrmals vorkommen, aber nicht jeder auf jeder Folie.
 5. **Layouts pro Folie** (Abschnitt 5): Abwechslung, aber ein festes Raster für die ganze Präsentation.
 
@@ -14,7 +14,8 @@ Die Engine hat jetzt weit über 100 Bausteine. Das ist nur dann ein Vorteil, wen
 | Was | pro Präsentation |
 |---|---|
 | Style | 1 |
-| Leitobjekt | 1 (immer sichtbar oder geparkt am Rand, nie zwei aufwendige gleichzeitig) |
+| Durchgehendes Element | 1: Leitobjekt **oder** Punkte/Linie/Flächen/Straße. Ein 3D-Modell darf dann noch auf einzelnen Folien auftauchen |
+| Leitobjekt | 0–1 (immer sichtbar oder geparkt am Rand, nie zwei aufwendige gleichzeitig) |
 | Daten-Ebenen (`dots`, `shapes`, `thread`) | 1, höchstens 2 |
 | Effekte (`data-fx`) | 2–3 verschiedene, höchstens 4 bei 15+ Minuten |
 | Bild-Behandlung (`img-*`) | 1 Look für alle Bilder (z. B. alle `img-duotone`), Kombinationen nur einheitlich |
@@ -96,6 +97,21 @@ Alle von Poly Haven (Fotoscans und Modelle von echten Gegenständen, Lizenz CC0)
 | `lib:vase` | Antike Vase | Antike, Griechenland, Kunst, Archäologie, Handwerk |
 | `lib:watch` | Taschenuhr | Zeit, Geschichte, Industrialisierung, Pünktlichkeit, Physik |
 | `earth` (eigenes obj) | Erde aus Satellitenbildern | Geografie, Länder, Migration, Handel, Klima, Raumfahrt (Texturen: Solar System Scope, CC BY 4.0) |
+
+### 2b. Durchgehendes Element ohne 3D-Modell (`JSON.md`, „Punkte, Linie, Flächen“)
+
+| Wenn es geht um … | Element | So trägt es |
+|---|---|---|
+| viele Einzelne: Menschen, Stimmen, Geld, Fälle, Atome | `dots` | ein Punkt = einer. Sie zählen sich ab, bilden Säulen, Karte, Netz und werden am Ende wieder eins |
+| Wahl, Abstimmung, Akten, Briefe | `dots` mit `look: "card"` | Zettel drehen sich beim Auszählen um und stapeln sich |
+| Sprache, Musik, Lautstärke, Daten im Takt | `dots` mit `look: "bar"` | Balken bewegen sich wie eine Stimme und wachsen zum Diagramm zusammen |
+| Sterne, Orientierung, Zusammenhänge | `dots` mit `look: "star"`, Form `stars` oder `net` | Sterne verbinden sich zu Bildern und Begriffen |
+| Verlauf, Entscheidung, roter Faden, Argumentation | `line` | ein Faden wird Kurve, Waage, Zeitstrahl, Umriss, Knoten |
+| Anteile, Vergleiche, Länder, Grundformen | `shapes` | eine Fläche teilt sich zur Torte, klappt zu Säulen auf, wird zum Land |
+| Weg, Biografie, Reise, Projekt, Epoche | `road` | jede Folie ist eine Station, die Kamera fährt mit |
+| Begriffe, Sprache, Philosophie, wenige Zahlen | `letters` | die Buchstaben einer Überschrift bauen die nächste, sonst fast nichts |
+
+Der Folienaufbau darf und soll wechseln: `figure` (ganze Breite), `number` und `text` (Figur daneben), `question` (Figur darunter), dazwischen eine Folie nur mit Text. `pen` nur an der Stelle, um die es wirklich geht.
 
 ## 3. Styles: welcher wann
 
