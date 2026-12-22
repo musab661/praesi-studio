@@ -1,0 +1,13 @@
+/* @style {"fonts": ["wide", "manrope"], "preload": ["800 100px Wide", "600 60px Manrope"]} */
+/* Ein Schwarm aus Punkten, eine ruhige Zeile. Passt zu: Menschen, Mengen, Statistik, Gesellschaft, Zellen, Atome, Netzwerke */
+:root{--bg:#1B36C4;--ink:#FFFFFF;--mute:#C9D3FF;--soft:#8C9DF0;--accent:#FFD23F;--startbg:#1B36C4;--startink:#FFFFFF;--fd:Wide;--fdw:800;--fb:Manrope;--h-track:-.02em}
+.d-schwarm .t,.d-schwarm .h{line-height:1.18;text-wrap:balance}
+.d-schwarm .ln{font-weight:650;color:var(--ink)}
+.d-schwarm .up{color:var(--mute);font-weight:550;line-height:1.25}
+.d-schwarm .vl{font-family:var(--fd);font-weight:800;color:var(--accent);line-height:1;letter-spacing:-.03em;white-space:nowrap}
+.d-schwarm .vl.w{color:var(--ink)}
+.d-schwarm .hd{font-family:var(--fd);font-weight:700;line-height:1.08;letter-spacing:-.02em;color:var(--ink)}
+.d-schwarm .cp .hd{font-size:1em;margin:0 0 .45em}.d-schwarm .cp .t{font-size:.66em;margin:0 0 .35em;color:var(--ink);line-height:1.25}
+.d-schwarm .s-shade{position:absolute;left:0;right:0;bottom:0;height:470px;background:linear-gradient(to top,rgba(4,8,40,.86),rgba(4,8,40,.66) 35%,rgba(4,8,40,.22) 72%,transparent)}
+.d-schwarm .d-src{color:var(--mute)}
+.d-schwarm .q-f{bottom:96px}

@@ -9,7 +9,7 @@
 .k-b{--ink:var(--b-ink);--mute:var(--b-mute);--soft:var(--b-soft);--bg:var(--b-bg)}
 .k-c .h{font-size:1em;margin:0 0 .28em}.k-c .t{font-size:.46em;margin:0 0 .5em;line-height:1.3}
 .k-pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.k-shade{inset:0;background:linear-gradient(to top,rgba(0,0,0,.72),rgba(0,0,0,.42) 28%,rgba(0,0,0,.12) 50%,transparent 64%)}
+.k-shade{position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.72),rgba(0,0,0,.42) 28%,rgba(0,0,0,.12) 50%,transparent 64%)}
 /* Quellen */
 .d-trennlinie .q-h{left:90px;top:110px;font-size:84px}
 .d-trennlinie .q-e{font-size:28px}.d-trennlinie .q-col{left:680px!important;top:120px;width:1120px!important}.d-trennlinie .q-col+.q-col{left:1260px!important}.d-trennlinie .q-col:not(.q-wide){width:540px!important;zoom:.86}

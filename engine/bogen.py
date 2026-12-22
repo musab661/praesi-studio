@@ -5,14 +5,14 @@ Aufruf (im Projektordner):
   python engine/bogen.py NAME 2-5                nur Folie 2 bis 5
   python engine/bogen.py NAME 2 200,600,1200     Zwischenbilder: 200, 600 und 1200 ms nach jedem Klick
   python engine/bogen.py NAME 2-5 --breite=640 --spalten=3
-Ergebnis: checks/NAME/bogen.jpg. Über jedem Bild steht Folie.Klick und die Zeit. Braucht Pillow (pip install pillow)."""
+Ergebnis: checks/NAME/bogen.jpg (anderer Dateiname mit --datei=teil2, so laufen mehrere zugleich). Über jedem Bild steht Folie.Klick und die Zeit. Braucht Pillow (pip install pillow)."""
 import base64, io, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from check import OUT
 from snap import Film
 
 
-def bogen(name, first=1, last=None, times=(4000,), width=480, cols=4):
+def bogen(name, first=1, last=None, times=(4000,), width=480, cols=4, file='bogen'):
     from PIL import Image, ImageDraw
     f = Film(name, 'publikum'); b = f.b; pics = []
     if not f.steps: err = b.errors[:3]; b.close(); sys.exit(f'{name}: lädt nicht {err}')
@@ -31,7 +31,7 @@ def bogen(name, first=1, last=None, times=(4000,), width=480, cols=4):
     h = pics[0][1].height + 16; sheet = Image.new('RGB', (cols * (width + 4), -(-len(pics) // cols) * h), (120, 120, 120)); d = ImageDraw.Draw(sheet)
     for n, (label, im) in enumerate(pics):
         x, y = n % cols * (width + 4), n // cols * h; d.text((x + 3, y + 2), label, fill=(255, 255, 255)); sheet.paste(im, (x, y + 15))
-    out = os.path.join(OUT, name, 'bogen.jpg'); os.makedirs(os.path.dirname(out), exist_ok=True); sheet.save(out, quality=82)
+    out = os.path.join(OUT, name, file + '.jpg'); os.makedirs(os.path.dirname(out), exist_ok=True); sheet.save(out, quality=82)
     print(f'{len(pics)} Bilder: {os.path.relpath(out)}' + (f'\n  Fehler im Browser: {errors[:5]}' if errors else ''))
 
 
@@ -39,4 +39,4 @@ if __name__ == '__main__':
     pos = [a for a in sys.argv[1:] if not a.startswith('--')]; opt = dict(a[2:].split('=', 1) for a in sys.argv[1:] if a.startswith('--') and '=' in a)
     if not pos: sys.exit(__doc__)
     r = (pos[1] if len(pos) > 1 else '1-').split('-'); a = int(r[0] or 1); z = int(r[-1]) if r[-1] else None
-    bogen(pos[0], a, z, [int(t) for t in pos[2].split(',')] if len(pos) > 2 else (4000,), int(opt.get('breite', 480)), int(opt.get('spalten', 4)))
+    bogen(pos[0], a, z, [int(t) for t in pos[2].split(',')] if len(pos) > 2 else (4000,), int(opt.get('breite', 480)), int(opt.get('spalten', 4)), opt.get('datei', 'bogen'))

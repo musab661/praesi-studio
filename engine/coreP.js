@@ -290,7 +290,7 @@ stat(S,id,L,i){S.x=stopX(L,i);S.v=0;S.i=i;S.on=SL.map((_,j)=>j===i?1:0)}
 const TYPES={dots:Dots,thread:Thread,field:Field,shapes:Shapes,object:Obj,road:Road};
 /* Ein Design (design.js) bringt seine eigene Ebene mit (L.impl, gleiche Funktionen wie oben) und seine eigene Art, Text kommen und gehen zu lassen (D.way):
    in(e,dl,dir,first) Element erscheint, out(e) verschwindet, leave(st,el,dir) alte Folie geht und entfernt sich selbst, back(st,old,el) eine gehende Folie kommt zurück,
-   still(st,el,i,k) Standbild, base = Wartezeit bis zum neuen Text. Was fehlt, läuft wie immer */
+   still(st,el,i,k) Standbild, step(st,el,k) Klickstand geändert (oder Folie neu), base = Wartezeit bis zum neuen Text. Was fehlt, läuft wie immer */
 const typ=L=>L.impl||TYPES[L.type],WAY=D.way||{},comeIn=(e,dl,dir,first)=>WAY.in?WAY.in(e,dl,dir,first):wordsIn(e,dl,dir);
 /* Alte Folie verlassen: Auf der Straße bleibt sie an ihrer Station stehen und fährt aus dem Bild, sonst verschwimmt sie */
 /* Eine Folie, die gerade ausblendet, kommt zurück. Haben beide Folien ein gemeinsames Element (data-id), blendet nicht die ganze Folie ein, sondern nur alles andere: Das gemeinsame
@@ -368,15 +368,15 @@ show(st,i,dir,k,now){k=k||0;const same=st._i===i,first=st._i<0,old=st._sec;st._i
   if(first||now)Object.assign(st._cam,st._camT,{vx:0,vy:0,vz:0});
   ahead(st);let end=0;for(const[id,L]of LAY)end=Math.max(end,typ(L).show(st,st._L[id],id,L,i,k,dir,first,same,st._T)||0);st._end=end;
   if(now||reduced){st._tl=60;for(const[id,L]of LAY)typ(L).update(st,st._L[id],id,L,SL[i],60,st._T,0);paintAll(st,60,st._T,false);const el=still(st,i,k);el._i=i;return st._sec=el}
-  if(same){stepVis(old,k,true);FX.set(old,k,true,dir);return old}
+  if(same){stepVis(old,k,true);if(WAY.step)WAY.step(st,old,k);FX.set(old,k,true,dir);return old}
   /* Schnell zurück: Die Folie blendet gerade noch aus, dann kehrt genau sie um, statt noch einmal neu zu erscheinen */
   let el=[...st.querySelectorAll(':scope>.slide')].reverse().find(x=>x._i===i&&x._out);
-  if(el){el.querySelectorAll('[data-id]').forEach(n=>{n.style.visibility=''});if(WAY.back){el._out=false;WAY.back(st,old,el)}else back(old,el);stepVis(el,k,true);FX.set(el,k,true,dir);st._sec=el;leave(st,old,dir);return el}
+  if(el){el.querySelectorAll('[data-id]').forEach(n=>{n.style.visibility=''});if(WAY.back){el._out=false;WAY.back(st,old,el)}else back(old,el);stepVis(el,k,true);if(WAY.step)WAY.step(st,el,k);FX.set(el,k,true,dir);st._sec=el;leave(st,old,dir);return el}
   el=buildSec(i,st._pre);el._i=i;st.appendChild(el);fitSec(el);st._sec=el;const base=first?900:WAY.base||(ROAD?1150:550);if(ROAD&&st._L.road)Road.sections(st,st._L.road,ROAD);
   /* Elemente mit gleicher data-id wandern von der alten Folie herüber, statt neu zu erscheinen */
   const kept=morph(old,el),isKept=e=>{for(const m of kept)if(m===e||m.contains(e))return true;return false};
   el.querySelectorAll('[data-in]:not([data-step]):not([data-until])').forEach(e=>{if(!e.parentElement.closest('[data-in]')&&!isKept(e))comeIn(e,base+(+e.dataset.in),dir,first)});
-  stepVis(el,0,false);if(k>0)stepVis(el,k,false);FX.set(el,k,false);FX.appear(el,base,dir>=0&&k===0,true);
+  stepVis(el,0,false);if(k>0)stepVis(el,k,false);if(WAY.step)WAY.step(st,el,k);FX.set(el,k,false);FX.appear(el,base,dir>=0&&k===0,true);
   /* Klick-Elemente, die schon beim Betreten sichtbar sind (data-step="0"), blenden genauso verzögert ein wie der übrige Text, statt sofort über der alten Folie zu stehen */
   el.querySelectorAll('[data-step],[data-until]').forEach(e=>{if(!e._on||isKept(e)||e.parentElement.closest('[data-step],[data-until]'))return;const dl=base+(+(e.dataset.in||0));
     if(!WAY.in)glide(e,'in',{},{from:{o:0},duration:400,delay:dl,easing:EZ.in,flat:true});comeIn(e,dl,dir,first);FX.appear(e,dl,dir>=0&&k===0)});

@@ -47,8 +47,8 @@ chart(s){if(['ring','waffle','meter'].includes(s.kind)&&shares(s))return SL.numb
   B.forEach((b,i)=>{const x=110+i*(w+gap),f=v=>FORM.num(v,{dec:s.dec??Math.max(...V.flat().map(q=>(String(q).split('.')[1]||'').length))})+(s.suf||''),L=V[i].map(f);
     P.put('a',{k:'k-v',x:x-gap/2,y:base-124,w:w+gap,h:104,max:92,min:30,g:'v',al:'c',va:'b',v:L.length>1?{text:L[0],fx:'roll',v:L}:L[0],tag:'div',cls:'h',attrs:` data-bar="${i}"`,dl:200+i*60}).put('b',{x:x-gap/2+6,y:base+34,w:w+gap-12,h:84,max:44,min:22,g:'l',al:'c',v:b.label,dl:150+i*60})});
   return{P,st:Array.from({length:K_},(_,k)=>({th:90,d:base-CY,bars:V.map((v,i)=>[110+i*(w+gap),110+i*(w+gap)+w,hh(at(v,k))]),hl:B.map((b,i)=>b.hl?i:-1).filter(i=>i>=0)})),steps:K_-1}},
-image(s,n){const P=page(),src=PJ._.imgSrc(s.img,X_),full=s.fit==='full',f=!full&&n%2,T=s.title,cap=s.text,pic=(x,w)=>`<div class="d-b k-pic" data-in="0" data-pic style="left:${x}px;top:0;width:${w}px;height:1080px"><img src="${src}" alt=""></div>`;
-  P.b+=full?pic(0,1920)+'<div class="k-shade"></div>':pic(f?0:530,1390);const side=full?'b':'a',x=full?230:f?1370:110,w=full?1100:440;
+image(s,n){const P=page(),src=PJ._.imgSrc(s.img,X_),full=s.fit==='full',f=!full&&n%2,T=s.title,cap=s.text,pic=(x,w,sh='')=>`<div class="d-b k-pic" data-in="0" data-pic style="left:${x}px;top:0;width:${w}px;height:1080px"><img src="${src}" alt="">${sh}</div>`;
+  P.b+=full?pic(0,1920,'<div class="k-shade"></div>'):pic(f?0:530,1390);const side=full?'b':'a',x=full?230:f?1370:110,w=full?1100:440;
   if(T)P.put(side,{x,y:full?620:110,w,h:full?220:420,max:full?130:92,min:40,va:full?'b':'t',v:T,tag:'h2',cls:'h'});if(cap)P.put(side,{x,y:full?860:560,w,h:full?110:380,max:46,min:26,v:cap});
   if(s.credit)P.put(side,{k:'d-src',x,y:1008,w,h:40,max:22,min:16,v:s.credit});return{P,st:[full?{th:0,d:-840}:f?{th:172,d:-310}:{th:8,d:-310}],steps:stepsIn(T,cap)}},
 custom(s){const P=page();P.a+=s.html||'';return{P,st:[{th:90,d:450}],steps:s.steps||0}}};
