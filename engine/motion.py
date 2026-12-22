@@ -28,7 +28,7 @@ const items=()=>{const m=new Map(),tw=document.createTreeWalker(st,NodeFilter.SH
     if(!m.has(o))m.set(o,{k:'t',ns:[]});m.get(o).ns&&m.get(o).ns.push(n)}
   st.querySelectorAll('section [data-fx],section img,section svg,section .j-card,section .j-rule').forEach(e=>{if(!m.has(e))m.set(e,{k:'g'})});return m};
 const cvs=[...st.querySelectorAll('canvas')];
-const frames=[],t0=performance.now();let stopAt=t0+(window.__motDur||2600);
+const frames=[],t0=performance.now(),stopAt=t0+(window.__motDur||2600);
 const tick=()=>{const now=performance.now(),f={t:Math.round(now-t0),it:[]};
   items().forEach((v,e)=>{let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9,op=0;
     if(v.k==='t'){v.ns.forEach(n=>{op=Math.max(op,opac(n.parentElement));rg.selectNodeContents(n);for(const r of rg.getClientRects()){if(r.width<.5||r.height<.5)continue;x0=Math.min(x0,r.left);y0=Math.min(y0,r.top);x1=Math.max(x1,r.right);y1=Math.max(y1,r.bottom)}})}
@@ -41,7 +41,7 @@ const tick=()=>{const now=performance.now(),f={t:Math.round(now-t0),it:[]};
     f.it.forEach(r=>{if(r[6]!=='t'||r[1]<.12)return;let n=0,m=0;for(const d of ds){const X0=Math.max(0,r[2]*d.f|0),Y0=Math.max(0,r[3]*d.f|0),X1=Math.min(d.c.width,(r[2]+r[4])*d.f|0),Y1=Math.min(d.c.height,(r[3]+r[5])*d.f|0);
       if(X1<=X0||Y1<=Y0)continue;const D=d.g.getImageData(X0,Y0,X1-X0,Y1-Y0).data,W=X1-X0;for(let y=0;y<Y1-Y0;y+=4)for(let x=0;x<W;x+=4){m++;if(D[(y*W+x)*4+3]>60)n++}}
       f.cov[r[0]]=m?+(n/m*ds.length).toFixed(3):0})}
-  frames.push(f);if(now<stopAt)requestAnimationFrame(tick);else window.__motDone=true};
+  frames.push(f);/* auf langsamen Rechnern dauert die Bewegung länger: weiter messen, bis alles steht */if(now<stopAt||now<t0+20000&&window.__praesi.busy())requestAnimationFrame(tick);else window.__motDone=true};
 window.__motDone=false;window.__motData={frames,names};requestAnimationFrame(tick);return 'ok'})()"""
 
 # Wertet die Messungen aus (läuft in der Seite, Ergebnis als Liste von Meldungen)
@@ -84,7 +84,7 @@ def run(b, name, back=False):
         if key == 'ArrowLeft' and moves[0][0] == 'ArrowRight' and (key, code, a, c) == moves[len(states) - 1]: b.settle(1.0)
         b.js(SAMPLER); b.key(key, code)
         t0 = time.time()
-        while not b.js('window.__motDone') and time.time() - t0 < 12: time.sleep(0.1)
+        while not b.js('window.__motDone') and time.time() - t0 < 25: time.sleep(0.1)
         r = b.js(ANALYZE) or {'err': ['Auswertung fehlgeschlagen']}
         report += [f'FEHLER {where}: {m}' for m in r.get('out', []) + r.get('err', [])]
         report += [f'WARNUNG {where}: {m}' for m in r.get('warn', [])]

@@ -8,7 +8,7 @@ const TXp=[[-103.04,36.5],[-100,36.5],[-100,34.56],[-98.1,34.1],[-96,33.85],[-94
 function texas(ox,oy,size){const k=Math.cos(31*Math.PI/180),raw=TXp.map(([lo,la])=>[lo*k,-la]),xs=raw.map(p=>p[0]),ys=raw.map(p=>p[1]),x0=Math.min(...xs),y0=Math.min(...ys),s=size/Math.max(Math.max(...xs)-x0,Math.max(...ys)-y0);
   return{d:'M'+raw.map(([x,y])=>`${(ox+(x-x0)*s).toFixed(1)},${(oy+(y-y0)*s).toFixed(1)}`).join('L')+'Z',aus:[ox+(-97.74*k-x0)*s,oy+(-30.27-y0)*s]}}
 const T3=texas(-120,-760,520);
-const lane=(n,hl,w,h,gap)=>Array.from({length:n},(_,k)=>`<rect class="y-gx" style="transition-delay:calc(var(--d) + ${k*60}ms)" x="0" y="${-260-(n-1-k)*(h+gap)-h}" width="${w}" height="${h}" rx="${h/2}" fill="${hl.includes(k)?COR:LIGHT}"/>`).join('');
+const lane=(n,hl,w,h,gap)=>Array.from({length:n},(_,k)=>`<rect class="y-gx" data-dl="${k*60}" x="0" y="${-260-(n-1-k)*(h+gap)-h}" width="${w}" height="${h}" rx="${h/2}" fill="${hl.includes(k)?COR:LIGHT}"/>`).join('');
 const CONTENT=[
 `<text class="y-big" x="-40" y="-560" font-size="150">The road</text><text class="y-big" x="-40" y="-410" font-size="150">to 2028?</text>`,
 `<line x1="0" y1="-40" x2="0" y2="-250" stroke="${SAGE}" stroke-width="10"/><rect x="-30" y="-430" width="560" height="190" rx="18" fill="#fff" stroke="${SAGE}" stroke-width="4"/>
@@ -16,14 +16,14 @@ const CONTENT=[
 <text class="y-small" x="-30" y="-470" font-size="32">after teaching middle school in San Antonio</text>`,
 `<text class="y-big" x="0" y="-640" font-size="210" fill="${COR}"><tspan data-count="32">32</tspan> years</text>
 <text class="y-small" x="0" y="-540" font-size="48">without a Democratic statewide win in Texas</text>
-${Array.from({length:33},(_,k)=>{const end=k===0||k===32,x=k*1700/32;return`<line class="y-gy" style="transition-delay:calc(var(--d) + ${k*35}ms)" x1="${x}" y1="-260" x2="${x}" y2="${end?-400:-310}" stroke="${end?COR:SAGE}" stroke-width="${end?10:5}" stroke-linecap="round"/>`}).join('')}
+${Array.from({length:33},(_,k)=>{const end=k===0||k===32,x=k*1700/32;return`<line class="y-gy" data-dl="${k*35}" x1="${x}" y1="-260" x2="${x}" y2="${end?-400:-310}" stroke="${end?COR:SAGE}" stroke-width="${end?10:5}" stroke-linecap="round"/>`}).join('')}
 <text class="y-small" x="-40" y="-430" font-size="40">1994</text><text class="y-small" x="1640" y="-430" font-size="40" fill="${COR}">2026</text>
 <text class="y-src" x="0" y="140">Sources: Fox 5 DC; KUT, Nov. 2026</text>`,
 `<path d="${T3.d}" fill="#E3EAE4" stroke="${SAGE}" stroke-width="5" stroke-linejoin="round"/><circle cx="${T3.aus[0].toFixed(1)}" cy="${T3.aus[1].toFixed(1)}" r="16" fill="${COR}"/>
 <text class="y-big" x="480" y="-520" font-size="96">U.S. Senate, 2026</text><text class="y-small" x="480" y="-450" font-size="44">First Democrat to win statewide since 1994</text>
 <text class="y-src" x="480" y="140">Sources: Fox 5 DC; KUT, Nov. 2026</text>`,
 `<text class="y-small" x="-40" y="-760" font-size="44">Raised for the 2026 Senate race</text>
-<rect class="y-gy" x="0" y="-620" width="240" height="560" rx="8" fill="${COR}"/><rect class="y-gy" style="transition-delay:calc(var(--d) + 200ms)" x="340" y="${-60-86}" width="240" height="86" rx="8" fill="${SAGE}"/>
+<rect class="y-gy" x="0" y="-620" width="240" height="560" rx="8" fill="${COR}"/><rect class="y-gy" data-dl="200" x="340" y="${-60-86}" width="240" height="86" rx="8" fill="${SAGE}"/>
 <text class="y-big" x="120" y="-650" font-size="90" text-anchor="middle" fill="${COR}" data-count="146" data-pre="$" data-suf="M">$146M</text>
 <text class="y-big" x="460" y="-170" font-size="64" text-anchor="middle" fill="${SAGE}" data-count="22.3" data-dec="1" data-pre="$" data-suf="M">$22.3M</text>
 <text class="y-small" x="120" y="110" font-size="38" text-anchor="middle">Talarico</text><text class="y-small" x="460" y="110" font-size="38" text-anchor="middle">Paxton</text>
@@ -61,7 +61,7 @@ sources:[
   {site:'Ballotpedia',title:'U.S. Senate, Texas election, 2026',url:'https://ballotpedia.org/U.S._Senate,_Texas_election,_2026',accessed:'2026-12-04'},
   {short:'AP Voter Poll',site:'ABC7',author:'The Associated Press',title:'Democrat James Talarico flips a US Senate seat in Texas and sends a shock through the GOP',date:'2026-11-04',url:'https://abc7.com/story/democrat-james-talarico-flips-us-senate-seat-texas-sends-shock-gop/20014189/',accessed:'2026-12-04'}
 ],
-init(st,live){st.classList.add('y-stage');if(!live)st.classList.add('instant');
+init(st,live){st.classList.add('y-stage');
   st.innerHTML=`<svg class="y-bg" width="1920" height="1080" style="position:absolute;left:0;top:0;overflow:visible">
   <g class="y-cl" fill="#F8FAF7">${CLOUDS}<g transform="translate(2400,0)">${CLOUDS}</g></g>
   <path class="y-h1" d="${hills(690,46,0)}" fill="#E5EBE4"/><path class="y-h2" d="${hills(820,38,2.1)}" fill="#DEE5DD"/></svg>
@@ -72,8 +72,10 @@ init(st,live){st.classList.add('y-stage');if(!live)st.classList.add('instant');
   st._cam=st.querySelector('.y-cam');st._road=st.querySelector('.y-road');st._car=st.querySelector('.y-car');st._stops=[...st.querySelectorAll('.y-stop')];
   st._h1=st.querySelector('.y-h1');st._h2=st.querySelector('.y-h2');st._cl=st.querySelector('.y-cl');
   const tmp=document.createElementNS('http://www.w3.org/2000/svg','path');st.querySelector('.y-cam svg').appendChild(tmp);let acc=0;st._len=[0];RP.seg.forEach(d=>{tmp.setAttribute('d',d);acc+=tmp.getTotalLength();st._len.push(acc)});tmp.remove();
-  st._tot=st._road.getTotalLength();st._road.style.strokeDasharray=`${st._tot} ${st._tot}`;st._L=0;st._z=1;st._live=live;st._cv=[0,0];this.place(st,0,1,VIEW[0]);this.snap(st);
-  if(live){let last=0,lastL=0;const loop=now=>{const dt=Math.min(.05,(now-(last||now))/1000);last=now;this.follow(st,dt,now/1000,lastL);lastL=st._L;requestAnimationFrame(loop)};requestAnimationFrame(loop)}},
+  st._tot=st._road.getTotalLength();st._road.style.strokeDasharray=`${st._tot} ${st._tot}`;st._L=0;st._z=1;st._live=live;st._cv=[0,0];this.mark(st,-1,0);this.drive(st,[0,0,...VIEW[0]],0);this.snap(st);
+  if(live){let lastL=0;MO.add((now,dt)=>{this.follow(st,dt/1000,now/1000,lastL);lastL=st._L},true)}},
+/* Fahrt: Strecke, Zoom (als Logarithmus) und Bildausschnitt gleiten zusammen, beim Weiterklicken mitten in der Fahrt mit dem Schwung, den das Auto gerade hat */
+drive(st,to,dur){flow(st,'fahrt',to,dur,([L,z,x,y])=>this.place(st,L,Math.exp(z),[x,y]),{ease:eio})},
 /* Auto und Ziel der Kamera setzen; die Kamera selbst folgt in follow() mit etwas Verzögerung */
 place(st,L,z,off){const r=st._road,p=r.getPointAtLength(Math.max(0,Math.min(st._tot,L)));off=off||st._off||VIEW[0];
   st._road.style.strokeDashoffset=st._tot-L;st._p=[p.x,p.y];st._ct=[p.x+off[0],p.y+off[1]];st._L=L;st._z=z;st._off=off;
@@ -92,10 +94,13 @@ follow(st,dt,T,lastL){if(!st._ct)return;const v=dt?(st._L-lastL)/dt:0;
   const q=st._road.getPointAtLength(Math.min(st._tot,st._L+2)),a=Math.atan2(q.y-st._p[1],q.x-st._p[0])*180/Math.PI,k=reduced?0:Math.min(.4,Math.abs(v)/3800);
   st._car.setAttribute('transform',`translate(${st._p[0]},${st._p[1]}) rotate(${a.toFixed(2)}) scale(${(1+k).toFixed(3)},${(1-k*.45).toFixed(3)})`);
   this.apply(st,reduced?0:T)},
-mark(st,i,delay){st._stops.forEach((g,k)=>{g.style.setProperty('--d',delay+'ms');g.classList.toggle('on',k===i);g.classList.toggle('past',k<i)})},
-renderStatic(st,i){this.mark(st,i,0);this.place(st,st._len[i],ZOOM[i],VIEW[i]);this.snap(st);st._stops[i].querySelectorAll('[data-count]').forEach(e=>e.textContent=fmt(e,+e.dataset.count))},
-show(st,i,dir){cancelAnimationFrame(st._raf);const L0=st._L,L1=st._len[i],z0=st._z,z1=ZOOM[i],dur=reduced?0:Math.min(3600,1500+Math.abs(L1-L0)*.9),t0=performance.now();
-  this.mark(st,i,Math.round(dur*.62));
-  if(dir>=0&&!reduced)st._stops[i].querySelectorAll('[data-count]').forEach(e=>countUp(e,dur*.62+300));else st._stops[i].querySelectorAll('[data-count]').forEach(e=>e.textContent=fmt(e,+e.dataset.count));
-  const o0=(st._off||VIEW[0]).slice(),o1=VIEW[i];const f=now=>{const p=dur?cl((now-t0)/dur):1,e=eio(p);this.place(st,L0+(L1-L0)*e,Math.exp(Math.log(z0)+(Math.log(z1)-Math.log(z0))*e),[o0[0]+(o1[0]-o0[0])*e,o0[1]+(o1[1]-o0[1])*e]);if(p<1)st._raf=requestAnimationFrame(f)};st._raf=requestAnimationFrame(f);return null}
+/* Stationen: die aktuelle steht da, frühere blass, spätere sind noch unsichtbar und klein. dl = Wartezeit, bis das Auto fast da ist */
+mark(st,i,dl,anim){st._stops.forEach((g,k)=>{const on=k===i,up=k<=i,d=on?dl:0,T=t=>anim?t:0,sc=(e,ax)=>flow(e,'auf',up?1:0,T(on?1650:600),x=>{e.style.transform=x[0]===1?'none':`scale${ax}(${x[0].toFixed(4)})`},{dl:d+(on?+(e.dataset.dl||0):0),ease:on?EZ.bouncy:EZ.out});
+    flow(g,'da',on?1:up?.28:0,T(on?1000:600),x=>{g.style.opacity=x[0].toFixed(4)},{dl:d,ease:on?EZ.in:EZ.out});
+    const n=g.firstElementChild;flow(n,'gr',up?1:.5,T(on?1700:600),x=>{n.setAttribute('transform',`scale(${x[0].toFixed(4)})`)},{dl:d,ease:on?EZ.bouncy:EZ.out});
+    g.querySelectorAll('.y-gx').forEach(e=>sc(e,'X'));g.querySelectorAll('.y-gy').forEach(e=>sc(e,'Y'))})},
+renderStatic(st,i){this.mark(st,i,0);this.drive(st,[st._len[i],Math.log(ZOOM[i]),...VIEW[i]],0);this.snap(st);st._stops[i].querySelectorAll('[data-count]').forEach(countSet)},
+show(st,i,dir){const L1=st._len[i],dur=reduced?0:Math.min(3600,1500+Math.abs(L1-st._L)*.9);this.mark(st,i,Math.round(dur*.62),true);
+  st._stops[i].querySelectorAll('[data-count]').forEach(e=>{if(dir>=0)countUp(e,dur*.62+300);else countSet(e)});
+  this.drive(st,[L1,Math.log(ZOOM[i]),...VIEW[i]],dur);return null}
 };

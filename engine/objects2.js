@@ -5,17 +5,17 @@
    Text gehört nie auf die Zeichenfläche (HTML daneben), darum zeichnen die Objekte keine Beschriftungen. */
 (()=>{const TAU=Math.PI*2,C=K.css,cl=K.clamp,mix=K.mix,sm=O3.smooth;
 const rr=(g,x,y,w,h,r)=>{g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()};
-const glow=(g,x,y,r,c,a)=>{if(a<=.01)return;const gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,C(c,.55*a));gr.addColorStop(1,C(c,0));g.fillStyle=gr;g.beginPath();g.arc(x,y,r,0,TAU);g.fill()};
+const glow=(g,x,y,r,c,a)=>K.glow(g,x,y,r,c,.55*a,1);
 const begin=(g,s)=>{const a=cl(s.a);if(a<.01)return false;g.globalAlpha=a;return true};
 
 /* ---------------- Zahnräder: Technik, Wirtschaft, System, Zusammenarbeit ----------------
    n = sichtbare Räder (1–4, ein neues wächst aus dem Eingriffspunkt), turn = Umdrehungen (Klick-Fortschritt),
    spin = Dauerdrehung pro Sekunde, jam 0 → 1 = blockiert (Stillstand, ruckelt) */
-OBJ.gears={dur:1.8,state:{x:960,y:540,size:170,n:3,turn:0,spin:.08,jam:0,c1:'#3E4A5C',c2:'#C77D3A',c3:'#7C8B9C',c4:'#5C7A6B',hub:'#F4F1EA',a:1},ease:{turn:'eio'},
+OBJ.gears={dur:1.8,rate:s=>s.spin*(1-s.jam),state:{x:960,y:540,size:170,n:3,turn:0,spin:.08,jam:0,c1:'#3E4A5C',c2:'#C77D3A',c3:'#7C8B9C',c4:'#5C7A6B',hub:'#F4F1EA',a:1},ease:{turn:'eio'},
 draw(g,s,T,o){if(!begin(g,s))return;const R=[1,.62,.46,.72].map(k=>k*s.size),ang=[0,-.5,.75,2.2];const P=[[0,0]];
   for(let i=1;i<4;i++){const d=R[i-1]+R[i]+s.size*.06;P.push([P[i-1][0]+Math.cos(ang[i])*d,P[i-1][1]+Math.sin(ang[i])*d])}
-  const base=s.turn*TAU+T*s.spin*TAU*(1-s.jam),sh=s.jam*Math.sin(T*38)*.035,cols=[s.c1,s.c2,s.c3,s.c4];
-  const cx=s.x-(P[Math.max(0,Math.min(3,Math.round(s.n)-1))][0])*.35,cy=s.y-(P[Math.max(0,Math.min(3,Math.round(s.n)-1))][1])*.35;
+  const base=s.turn*TAU+o.spin*TAU,sh=s.jam*Math.sin(T*38)*.035,cols=[s.c1,s.c2,s.c3,s.c4];
+  const ni=Math.max(0,Math.min(3,s.n-1)),n0=Math.floor(ni),n1=Math.min(3,n0+1),mid=q=>P[n0][q]+(P[n1][q]-P[n0][q])*(ni-n0),cx=s.x-mid(0)*.35,cy=s.y-mid(1)*.35;
   for(let i=0;i<4;i++){const v=sm(cl(s.n-i));if(v<.01)continue;const r=R[i]*v,teeth=Math.max(8,Math.round(R[i]/11)),rot=(i%2?-1:1)*(base+sh)*(R[0]/R[i])+(i%2?Math.PI/teeth:0);
     const px=cx+P[i][0],py=cy+P[i][1];g.save();g.translate(px,py);g.rotate(rot);g.fillStyle=C(cols[i]);g.beginPath();
     for(let k=0;k<teeth;k++){const a0=k/teeth*TAU,w=TAU/teeth;[[a0,.84],[a0+w*.12,1],[a0+w*.45,1],[a0+w*.57,.84]].forEach(([a,f],j)=>{const x=Math.cos(a)*r*f,y=Math.sin(a)*r*f;k||j?g.lineTo(x,y):g.moveTo(x,y)})}
@@ -61,7 +61,7 @@ draw(g,s,T,o){if(!begin(g,s))return;const z=s.size,ns=s.shells.length,al=cl(s.a)
   const Rs=i=>z*(.32+.68*(i+1)/ns);
   for(let i=0;i<ns;i++){const on=s.shells[i]>.05;if(!on)continue;g.strokeStyle=C(s.hl===i?s.ce:s.orb,s.hl>=0&&s.hl!==i?.25:.55);g.lineWidth=s.hl===i?4:2;g.beginPath();g.arc(0,0,Rs(i),0,TAU);g.stroke();
     const n=Math.round(s.shells[i]),last=i===ns-1;for(let k=0;k<n;k++){let r=Rs(i);const ex=last&&k===0?sm(cl(s.excite)):0;r+=ex*z*.32;
-      const a=k/n*TAU+T*s.spin/(i+1)+i;const ex2=ex>0?ex:0;g.globalAlpha=al*(s.hl>=0&&s.hl!==i?.35:1);if(ex2)glow(g,Math.cos(a)*r,Math.sin(a)*r,z*.12,s.ce,ex2);
+      const a=k/n*TAU+o.spin/(i+1)+i;const ex2=ex>0?ex:0;g.globalAlpha=al*(s.hl>=0&&s.hl!==i?.35:1);if(ex2)glow(g,Math.cos(a)*r,Math.sin(a)*r,z*.12,s.ce,ex2);
       g.fillStyle=C(s.ce);g.beginPath();g.arc(Math.cos(a)*r,Math.sin(a)*r,z*.035,0,TAU);g.fill();g.globalAlpha=al}
     if(last&&s.excite>.01){g.setLineDash([6,8]);g.strokeStyle=C(s.ce,.4*s.excite);g.beginPath();g.arc(0,0,Rs(i)+z*.32,0,TAU);g.stroke();g.setLineDash([])}}
   const N=Math.max(1,Math.round(s.p))*2,br=z*.042,sp=sm(cl(s.split));if(sp>.01)glow(g,0,0,z*.6*Math.sin(sp*Math.PI),[255,230,170],1);
@@ -114,7 +114,7 @@ draw(g,s,T,o){if(!begin(g,s))return;const z=s.size,H=z*4.6*(1-cl(s.burn)*.82),to
    tilt = Neigung der Bahnen (0.2 flach … 1 von oben), spin = Tempo. Abstände und Größen sind nicht maßstabsgetreu (so sagen!) */
 OBJ.orbit={dur:2,state:{x:960,y:560,scale:1,n:8,focus:-1,tilt:.35,spin:.25,sun:'#F2B544',orb:'#9AA2B5',a:1},
 draw(g,s,T,o){if(!begin(g,s))return;const z=s.scale,al=cl(s.a),cols=['#A9A49B','#D9B77E','#4F8FB8','#C0684A','#C9A27C','#D8C08E','#8FC1C9','#5470B8'],rad=[7,11,12,9,30,25,18,17];
-  const P=[];for(let i=0;i<8;i++){const R=(110+i*62)*z,v=sm(cl(s.n-i)),a=i*1.9+T*s.spin*1.6/Math.pow(1+i*.6,1.5);if(v<.01)continue;
+  const P=[];for(let i=0;i<8;i++){const R=(110+i*62)*z,v=sm(cl(s.n-i)),a=i*1.9+o.spin*1.6/Math.pow(1+i*.6,1.5);if(v<.01)continue;
     g.strokeStyle=C(s.orb,(s.focus>=0&&s.focus!==i?.18:.4)*v);g.lineWidth=s.focus===i?3:1.5;g.beginPath();g.ellipse(s.x,s.y,R,R*s.tilt,0,0,TAU);g.stroke();P.push({i,x:s.x+Math.cos(a)*R,y:s.y+Math.sin(a)*R*s.tilt,r:rad[i]*z*v*(s.focus===i?1.6:1),d:Math.sin(a)})}
   const sun=()=>{glow(g,s.x,s.y,70*z*2.4,s.sun,1);g.fillStyle=C(s.sun);g.beginPath();g.arc(s.x,s.y,52*z,0,TAU);g.fill()};
   P.sort((a,b)=>a.d-b.d);let drawn=false;P.forEach(p=>{if(p.d>0&&!drawn){sun();drawn=true}g.globalAlpha=al*(s.focus>=0&&s.focus!==p.i?.35:1);if(s.focus===p.i)glow(g,p.x,p.y,p.r*3,cols[p.i],.8);
@@ -285,7 +285,7 @@ draw(g,s,T,o){if(!begin(g,s))return;const al=cl(s.a),w=s.w,h=s.h,M=o.mem||{},C0=
   /* Überblendung vom alten Abschnitt */
   if(M.snap&&!o.stat){const f=1-cl((o.t-M.snapT)/.7);if(f>0){g.globalAlpha=al*f*f;cover(M.snap,M.snap.width,M.snap.height);g.globalAlpha=al}}
   if(s.tintA>.01){g.globalCompositeOperation='color';g.globalAlpha=al*cl(s.tintA);g.fillStyle=C(s.tint);g.fillRect(-w/2,-h/2,w,h);g.globalCompositeOperation='source-over';g.globalAlpha=al}
-  if(s.shade>.01){const R=Math.hypot(w,h)/2,gr=g.createRadialGradient(0,0,R*.35,0,0,R);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,`rgba(0,0,0,${.75*cl(s.shade)})`);g.fillStyle=gr;g.fillRect(-w/2,-h/2,w,h)}
+  if(s.shade>.01){const R=Math.hypot(w,h)/2,gr=g.createRadialGradient(0,0,R*.3,0,0,R);g.fillStyle=K.soft(gr,[0,0,0],0,.75*cl(s.shade));g.fillRect(-w/2,-h/2,w,h)}
   g.restore();g.globalAlpha=1}};
 
 /* ---------------- Modell: echtes 3D-Modell (glTF/GLB) als Leitobjekt ----------------
@@ -304,7 +304,7 @@ function m3R(){if(M3.r!==null)return M3.r;if(typeof THREE==='undefined'){M3.r=fa
     const pm=new THREE.PMREMGenerator(r),env=pm.fromScene(new RoomEnvironment(),.04).texture;M3.r={r,c,env,W:0,H:0}}catch(e){M3.r=false}return M3.r}
 const m3Buf=url=>{try{if(url.startsWith('data:')){const bin=atob(url.slice(url.indexOf(',')+1)),u=new Uint8Array(bin.length);for(let n=0;n<bin.length;n++)u[n]=bin.charCodeAt(n);return u.buffer}}catch(e){}return null};
 function m3Model(src){if(M3.m[src])return M3.m[src];const R=m3R(),E={ok:false};M3.m[src]=E;if(!R)return E;
-  const url=(OBJ.model.media||{})[src]||src,buf=m3Buf(url);
+  const url=(OBJ.model.media||{})[src]||src;
   const done=g=>{const sc=new THREE.Scene();sc.environment=R.env;sc.environmentIntensity=.85;const root=g.scene,box=new THREE.Box3().setFromObject(root),sz=box.getSize(new THREE.Vector3()),ct=box.getCenter(new THREE.Vector3()),k=1/Math.max(sz.x,sz.y,sz.z);
     root.position.sub(ct);const piv=new THREE.Group(),hold=new THREE.Group();hold.scale.setScalar(k);hold.add(root);piv.add(hold);sc.add(piv);
     /* Licht wie im Fotostudio: Hauptlicht schräg vorne, Gegenlicht von hinten für leuchtende Kanten, wenig Grundlicht */
@@ -320,23 +320,39 @@ function m3Model(src){if(M3.m[src])return M3.m[src];const R=m3R(),E={ok:false};M
     /* Mitte der leuchtenden Teile (Glühfaden, Flamme) für den Lichtschein */
     const glowAt=eb.isEmpty()?null:eb.getCenter(new THREE.Vector3()).sub(ct).multiplyScalar(k),amb=sc.children.find(x=>x.isAmbientLight);
     Object.assign(E,{ok:true,sc,piv,key,rim,amb,mats,wires,glowAt,meshes,orig:meshes.map(o=>o.material),lk:{},extras:[],dims:[sz.x*k,sz.y*k,sz.z*k],cam:new THREE.PerspectiveCamera(28,1,.01,50)});dispatchEvent(new Event('praesi-asset'))};
-  try{const L=new GLTFLoader();if(buf)L.parse(buf,'',done,e=>console.warn('Modell nicht lesbar',e));else L.load(url,done,undefined,e=>console.warn('Modell nicht ladbar',e))}catch(e){console.warn('Modell',e)}return E}
+  /* Eingebettete Modelle (data:) liest der Browser im Hintergrund, nur wenn er das nicht kann, Zeichen für Zeichen hier */
+  try{const L=new GLTFLoader(),parse=b=>L.parse(b,'',done,e=>console.warn('Modell nicht lesbar',e));
+    if(url.startsWith('data:'))fetch(url).then(r=>r.arrayBuffer()).catch(()=>m3Buf(url)).then(b=>b&&parse(b)).catch(e=>console.warn('Modell',e));else L.load(url,done,undefined,e=>console.warn('Modell nicht ladbar',e))}catch(e){console.warn('Modell',e)}return E}
+/* Aufwärmen: Texturen auf die Grafikkarte laden, Shader übersetzen und einmal klein zeichnen, alles in Häppchen (eins pro Bild).
+   Passiert das erst beim ersten Zeichnen, steht das Bild so lange still (gemessen 100 bis 400 ms) */
+const m3Wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function m3Heat(sc,cam,mats,use){const R=m3R(),tx=new Set();for(const m of mats)for(const k in m){const v=m[k];if(v&&v.isTexture&&v.image)tx.add(v)}
+  for(const t of tx){await m3Wait(20);try{R.r.initTexture(t)}catch(e){}}
+  await m3Wait(20);use();try{await Promise.race([R.r.compileAsync(sc,cam),m3Wait(4000)])}catch(e){}
+  await m3Wait(20);use();try{cam.aspect=1;cam.updateProjectionMatrix();cam.position.set(0,0,3);cam.lookAt(0,0,0);R.r.setViewport(0,0,32,32);R.r.setScissor(0,0,32,32);R.r.setScissorTest(true);R.r.render(sc,cam)}catch(e){}}
+/* Kann das Modell mit diesem Look ohne Stocken gezeigt werden? Wenn nicht, wird es ab jetzt vorbereitet. now = sofort (Standbild) */
+function m3Ready(key,s,now){const[src,look]=key.split('\n'),E=m3Model(src);if(!E.ok)return false;if(now)return true;const H=E.hot||(E.hot={});
+  if(!H[look]){H[look]=1;const L=l3Mats(E,look);m3Heat(E.sc,E.cam,L.mats.flat(),()=>l3Use(E,look,s,0)).then(()=>{H[look]=2})}return H[look]===2}
 /* Bild des Renderers mit weichem Rand auf die Bühne legen */
-function m3Put(g,R,W,H,x,y,w,h,f,round){let img=R.c;f=cl(f,0,.45);
+function m3Put(g,R,W,H,x,y,w,h,f,round){f=cl(f,0,.45);
   /* runder, weicher Ausschnitt (Erde nah herangezoomt: wie durch eine Linse, statt hart abgeschnitten) */
-  if(round>.005){const t=R.t||(R.t=document.createElement('canvas'));if(t.width!==W||t.height!==H){t.width=W;t.height=H}const q=t.getContext('2d');q.globalCompositeOperation='source-over';q.clearRect(0,0,W,H);q.drawImage(R.c,0,0);
+  if(round>.005){const[t,q]=m3Tmp(R,W,H);
     /* klare Kante (nur 1,5 % weich gegen Treppchen) und innen zum Rand hin etwas dunkler: wirkt wie eine gewölbte Linse, nicht wie ein verschwommener Fleck */
     const r=Math.min(W,H)/2,gr=q.createRadialGradient(W/2,H/2,r*(1-.015*round),W/2,H/2,r);gr.addColorStop(0,'rgba(0,0,0,1)');gr.addColorStop(1,'rgba(0,0,0,0)');q.globalCompositeOperation='destination-in';q.fillStyle=gr;q.fillRect(0,0,W,H);
     const sh=q.createRadialGradient(W/2,H/2,r*.72,W/2,H/2,r);sh.addColorStop(0,'rgba(0,0,0,0)');sh.addColorStop(1,`rgba(0,0,0,${(.28*round).toFixed(3)})`);q.globalCompositeOperation='source-atop';q.fillStyle=sh;q.fillRect(0,0,W,H);
-    g.drawImage(t,x-w/2,y-h/2,w,h);return}
-  if(f>.005){const t=R.t||(R.t=document.createElement('canvas'));if(t.width!==W||t.height!==H){t.width=W;t.height=H}const q=t.getContext('2d');q.globalCompositeOperation='source-over';q.clearRect(0,0,W,H);q.drawImage(R.c,0,0);
+    g.drawImage(t,0,0,W,H,x-w/2,y-h/2,w,h);return}
+  if(f>.005){const[t,q]=m3Tmp(R,W,H);
     q.globalCompositeOperation='destination-out';const ed=(x0,y0,x1,y1,rx,ry,rw,rh)=>{const gr=q.createLinearGradient(x0,y0,x1,y1);gr.addColorStop(0,'rgba(0,0,0,1)');gr.addColorStop(1,'rgba(0,0,0,0)');q.fillStyle=gr;q.fillRect(rx,ry,rw,rh)};
-    const fx=W*f,fy=H*f;ed(0,0,fx,0,0,0,fx,H);ed(W,0,W-fx,0,W-fx,0,fx,H);ed(0,0,0,fy,0,0,W,fy);ed(0,H,0,H-fy,0,H-fy,W,fy);img=t}
-  g.drawImage(img,x-w/2,y-h/2,w,h)}
+    const fx=W*f,fy=H*f;ed(0,0,fx,0,0,0,fx,H);ed(W,0,W-fx,0,W-fx,0,fx,H);ed(0,0,0,fy,0,0,W,fy);ed(0,H,0,H-fy,0,H-fy,W,fy);g.drawImage(t,0,0,W,H,x-w/2,y-h/2,w,h);return}
+  g.drawImage(R.c,0,R.H-H,W,H,x-w/2,y-h/2,w,h)}
 /* Licht, das hinter dem Objekt auf die Wand fällt (Studiolicht), wandert mit dem Objekt */
-function m3Halo(g,s,r){if(!(s.halo>.01))return;const gr=g.createRadialGradient(s.x,s.y,0,s.x,s.y,r);gr.addColorStop(0,C(s.haloc,.62*cl(s.halo))),gr.addColorStop(.45,C(s.haloc,.26*cl(s.halo)));gr.addColorStop(1,C(s.haloc,0));g.fillStyle=gr;g.fillRect(s.x-r,s.y-r,2*r,2*r)}
-/* Auflösung passend zur Größe auf dem Bildschirm (in Stufen, damit nicht jedes Bild neu angelegt wird) */
-function m3Size(g,R,w,h){const tm=g.getTransform(),px=w*Math.hypot(tm.a,tm.b),W=Math.max(256,Math.min(1280,Math.ceil(px/128)*128)),H=Math.max(64,Math.round(W*h/w));R.k=W/Math.max(1,px);if(R.W!==W||R.H!==H){R.r.setSize(W,H,false);R.W=W;R.H=H}return[W,H]}
+function m3Halo(g,s,r,k){if(!(s.halo>.01))return;K.glow(g,s.x,s.y,r,s.haloc,.62*cl(s.halo)*(k??1),1.35)}
+/* Auflösung passend zur Größe auf dem Bildschirm. Die Zeichenfläche wächst nur (in großen Stufen), gerendert wird in einen Ausschnitt oben links.
+   Früher wurde sie bei jeder Größenänderung neu angelegt, das stockte mitten in der Bewegung */
+function m3Size(g,R,w,h){const tm=g.getTransform(),px=w*Math.hypot(tm.a,tm.b),W=Math.max(256,Math.min(1280,Math.ceil(px))),H=Math.max(64,Math.round(W*h/w));R.k=W/Math.max(1,px);m3Grow(R,W,H);
+  R.r.setViewport(0,0,W,H);R.r.setScissor(0,0,W,H);R.r.setScissorTest(true);return[W,H]}
+function m3Grow(R,W,H){if(R.W>=W&&R.H>=H)return;R.W=Math.max(R.W,Math.min(1280,Math.ceil(W/256)*256));R.H=Math.max(R.H,Math.ceil(H/256)*256);R.r.setSize(R.W,R.H,false)}
+const m3Tmp=(R,W,H)=>{const t=R.t||(R.t=document.createElement('canvas'));if(t.width<W||t.height<H){t.width=Math.max(t.width,W);t.height=Math.max(t.height,H)}const q=t.getContext('2d');q.globalCompositeOperation='source-over';q.clearRect(0,0,W+2,H+2);q.drawImage(R.c,0,R.H-H,W,H,0,0,W,H);return[t,q]};
 /* ---------------- Looks: jedes Modell (und die Erde) in verschiedenen Bildsprachen ----------------
    look = "real" (Foto: echte Materialien, echtes Licht), "holo" (Hologramm wie Jarvis/Iron Man: leuchtende Kanten, Scanlinien, HUD-Ringe),
    "toon" (Comic/Illustration: flache Farbstufen, Kontur), "clay" (Knetmodell/Skulptur: eine matte Farbe), "ink" (Strichzeichnung auf Papier).
@@ -409,23 +425,28 @@ function l3Hud(g,s,w,h,T,a,col,back){if(a<.01)return;const cx=s.x,cy=s.y,r=Math.
 function l3Rings(g,cx,cy,r,T,col){
   [[1,.32,1.1,3],[1.07,-.22,.7,1.6],[1.14,.14,1.6,1.2]].forEach(([k,sp,len,lw],i)=>{const a0=T*sp+i*2.1;g.lineWidth=lw;g.strokeStyle=C(col,.5-.1*i);g.beginPath();g.arc(cx,cy,r*k,a0,a0+len);g.stroke();g.beginPath();g.arc(cx,cy,r*k,a0+Math.PI,a0+Math.PI+len*.4);g.stroke()});
   g.strokeStyle=C(col,.32);g.lineWidth=1.4;g.beginPath();for(let i=0;i<72;i++){const t=i/72*TAU+T*.05,l=i%6?7:16,r1=r*1.21;g.moveTo(cx+Math.cos(t)*r1,cy+Math.sin(t)*r1);g.lineTo(cx+Math.cos(t)*(r1+l),cy+Math.sin(t)*(r1+l))}g.stroke()}
-OBJ.model={dur:1.8,state:{x:960,y:540,w:800,h:900,rotY:0,rotX:0,spin:6,zoom:1,fx:0,fy:0,light:-35,rim:.5,exp:1,emit:1,bloom:0,bloomc:'#FFC46B',halo:0,haloc:'#ffffff',tint:'#ffffff',tintA:0,wire:0,wirec:'#8FB8F2',shadow:.5,fade:.12,look:'',lc:'',hud:1,bg:'#ffffff',src:'',a:1},
+OBJ.model={dur:1.8,turn:360,state:{x:960,y:540,w:800,h:900,rotY:0,rotX:0,spin:6,zoom:1,fx:0,fy:0,light:-35,rim:.5,exp:1,emit:1,bloom:0,bloomc:'#FFC46B',halo:0,haloc:'#ffffff',tint:'#ffffff',tintA:0,wire:0,wirec:'#8FB8F2',shadow:.5,fade:.12,look:'',lc:'',hud:1,bg:'#ffffff',src:'',a:1},
 ease:{rotY:'eio',rotX:'eio',zoom:'soft',wire:'eio',emit:'eio',bloom:'eio',halo:'eio'},
 init(){return{}},
+/* Von der Bühne aufgerufen, solange sich nichts bewegt: Zustände der nächsten Folien. true = fertig vorbereitet */
+warm(s,f){const R=m3R();if(!R||!s.src||!(s.a>0))return true;const W=Math.max(256,Math.min(1280,Math.ceil(s.w*f)));m3Grow(R,W,Math.max(64,Math.round(W*s.h/s.w)));return m3Ready(s.src+'\n'+lookOf(s),s)},
 draw(g,s,T,o){if(!begin(g,s))return;const w=s.w,h=s.h,al=cl(s.a);
   if(o.measure){g.fillStyle='#000';g.fillRect(s.x-w/2,s.y-h/2,w,h);return}
   const R=m3R(),M=o.mem||{},wsrc=(!o.stat&&o.to&&o.to.src)||s.src,want=wsrc?wsrc+'\n'+lookOf({look:(!o.stat&&o.to&&o.to.look)||s.look}):'';
-  if(M.cur===undefined)M.cur=want;if(want!==M.cur){M.prev=M.cur;M.cur=want;M.sw=o.t||0}
-  const f=M.prev&&!o.stat?cl(((o.t||0)-M.sw)/.9):1;if(f>=1)M.prev=null;
-  m3Halo(g,s,Math.max(w,h)*.78);const holo=M.cur&&M.cur.endsWith('\nholo');
+  /* Modellwechsel: jedes Modell hat seine eigene Sichtbarkeit a. Ein neues blendet erst ein, wenn es geladen ist, solange bleibt das alte ganz stehen. Wird mittendrin weitergeklickt, geht es von den sichtbaren Werten aus weiter */
+  const inst=o.stat||o.t>=60,LS=M.ls||(M.ls=[]),rdy=k=>m3Ready(k,s,inst);let me=LS.find(q=>q.k===want);if(want&&!me)LS.push(me={k:want,a:0});
+  if(inst)M.ls=me&&rdy(want)?[Object.assign(me,{a:1})]:me?[me]:[];
+  else if(R){const go=!want||rdy(want),d=(o.dt||0)/.9;for(const q of LS)q.a=cl(q.a+(q===me?(go?d:0):(go?-d:0)));M.ls=LS.filter(q=>q===me||q.a>0)}
+  const E1=x=>x*x*(3-2*x),ha=M.ls.reduce((m,q)=>q.k.endsWith('\nholo')?Math.max(m,E1(q.a)):m,0),ra=M.ls.reduce((m,q)=>q.k.endsWith('\nholo')?m:Math.max(m,E1(q.a)),R?0:1),any=Math.max(ha,ra);
+  m3Halo(g,s,Math.max(w,h)*.78,inst||!R?1:any);
   /* Hologramm: farbiger Schein statt Schatten */
-  if(holo){const lc=lookCol(s,'holo'),r=Math.max(w,h)*.6,gr=g.createRadialGradient(s.x,s.y,0,s.x,s.y,r);gr.addColorStop(0,C(lc,.2));gr.addColorStop(1,C(lc,0));g.fillStyle=gr;g.fillRect(s.x-r,s.y-r,2*r,2*r)}
-  if(s.shadow>.01&&!holo){const gr=g.createRadialGradient(0,0,0,0,0,1);gr.addColorStop(0,`rgba(0,0,0,${.45*s.shadow})`);gr.addColorStop(1,'rgba(0,0,0,0)');g.save();g.translate(s.x,s.y+h*.47);g.scale(w*.42,h*.05);g.fillStyle=gr;g.beginPath();g.arc(0,0,1,0,TAU);g.fill();g.restore()}
-  if(!R||!M.cur)return;
+  if(ha>.004)K.glow(g,s.x,s.y,Math.max(w,h)*.6,lookCol(s,'holo'),.2*ha,1);
+  if(s.shadow>.01&&ra>.004){g.save();g.translate(s.x,s.y+h*.47);g.scale(w*.42,h*.05);K.glow(g,0,0,1,[0,0,0],.45*s.shadow*ra,1);g.restore()}
+  if(!R||!M.ls.length)return;
   const[W,H]=m3Size(g,R,w,h),rad=Math.PI/180;R.r.toneMappingExposure=1.05*Math.max(.2,s.exp);
   const one=(key,alpha,k)=>{const[src,lk0]=key.split('\n'),look=lk0,E=m3Model(src);if(!E.ok||alpha<.01)return;const cam=E.cam,V=(OBJ.model.views||{})[src]||{};cam.aspect=w/h;cam.updateProjectionMatrix();
     /* Bibliotheksmodelle haben eine gute Grundansicht (views); rotX, rotY, zoom, fx, fy im Deck gelten zusätzlich dazu */
-    E.piv.rotation.set((s.rotX+(V.rotX||0))*rad,(s.rotY+(V.rotY||0)+(o.stat?0:s.spin*T))*rad,0);
+    E.piv.rotation.set((s.rotX+(V.rotX||0))*rad,(s.rotY+(V.rotY||0)+o.spin)*rad,0);
     const fit=Math.max(E.dims[1],E.dims[0]*h/w)*.5/Math.tan(cam.fov*rad/2)*1.12/Math.max(.2,s.zoom*(V.zoom||1)*k),tx=s.fx+(V.fx||0),ty=s.fy+(V.fy||0);
     /* fx/fy zeigen auf einen Teil des Modells (so, wie er in der Grundansicht zu sehen ist), in Anteilen der größten Abmessung des Modells. Dreht sich das Modell, bleibt dieser Teil in der Mitte:
        Die Kamera folgt dem Punkt, statt auf eine leere Stelle zu schauen (z. B. Gamepad mit langem Kabel). */
@@ -445,7 +466,7 @@ draw(g,s,T,o){if(!begin(g,s))return;const w=s.w,h=s.h,al=cl(s.a);
     if(s.bloom>.01&&E.glowAt){const p=E.glowAt.clone().applyMatrix4(E.piv.matrixWorld).project(cam),gx=s.x-w/2+(p.x*.5+.5)*w,gy=s.y-h/2+(-p.y*.5+.5)*h;
       g.save();g.globalCompositeOperation='lighter';g.globalAlpha=al*alpha*cl(s.bloom);glow(g,gx,gy,Math.min(w,h)*.55,s.bloomc,1);glow(g,gx,gy,Math.min(w,h)*.16,s.bloomc,1);g.restore()}};
   /* Überblendung: altes Modell geht etwas zurück und blendet aus, das neue kommt nach vorn */
-  const e=f*f*(3-2*f);if(M.prev)one(M.prev,1-e,1-.08*e);one(M.cur,M.prev?e:1,M.prev?.92+.08*e:1);g.globalAlpha=1}};
+  M.ls.slice().sort((a,b)=>(a.k===want)-(b.k===want)).forEach(q=>{const e=E1(q.a);one(q.k,e,.92+.08*e)});g.globalAlpha=1}};
 
 /* ---------------- Erde: echte Satellitenbilder auf einer 3D-Kugel (statt gezeichnetem Globus) ----------------
    Texturen in engine/library/earth-*.jpg: Solar System Scope (CC BY 4.0), nach NASA-Daten. Ländergrenzen: Natural Earth (gemeinfrei).
@@ -454,8 +475,8 @@ draw(g,s,T,o){if(!begin(g,s))return;const w=s.w,h=s.h,al=cl(s.a);
    arcs = Bögen [[lon1, lat1, lon2, lat2], …], arcp = wie weit gezeichnet (0 → 1), arcc = Farbe;
    clouds = Wolken (0 → 1); night = Nacht mit Stadtlichtern (0 → 1); light = Sonnenrichtung in Grad (−90 links … 90 rechts);
    atmo = Lufthülle (0 → 1). */
-const E3={s:null};
-function e3Tex(key,srgb){const url=(OBJ.earth.media||{})[key];if(!url)return null;const t=new THREE.TextureLoader().load(url,()=>dispatchEvent(new Event('praesi-asset')));if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t}
+const E3={s:null,n:0};
+function e3Tex(key,srgb){const url=(OBJ.earth.media||{})[key];if(!url)return null;E3.n++;const ok=()=>{E3.n--;if(!E3.n)dispatchEvent(new Event('praesi-asset'))},t=new THREE.TextureLoader().load(url,ok,undefined,ok);if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t}
 function e3Scene(){if(E3.s!==null)return E3.s;const R=m3R();if(!R){E3.s=false;return false}
   const sc=new THREE.Scene(),piv=new THREE.Group();sc.add(piv);
   const day=e3Tex('lib:earth-day',true),data=e3Tex('lib:earth-data'),night=e3Tex('lib:earth-night',true),cl0=e3Tex('lib:earth-clouds');
@@ -476,22 +497,28 @@ function e3Scene(){if(E3.s!==null)return E3.s;const R=m3R();if(!R){E3.s=false;re
   const holoM=new THREE.ShaderMaterial({uniforms:gU,vertexShader:vsU,transparent:true,depthWrite:false,fragmentShader:'uniform sampler2D m;uniform vec3 c;uniform float k;varying vec2 vU;varying vec3 vN;varying vec3 vV;float ln(float x){float f=fract(x);return 1.-smoothstep(0.,.035,min(f,1.-f));}void main(){float land=step(.06,texture2D(m,vU).g);vec2 q=fract(vec2(vU.x*220.,vU.y*110.))-.5;float d=smoothstep(.36,.2,length(q));float f=1.-max(dot(normalize(vN),normalize(vV)),0.);float rim=pow(f,2.2);float grid=max(ln(vU.x*24.),ln(vU.y*12.));float a=clamp(land*d*.9+.07+rim*.75+grid*.16,0.,1.)*k;gl_FragColor=vec4(c*(.55+.55*land*d+.6*rim),a);}'});
   const flatM=new THREE.ShaderMaterial({uniforms:gU,vertexShader:vsU,fragmentShader:'uniform sampler2D m;uniform vec3 sea;uniform vec3 lnd;uniform vec3 ink;uniform vec3 L;varying vec2 vU;varying vec3 vN;varying vec3 vV;void main(){float land=smoothstep(.04,.1,texture2D(m,vU).g);vec3 col=mix(sea,lnd,land);float sh=dot(normalize(vN),normalize(L));col*=sh<-.15?.84:1.;float f=1.-max(dot(normalize(vN),normalize(vV)),0.);col=mix(col,ink,smoothstep(.9,.93,f));gl_FragColor=vec4(col,1.);}'});
   E3.s={sc,piv,mat,cm,clouds,haze,halo,sun,amb,globe,holoM,flatM,gU,cam:new THREE.PerspectiveCamera(26,1,.01,60),v:new THREE.Vector3(),hc0:new THREE.Color(0x7fb2ff),hc1:new THREE.Color(0xe2eeff)};return E3.s}
-OBJ.earth={dur:2.2,state:{x:960,y:540,w:900,h:900,lon:10,lat:20,zoom:1,spin:0,hl:[],hlc:'#F2C14E',pts:[],ptc:'#ffffff',arcs:[],arcp:1,arcc:'#F2C14E',clouds:.55,night:0,light:-45,atmo:1,look:'',lc:'',sea:'',halo:0,haloc:'#7fb2ff',bg:'#0b1020',a:1},
+const e3Look=s=>{const l=lookOf(s);return l==='holo'||l==='real'?l:'flat'},e3Mat=(E,l)=>l==='holo'?E.holoM:l==='flat'?E.flatM:E.mat;
+function e3Ready(s){const E=e3Scene();if(!E||E3.n)return false;const k=e3Look(s),H=E.hot||(E.hot={});
+  if(!H[k]){H[k]=1;const m=e3Mat(E,k);m3Heat(E.sc,E.cam,k==='real'?[m,E.cm]:[m,E.mat],()=>{E.globe.material=m;E.clouds.visible=k==='real'}).then(()=>{H[k]=2})}return H[k]===2}
+OBJ.earth={dur:2.2,turn:360,state:{x:960,y:540,w:900,h:900,lon:10,lat:20,zoom:1,spin:0,hl:[],hlc:'#F2C14E',pts:[],ptc:'#ffffff',arcs:[],arcp:1,arcc:'#F2C14E',clouds:.55,night:0,light:-45,atmo:1,look:'',lc:'',sea:'',halo:0,haloc:'#7fb2ff',bg:'#0b1020',a:1},
 ease:{lon:'eio',lat:'eio',zoom:'eio',arcp:'eio',night:'eio',clouds:'eio'},
 init(){return{hlA:{}}},
-draw(g,s,T,o){if(!begin(g,s))return;const w=s.w,h=s.h,al=cl(s.a),M=o.mem||{hlA:{}};
+warm(s,f){const R=m3R();if(!R||!(s.a>0))return true;const W=Math.max(256,Math.min(1280,Math.ceil(s.w*f)));m3Grow(R,W,Math.max(64,Math.round(W*s.h/s.w)));return e3Ready(s)},
+draw(g,s,T,o){if(!begin(g,s))return;const w=s.w,h=s.h,M=o.mem||{hlA:{}},inst=o.stat||o.t>=60;let al=cl(s.a);
   if(o.measure){g.beginPath();g.arc(s.x,s.y,Math.min(w,h)/2,0,TAU);g.fillStyle='#000';g.fill();return}
-  m3Halo(g,s,Math.min(w,h)*.8);
-  const R=m3R(),E=R?e3Scene():null;if(!E)return;const[W,H]=m3Size(g,R,w,h),rad=Math.PI/180,cam=E.cam;R.r.toneMappingExposure=1.05;
+  const R=m3R(),E=R?e3Scene():null;
+  /* Erst zeigen, wenn alle Satellitenbilder da sind, dann einblenden (sonst wäre die Kugel kurz schwarz) */
+  M.a=!E||inst?+!E3.n:cl((M.a||0)+(e3Ready(s)||M.a>0?(o.dt||0)/.9:0));const sh=M.a*M.a*(3-2*M.a);m3Halo(g,s,Math.min(w,h)*.8,E?sh:1);if(!E||!sh)return;al*=sh;g.globalAlpha=al;
+  const[W,H]=m3Size(g,R,w,h),rad=Math.PI/180,cam=E.cam;R.r.toneMappingExposure=1.05;
   cam.aspect=w/h;cam.updateProjectionMatrix();
   /* Kamera: bei zoom 1 passt die Kugel mit Lufthülle in den Ausschnitt, mit mehr zoom geht sie auf die Oberfläche zu */
   const th=Math.tan(cam.fov*rad/2),d1=1.22/Math.min(th,th*w/h)/Math.cos(cam.fov*rad/2)+.02,d=1+(d1-1)/Math.max(1,s.zoom);cam.position.set(0,0,d);cam.lookAt(0,0,0);
-  const lon=s.lon+(o.stat?0:s.spin*T);E.piv.rotation.set(s.lat*rad,-Math.PI/2-lon*rad,0,'XYZ');E.clouds.rotation.y=o.stat?0:T*.004;
+  const lon=s.lon+o.spin;E.piv.rotation.set(s.lat*rad,-Math.PI/2-lon*rad,0,'XYZ');E.clouds.rotation.y=o.stat?0:T*.004;
   const nt=cl(s.night),ld=s.light*rad;E.sun.position.set(Math.sin(ld)*4,1.2,Math.cos(ld)*4);E.sun.intensity=2.6*(1-.94*nt);E.amb.intensity=.07*(1-.5*nt);E.mat.emissiveIntensity=1.7*nt;
   E.cm.opacity=.85*cl(s.clouds);E.clouds.visible=s.clouds>.01;E.haze.uniforms.k.value=cl(s.atmo)*(1-.6*nt);/* Auf hellem Hintergrund wird der Schein heller und schwächer, sonst wirkt er wie ein grauer Schatten */
   const bl=s.bg&&s.bg.length>2?(.2126*s.bg[0]+.7152*s.bg[1]+.0722*s.bg[2])/255:0,lite=cl((bl-.45)/.3);E.halo.uniforms.c.value.copy(E.hc0).lerp(E.hc1,lite);E.halo.uniforms.k.value=cl(s.atmo)*(1-.5*nt)*(1-.55*lite);
   /* Look: real = Satellitenbild, holo = Lichtpunkte-Kugel, alles andere (flat, toon, clay, ink) = flache Illustration */
-  const lk0=lookOf(s),lk=lk0==='holo'||lk0==='real'?lk0:'flat',rgb3=(v,c)=>v.setRGB(c[0]/255,c[1]/255,c[2]/255);E.globe.material=lk==='holo'?E.holoM:lk==='flat'?E.flatM:E.mat;
+  const lk=e3Look(s),rgb3=(v,c)=>v.setRGB(c[0]/255,c[1]/255,c[2]/255);E.globe.material=e3Mat(E,lk);
   if(lk==='holo'){const lc=lookCol(s,'holo');rgb3(E.gU.c.value,lc);E.clouds.visible=false;rgb3(E.haze.uniforms.c.value,lc);rgb3(E.halo.uniforms.c.value,lc);E.haze.uniforms.k.value=.8*cl(s.atmo);E.halo.uniforms.k.value=.6*cl(s.atmo)}
   if(lk==='flat'){/* Farben aus dem Style: Meer und Land als zwei Töne zwischen Hintergrund und Schrift, Kontur in Schriftfarbe (eigene Farben: lc = Land, sea = Meer) */
     const ik=lookCol({},'ink'),bg=Array.isArray(s.bg)&&s.bg.length>2?s.bg:[255,255,255],mx=(t)=>bg.map((v,i)=>v+(ik[i]-v)*t);rgb3(E.gU.lnd.value,Array.isArray(s.lc)&&s.lc.length>2?s.lc:mx(.3));rgb3(E.gU.sea.value,Array.isArray(s.sea)&&s.sea.length>2?s.sea:mx(.09));rgb3(E.gU.ink.value,ik);
@@ -507,20 +534,20 @@ draw(g,s,T,o){if(!begin(g,s))return;const w=s.w,h=s.h,al=cl(s.a),M=o.mem||{hlA:{
     const Dx=v.x,Dy=v.y,Dz=v.z-d,A2=Dx*Dx+Dy*Dy+Dz*Dz,B2=2*d*Dz,C2=d*d-1,disc=B2*B2-4*A2*C2,vis=disc<0||(-B2-Math.sqrt(disc))/(2*A2)>.9995;
     v.project(cam);let nx=v.x,ny=v.y;if(!vis){const k=Math.hypot(nx*w/h,ny)||1;nx=nx/k*rL;ny=ny/k*rL}out[0]=ox+(nx*.5+.5)*w;out[1]=oy+(-ny*.5+.5)*h;return vis};
   const want={};for(const n of(s.hl||[]))try{want[K.world(n).code]=n}catch(_){}
-  const dt=o.stat?1:Math.min(1,(o.dt||0)*3);for(const k of new Set([...Object.keys(want),...Object.keys(M.hlA)])){const cur=M.hlA[k]||0,tg=want[k]?1:0;M.hlA[k]=o.stat?tg:cur+(tg-cur)*dt;if(Math.abs(M.hlA[k]-tg)<.004)M.hlA[k]=tg;if(!M.hlA[k]&&!tg)delete M.hlA[k]}
+  const dt=inst?1:Math.min(1,(o.dt||0)*3);for(const k of new Set([...Object.keys(want),...Object.keys(M.hlA)])){const cur=M.hlA[k]||0,tg=want[k]?1:0;M.hlA[k]=inst?tg:cur+(tg-cur)*dt;if(Math.abs(M.hlA[k]-tg)<.004)M.hlA[k]=tg;if(!M.hlA[k]&&!tg)delete M.hlA[k]}
   const sc2=Math.min(w,h)/900;g.lineJoin='round';g.lineCap='round';
   for(const k in M.hlA){const ha=M.hlA[k];if(ha<.01)continue;let C0;try{C0=K.world(k)}catch(_){continue}g.beginPath();let any=false;
     for(const ring of C0.rings){ring.forEach((p,i)=>{if(pj(p[0],p[1],0,lim))any=true;i?g.lineTo(lim[0],lim[1]):g.moveTo(lim[0],lim[1])});g.closePath()}
     if(!any)continue;g.globalAlpha=al*ha*.42;g.fillStyle=C(s.hlc);g.fill();g.globalAlpha=al*ha;g.strokeStyle=C(s.hlc);g.lineWidth=2.6*sc2;g.stroke()}
-  const arcs=s.arcs||[],ap=cl(s.arcp);g.globalAlpha=al;
-  for(const A of arcs){if(!A||A.length<4)continue;const[a1,b1,a2,b2]=A,N=56,P=[];
+  const ap=cl(s.arcp);
+  for(const[A,av]of K.fadeList(M,'arcs',o.to&&!o.stat?o.to.arcs:s.arcs,o.dt,inst)){if(!A||A.length<4)continue;g.globalAlpha=al*av;const[a1,b1,a2,b2]=A,N=56,P=[];
     const p1=[Math.cos(b1*rad)*Math.cos(a1*rad),Math.sin(b1*rad),Math.cos(b1*rad)*Math.sin(a1*rad)],p2=[Math.cos(b2*rad)*Math.cos(a2*rad),Math.sin(b2*rad),Math.cos(b2*rad)*Math.sin(a2*rad)];
     const om=Math.acos(cl(p1[0]*p2[0]+p1[1]*p2[1]+p1[2]*p2[2],-1,1))||1e-6,so=Math.sin(om),n=Math.max(1,Math.round(N*ap));
     for(let i=0;i<=n;i++){const t=i/N,k1=Math.sin((1-t)*om)/so,k2=Math.sin(t*om)/so,x=k1*p1[0]+k2*p2[0],y=k1*p1[1]+k2*p2[1],z=k1*p1[2]+k2*p2[2],o2=[0,0];
       const vis=pj(Math.atan2(z,x)/rad,Math.asin(cl(y,-1,1))/rad,Math.sin(Math.PI*t)*om*.16,o2);P.push([o2[0],o2[1],vis])}
     g.strokeStyle=C(s.arcc);g.lineWidth=Math.max(2.5,4*sc2);g.beginPath();let pen=false;for(const q of P){if(q[2]){pen?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]);pen=true}else pen=false}g.stroke();
     const hd=P[P.length-1];if(ap>.02&&ap<.995&&hd[2]){g.fillStyle=C(s.arcc);g.beginPath();g.arc(hd[0],hd[1],5*sc2,0,TAU);g.fill()}}
-  for(const p of(s.pts||[])){if(!p||p.length<2)continue;const q=[0,0];if(!pj(p[0],p[1],0,q))continue;glow(g,q[0],q[1],30*sc2,s.ptc,1);g.fillStyle=C(s.ptc);g.beginPath();g.arc(q[0],q[1],Math.max(5,7*sc2),0,TAU);g.fill();
+  for(const[p,pv]of K.fadeList(M,'pts',o.to&&!o.stat?o.to.pts:s.pts,o.dt,inst)){if(!p||p.length<2)continue;const q=[0,0];if(!pj(p[0],p[1],0,q))continue;g.globalAlpha=al*pv;glow(g,q[0],q[1],30*sc2,s.ptc,1);g.fillStyle=C(s.ptc);g.beginPath();g.arc(q[0],q[1],Math.max(5,7*sc2),0,TAU);g.fill();
     g.strokeStyle=C(s.ptc,.9);g.lineWidth=Math.max(2,2.5*sc2);g.beginPath();g.arc(q[0],q[1],Math.max(11,16*sc2),0,TAU);g.stroke()}
   if(lens)g.restore();g.globalAlpha=1}};
 })();

@@ -51,12 +51,12 @@ K.world=name=>{const W=worldData(),q=String(name||'').toLowerCase();if(W[String(
 /* Zwei Stränge, Basenpaare in vier Farben (A–T, G–C), dreht sich langsam. Kann sich öffnen (unzip, wie ein Reißverschluss von
    links), sich verdoppeln (rep: neue Stränge legen sich an, zwei Helices entstehen), einzelne Paare hervorheben (hl) und eine
    Mutation zeigen (mut). Mit der Kamera kann man bis an ein einzelnes Basenpaar heranfahren (labels zeigt dann die Buchstaben). */
-OBJ.helix={dur:1.8,
+OBJ.helix={dur:1.8,turn:2*Math.PI,
 state:{x:960,y:540,len:1400,r:110,ang:0,pitch:380,turn:0,spin:.4,w:13,unzip:0,rep:0,gap:1.6,hl:[0,1],mut:-1,bend:0,a:1,dim:.45,fade:.14,labels:0,seq:'',seed:3,
   c1:'#33467A',c2:'#4A64A8',cA:'#E07A5F',cT:'#E9B949',cG:'#5FA883',cC:'#6E9CD6',mutc:'#D6456A',bg:'#ffffff'},
 ease:{turn:'eio',hl:'eio',unzip:'eio',rep:'eio'},
 draw(g,s,T,o){const al=K.clamp(s.a);if(al<.01)return;
-  const L=s.len,R=s.r,P=s.pitch,ph=2*Math.PI*s.turn+T*s.spin,GR=Math.PI*.78,ca=Math.cos(O3.rad(s.ang)),sa=Math.sin(O3.rad(s.ang)),F=1600;
+  const L=s.len,R=s.r,P=s.pitch,ph=2*Math.PI*s.turn+o.spin,GR=Math.PI*.78,ca=Math.cos(O3.rad(s.ang)),sa=Math.sin(O3.rad(s.ang)),F=1600;
   const ramp=P*.55,uf=-L/2+K.clamp(s.unzip)*(L+ramp),D=u=>s.gap*R*O3.smooth((uf-u)/ramp);
   const yb=u=>s.bend?s.bend*Math.sin(u/L*Math.PI*1.3+T*.3):0;
   const pr=(u,yy,z)=>{const sc=F/(F-z);return[s.x+(u*ca-yy*sa)*sc,s.y+(u*sa+yy*ca)*sc,z,sc]};
@@ -125,10 +125,9 @@ draw(g,s,T,o){const al=K.clamp(s.a);if(al<.01)return;const M=o.mem,L=M.L||{},w=s
   g.globalAlpha=al;
   /* Licht hinter dem Buch */
   const C=P(0,0,s.thick/2),Rg=Math.max(w,h)*1.25*sc;
-  if(s.glow>.01){const gl=K.clamp(s.glow),gd=g.createRadialGradient(C[0],C[1],0,C[0],C[1],Rg*1.3);gd.addColorStop(0,K.css(s.gold,.55*gl));gd.addColorStop(.45,K.css(s.gold,.18*gl));gd.addColorStop(1,K.css(s.gold,0));
-    g.fillStyle=gd;g.beginPath();g.arc(C[0],C[1],Rg*1.3,0,K.TAU);g.fill();
-    const rot=T*.04;for(let i=0;i<16;i++){const an=rot+i*K.TAU/16,wd=.05+.03*Math.sin(i*2.3),ln=Rg*(1.5+.35*Math.sin(i*1.7+T*.5));
-      const gr=g.createRadialGradient(C[0],C[1],Rg*.2,C[0],C[1],ln);gr.addColorStop(0,K.css(s.gold,.16*gl*(.6+.4*Math.sin(T*.7+i))));gr.addColorStop(1,K.css(s.gold,0));g.fillStyle=gr;
+  if(s.glow>.01){const gl=K.clamp(s.glow),rot=T*.04;K.glow(g,C[0],C[1],Rg*1.3,s.gold,.5*gl,1.5);
+    for(let i=0;i<16;i++){const an=rot+i*K.TAU/16,wd=.05+.03*Math.sin(i*2.3),ln=Rg*(1.5+.35*Math.sin(i*1.7+T*.5));
+      const gr=g.createRadialGradient(C[0],C[1],Rg*.2,C[0],C[1],ln);g.fillStyle=K.soft(gr,s.gold,.16*gl*(.6+.4*Math.sin(T*.7+i)));
       g.beginPath();g.moveTo(C[0],C[1]);g.arc(C[0],C[1],ln,an-wd,an+wd);g.closePath();g.fill()}}
   const F=(nx,ny,nz,x,y,z)=>cam.faces(nx,ny,nz,x+dx,y,z),dep=(x,y,z)=>cam.rot(x+dx,y,z)[2];
   /* Quader (Buchblock, hinterer Deckel): sichtbare Seitenflächen, dann Oberseite */
@@ -193,15 +192,15 @@ cover(g,w,h,s){const gc=K.css(s.gold),ins=w*.07;g.strokeStyle=gc;g.lineWidth=w*.
 /* Erdkugel mit echten Ländergrenzen (Natural Earth). lon/lat = Blickmitte, spin = Drehung in Grad pro Sekunde.
    hl: Länder hervorheben (['DEU', 'Frankreich', …]), pts: Orte [[lon, lat], …], arcs: Bögen [[lon1, lat1, lon2, lat2], …],
    arcp: wie weit die Bögen gezeichnet sind (0 → 1, z. B. pro Klick). Heranzoomen: r größer machen und lon/lat aufs Land setzen. */
-OBJ.globe={dur:2,
+OBJ.globe={dur:2,turn:360,
 state:{x:960,y:540,r:380,lon:10,lat:25,spin:2,a:1,sea:'#DCE7F1',land:'#B9C9B4',line:'#ffffff',hl:[],hlc:'#E07A5F',pts:[],ptc:'#2E48C9',ptr:8,arcs:[],arcp:1,arcc:'#2E48C9',grid:.25,glow:.5,shade:.32},
 ease:{lon:'eio',lat:'eio',r:'eio',arcp:'eio'},
 init(){return{hlA:{}}},
-draw(g,s,T,o){const al=K.clamp(s.a);if(al<.01)return;const W=worldData(),R=s.r,cx=s.x,cy=s.y,l0=O3.rad(s.lon+T*s.spin),p0=O3.rad(s.lat),sp0=Math.sin(p0),cp0=Math.cos(p0);
+draw(g,s,T,o){const al=K.clamp(s.a);if(al<.01)return;const W=worldData(),R=s.r,cx=s.x,cy=s.y,l0=O3.rad(s.lon+o.spin),p0=O3.rad(s.lat),sp0=Math.sin(p0),cp0=Math.cos(p0);
   const pj=(lon,cl,sl,out)=>{const l=lon-l0,cosl=Math.cos(l);let x=cl*Math.sin(l),y=-(cp0*sl-sp0*cl*cosl);const c=sp0*sl+cp0*cl*cosl;if(c<0){const d=Math.hypot(x,y)||1;x/=d;y/=d}out[0]=cx+x*R;out[1]=cy+y*R;return c};
   const ll=(lo,la,out)=>pj(O3.rad(lo),Math.cos(O3.rad(la)),Math.sin(O3.rad(la)),out);
   g.globalAlpha=al;
-  if(s.glow>.01){const gd=g.createRadialGradient(cx,cy,R*.95,cx,cy,R*1.25);gd.addColorStop(0,K.css(s.sea,.9*s.glow));gd.addColorStop(1,K.css(s.sea,0));g.fillStyle=gd;g.beginPath();g.arc(cx,cy,R*1.25,0,K.TAU);g.fill()}
+  if(s.glow>.01){const gd=g.createRadialGradient(cx,cy,R*.95,cx,cy,R*1.25);g.fillStyle=K.soft(gd,s.sea,.9*s.glow);g.beginPath();g.arc(cx,cy,R*1.25,0,K.TAU);g.fill()}
   const sg=g.createRadialGradient(cx-R*.35,cy-R*.4,R*.1,cx,cy,R);sg.addColorStop(0,K.css(K.mix(s.sea,[255,255,255],.35)));sg.addColorStop(1,K.css(s.sea));g.fillStyle=sg;g.beginPath();g.arc(cx,cy,R,0,K.TAU);g.fill();
   g.save();g.beginPath();g.arc(cx,cy,R,0,K.TAU);g.clip();const tmp=[0,0];
   if(s.grid>.01){g.strokeStyle=K.css(s.line,s.grid);g.lineWidth=1;g.beginPath();
@@ -209,19 +208,19 @@ draw(g,s,T,o){const al=K.clamp(s.a);if(al<.01)return;const W=worldData(),R=s.r,c
     for(let lo=-180;lo<180;lo+=30)seg(t=>[lo,-85+170*t]);for(let la=-60;la<=60;la+=30)seg(t=>[-180+360*t,la]);g.stroke()}
   /* Hervorhebung blendet weich ein und aus */
   const want={};for(const n of(s.hl||[]))try{want[K.world(n).code]=1}catch(_){}
-  const dt=o.stat?1:Math.min(1,(o.dt||0)*3.2);for(const k in W){const cur=o.mem.hlA[k]||0,tg=want[k]?1:0;if(cur!==tg)o.mem.hlA[k]=o.stat?tg:cur+(tg-cur)*dt;if(Math.abs(o.mem.hlA[k]-tg)<.004)o.mem.hlA[k]=tg}
+  const inst=o.stat||o.t>=60,dt=inst?1:Math.min(1,(o.dt||0)*3.2);for(const k in W){const cur=o.mem.hlA[k]||0,tg=want[k]?1:0;if(cur!==tg)o.mem.hlA[k]=inst?tg:cur+(tg-cur)*dt;if(Math.abs(o.mem.hlA[k]-tg)<.004)o.mem.hlA[k]=tg}
   for(const k in W){const C=W[k],ha=o.mem.hlA[k]||0;g.beginPath();let any=false;
     for(const r of C.pre){let vis=false;const n=r.lon.length;for(let i=0;i<n;i++){const c=pj(r.lon[i],r.cl[i],r.sl[i],tmp);if(c>0)vis=true;i?g.lineTo(tmp[0],tmp[1]):g.moveTo(tmp[0],tmp[1])}g.closePath();if(vis)any=true}
     if(!any)continue;g.fillStyle=K.css(ha>0?K.mix(s.land,s.hlc,ha):s.land);g.fill();g.strokeStyle=K.css(s.line,.75);g.lineWidth=.8;g.stroke()}
   /* Bögen (Großkreis, leicht über der Oberfläche) */
-  const ap=K.clamp(s.arcp);if(ap>.01)for(const A of(s.arcs||[])){const[a1,b1,a2,b2]=A,v=(lo,la)=>{const l=O3.rad(lo),p=O3.rad(la);return[Math.cos(p)*Math.cos(l),Math.cos(p)*Math.sin(l),Math.sin(p)]},V1=v(a1,b1),V2=v(a2,b2);
+  const ap=K.clamp(s.arcp);if(ap>.01)for(const[A,av]of K.fadeList(o.mem,'arcs',o.to&&!o.stat?o.to.arcs:s.arcs,o.dt,inst)){g.globalAlpha=al*av;const[a1,b1,a2,b2]=A,v=(lo,la)=>{const l=O3.rad(lo),p=O3.rad(la);return[Math.cos(p)*Math.cos(l),Math.cos(p)*Math.sin(l),Math.sin(p)]},V1=v(a1,b1),V2=v(a2,b2);
     const om=Math.acos(K.clamp(V1[0]*V2[0]+V1[1]*V2[1]+V1[2]*V2[2],-1,1))||1e-6;g.strokeStyle=K.css(A[4]||s.arcc);g.lineWidth=3.5;g.lineCap='round';g.beginPath();let on=false,last=null;
     for(let t=0;t<=ap+1e-9;t+=.02){const tt=Math.min(t,ap),f1=Math.sin((1-tt)*om)/Math.sin(om),f2=Math.sin(tt*om)/Math.sin(om),X=V1.map((q,i)=>q*f1+V2[i]*f2),hgt=1+.18*Math.sin(Math.PI*tt)*Math.min(1,om);
       const la=Math.asin(K.clamp(X[2],-1,1)),lo=Math.atan2(X[1],X[0]),l=lo-l0,cl=Math.cos(la),xx=cl*Math.sin(l)*hgt,yy=-(cp0*Math.sin(la)-sp0*cl*Math.cos(l))*hgt,c=sp0*Math.sin(la)+cp0*cl*Math.cos(l);
       const vis=c>-.15*(hgt-1)*5;if(vis){on?g.lineTo(cx+xx*R,cy+yy*R):g.moveTo(cx+xx*R,cy+yy*R);on=true;last=[cx+xx*R,cy+yy*R]}else on=false}
     g.stroke();if(last&&ap<.999){g.fillStyle=K.css(A[4]||s.arcc);g.beginPath();g.arc(last[0],last[1],6,0,K.TAU);g.fill()}}
-  for(const pt of(s.pts||[])){const c=ll(pt[0],pt[1],tmp);if(c<=0)continue;const pc=K.css(pt[2]||s.ptc),pu=o.stat?.4:(T*.7+pt[0]*.01)%1;
-    g.globalAlpha=al*(1-pu)*.7;g.strokeStyle=pc;g.lineWidth=2.5;g.beginPath();g.arc(tmp[0],tmp[1],(s.ptr||8)*(1+pu*2.75),0,K.TAU);g.stroke();g.globalAlpha=al;g.fillStyle=pc;g.beginPath();g.arc(tmp[0],tmp[1],s.ptr||8,0,K.TAU);g.fill();g.strokeStyle='#fff';g.lineWidth=2.5;g.stroke()}
+  for(const[pt,pv]of K.fadeList(o.mem,'pts',o.to&&!o.stat?o.to.pts:s.pts,o.dt,inst)){const c=ll(pt[0],pt[1],tmp);if(c<=0)continue;const pc=K.css(pt[2]||s.ptc),pu=o.stat?.4:(T*.7+pt[0]*.01)%1;
+    g.globalAlpha=al*pv*(1-pu)*.7;g.strokeStyle=pc;g.lineWidth=2.5;g.beginPath();g.arc(tmp[0],tmp[1],(s.ptr||8)*(1+pu*2.75),0,K.TAU);g.stroke();g.globalAlpha=al*pv;g.fillStyle=pc;g.beginPath();g.arc(tmp[0],tmp[1],s.ptr||8,0,K.TAU);g.fill();g.strokeStyle='#fff';g.lineWidth=2.5;g.stroke()}
   g.restore();
   if(s.shade>.01){const sh=g.createRadialGradient(cx-R*.3,cy-R*.35,R*.2,cx,cy,R*1.02);sh.addColorStop(0,'rgba(255,255,255,.12)');sh.addColorStop(.6,'rgba(0,0,0,0)');sh.addColorStop(1,`rgba(10,20,40,${s.shade})`);g.fillStyle=sh;g.beginPath();g.arc(cx,cy,R,0,K.TAU);g.fill()}
   g.globalAlpha=1}};

@@ -3,7 +3,9 @@
    Zustand 0 gilt, sobald das Element sichtbar ist, jeder weitere kommt mit einem Klick (ab dem Klick, an dem es erscheint).
    Eigene Klicks: data-at="1,3" (ab Klick 1 Zustand 1, ab Klick 3 Zustand 2). Mit data-in läuft beim Erscheinen eine Einleitung
    (Schreibmaschine tippt, Fallblätter klappern, Zählwerk rollt von 0). Im Ruhezustand ist alles schlichtes HTML
-   (so sehen Vorschau, PDF und Prüfung den echten Text). */
+   (so sehen Vorschau, PDF und Prüfung den echten Text).
+   Bewegt wird nur mit flow (common.js): Jeder Effekt besteht aus ein paar Zahlen und einer Funktion, die sie zeichnet. Dadurch läuft er vorwärts wie rückwärts
+   und macht bei schnellem Klicken vom sichtbaren Stand aus weiter. */
 const FX=(()=>{const R={};
 const vals=e=>e._fxv||(e._fxv=e.dataset.v!==undefined?e.dataset.v.split('|'):[e.textContent.trim()]);
 const count=e=>R[e.dataset.fx].count?R[e.dataset.fx].count(e):vals(e).length;
@@ -11,132 +13,215 @@ function stateOf(e,k){if(e.dataset.at)return e.dataset.at.split(/[\s,]+/).filter
   const host=e.parentElement&&e.parentElement.closest('[data-step]'),base=host?+host.dataset.step:0;return Math.max(0,Math.min(count(e)-1,k-base))}
 const all=sec=>[...sec.querySelectorAll('[data-fx]')].filter(e=>R[e.dataset.fx]);
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
-const stop=e=>{(e._fxStop||[]).forEach(f=>f());e._fxStop=[]};
-const later=(e,ms,f)=>{const id=setTimeout(f,ms);(e._fxStop=e._fxStop||[]).push(()=>clearTimeout(id))};
-const anim=(e,el,k,o)=>{const a=el.animate(k,o);(e._fxStop=e._fxStop||[]).push(()=>{try{a.cancel()}catch(_){}});return a};
 const copy=el=>{el.setAttribute('data-fx-copy','');el.setAttribute('aria-hidden','true');return el};
+const span=(cls,t)=>{const x=document.createElement('span');x.className=cls;if(t!==undefined)x.textContent=t;return x};
+const mod=(a,n)=>((a%n)+n)%n;
+/* Zeitkurven: move = Lage und Größe, roll = Zählwerk (zügig los, lang ausrollend), out = Ausblenden */
+const E={move:K.bez(.45,0,.15,1),roll:K.bez(.32,.02,.12,1),out:K.bez(.4,0,.7,1),land:K.bez(.2,.7,.2,1)};
+
 /* Ohne Endsprung: Der echte Text steht schon während der Animation an seinem fertigen Platz (unsichtbar), die Animation läuft in einer
    Ebene darüber, gebaut aus den gemessenen Plätzen der Zeichen IM durchgehenden Text. Am Ende verschwindet nur die Ebene.
    Früher wurde am Ende der Text aus einzelnen <span> durch normalen Text ersetzt. Safari setzt Zeichen in eigenen <span> aber anders
    als im durchgehenden Text (Abstände, Kerning, Zeilenhöhe), deshalb rutschte auf dem iPad nach jeder Animation alles ein Stück. */
 const rg=document.createRange();
+const rectAt=(n,a,b)=>{rg.setStart(n,a);rg.setEnd(n,b);return[...rg.getClientRects()].find(q=>q.width>.1)||rg.getBoundingClientRect()};
+/* Genaue Plätze von Textteilen, L = [{n: Textknoten, a, b}] in Lesereihenfolge. Safari rundet die Lage einzelner Zeichen im Text auf ganze Pixel: Alles, was dort landete,
+   rutschte am Ende um bis zu 1 Pixel an seinen echten Platz. Deshalb zwei Messungen: der Zeilenanfang über einen Kasten um die ganze Zeile (nicht gerundet) und die
+   Abstände in der Zeile als Mittel aus unsichtbaren Kopien, die je 1/16 Pixel weiter rechts beginnen (so hebt sich die Rundung auf; bei langem Text weniger Kopien) */
+const LN=()=>document.createElement('fx-ln');
+function place(L){const SHIFTS=L.length>90?4:L.length>40?8:16,R=L.map(q=>rectAt(q.n,q.a,q.b)),G=[];let g=null;
+  L.forEach((q,i)=>{const r=R[i];if(!(r.width>.1))return;if(!g||g.n!==q.n||Math.abs(r.top-g.top)>r.height*.4)G.push(g={n:q.n,top:r.top,a:q.a,b:q.b,i:[]});g.b=Math.max(g.b,q.b);g.i.push(i)});
+  if(!G.length)return R;
+  const N=[...new Set(G.map(q=>q.n))].map(n=>{const ls=G.filter(q=>q.n===n),t=n.data,w=[];let p=0;
+    ls.forEach((q,j)=>{const z=j+1<ls.length?ls[j+1].a:t.length;if(q.a>p)w.push(document.createTextNode(t.slice(p,q.a)));q.box=LN();q.box.textContent=t.slice(q.a,z);w.push(q.box);p=z;
+      q.cp=Array.from({length:SHIFTS},(_,m)=>{const c=span('fx-gl',t.slice(q.a,q.b));c.style.cssText='left:0;top:0;visibility:hidden;text-indent:'+m/SHIFTS+'px';return c})});
+    /* Steht der Text direkt in einem flex- oder grid-Kasten, wäre jede Zeile ein eigener Kasten mit anderer Höhe. Ein gemeinsamer Block hält die Lage wie im Original */
+    let bl=null;if(/flex|grid/.test(getComputedStyle(n.parentNode).display)){bl=LN();bl.style.cssText='display:block;min-width:auto';n.replaceWith(bl);bl.append(...w)}else n.replaceWith(...w);
+    ls.forEach(q=>q.box.parentNode.append(...q.cp));return[n,w,ls,bl]});
+  G.forEach(q=>{const B=[...q.box.getClientRects()].filter(r=>r.width>.1),X=new Map(),len=q.b-q.a,at=p=>{if(!X.has(p))X.set(p,q.cp.reduce((m,c)=>{const r=p<len?rectAt(c.firstChild,p,p+1):rectAt(c.firstChild,p-1,p);return m+(p<len?r.left:r.right)},0)/SHIFTS+(p&&p<len?bias:0));return X.get(p)};
+    /* Abgerundet wird immer nach links: im Mittel fehlt ein halber Schritt */
+    const w0=q.cp[0].getBoundingClientRect(),lf=c=>rectAt(c.firstChild,0,1).left,bias=lf(q.cp[SHIFTS-1])-lf(q.cp[0])<.001*w0.height?w0.width/Math.max(1,q.cp[0].offsetWidth)/SHIFTS/2:0;
+    if(B.length!==1)return;const b=B[0],x0=at(0);q.i.forEach(i=>{const x=b.left+at(L[i].a-q.a)-x0,x2=b.left+at(L[i].b-q.a)-x0;R[i]={left:x,right:x2,width:Math.max(.2,x2-x),top:b.top,height:b.height,bottom:b.bottom}})});
+  N.forEach(([n,w,ls,bl])=>{(bl||w[0]).before(n);if(bl)bl.remove();w.forEach(x=>x.remove());ls.forEach(q=>q.cp.forEach(c=>c.remove()))});return R}
 /* Rechteck (Bildschirm) jedes Teils von t im echten Text; parts = Zeichen (Standard) oder z. B. Wörter mit Leerraum */
-const glyphs=(e,t,parts)=>{e.textContent=t;const n=e.firstChild,out=[];let i=0;
-  for(const c of parts||[...t]){let r=null;if(n&&c.length){rg.setStart(n,i);rg.setEnd(n,i+c.length);r=[...rg.getClientRects()].find(q=>q.width>.1)||rg.getBoundingClientRect()}out.push({c,r});i+=c.length}return out};
+const glyphs=(e,t,parts)=>{e.textContent=t;const n=e.firstChild,out=[];let i=0;for(const c of parts||[...t]){out.push({c,a:i,b:i+=c.length})}if(!n)return out.map(q=>({c:q.c,r:null}));
+  const R=place(out.map(q=>({n,a:q.a,b:q.b})));return out.map((q,j)=>({c:q.c,r:q.c.length?R[j]:null}))};
+/* Chrome setzt ein Element mit eigener Ebene (will-change: transform) auf ganze Pixel und verliert dabei den Bruchteil seiner Lage. Buchstaben flogen dort bis zu 1 Pixel neben ihrem Platz
+   und rutschten erst am Ende hinein. whole beginnt die Ebene deshalb auf einem ganzen Bühnen-Pixel, der Bruchteil steckt als Innenabstand darin.
+   o0 = stagePos des Elternkastens. inner(fx,fy) nimmt den Bruchteil, wenn ein Innenabstand nichts bewegt */
+const stagePos=(e,r,k)=>{const b=e.closest('.stage'),q=b&&b.getBoundingClientRect();let x=q?(r.left-q.left)/k:0,y=q?(r.top-q.top)/k:0;
+  for(let p=e;p&&p!==b;p=p.parentElement){const t=p.style&&p.style.translate;if(t){const[a,c]=t.split(' ');x-=parseFloat(a)||0;y-=parseFloat(c)||0}}return[x,y]};
+const whole=(el,x,y,o0,inner)=>{const i=Math.floor(o0[0]+x+.004)-o0[0],j=Math.floor(o0[1]+y+.004)-o0[1],f=q=>Math.max(0,q).toFixed(3)+'px';el.style.left=i.toFixed(3)+'px';el.style.top=j.toFixed(3)+'px';
+  inner?inner(f(x-i),f(y-j)):el.style.padding=f(y-j)+' 0 0 '+f(x-i)};
 /* Echten Text verstecken, Ebene darüber anlegen. pos(r) = Platz eines gemessenen Rechtecks in der Ebene (Bühnen-Pixel),
-   at(el,x,y,c) = Element so setzen, dass sein Text genau dort steht (misst einmal, wo die Schrift in einem Kasten sitzt) */
-const ghost=e=>{const cs=getComputedStyle(e),stat=cs.position==='static',ts=cs.textShadow;if(stat)e.style.position='relative';
-  const lay=copy(document.createElement('span'));lay.className='fx-lay fx-glay';if(ts&&ts!=='none')lay.style.textShadow=ts;e.appendChild(lay);e.classList.add('fx-ghost');
-  const b=e.getBoundingClientRect(),k=(b.width&&e.offsetWidth?b.width/e.offsetWidth:0)||(b.height&&e.offsetHeight?b.height/e.offsetHeight:1)||1,o=lay.getBoundingClientRect();
-  const pr=document.createElement('span');pr.className='fx-gl';pr.textContent='H';lay.appendChild(pr);rg.selectNodeContents(pr.firstChild);const q=rg.getBoundingClientRect(),dx=(q.left-o.left)/k,dy=(q.top-o.top)/k;pr.remove();
-  const L={lay,k,pos:r=>[(r.left-o.left)/k,(r.top-o.top)/k],
-    put(el,x,y){el.style.left=(x-dx).toFixed(2)+'px';el.style.top=(y-dy).toFixed(2)+'px';return el},
-    done(){lay.remove();e.classList.remove('fx-ghost');if(stat)e.style.position=''}};
-  (e._fxStop=e._fxStop||[]).push(()=>L.done());return L};
+   put(el,x,y) = Element so setzen, dass sein Text genau dort steht (misst einmal, wo die Schrift in einem Kasten sitzt) */
+const ghost=e=>{let H=e._gh;if(!H){const cs=getComputedStyle(e);H=e._gh={stat:cs.position==='static',ts:cs.textShadow};if(H.stat)e.style.position='relative'}
+  const lay=H.lay=copy(span('fx-lay fx-glay'));if(H.ts&&H.ts!=='none')lay.style.textShadow=H.ts;e.appendChild(lay);e.classList.add('fx-ghost');
+  const b=e.getBoundingClientRect(),bn=e.closest('.stage'),k=(b.width&&e.offsetWidth?b.width/e.offsetWidth:0)||(b.height&&e.offsetHeight?b.height/e.offsetHeight:0)||(bn&&bn.getBoundingClientRect().width/1920)||1,o=lay.getBoundingClientRect();
+  const pr=span('fx-gl'),pl=LN();pl.textContent='H';pr.appendChild(pl);lay.appendChild(pr);const q=pl.getBoundingClientRect(),dx=(q.left-o.left)/k,dy=(q.top-o.top)/k,o0=stagePos(e,o,k);pr.remove();
+  return{lay,k,o,dx,dy,o0,pos:r=>[(r.left-o.left)/k,(r.top-o.top)/k],put(el,x,y){whole(el,x-dx,y-dy,o0);return el},
+    done(){lay.remove();if(e._gh===H&&H.lay===lay){e.classList.remove('fx-ghost');if(H.stat&&!e._al)e.style.position='';e._gh=null}}}};
 const shown=G=>G.some(g=>g.r&&g.r.width>.1);
+/* Laufende Ebene eines Elements (e._sc): L = Ebene, it = Teile darin. open legt sie an und nimmt die Teile einer noch laufenden an ihrem sichtbaren Platz mit */
+const clear=e=>{if(e._sc){e._sc.L.done();e._sc=null}flowStop(e)};
+const shift=(el,key,dx,dy)=>{const s=el._flow&&el._flow[key];if(s){s.x[0]+=dx;s.x[1]+=dy}};
+const open=(e,r0,it)=>{const L=ghost(e),S=e._sc={L,it:it||[]};if(it){const dx=(r0.left-L.o.left)/L.k,dy=(r0.top-L.o.top)/L.k;it.forEach(q=>{shift(q.el,'p',dx,dy);L.lay.appendChild(q.el)})}return S};
+const close=(e,S,ms)=>MO.after(ms,()=>{if(e._sc===S)clear(e)});
 
-/* ---------- type: Schreibmaschine. data-mode="strike": Altes wird durchgestrichen statt gelöscht ---------- */
+/* Eigene Breite einzelner Zeichen (ohne Unterschneidung zum Nachbarn), in Bühnen-Pixeln */
+const widths=(L,cs)=>{const m=new Map([...new Set(cs)].map(c=>[c,L.lay.appendChild(span('fx-gl',c))]));for(const[c,el]of m)m.set(c,[el,el.getBoundingClientRect().width/L.k]);for(const[c,[el,w]]of m){el.remove();m.set(c,w)}return m};
+
+/* Zahl, die zählt: Jede Ziffer hat ihren festen Platz (von rechts gezählt). Sonst wackelt beim Zählen alles, was daneben steht (z. B. das %), denn eine 1 ist schmaler als eine 8.
+   full(v) = Text zu einem Wert, end = Endwert, pre = fester Text davor. Mit from (Startwert) wandern die Plätze während des Zählens weich von der Lage der ersten zur Lage der letzten Zahl:
+   für mittig gesetzte Zahlen, deren Länge sich ändert (100 % → 12 %). Läuft schon eine Zählung, geht es von den sichtbaren Plätzen aus weiter.
+   show(v) zeigt einen Wert, done() legt den echten Text frei */
+function tally(e,full,end,pre,from){const S0=e._sc,was=S0&&S0.C?S0.C.map(c=>{const r=c&&c.getBoundingClientRect();return r&&r.left+r.width/2}):null,n=[...pre].length;clear(e);
+  const t1=[...full(end)],t0=from===undefined?t1:[...full(from)],A=from===undefined?null:glyphs(e,t0.join('')),B=glyphs(e,t1.join(''));if(!shown(B))return null;
+  const N=Math.max(t0.length,t1.length),L=ghost(e),wd=widths(L,[...t0,...t1]),S=e._sc={L,it:[]},mid=(G,k,len)=>{const g=G&&G[k<n?k:len-N+k];return g&&g.r&&g.c.trim()&&(k<n||len-N+k>=n)?[L.pos(g.r)[0]+wd.get(g.c)/2,L.pos(g.r)[1],wd.get(g.c)]:null};
+  let d=0,y=0;const P=Array.from({length:N},(_,q)=>N-1-q).map(k=>{const b=mid(B,k,t1.length),a=mid(A,k,t0.length),z=was&&was[was.length-N+k];let x0=z?(z-L.o.left)/L.k:a?a[0]:null;const x1=b?b[0]:x0===null?null:x0-d;if(x1===null)return null;
+    if(x0===null)x0=x1+(A||was?d:0);else d=x0-x1;y=b?b[1]:y;return{k,x0,x1,y,w:(b||a||[0,0,20])[2]}}).reverse();
+  S.C=P.map(q=>{if(!q)return null;const c=span('fx-l fx-sc','');c.style.width=q.w+'px';L.put(c,q.x1-q.w/2,q.y);L.lay.appendChild(c);return c});
+  return{show(v){if(e._sc!==S)return;const x=[...full(v)],m=from===undefined||from===end?1:K.clamp((v-from)/(end-from));
+      S.C.forEach((c,k)=>{if(!c)return;const j=k<n?k:x.length-N+k,t=k<n||j>=n?x[j]||'':'';if(c.textContent!==t)c.textContent=t;const u=(P[k].x0-P[k].x1)*(1-m);if(c._u!==u){c._u=u;c.style.transform=u?`translateX(${u.toFixed(2)}px)`:''}})},done(){if(e._sc===S)clear(e)}}}
+
+/* Text zu Text umbauen: Gleiche Teile (Zeichen oder Wörter) wandern, neue lösen sich vom nächstgelegenen ab, überzählige fallen weg.
+   o: split(text) = Zerlegung in Wörter, lift(dx) = Höhe des Bogens, dur, gap = Versatz pro Teil, drop, small */
+/* Ein Teil liegt im Layout schon an seinem Ziel (at), transform ist nur der Abstand dorthin. Am Ende steht er damit auf genau denselben Bruchteilen von Pixeln wie der echte Text */
+const at=(L,el,x,y)=>{L.put(el,x,y);el._at=[x,y];const s=el._flow&&el._flow.p;if(s&&el._pp)el._pp(s.x)};
+const paintP=el=>el._pp=x=>{const[u,v]=el._at;el.style.transform=`translate(${(x[0]-u).toFixed(2)}px,${(x[1]-v).toFixed(2)}px)`+(x.length>3?` scale(${Math.max(0,x[3]).toFixed(4)})`:'');if(x.length>2)el.style.opacity=K.clamp(x[2]).toFixed(3)};
+function retext(e,from,to,o){const S0=e._sc,r0=S0&&S0.L.lay.getBoundingClientRect(),A0=S0?null:glyphs(e,from,o.split&&o.split(from)),B0=glyphs(e,to,o.split&&o.split(to));
+  if(!shown(S0?B0:A0.concat(B0))){clear(e);e.textContent=to;return}
+  const S=open(e,r0,S0&&S0.it),L=S.L,real=g=>g.r&&g.c.trim();
+  const mk=(c,x,y,v,z)=>{const el=span('fx-l',c);at(L,el,x,y);L.lay.appendChild(el);flow(el,'p',[x,y,v,z],0,paintP(el));return{c,el}};
+  if(A0)S.it=A0.map((g,i)=>real(g)&&Object.assign(mk(g.c,...L.pos(g.r),1,1),{u:i/A0.length})).filter(Boolean);
+  const old=S.it,used=new Set(),pos=q=>q.el._flow.p.x,go=(q,t,dur,p)=>{if(t[2]>=1)at(L,q.el,t[0],t[1]);flow(q.el,'p',t,dur,paintP(q.el),p)},out=[],B=B0.map((g,j)=>({c:g.c,j,u:j/B0.length,ok:real(g),p:g.r?L.pos(g.r):[0,0]})).filter(q=>q.ok);
+  const find=(b,same)=>{let h=null,bd=1e9;old.forEach(q=>{if(used.has(q)||!same(q.c,b.c))return;const d=Math.abs(q.u-b.u)+(q.gone?.6:0);if(d<bd){bd=d;h=q}});if(h)used.add(h);return h};
+  B.forEach(b=>{b.q=find(b,(x,y)=>x===y)});B.forEach(b=>{if(!b.q)b.alt=find(b,(x,y)=>x.toLowerCase()===y.toLowerCase())});
+  const src=B.filter(b=>b.q||b.alt).map(b=>[b.p,pos(b.q||b.alt).slice()]),near=b=>{let h=null,bd=1e9;src.forEach(([p,a])=>{const d=Math.hypot(p[0]-b.p[0],p[1]-b.p[1]);if(d<bd){bd=d;h=a}});return h};
+  B.forEach((b,n)=>{const dl=n*o.gap,arc=a=>{const h=o.lift(b.p[0]-a[0],b.p[1]-a[1]);return p=>[0,-h*Math.sin(Math.PI*p),0,0]};let q=b.q;
+    if(q){const a=pos(q);go(q,[...b.p,1,1],o.dur,{dl,ease:E.move,add:arc(a)})}
+    else if(b.alt){const a=pos(b.alt).slice();q=mk(b.c,a[0],a[1],0,1);go(q,[...b.p,1,1],o.dur,{dl,ease:E.move,add:arc(a)});go(b.alt,[...b.p,0,1],o.dur,{dl,ease:E.move,add:arc(a)});b.alt.gone=true;out.push(b.alt)}
+    else{const a=near(b)||b.p;q=mk(b.c,a[0],a[1],0,o.small);go(q,[...b.p,1,1],o.dur*.9,{dl:dl+200,ease:E.land})}
+    q.u=b.u;q.gone=false;out.push(q)});
+  old.forEach(q=>{if(used.has(q))return;q.gone=true;out.push(q);const a=pos(q);go(q,[a[0],a[1]+o.drop,0,o.small+.3],520,{ease:E.out})});
+  S.it=out;close(e,S,o.dur+B.length*o.gap+280)}
+
+/* ---------- type: Schreibmaschine. data-mode="strike": Altes wird durchgestrichen statt gelöscht ----------
+   Der Text steht von Anfang an in seiner fertigen Lage (keine wandernde Mitte, keine Wörter, die beim Tippen in die nächste Zeile springen), sichtbar werden nur
+   die schon getippten Zeichen. Zustand: Fassung j, getippte Zeichen n und Strich k je Abschnitt. step() macht von jedem Stand aus den nächsten Schritt zum Ziel. */
 R.type={
 mount(e){e.classList.add('fx-type');this.rest(e,0)},
-rest(e,s){const v=vals(e);e.innerHTML=e.dataset.mode==='strike'?v.slice(0,s).map(t=>`<s class="fx-struck">${esc(t)}</s> `).join('')+esc(v[s]):esc(v[s])},
-set(e,s,an,was){stop(e);if(!an){this.rest(e,s);return}const v=vals(e);
-  if(e.dataset.mode==='strike'&&s>was){this.rest(e,was);const st=document.createElement('s');st.className='fx-struck fx-striking';st.textContent=v[was];e.replaceChild(st,e.lastChild);
-    e.append(' ');const t=document.createElement('span');e.appendChild(t);later(e,650,()=>this.typeTo(e,t,'',v[s],()=>this.rest(e,s)));return}
-  if(e.dataset.mode==='strike'){this.rest(e,s);return}
-  const t=document.createElement('span');e.textContent='';e.appendChild(t);this.typeTo(e,t,v[was]||'',v[s],()=>this.rest(e,s))},
-intro(e,dl){stop(e);const v=vals(e),s=e._fx.s,target=e.dataset.mode==='strike'&&s>0?null:v[s];if(target===null){this.rest(e,s);return}
-  const t=document.createElement('span');e.textContent='';e.appendChild(t);this.caret(e);later(e,dl,()=>this.typeTo(e,t,'',target,()=>this.rest(e,s)))},
-caret(e){let c=e.querySelector('.fx-caret');if(!c){c=document.createElement('span');c.className='fx-caret';e.appendChild(c)}return c},
-/* erst bis zum gemeinsamen Anfang löschen, dann tippen; Tempo leicht unregelmäßig, Pausen nach Satzzeichen */
-typeTo(e,t,from,to,done){const c=this.caret(e);let p=0;while(p<from.length&&p<to.length&&from[p]===to[p])p++;let cur=from,del=true;const sp=+(e.dataset.speed||16),r=K.rng(to.length*31+7);
-  const tick=()=>{if(del&&cur.length>p){cur=cur.slice(0,-1);t.textContent=cur;later(e,1000/(sp*2.2),tick);return}
-    del=false;if(cur.length<to.length){const ch=to[cur.length];cur+=ch;t.textContent=cur;const pause=/[.,:;!?–]/.test(ch)?5:ch===' '?1.6:1;later(e,1000/sp*(.55+r()*.9)*pause,tick);return}
-    later(e,900,()=>{c.remove();done&&done()})};tick()}};
+strike:e=>e.dataset.mode==='strike',
+html(e,s){const v=vals(e);e.innerHTML=this.strike(e)?v.slice(0,s).map(t=>`<s class="fx-struck">${esc(t)}</s> `).join('')+esc(v[s]):esc(v[s])},
+rest(e,s){clear(e);if(e._ty){e._ty.on=false;e._ty=null}this.html(e,s)},
+set(e,s,an,was){if(!an){this.rest(e,s);return}this.go(e,s,was,0)},
+intro(e,dl){this.go(e,e._fx.s,-1,dl)},
+go(e,s,was,dl){const v=vals(e),st=this.strike(e);let T=e._ty;if(st&&was<0&&s>0){this.rest(e,s);return}
+  if(!T){T=e._ty={on:true,st,seg:v.map((t,j)=>({t:[...t],n:was>=0&&(st?j<=was:j===was)?[...t].length:0,k:st&&j<was?1:0})),it:new Map(),j:-1,wait:dl,rnd:K.rng(v[s].length*31+7),out:1};if(!this.lay(e,T,was>=0?was:s,true)){e._ty=null;this.rest(e,s);return}
+    MO.add((now,dt)=>{if(!T.on||!e.isConnected)return false;this.step(e,T,dt)})}
+  T.s=s;T.wait=Math.min(T.wait,was>=0?0:dl);T.out=1;T.hold=false},
+/* Fassung j setzen: Plätze aller Zeichen messen, schon sichtbare Zeichen gleiten an ihren neuen Platz */
+lay(e,T,j,first){const r0=T.L&&T.L.lay.getBoundingClientRect(),old=T.it;this.html(e,j);const G=[];let sg=T.st?0:j;
+  [...e.childNodes].forEach(nd=>{const tx=nd.nodeType===3?nd:nd.firstChild;if(!tx)return;if(T.st&&nd.nodeType===3&&nd!==e.lastChild)return;let i=T.st&&nd.nodeType===3&&j>0?1:0,n=0;for(const c of tx.data.slice(i)){G.push({c,sg,n:n++,tx,a:i,b:i+=c.length})}sg++});place(G.map(q=>({n:q.tx,a:q.a,b:q.b}))).forEach((r,i)=>{G[i].r=r});
+  const bars=T.st?[...e.querySelectorAll('.fx-struck')].map(x=>[...x.getClientRects()]):[];if(!shown(G)&&G.length){T.on=false;return false}
+  const L=T.L=ghost(e);e._sc={L,it:[]};T.j=j;T.it=new Map();if(r0){T.dx=(r0.left-L.o.left)/L.k;T.dy=(r0.top-L.o.top)/L.k}
+  G.forEach(g=>{const key=(T.st?g.sg:0)+':'+g.n,[x,y]=L.pos(g.r),h=g.r.height/L.k;let q=old.get(key);if(!q||q.c!==g.c||!q.vis){q={c:g.c,el:span('fx-l',g.c)};at(L,q.el,x,y);L.lay.appendChild(q.el);flow(q.el,'p',[x,y],0,paintP(q.el))}
+    else{shift(q.el,'p',T.dx,T.dy);L.lay.appendChild(q.el);at(L,q.el,x,y);flow(q.el,'p',[x,y],first?0:420,paintP(q.el),{ease:E.move})}q.sg=T.st?g.sg:j;q.n=g.n;q.w=g.r.width/L.k;q.h=h;T.it.set(key,q)});
+  T.bars=bars.map((rs,i)=>rs.map(r=>{const b=copy(span('fx-bar')),[x,y]=L.pos(r),h=r.height/L.k,t=parseFloat(getComputedStyle(e).fontSize)*.07;Object.assign(b.style,{left:x+'px',top:y+(h-t)*.58+'px',width:r.width/L.k+'px',height:t+'px'});L.lay.appendChild(b);return{b,w:r.width}}));
+  T.car=span('fx-caret');L.lay.appendChild(T.car);this.paint(e,T);return true},
+paint(e,T){let last=null;T.it.forEach(q=>{const s=T.seg[q.sg];q.vis=q.n<s.n;q.el.style.visibility=q.vis?'visible':'hidden';q.el.style.opacity=1-.5*s.k;if(q.vis&&(!last||q.sg>last.sg||q.sg===last.sg&&q.n>last.n))last=q});
+  T.bars.forEach((B,i)=>{const s=T.seg[i];let f=s.k*B.reduce((a,b)=>a+b.w,0);B.forEach(b=>{b.b.style.transform=`scaleX(${K.clamp(f/b.w).toFixed(4)})`;b.b.style.opacity=1-.5*s.k;f-=b.w})});
+  const q=last||T.it.values().next().value;if(q){const[x,y]=q.el._flow.p.x;T.car.style.transform=`translate(${(x+(last?q.w:0)).toFixed(2)}px,${y.toFixed(2)}px)`;T.car.style.height=q.h*.86+'px'}
+  /* Schreibmarke: steht beim Tippen, blinkt in Pausen weich */
+  const b=(T.bt||0)%1060,k=b<530?1:b<650?1-(b-530)/120:b<940?0:(b-940)/120;T.car.style.opacity=(T.out*k).toFixed(3)},
+step(e,T,dt){const S=T.seg,s=T.s,sp=+(e.dataset.speed||16);T.wait-=dt;T.bt=(T.bt||0)+dt;this.paint(e,T);if(T.wait>0)return;
+  const del=g=>{T.bt=0;g.n--;T.wait+=1000/(sp*2.4)},add=g=>{T.bt=0;const ch=g.t[g.n++];T.wait+=1000/sp*(.55+T.rnd()*.9)*(/[.,:;!?–]/.test(ch)?5:ch===' '?1.6:1)};
+  if(T.st){let hi=S.length-1;while(hi>0&&!S[hi].n)hi--;
+    if(hi>s)return del(S[hi]);if(T.j!==s)return this.lay(e,T,s);
+    for(let j=0;j<=s;j++){const g=S[j];if(j===s&&g.k>0){g.k=Math.max(0,g.k-dt/350);T.wait=0;return}if(g.n<g.t.length)return add(g);if(j<s&&g.k<1){g.k=Math.min(1,g.k+dt/600);T.wait=0;return}}}
+  else{const a=S[T.j],b=S[s];if(T.j!==s){let p=0;while(p<a.t.length&&p<b.t.length&&a.t[p]===b.t[p])p++;if(a.n>p)return del(a);b.n=a.n;this.lay(e,T,s);a.n=0;T.wait=60;return}
+    if(b.n<b.t.length)return add(b)}
+  /* fertig: Schreibmarke bleibt kurz stehen und blendet dann aus */
+  if(T.out===1&&!T.hold){T.hold=true;T.wait=700;return}T.out=Math.max(0,T.out-dt/200);T.wait=0;if(!T.out)this.rest(e,s)}};
 
-/* ---------- flap: Fallblatt-Anzeige wie am Bahnhof. data-len = Zahl der Felder (sonst die längste Fassung) ---------- */
+/* ---------- flap: Fallblatt-Anzeige wie am Bahnhof. data-len = Zahl der Felder (sonst die längste Fassung) ----------
+   Jedes Feld klappt durch eine Zeichenfolge seq, p = Lage darin (2.4 = das dritte Blatt fällt gerade) */
 const ABC=' ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÜ0123456789';
 R.flap={
 mount(e){e.classList.add('fx-flap');this.rest(e,0)},
 len(e){return+(e.dataset.len||Math.max(...vals(e).map(t=>t.length)))},
 pad(e,t){const n=this.len(e);return(t+' '.repeat(n)).slice(0,n)},
-rest(e,s,txt){e.innerHTML=[...(txt??this.pad(e,vals(e)[s]))].map(ch=>`<span class="fx-cell"><b>${ch===' '?'&nbsp;':esc(ch)}</b></span>`).join('')},
-set(e,s,an,was){stop(e);if(!an){this.rest(e,s);return}this.run(e,this.pad(e,vals(e)[was]||''),this.pad(e,vals(e)[s]),0,()=>this.rest(e,s))},
-intro(e,dl){stop(e);const s=e._fx.s,blank=' '.repeat(this.len(e));this.rest(e,s,blank);this.run(e,blank,this.pad(e,vals(e)[s]),dl,()=>this.rest(e,s))},
-run(e,from,to,dl,done){const cells=[...e.querySelectorAll('.fx-cell')],r=K.rng(to.length*13+5),D=+(e.dataset.speed||90);let left=0;
-  cells.forEach((cell,i)=>{const a=from[i]||' ',b=to[i]||' ';if(a===b&&dl===0){return}left++;
-    const seq=[];const n=a===b?0:2+Math.floor(r()*6);for(let j=0;j<n;j++)seq.push(ABC[1+Math.floor(r()*(ABC.length-1))]);seq.push(b);
-    let cur=a;const step=()=>{if(!seq.length){if(--left===0)later(e,60,done);return}const nx=seq.shift();this.flip(e,cell,cur,nx,D);cur=nx;later(e,D,step)};later(e,dl+i*45,step)});
-  if(!left)done()},
-flip(e,cell,a,b,D){const h=(ch,cls)=>`<i class="fx-h ${cls}"><b>${ch===' '?'&nbsp;':esc(ch)}</b></i>`;
-  cell.innerHTML=h(b,'fx-u')+h(a,'fx-d')+h(a,'fx-u fx-leaf')+h(b,'fx-d fx-leaf2');cell.querySelectorAll('.fx-h').forEach(copy);
-  const[,,l1,l2]=cell.children;anim(e,l1,[{transform:'rotateX(0deg)',filter:'brightness(1)'},{transform:'rotateX(-90deg)',filter:'brightness(.6)'}],{duration:D/2,easing:'ease-in',fill:'forwards'});
-  anim(e,l2,[{transform:'rotateX(90deg)',filter:'brightness(.7)'},{transform:'rotateX(0deg)',filter:'brightness(1)'}],{duration:D/2,delay:D/2,easing:'ease-out',fill:'both'})}};
+ch:c=>c===' '?'&nbsp;':esc(c),
+rest(e,s,txt){e._fl=null;e.innerHTML=[...(txt??this.pad(e,vals(e)[s]))].map(c=>`<span class="fx-cell"><b>${this.ch(c)}</b></span>`).join('')},
+set(e,s,an){if(!an){this.rest(e,s);return}this.run(e,this.pad(e,vals(e)[s]),0)},
+intro(e,dl){this.rest(e,0,' '.repeat(this.len(e)));this.run(e,this.pad(e,vals(e)[e._fx.s]),dl)},
+run(e,to,dl){const r=K.rng(to.length*13+5),D=+(e.dataset.speed||90),run=e._fl;
+  const F=e._fl||(e._fl=[...e.querySelectorAll('.fx-cell')].map(c=>({c,seq:[c.textContent.replace('\u00a0',' ')||' '],p:0,at:-1})));
+  F.forEach((q,i)=>{const b=to[i]||' ',i0=Math.min(q.seq.length-1,Math.floor(q.p)),f=q.p-i0,a=q.seq.slice(i0,i0+(f>0?2:1)),mv=f>0;
+    if(a[a.length-1]!==b){for(let j=2+Math.floor(r()*6);j>0;j--)a.push(ABC[1+Math.floor(r()*(ABC.length-1))]);a.push(b)}q.seq=a;q.p=f;q.at=-1;q.t0=mv?0:MO.now()+dl+i*45});
+  if(!run)MO.add((now,dt)=>{if(e._fl!==F||!e.isConnected)return false;let on=false;F.forEach(q=>{const n=q.seq.length-1;if(q.p<n){on=true;if(now>=q.t0)q.p=Math.min(n,q.p+dt/D)}this.paint(q)});if(!on){e._fl=null;return false}})},
+paint(q){const i=Math.floor(q.p),f=q.p-i,a=q.seq[i],b=q.seq[i+1];if(!f||b===undefined){if(q.at!=='r'+i){q.at='r'+i;q.c.innerHTML=`<b>${this.ch(a)}</b>`}return}
+  if(q.at!==i){q.at=i;const h=(c,cls)=>`<i class="fx-h ${cls}"><b>${this.ch(c)}</b></i>`;q.c.innerHTML=h(b,'fx-u')+h(a,'fx-d')+h(a,'fx-u fx-leaf')+h(b,'fx-d fx-leaf');[...q.c.children].forEach(copy)}
+  const[,,l1,l2]=q.c.children,t=f<.5?f*2:0,u=f<.5?0:f*2-1;l1.style.visibility=f<.5?'visible':'hidden';l2.style.visibility=f<.5?'hidden':'visible';
+  l1.style.transform=`rotateX(${-90*t*t}deg)`;l2.style.transform=`rotateX(${90*(1-u)*(1-u)}deg)`;l1.style.setProperty('--sh',(.4*t).toFixed(3));l2.style.setProperty('--sh',(.3*(1-u)).toFixed(3))}};
 
-/* ---------- roll: Zählwerk, Ziffern rollen (data-v="1.200|86.400", Text drumherum bleibt stehen) ---------- */
+/* ---------- roll: Zählwerk, Ziffern rollen (data-v="1.200|86.400", Text drumherum bleibt stehen) ----------
+   Stellen zählen von rechts (Einer zu Einern). Jede Stelle ist eine Spalte mit Lage p (3.4 = zwischen 3 und 4): zwei ganze Ziffern, die beim Weiterrollen
+   aus- und einblenden, nichts wird abgeschnitten. Ändert sich die Länge der Zahl, gleiten alle Zeichen an ihren neuen Platz. Zurück rollt es rückwärts. */
 R.roll={
 mount(e){e.classList.add('fx-roll');e.textContent=vals(e)[0]},
-set(e,s,an,was){stop(e);const v=vals(e);if(!an){e.textContent=v[s];return}this.run(e,v[was]||'',v[s],0)},
-intro(e,dl){stop(e);const t=vals(e)[e._fx.s];this.run(e,t.replace(/\d/g,'0'),t,dl)},
-/* Der fertige Text steht die ganze Zeit unsichtbar an seinem Platz. Darüber rollen Ziffernspalten, jede genau über ihrer Ziffer
-   (gemessen im durchgehenden Text), andere Zeichen stehen still an ihrem Platz. Am Ende verschwindet nur die Ebene: kein Nachrutschen. */
-run(e,from,to,dl){const cs=getComputedStyle(e),fs=parseFloat(cs.fontSize),lh=cs.lineHeight==='normal'?fs*1.2:parseFloat(cs.lineHeight),fd=[...from].reverse().filter(c=>/\d/.test(c));
-  const G=glyphs(e,to);if(!shown(G)||!fs)return;const L=ghost(e),k=L.k;
-  const P=Math.round(Math.max(lh,fs)*1.3),sp=Math.round(fs*.25);  /* P: Höhe einer Ziffer im Band, sp: seitlich Luft, damit breitere Ziffern beim Durchrollen nicht abgeschnitten werden */
-  const nd=G.filter(g=>/\d/.test(g.c)).length;let di=nd;
-  L.lay.innerHTML=G.map((g,gi)=>{if(!g.r||!g.c.trim())return'';const[x,y]=L.pos(g.r),w=g.r.width/k,h=g.r.height/k;
-      if(!/\d/.test(g.c))return`<span class="fx-gl" data-g="${gi}" style="left:${x.toFixed(2)}px;top:${y.toFixed(2)}px">${esc(g.c)}</span>`;
-      const pos=--di,old=+(fd[pos]??0),turns=pos===0?2:pos===1?1:0,steps=(+g.c-old+10)%10+10*turns,seq=[old];for(let i=1;i<=steps;i++)seq.push((old+i)%10);
-      return`<span class="fx-col fx-gl" data-g="${gi}" style="left:${(x-sp).toFixed(2)}px;top:${(y-(P-h)/2).toFixed(2)}px;width:${(w+2*sp).toFixed(2)}px;height:${P}px"><span class="fx-strip" data-n="${seq.length-1}">${seq.map((d,j)=>`<span style="height:${P}px;line-height:${P}px">${j===seq.length-1?`<i class="fx-end">${d}</i>`:d}</span>`).join('')}</span></span>`}).join('');
-  /* Feinabgleich: jede Ziffer (letzte im Band) und jedes Zeichen genau auf das Zeichen im echten Text legen */
-  L.lay.querySelectorAll('[data-g]').forEach(c=>{const g=G[+c.dataset.g],st=c.querySelector('.fx-strip'),t=(st?c.querySelector('.fx-end'):c).firstChild;if(!t)return;rg.selectNodeContents(t);const r=rg.getBoundingClientRect();
-    const dx=(g.r.left+g.r.width/2-(r.left+r.width/2))/k,dy=(g.r.top-(r.top-(st?+st.dataset.n*P*k:0)))/k;
-    c.style.left=(parseFloat(c.style.left)+dx).toFixed(2)+'px';c.style.top=(parseFloat(c.style.top)+dy).toFixed(2)+'px'});
-  let longest=0;const strips=[...L.lay.querySelectorAll('.fx-strip')];
-  strips.forEach((st,i)=>{const n=+st.dataset.n,du=1100+n*45,d0=dl+(strips.length-1-i)*60;longest=Math.max(longest,d0+du);
-    anim(e,st,[{transform:'translateY(0)'},{transform:`translateY(${-n*P}px)`}],{duration:du,delay:d0,easing:SPR.soft,fill:'both'})});
-  later(e,longest+60,()=>L.done())}};
+set(e,s,an,was){const v=vals(e);if(!an){clear(e);e.textContent=v[s];return}this.run(e,v[was]||'',v[s],0,s>was?1:-1)},
+intro(e,dl){const t=vals(e)[e._fx.s];this.run(e,t.replace(/\d/g,'0'),t,dl,1)},
+/* Schlüssel je Zeichen: Ziffern nach Stelle, Trennzeichen nach Stelle, Vorsatz von links gezählt */
+keys(G){const n=G.filter(g=>/\d/.test(g.c)).length;let d=0,h=0;const out=[];for(let i=G.length-1;i>=0;i--){const g=G[i],num=/\d/.test(g.c);if(num){g.key='d'+d;g.pos=d++;h=0}else g.key=d===n&&n?'v'+i+g.c:'t'+d+'.'+h+++g.c;if(g.r&&g.c.trim())out.push(g)}return out},
+run(e,from,to,dl,dir){const S0=e._sc,r0=S0&&S0.L.lay.getBoundingClientRect(),A0=S0?null:this.keys(glyphs(e,from)),B0=this.keys(glyphs(e,to));if(!shown(B0)){clear(e);e.textContent=to;return}
+  const S=open(e,r0,S0&&S0.it),L=S.L,H=parseFloat(getComputedStyle(e).fontSize)*1.06,mid=g=>{const[x,y]=L.pos(g.r);return[x+g.r.width/L.k/2,y]};
+  /* Jede Spalte sitzt im Layout schon an ihrem Ziel, die Verschiebung ist nur der Abstand dorthin (wie at) */
+  const put=(el,x,y)=>{el._at=[x,y];whole(el,x,y-L.dy,L.o0,(a,b)=>{el.style.setProperty('--fx',a);el.style.setProperty('--fy',b)})};
+  const mk=(g,x,y,p,o)=>{const el=span('fx-rc');put(el,x,y);el.append(span('fx-rd1',g.pos===undefined?g.c:''),...(g.pos===undefined?[]:[span('fx-rd1','')]));L.lay.appendChild(el);const q={el,key:g.key,num:g.pos!==undefined};flow(el,'p',[x,y,p,o],0,this.pt(el,q.num,H));return q};
+  if(A0)S.it=A0.map(g=>mk(g,...mid(g),g.pos!==undefined?+g.c:0,1));
+  const old=new Map(S.it.map(q=>[q.key,q])),was=S.it.filter(q=>!q.gone).length,out=[],at=q=>q.el._flow.p.x;let longest=0;
+  /* Neue und wegfallende Stellen wandern mit ihrer Nachbarstelle mit */
+  const sh=[];B0.forEach(g=>{const q=old.get(g.key);if(q)sh.push([mid(g)[0],at(q)[0]-mid(g)[0]])});const slide=x=>{let b=0,bd=1e9;sh.forEach(([p,d])=>{const a=Math.abs(p-x);if(a<bd){bd=a;b=d}});return b};
+  B0.forEach(g=>{const[x,y]=mid(g);let q=old.get(g.key);old.delete(g.key);if(!q)q=mk(g,x+slide(x),y,0,0);const F=q.el._flow.p,p=F.x[2],mv=F.on;let tp=0,n=0;
+    if(q.num){const b=dir>0?Math.ceil(p-.001):Math.floor(p+.001),t=+g.c;n=(dir>0?mod(t-b,10):mod(b-t,10))+(mv?0:g.pos===0?20:g.pos===1?10:0);tp=b+dir*n}
+    const du=q.num?1050+n*40:1050,d0=dl+(q.num?g.pos*60:0);longest=Math.max(longest,d0+du);q.gone=false;out.push(q);put(q.el,x,y);flow(q.el,'p',[x,y,tp,1],du,this.pt(q.el,q.num,H),{dl:d0,ease:E.roll})});
+  old.forEach(q=>{q.gone=true;out.push(q);const a=at(q);flow(q.el,'p',[a[0]-slide(a[0]),a[1],a[2],0],420,this.pt(q.el,q.num,H),{ease:E.out})});
+  S.it=out;close(e,S,longest+60)},
+pt:(el,num,H)=>x=>{el.style.transform=`translate(${(x[0]-el._at[0]).toFixed(2)}px,${(x[1]-el._at[1]).toFixed(2)}px)`;const o=K.clamp(x[3]*1.4),[a,b]=el.children;if(!num){a.style.opacity=o.toFixed(3);return}
+  const i=Math.floor(x[2]+1e-6),f=Math.max(0,x[2]-i),t=''+mod(i,10),u=''+mod(i+1,10),v=d=>(o*K.clamp(1-d*1.12)).toFixed(3);if(a.textContent!==t)a.textContent=t;if(b.textContent!==u)b.textContent=u;
+  a.style.transform=`translate(-50%,${(-f*H).toFixed(2)}px)`;a.style.opacity=v(f);b.style.transform=`translate(-50%,${((1-f)*H).toFixed(2)}px)`;b.style.opacity=v(1-f)}};
 
 /* ---------- letters: Buchstaben bauen sich zum nächsten Wort um (gleiche Buchstaben wandern, neue spalten sich ab) ---------- */
 R.letters={
 mount(e){e.classList.add('fx-letters');e.textContent=vals(e)[0]},
-set(e,s,an,was){stop(e);const v=vals(e);if(!an){e.textContent=v[s];return}this.run(e,v[was]||'',v[s])},
-run(e,from,to){const A0=glyphs(e,from),B0=glyphs(e,to);if(!shown(B0))return;const L=ghost(e),used=new Set(),pairs=[];
-  const cv=G=>G.map(g=>{const[x,y]=g.r?L.pos(g.r):[0,0];return{c:/\s/.test(g.c)?' ':g.c,x,y}}),A=cv(A0),B=cv(B0);
-  B.forEach((q,j)=>{if(q.c===' ')return;let best=-1,bd=1e9;A.forEach((p,i)=>{if(used.has(i)||p.c.toLowerCase()!==q.c.toLowerCase())return;const d=Math.abs(i/(A.length||1)-j/(B.length||1));if(d<bd){bd=d;best=i}});
-    if(best>=0){used.add(best);pairs.push([A[best],q])}else pairs.push([null,q])});
-  const lay=L.lay,mk=(c,x,y)=>{const sp=document.createElement('span');sp.className='fx-l';sp.textContent=c;L.put(sp,x,y);lay.appendChild(sp);return sp};
-  const near=q=>{let b=null,bd=1e9;pairs.forEach(([p])=>{if(p){const d=Math.abs(p.x-q.x);if(d<bd){bd=d;b=p}}});return b||A[0]||q};
-  pairs.forEach(([p,q],n)=>{const st=p||near(q),sp=mk(q.c,st.x,st.y),dx=q.x-st.x,dy=q.y-st.y,dl=n*28;
-    if(p)anim(e,sp,[{transform:'translate(0,0)'},{transform:`translate(${dx*.5}px,${dy*.5-30}px) rotate(${dx>0?6:-6}deg)`,offset:.5},{transform:`translate(${dx}px,${dy}px)`}],{duration:1200,delay:dl,easing:'cubic-bezier(.45,0,.25,1)',fill:'both'});
-    else anim(e,sp,[{transform:'translate(0,0) scale(.2)',opacity:0,filter:'blur(8px)'},{transform:`translate(${dx}px,${dy}px) scale(1)`,opacity:1,filter:'blur(0px)'}],{duration:1100,delay:dl+250,easing:SPR.soft,fill:'both'})});
-  A.forEach((p,i)=>{if(used.has(i)||p.c===' ')return;const sp=mk(p.c,p.x,p.y);anim(e,sp,[{opacity:1,transform:'none',filter:'blur(0px)'},{opacity:0,transform:'translateY(18px) scale(.6)',filter:'blur(10px)'}],{duration:700,easing:'ease-in',fill:'forwards'})});
-  later(e,1250+pairs.length*28+300,()=>L.done())}};
+set(e,s,an,was){const v=vals(e);if(!an){clear(e);e.textContent=v[s];return}retext(e,v[was]||'',v[s],{dur:1150,gap:24,drop:18,small:.3,lift:(x,y)=>Math.min(30,Math.hypot(x,y)*.35)})}};
 
-/* ---------- flip: Karte dreht sich um. Kinder = Seiten (erste vorne). data-dir="x" kippt nach oben, data-delay = ms Versatz ---------- */
+/* ---------- flip: Karte dreht sich um. Kinder = Seiten (erste vorne). data-dir="x" kippt nach oben, data-delay = ms Versatz ----------
+   q = Lage in Seiten (0.5 = Karte steht hochkant zwischen Seite 0 und 1) */
 R.flip={
 count(e){return e._faces?e._faces.length:e.children.length},
-mount(e){e.classList.add('fx-flip');const fs=[...e.children];const inner=document.createElement('div');inner.className='fx-fi';fs.forEach(f=>{f.classList.add('fx-face');inner.appendChild(f)});e.appendChild(inner);e._faces=fs;e._fin=inner;this.rest(e,0)},
-rest(e,s){e._faces.forEach((f,i)=>{f.style.visibility=i===s?'visible':'hidden';f.style.transform=''})},
-set(e,s,an,was){stop(e);if(!an){this.rest(e,s);return}const fw=s>was,ax=e.dataset.dir==='x'?'X':'Y',a=fw?-180:180,F=e._faces;
-  F[was].style.visibility='visible';F[s].style.visibility='visible';F[s].style.transform=`rotate${ax}(180deg)`;
-  const x=anim(e,e._fin,[{transform:`rotate${ax}(0deg) scale(1)`},{transform:`rotate${ax}(${a/2}deg) scale(1.06)`,offset:.45},{transform:`rotate${ax}(${a}deg) scale(1)`}],{duration:1300,delay:+(e.dataset.delay||0),easing:SPR.soft,fill:'both'});
-  x.onfinish=()=>{this.rest(e,s);x.cancel()}}};
+mount(e){e.classList.add('fx-flip');const fs=[...e.children];const inner=document.createElement('div');inner.className='fx-fi';fs.forEach(f=>{f.classList.add('fx-face');inner.appendChild(f)});e.appendChild(inner);e._faces=fs;e._fin=inner;this.set(e,0,false)},
+paint(e,q){const i=Math.floor(q),f=q-i,ax=e.dataset.dir==='x'?'X':'Y';e._faces.forEach((c,j)=>{c.style.visibility=j===i||f>0&&j===i+1?'visible':'hidden';c.style.transform=f?`rotate${ax}(${((j-q)*180).toFixed(2)}deg)`:''});e._fin.style.transform=f?`scale(${(1+.05*Math.sin(Math.PI*f)).toFixed(4)})`:''},
+set(e,s,an){flow(e,'q',s,an?1200:0,x=>this.paint(e,x[0]),{dl:+(e.dataset.delay||0),ease:E.move})}};
 
-/* ---------- spot: Spotlight über der ganzen Folie. data-v="x,y,r|x,y,r|off" (Bühnen-Pixel), data-dim = Abdunkelung (0.6) ---------- */
+/* ---------- spot: Spotlight über der ganzen Folie. data-v="x,y,r|x,y,r|off" (Bühnen-Pixel), data-dim = Abdunkelung (0.6) ----------
+   Gezeichnet auf eine kleine Zeichenfläche (ein Viertel der Bühne), die der Browser weich vergrößert: Der Rand ist ohnehin weich, und bewegen kostet fast nichts */
 R.spot={
-mount(e){e.classList.add('fx-spot');e.setAttribute('data-fx-copy','');e._sp=this.pos(e,0);this.paint(e,e._sp)},
-pos(e,s){const t=vals(e)[s]||'off';if(t.trim()==='off')return[960,540,2400];return t.split(',').map(Number)},
-paint(e,[x,y,r]){const d=+(e.dataset.dim||.62),c=e.dataset.color||'12,14,22';e.style.background=`radial-gradient(circle at ${x}px ${y}px,rgba(${c},0) ${r*.82}px,rgba(${c},${d}) ${r*1.08}px)`},
-set(e,s,an){stop(e);const to=this.pos(e,s);if(!an){e._sp=to;this.paint(e,to);return}const from=e._sp.slice(),t0=performance.now(),f=springF(.82);let live=true;(e._fxStop=e._fxStop||[]).push(()=>{live=false});
-  const go=now=>{if(!live||!e.isConnected)return;const p=Math.min(1,(now-t0)/1400),k=f(p);e._sp=from.map((v,i)=>v+(to[i]-v)*k);this.paint(e,e._sp);if(p<1)requestAnimationFrame(go)};requestAnimationFrame(go)}};
+mount(e){e.classList.add('fx-spot');e.setAttribute('data-fx-copy','');const c=e._cv=document.createElement('canvas');c.width=480;c.height=270;e.appendChild(c);this.set(e,0,false)},
+pos(e,s){const t=vals(e)[s]||'off';if(t.trim()==='off')return[960,540,Math.log(2400)];const[x,y,r]=t.split(',').map(Number);return[x,y,Math.log(r||300)]},
+paint(e,[x,y,l]){const r=Math.exp(l),d=+(e.dataset.dim||.62),c=e.dataset.color||'12,14,22',g=e._cv.getContext('2d'),G=g.createRadialGradient(x/4,y/4,r*.2,x/4,y/4,r*.28);
+  for(let i=0;i<=8;i++){const t=i/8;G.addColorStop(t,`rgba(${c},${(d*t*t*(3-2*t)).toFixed(4)})`)}g.clearRect(0,0,480,270);g.fillStyle=G;g.fillRect(0,0,480,270)},
+set(e,s,an){flow(e,'p',this.pos(e,s),an?1300:0,x=>this.paint(e,x),{ease:E.move})}};
 
 return{
   mount(sec){all(sec).forEach(e=>{if(!e._fx){e._fx={s:0};R[e.dataset.fx].mount(e)}})},
   set(sec,k,an,dir){all(sec).forEach(e=>{const s=stateOf(e,k);if(s===e._fx.s)return;const was=e._fx.s;e._fx.s=s;R[e.dataset.fx].set(e,s,an&&!reduced,was,dir)})},
-  /* Element wird sichtbar: Einleitung (fresh = vorwärts und auf Klick 0) oder weich scharf werden */
+  /* Element wird sichtbar: Einleitung (fresh = vorwärts und auf Klick 0) oder einblenden */
   appear(root,base,fresh,skipSteps){const list=root.matches&&root.matches('[data-fx]')?[root]:[];list.push(...root.querySelectorAll('[data-fx]'));
     list.forEach(e=>{const T=R[e.dataset.fx];if(!T||reduced||e.dataset.fx==='spot')return;if(skipSteps&&e.closest('[data-step],[data-until]'))return;
       const host=e.closest('[data-in]');if(!host)return;const dl=base+(host!==root?+(host.dataset.in||0):0);
-      if(fresh&&T.intro){e.animate([{opacity:0},{opacity:1}],{duration:450,delay:dl,fill:'backwards'});T.intro(e,dl);return}e.animate([{opacity:0,filter:'blur(14px)'},{opacity:1,filter:'blur(0px)'}],{duration:1400,delay:dl,easing:SPR.soft,fill:'backwards'})})},
-  types:R,glyphs,ghost,shown};
+      if(fresh&&T.intro){glide(e,'fx',{},{from:{o:0},duration:450,delay:dl,easing:EZ.in});T.intro(e,dl);return}
+      glide(e,'fx',{},{from:{o:0},duration:700,delay:dl,easing:EZ.in,flat:true})})},
+  types:R,glyphs,widths,stagePos,whole,tally,at,paintP,ghost,shown,open,close,clear,retext,span,copy,esc,mod,E};
 })();

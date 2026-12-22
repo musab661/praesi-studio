@@ -33,7 +33,7 @@ const PLACES={right:{x:1390,y:545,w:620,h:720},left:{x:540,y:545,w:620,h:720},ce
 const DEFAULT_PLACE={title:'right',number:'right',text:'right',big:'center',quote:'corner',question:'corner',compare:'corner',cards:'corner',chart:'corner',image:'corner',stage:'center',custom:null};
 function measure(name,state,L){const lib=OBJ[name],c=document.createElement('canvas'),W=2400,H=1600,ox=240,oy=260;c.width=W/4;c.height=H/4;const g=c.getContext('2d');
   const s={};for(const f in state)s[f]=typeof state[f]==='string'&&/^#[0-9a-f]{3,6}$/i.test(state[f])?K.rgb(state[f]):state[f];s.a=1;
-  try{g.scale(.25,.25);g.translate(ox,oy);lib.draw(g,s,0,{t:60,dt:0,k:0,i:0,stat:true,measure:true,mem:lib.init?lib.init(L):{},cam:{x:960,y:540,z:1},L,to:s})}catch(e){return{cx:s.x||960,cy:s.y||540,w:400,h:400}}
+  try{g.scale(.25,.25);g.translate(ox,oy);lib.draw(g,s,0,{t:60,dt:0,k:0,i:0,spin:0,stat:true,measure:true,mem:lib.init?lib.init(L):{},cam:{x:960,y:540,z:1},L,to:s})}catch(e){return{cx:s.x||960,cy:s.y||540,w:400,h:400}}
   const d=g.getImageData(0,0,c.width,c.height).data;let x0=1e9,y0=1e9,x1=-1,y1=-1;
   for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++)if(d[(y*c.width+x)*4+3]>24){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
   if(x1<0)return{cx:s.x||960,cy:s.y||540,w:400,h:400};
@@ -53,7 +53,7 @@ function number(s,o){const v=tx(s.value);const w=o?860:1500,us=v.attrs?null:unit
   return{html:`<div class="h j-num"${at()}${v.attrs} style="${box(X,top,w,`font-size:${fs}px`)}">${inner}</div>`+
     el('p','t j-lab',s.label,box(X,Math.round(top+fs*.86+44),w-80,`font-size:${ls}px`)),steps:v.steps}}
 function list(items,build,x,y,w,fs){items=items||[];const pts=items.map(t=>tx(t));
-  if(build==='reveal'){let top=y;return{html:pts.map((p,i)=>{const h=`<div data-step="${i}" data-in="${i?150:400}" class="j-stp"><p class="t ink j-li"${p.attrs} style="${box(x,top,w,`font-size:${fs}px`)}">${md(p.text)}</p></div>`;top+=hgt(p.text,w,fs,.5,1.2)+fs*.55;return h}).join(''),steps:Math.max(0,pts.length-1)}}
+  if(build==='reveal'){let top=y;return{html:pts.map((p,i)=>{const h=`<div data-step="${i}" data-in="${i?150:400}" class="j-stp"><p class="t ink j-li" data-past=".36"${p.attrs} style="${box(x,top,w,`font-size:${fs}px`)}">${md(p.text)}</p></div>`;top+=hgt(p.text,w,fs,.5,1.2)+fs*.55;return h}).join(''),steps:Math.max(0,pts.length-1)}}
   const fx=build==='focus'||build==='check'?` data-fx="${build}"`:'';
   return{html:`<div class="t ink j-list"${at()}${fx} style="${box(x,y,w,`font-size:${fs}px`)}">${pts.map(p=>`<p${p.attrs}>${md(p.text)}</p>`).join('')}</div>`,steps:fx?pts.length:0}}
 function text(s,o){const w=o?840:1400,fs=fit(s.title,w,120,68,2);let h=el('h2','h',s.title,box(X,170,w,`font-size:${fs}px`)),st=0,y=s.title?Math.round(170+hgt(s.title,w,fs,.55,.95)+70):200;
@@ -75,7 +75,7 @@ function compare(s){const cols=[s.left||{},s.right||{}],w=680,foc=s.build!=='non
   return{html:h+(foc?'<i class="j-focus" data-fx="jcmp"></i>':''),steps:foc?2:0}}
 function cards(s){const cs=(s.cards||[]).slice(0,4),n=cs.length||1,gap=40,w=Math.floor((1520-gap*(n-1))/n),all=s.build==='all';let h=head(s);
   cs.forEach((c,i)=>{c=typeof c==='string'?{head:c}:c;const fs=Math.min(76,Math.round(w/7)),inner=(c.head?`<h3 class="h" style="font-size:${fs}px">${md(c.head)}</h3>`:'')+(c.text?`<p class="t" style="font-size:${Math.max(36,Math.round(fs*.6))}px">${md(c.text)}</p>`:'');
-    h+=`<div data-step="${all?0:i}" data-in="${all?300+i*150:250}"${all?'':' class="j-stp"'}><div class="j-card" style="${box(X+i*(w+gap),380,w,'min-height:300px')}">${inner}</div></div>`});
+    h+=`<div data-step="${all?0:i}" data-in="${all?300+i*150:250}"${all?'':' class="j-stp"'}><div class="j-card"${all?'':' data-past=".4" data-now'} style="${box(X+i*(w+gap),380,w,'min-height:300px')}">${inner}</div></div>`});
   return{html:h,steps:all?0:Math.max(0,cs.length-1)}}
 function chart(s){const bars=s.bars||[],kind=s.kind||'bars';let h=head(s),st=0;
   if(kind==='ring'||kind==='waffle'||kind==='meter'){const v=[].concat(s.value);st=v.length-1;
@@ -153,4 +153,5 @@ return{fromJSON,LAYOUTS,PLACES,fit,fitText}})();
 /* Vergleich: zwei Spalten, Klick 1 Fokus links, Klick 2 Fokus rechts (eigener kleiner Effekt, nutzt das fx-System) */
 /* jin: nur weich einblenden (für Grafik ohne Text, damit sie nicht vor dem Wechsel da ist) */
 if(typeof FX!=='undefined'&&FX.types)FX.types.jin={count:()=>1,mount(){},set(){}};
-if(typeof FX!=='undefined'&&FX.types)FX.types.jcmp={count:()=>3,mount(e){},set(e,s){const sl=e.closest('.slide');if(!sl)return;sl.classList.toggle('j-cmp1',s===1);sl.classList.toggle('j-cmp2',s===2)}};
+if(typeof FX!=='undefined'&&FX.types)FX.types.jcmp={count:()=>3,mount(){},set(e,s,an){const sl=e.closest('.slide');if(sl)[0,1].forEach(i=>{const c=sl.querySelector('.j-f'+i),h=c&&c.querySelector('.h'),f=s===i+1;if(!c)return;
+  glide(c,'dim',{o:s&&!f?.3:1},{duration:an?700:0,easing:EZ.in,flat:true});if(h)tint(h,f,an?700:0)})}};

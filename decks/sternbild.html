@@ -14,7 +14,11 @@ button{font:inherit;cursor:pointer}
 .stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;overflow:hidden;transform:translate(-50%,-50%)}
 .slide{position:absolute;inset:0;z-index:2}
 .slide>*{position:absolute;margin:0}
-.slide span.w{position:relative;display:inline-block;margin:0}
+.slide span.w{position:relative;display:inline-block}
+/* mv trägt alles, was sich gerade bewegt (glide in common.js): eigene Ebene. lu trägt alles, was gerade durchscheinend oder unscharf ist. In beiden Fällen schneidet Safari Text am Rand
+   seines Kastens ab (Umlautpunkte, Unterlängen, der Haken vom j). Eine unsichtbare Kontur macht die Ebene größer, ohne dass sich im Layout etwas verschiebt */
+.mv{will-change:transform,opacity,filter}
+:where(.mv:not(.slide),.mv:not(.slide) *,.lu:not(.slide),.lu:not(.slide) *,[data-fx],.fx-lay,.fx-lay *,.fx-slot-m){outline:.35em solid transparent}
 .draw{stroke-dasharray:1 2}
 .instant,.instant *{transition:none!important}
 .video-ph{display:grid;place-items:center;background:#e9ebf2;color:#13213F;font:600 60px system-ui,sans-serif}
@@ -239,6 +243,145 @@ html,body{height:auto;background:#fff}#pdfv{padding:0;background:none}#pdfv .bar
 <div id="qa"><div class="box"><button class="tbtn" id="qaClose">Schließen</button><div id="qaBox"></div></div></div>
 <script>
 {
+/* ===== Baukasten K: Farben, Formen, Diagramm-Bausteine und Bewegung für jede Präsentation =====
+   Alles hier ist themenunabhängig. Eine Präsentation (engine/decks/NAME.js) kombiniert nur diese Bausteine.
+   Koordinaten: Bühne 1920 × 1080, x nach rechts, y nach unten.
+   Zwei Arten von Formen:
+   - Einheiten (für Ebenen vom Typ "dots"): Listen von {x, y, r oder r0, c, a, wt, ...}
+       r  = fester Radius, r0 = Radius eines Teilchens (Einheit wächst mit der Zahl ihrer Teilchen),
+       c  = Farbe ('#hex' oder [r,g,b]), a = Deckkraft 0..1, wt = Gewicht (wie viele Teilchen sie bekommt),
+       eigene Felder (z. B. rk, i) sind erlaubt und landen in dyn().
+   - Pfade (für Ebenen vom Typ "thread"): Listen von [x, y]; eine Folie liefert Stücke [Pfad, Farbe].
+   - Flächen (für Ebenen vom Typ "shapes"): Listen von {key, pts, c, a, stroke, sc, open, from}
+       pts = Umriss als Liste von [x, y] (z. B. K.rect, K.pie, K.ngon, K.blob, K.geo(...).pg),
+       key = Name: gleicher key auf der nächsten Folie = dieselbe Fläche verwandelt sich,
+       from = key der Fläche, aus der eine neue Fläche herauswächst (sonst die nächstgelegene),
+       open = true: offene Linie statt Fläche (z. B. Kurve eines Diagramms), stroke = Linienbreite. */
+const K=(()=>{
+const TAU=Math.PI*2;
+/* ---- Farben ---- */
+const rgb=h=>{if(Array.isArray(h))return h;h=String(h).replace('#','');if(h.length===3)h=[...h].map(c=>c+c).join('');const n=parseInt(h,16);return[n>>16&255,n>>8&255,n&255]};
+const mix=(a,b,t)=>{a=rgb(a);b=rgb(b);return[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t]};
+const css=(c,a)=>{c=rgb(c);return a===undefined||a>=1?`rgb(${c[0]|0},${c[1]|0},${c[2]|0})`:`rgba(${c[0]|0},${c[1]|0},${c[2]|0},${a})`};
+/* ---- Zahlen und Zufall (immer mit festem Startwert, damit jede Vorführung gleich aussieht) ---- */
+const clamp=(x,a=0,b=1)=>x<a?a:x>b?b:x;
+/* Bézier-Zeitkurve wie in CSS (cubic-bezier), für Bewegungen, die Bild für Bild gerechnet werden */
+const bez=(a,b,c,d)=>{const X=t=>3*a*t*(1-t)*(1-t)+3*c*t*t*(1-t)+t*t*t,Y=t=>3*b*t*(1-t)*(1-t)+3*d*t*t*(1-t)+t*t*t;return x=>{if(x<=0)return 0;if(x>=1)return 1;let l=0,h=1,t=x;for(let i=0;i<22;i++){const q=X(t);if(Math.abs(q-x)<2e-5)break;if(q<x)l=t;else h=t;t=(l+h)/2}return Y(t)}};
+const eio=x=>x<=0?0:x>=1?1:x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+const eout=x=>1-Math.pow(1-clamp(x),3);
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+/* zufällige, aber feste Reihenfolge 0..n-1 (z. B. welche Punkte nacheinander aufleuchten) */
+function rank(n,seed){const r=rng(seed),a=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}const o=new Array(n);a.forEach((v,i)=>o[v]=i);return o}
+/* kurzer Ausschlag (z. B. Punkt pulsiert einmal, wenn er die Farbe wechselt) */
+const pulse=(t,len,amt)=>t>0&&t<len?amt*Math.sin(Math.PI*t/len):0;
+/* nach Zeit t umschalten, weich über d Sekunden: 0 → 1 */
+const after=(t,at,d=.6)=>eio(clamp((t-at)/d));
+
+/* ---- Geometrie ---- */
+function inPoly(x,y,pg){let c=false;for(let i=0,j=pg.length-1;i<pg.length;j=i++){const[xi,yi]=pg[i],[xj,yj]=pg[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c}return c}
+/* Umriss aus [Längengrad, Breitengrad] in eine Box einpassen (z. B. Land, Bundesland). align: 'center' | 'left' | 'right'
+   liefert {pg: Umriss, at(lon,lat): Punkt auf der Bühne, x, y, w, h} */
+function geo(lonlat,bx,by,bw,bh,align='center'){const lat0=lonlat.reduce((s,p)=>s+p[1],0)/lonlat.length,k=Math.cos(lat0*Math.PI/180),raw=lonlat.map(([lo,la])=>[lo*k,-la]);
+  const xs=raw.map(p=>p[0]),ys=raw.map(p=>p[1]),x0=Math.min(...xs),y0=Math.min(...ys),w=Math.max(...xs)-x0,h=Math.max(...ys)-y0,s=Math.min(bw/w,bh/h);
+  const ox=align==='right'?bx+bw-w*s:align==='left'?bx:bx+(bw-w*s)/2,oy=by+(bh-h*s)/2,at=(lo,la)=>[ox+(lo*k-x0)*s,oy+(-la-y0)*s];
+  return{pg:raw.map(([x,y])=>[ox+(x-x0)*s,oy+(y-y0)*s]),at,x:ox,y:oy,w:w*s,h:h*s}}
+/* genau n Punkte gleichmäßig (Wabenraster) in einem Umriss verteilen */
+function fill(pg,n){const xs=pg.map(p=>p[0]),ys=pg.map(p=>p[1]),X=Math.min(...xs),Y=Math.min(...ys),W=Math.max(...xs)-X,H=Math.max(...ys)-Y;let sp=Math.sqrt(W*H/n)*1.3,pts=[];
+  while(sp>2){pts=[];for(let y=Y+sp/2;y<Y+H;y+=sp*.87)for(let x=X+(((y-Y)/(sp*.87)|0)%2?sp/2:0)+sp/4;x<X+W;x+=sp)if(inPoly(x,y,pg))pts.push([x,y]);if(pts.length>=n)break;sp*=.97}return pts.slice(0,n)}
+/* Punkte, die einen Text bilden (Text als Punktwolke) */
+function textPts(txt,size,cx,cy,max,font){const c=document.createElement('canvas');c.width=1920;c.height=1080;const g=c.getContext('2d');g.fillStyle='#000';g.font=`${font||'400'} ${size}px Display`;g.textAlign='center';g.textBaseline='middle';g.fillText(txt,cx,cy);
+  const d=g.getImageData(0,0,1920,1080).data;let sp=6,pts;do{pts=[];for(let y=0;y<1080;y+=sp)for(let x=(y/sp|0)%2?sp/2:0;x<1920;x+=sp)if(d[(y*1920+(x|0))*4+3]>140)pts.push([x,y]);sp++}while(pts.length>max);return pts}
+/* Pfad gleichmäßig auf n Punkte verteilen */
+function resample(P,n){const L=[0];for(let i=1;i<P.length;i++)L.push(L[i-1]+Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]));const tot=L[L.length-1]||1,out=[];let j=0;
+  for(let i=0;i<n;i++){const s=i/(n-1)*tot;while(j<P.length-2&&L[j+1]<s)j++;const seg=L[j+1]-L[j]||1,t=clamp((s-L[j])/seg);out.push([P[j][0]+(P[j+1][0]-P[j][0])*t,P[j][1]+(P[j+1][1]-P[j][1])*t])}return out}
+
+/* ---- Einheiten (für "dots"-Ebenen) ---- */
+/* Raster: n Einheiten, cols Spalten, Abstand sp, links oben x,y. f(u) darf jede Einheit anpassen (Farbe, Felder) */
+const grid=(n,x,y,cols,sp,r,f)=>Array.from({length:n},(_,i)=>{const u={x:x+(i%cols)*sp,y:y+Math.floor(i/cols)*sp,r,i};return f?f(u)||u:u});
+/* Säule von unten nach oben gestapelt (Balkendiagramm aus Einheiten), Mitte cx, Grundlinie base */
+const stack=(n,cx,base,cols,sp,r,c)=>Array.from({length:n},(_,k)=>({x:cx-(cols-1)*sp/2+(k%cols)*sp,y:base-Math.floor(k/cols)*sp,r,c,row:Math.floor(k/cols),i:k}));
+/* Kreis aus n Einheiten (z. B. Anteil als Ring), Start oben, im Uhrzeigersinn */
+const ringOf=(n,cx,cy,R,r,f)=>Array.from({length:n},(_,i)=>{const a=-Math.PI/2+i/n*TAU,u={x:cx+R*Math.cos(a),y:cy+R*Math.sin(a),r,i};return f?f(u)||u:u});
+/* Einheiten entlang eines Pfads */
+const along=(P,n,r,c)=>resample(P,n).map(([x,y],i)=>({x,y,r,c,i}));
+/* Einheiten auf einen Umriss verteilt (Karte aus Punkten) */
+const inside=(pg,n,r,c)=>fill(pg,n).map(([x,y],i)=>({x,y,r,c,i}));
+/* Balkendiagramm aus Einheiten: values in gleichen Einheiten, je Einheit eine Zahl unit (z. B. 1 Punkt = 1 Mio.) */
+function bars(values,unit,x0,base,gap,cols,sp,r,colors){let x=x0;const out=[];values.forEach((v,j)=>{const n=Math.max(1,Math.round(v/unit)),w=(cols-1)*sp;out.push(...stack(n,x+w/2,base,cols,sp,r,colors[j%colors.length]).map(u=>({...u,bar:j})));x+=w+gap});return out}
+
+/* ---- Pfade (für "thread"-Ebenen) ---- */
+const arc=(cx,cy,rx,ry,a0,a1,n=40)=>Array.from({length:n+1},(_,k)=>{const a=a0+(a1-a0)*k/n;return[cx+rx*Math.cos(a),cy+ry*Math.sin(a)]});
+const circle=(cx,cy,r)=>arc(cx,cy,r,r,Math.PI,3*Math.PI,48);
+const wave=(x0,x1,y,amp=20,len=1400,ph=0)=>{const P=[];for(let x=x0;x<=x1;x+=16)P.push([x,y+amp*Math.sin(x/len*TAU+ph)]);return P};
+/* Kritzel-Füllung Zeile für Zeile, wie von Hand; width(y) darf [links, rechts] je Zeile liefern */
+function scribble(x0,x1,yb,yt,sp=11,seed=1,width){const r=rng(seed),p=[];let left=true;for(let y=yb;y>=yt;y-=sp){const[a,b]=width?width(y):[x0,x1];p.push([left?a+r()*6:b-r()*6,y+(r()-.5)*3]);left=!left}return p}
+const circleFill=(cx,cy,r,sp,seed)=>scribble(0,0,cy+r-sp*.6,cy-r+sp*.6,sp,seed,y=>{const h=Math.sqrt(Math.max(0,r*r-(y-cy)*(y-cy)))*.9;return[cx-h,cx+h]});
+/* Kreis aus dem Faden: links hinein, einmal herum, optional ausgekritzelt, rechts hinaus (läuft nie quer durch) */
+const disc=(cx,cy,r,filled,sp=11,seed=1)=>filled?[...circle(cx,cy,r),...circleFill(cx,cy,r,sp,seed),...arc(cx,cy,r,r,Math.PI*1.5,TAU,12)]:[...circle(cx,cy,r),...arc(cx,cy,r,r,Math.PI,TAU,24)];
+/* Rechteck aus dem Faden, optional ausgekritzelt (Balken) */
+const box=(x0,y0,x1,y1,filled,sp=11,seed=1)=>filled?[[x0,y1],...scribble(x0,x1,y1,y0,sp,seed),[x1,y0],[x1,y1]]:[[x0,y1],[x0,y0],[x1,y0],[x1,y1]];
+/* Schlaufe im Faden (wie ein Knoten) */
+const curl=(cx,cy,a=24,b=85)=>Array.from({length:61},(_,k)=>{const t=k/60*TAU;return[cx+a*(t-Math.PI)+b*Math.sin(t),cy-b*(1-Math.cos(t))]});
+/* Liniendiagramm: Werte in eine Box (x, y, w, h); lo/hi optional */
+function chart(values,x,y,w,h,lo,hi){lo=lo??Math.min(...values);hi=hi??Math.max(...values);return values.map((v,i)=>[x+i/(values.length-1)*w,y+h-(v-lo)/((hi-lo)||1)*h])}
+/* Ziffern und Zeichen in einem Zug (Raster 100 × 160, Grundlinie bei 155) */
+const G={
+  '0':()=>arc(50,80,42,76,Math.PI/2,Math.PI*2.5,40),
+  '1':()=>[[28,42],[60,6],[60,155]],
+  '2':()=>[...arc(50,50,40,40,Math.PI*1.05,Math.PI*2.18,26),[12,155],[94,155]],
+  '3':()=>[...arc(48,42,36,36,Math.PI*1.15,Math.PI*2.5,22),...arc(48,116,40,40,-Math.PI/2,Math.PI*.85,22)],
+  '4':()=>[[72,155],[72,6],[8,112],[96,112]],
+  '5':()=>[[88,8],[24,8],[18,74],...arc(50,108,42,46,-Math.PI*.75,Math.PI*.8,24)],
+  '6':()=>[...arc(62,100,50,92,-1.25,-Math.PI,14),...arc(52,115,40,40,Math.PI,3*Math.PI,30)],
+  '7':()=>[[10,8],[92,8],[38,155]],
+  '8':()=>[...arc(50,116,41,40,Math.PI/2,Math.PI*1.5,18),...arc(50,42,33,34,Math.PI/2,Math.PI/2-TAU,30),...arc(50,116,41,40,Math.PI*1.5,Math.PI*2.5,18)],
+  '9':()=>[...arc(48,46,38,40,0,TAU,30),[86,90],[78,128],[60,150],[38,155]],
+  '?':()=>[...arc(50,48,38,38,Math.PI*1.1,Math.PI*2.25,24),[52,92],[50,118],...arc(50,148,7,7,-Math.PI/2,Math.PI*1.5,12)],
+  '%':()=>[...arc(26,32,18,24,Math.PI/2,Math.PI*2.5,20),[88,6],[12,155],...arc(74,128,18,24,-Math.PI/2,Math.PI*1.5,20)],
+  '.':()=>arc(50,148,7,7,Math.PI/2,Math.PI*2.5,12),
+  '-':()=>[[14,90],[86,90]],
+  '+':()=>[[10,90],[90,90],[50,90],[50,50],[50,130]]};
+const ADV={'1':86,'.':60,'-':104};
+/* Zeichenkette in einem Zug: liefert eine Liste von Pfaden (ein Pfad je Zeichen), links oben x,y, Maßstab s */
+function glyphs(txt,x,y,s=1){const out=[];let gx=x;[...txt].forEach(ch=>{if(ch===' '){gx+=70*s;return}const f=G[ch];if(f)out.push(f().map(([a,b])=>[gx+a*s,y+b*s]));gx+=(ADV[ch]||118)*s});return out}
+const glyphWidth=(txt,s=1)=>[...txt].reduce((w,ch)=>w+(ch===' '?70:ADV[ch]||118)*s,0)-18*s;
+
+/* ---- Bewegung ---- */
+/* leises, gemeinsames Treiben (wie auf Wasser), benachbarte Punkte bewegen sich ähnlich */
+/* ---- Umrisse für Flächen (Ebenen vom Typ "shapes") ---- */
+const rect=(x,y,w,h,r=0)=>{if(!r)return[[x,y],[x+w,y],[x+w,y+h],[x,y+h]];r=Math.min(r,w/2,h/2);
+  return[...arc(x+w-r,y+r,r,r,-Math.PI/2,0,8),...arc(x+w-r,y+h-r,r,r,0,Math.PI/2,8),...arc(x+r,y+h-r,r,r,Math.PI/2,Math.PI,8),...arc(x+r,y+r,r,r,Math.PI,Math.PI*1.5,8)]};
+const pie=(cx,cy,r,a0,a1,r0=0)=>{const n=Math.max(6,Math.ceil(Math.abs(a1-a0)*24)),A=arc(cx,cy,r,r,a0,a1,n);return r0>0?[...A,...arc(cx,cy,r0,r0,a1,a0,n)]:[[cx,cy],...A]};
+const ngon=(n,cx,cy,r,rot=-Math.PI/2)=>Array.from({length:n},(_,i)=>[cx+r*Math.cos(rot+i/n*TAU),cy+r*Math.sin(rot+i/n*TAU)]);
+const star=(cx,cy,r1,r2,n=5)=>Array.from({length:2*n},(_,i)=>{const a=-Math.PI/2+i/(2*n)*TAU,r=i%2?r2:r1;return[cx+r*Math.cos(a),cy+r*Math.sin(a)]});
+const blob=(cx,cy,r,seed=1,amp=.16)=>{const q=rng(seed),p1=q()*TAU,p2=q()*TAU,p3=q()*TAU;return Array.from({length:90},(_,i)=>{const a=i/90*TAU,k=1+amp*(.55*Math.sin(2*a+p1)+.3*Math.sin(3*a+p2)+.15*Math.sin(5*a+p3));return[cx+r*k*Math.cos(a),cy+r*k*Math.sin(a)]})};
+const move=(pts,dx,dy,s=1,cx=0,cy=0)=>pts.map(([x,y])=>[cx+(x-cx)*s+dx,cy+(y-cy)*s+dy]);
+/* Diagramme als Flächen: gleiche keys in pieShapes und barShapes, dann verwandelt sich die Torte in Balken */
+function pieShapes(values,cx,cy,r,colors,o={}){const tot=values.reduce((a,b)=>a+b,0)||1;let a=o.start??-Math.PI/2;
+  return values.map((v,i)=>{const a1=a+v/tot*TAU,s={key:o.keys?o.keys[i]:'s'+i,pts:pie(cx,cy,r,a,a1,o.inner||0),c:colors[i%colors.length]};a=a1;return s})}
+function barShapes(values,x,base,w,gap,maxH,colors,o={}){const mx=o.max??Math.max(...values);
+  return values.map((v,i)=>{const h=Math.max(2,v/mx*maxH);return o.horizontal?{key:o.keys?o.keys[i]:'s'+i,pts:rect(x,base+i*(w+gap),h,w,o.radius||0),c:colors[i%colors.length]}
+    :{key:o.keys?o.keys[i]:'s'+i,pts:rect(x+i*(w+gap),base-h,w,h,o.radius||0),c:colors[i%colors.length]}})}
+/* Listen, die sich zwischen zwei Folien ändern (Orte, Bögen): Neues blendet ein, Wegfallendes aus. mem = Gedächtnis des Objekts, liefert [[Eintrag, Sichtbarkeit], …] */
+const fadeList=(mem,name,list,dt,now)=>{const M=mem['_'+name]||(mem['_'+name]=new Map()),keys=new Set();(list||[]).forEach(v=>{if(!v)return;const k=JSON.stringify(v);keys.add(k);if(!M.has(k))M.set(k,{v,a:now?1:0})});
+  for(const[k,q]of[...M]){const on=keys.has(k);q.a=now?+on:clamp(q.a+(on?1:-1)*(dt||0)/.45);if(!on&&q.a<=0)M.delete(k)}return[...M.values()].map(q=>[q.v,q.a*q.a*(3-2*q.a)])};
+/* Verlauf füllen, der weich von Deckkraft a (bei p0) auf b (bei p1) läuft, ohne Knick am Anfang und Ende */
+const soft=(gr,c,a,b=0,p0=0,p1=1)=>{for(let i=0;i<=10;i++){const t=i/10;gr.addColorStop(p0+(p1-p0)*t,css(c,a+(b-a)*t*t*(3-2*t)))}return gr};
+/* Weicher Lichtschein oder Schatten ohne Ringe: glatte Kurve, die am Rand mit Steigung 0 ausläuft, dazu ein kaum sichtbares Korn gegen Stufen.
+   Bildschirme kennen je Farbe nur 256 Stufen: Ein zarter Verlauf über 1000 Pixel zeigt sonst breite Ringe. Das Korn (etwa 1 Stufe) löst ihre Kanten auf.
+   c = Farbe, a = Deckkraft in der Mitte, p = Form (1 breit, größer = enger). Einmal gerechnet, danach nur noch skaliert gezeichnet */
+const GLOW=new Map();let gseed=1;const grain=()=>{gseed=(gseed*16807)%2147483647;const a=gseed/2147483647;gseed=(gseed*16807)%2147483647;return a+gseed/2147483647-1};
+const glow=(g,x,y,r,c,a,p=1)=>{if(!(a>.002)||!(r>0))return;c=rgb(c).map(v=>v|0);const m=g.getTransform(),px=2*r*Math.max(Math.hypot(m.a,m.b),Math.hypot(m.c,m.d)),N=px>700?1024:px>260?512:px>90?256:128,ab=[.06,.12,.25,.5,1].find(v=>a<=v)||1,key=N+'|'+c+'|'+ab+'|'+p.toFixed(2);let S=GLOW.get(key);
+  if(!S){if(GLOW.size>24)GLOW.clear();S=document.createElement('canvas');S.width=S.height=N;const q=S.getContext('2d'),I=q.createImageData(N,N),D=I.data,n=1.4/ab;
+    for(let j=0,i=0;j<N;j++)for(let k=0;k<N;k++,i+=4){const u=(k+.5)/N*2-1,v=(j+.5)/N*2-1,t=1-u*u-v*v;D[i]=c[0];D[i+1]=c[1];D[i+2]=c[2];if(t<=0)continue;const f=255*Math.pow(t,2*p);D[i+3]=Math.max(0,f+grain()*n*Math.min(1,f/(2*n)))}
+    q.putImageData(I,0,0);GLOW.set(key,S)}
+  const o=g.globalAlpha;g.globalAlpha=o*a;g.drawImage(S,x-r,y-r,2*r,2*r);g.globalAlpha=o};
+const drift=(T,x,y,a)=>{const q=x*.009+y*.012;return[Math.sin(T*.62+q)*a,Math.cos(T*.49+q*1.3)*a]};
+
+return{TAU,rgb,mix,css,clamp,eio,eout,bez,fadeList,soft,glow,grain,rng,rank,pulse,after,inPoly,geo,fill,textPts,resample,rect,pie,ngon,star,blob,move,pieShapes,barShapes,
+  grid,stack,ringOf,along,inside,bars,arc,circle,wave,scribble,circleFill,disc,box,curl,chart,glyphs,glyphWidth,drift};
+})();
+
 /* ===== Version Sternbild: Sterne werden zu Sternbildern, Linien zeichnen sich ===== */
 const MINT=[127,224,194],STAR=[232,236,245],DIM=[154,166,194];
 const eio=x=>x<=0?0:x>=1?1:x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2,cl=x=>x<0?0:x>1?1:x;
@@ -290,8 +433,8 @@ sources:[
 ],
 init(st,live){st.classList.add('x-stage');const c=document.createElement('canvas');c.className='pcv';st.appendChild(c);st._cv=c;
   const r=rng(21);st._s=[];for(let k=0;k<N;k++){const z=.25+r()*.75;st._s.push({bx:-300+r()*2520,by:-200+r()*1480,z,ph:r()*6.28,tw:.6+r()*1.6,x:0,y:0,sz:1,c:DIM,a:.5,sx:0,sy:0,ssz:1,sc:DIM,dl:0,du:1.8,j:r(),fi:-1})}
-  st._s.forEach((s,k)=>{s.vx=0;s.vy=0;s.om=6.5+((k*.618)%1)*5});st._cam=[0,0];st._camS=[0,0];st._i=-1;st._t0=performance.now();st._redraw=()=>{if(!live&&st._i>=0)this.paint(st,60,0,true)};
-  if(live){const loop=now=>{if(st._i>=0)this.paint(st,(now-st._t0)/1000,now/1000,false);requestAnimationFrame(loop)};requestAnimationFrame(loop)}},
+  st._s.forEach((s,k)=>{s.vx=0;s.vy=0;s.om=6.5+((k*.618)%1)*5});st._cam=[0,0];st._camS=[0,0];st._i=-1;st._t0=MO.now();st._ln=[];st._ol=[];st._redraw=()=>{if(!live&&st._i>=0)this.paint(st,60,0,true)};
+  if(live)MO.add(now=>{if(st._i>=0)this.paint(st,(now-st._t0)/1000,now/1000,false)},true)},
 assign(st,i){const F=fig(i),M=F.p.length,ord=st._s.map((s,k)=>k).sort((a,b)=>st._s[a].x-st._s[b].x),fo=F.p.map((_,k)=>k).sort((a,b)=>F.p[a][0]-F.p[b][0]);
   st._s.forEach(s=>s.fi=-1);fo.forEach((fj,n)=>{st._s[ord[Math.floor((n+.5)*N/M)]].fi=fj});st._F=F},
 target(st,s,T,camE){const F=st._F;if(s.fi>=0){const q=F.p[s.fi];return[q[0],q[1],q[2],q[3]?MINT:STAR,1]}
@@ -306,8 +449,11 @@ paint(st,t,T,stat){const c=st._cv,k=c.parentElement.getBoundingClientRect().widt
       if(p<1){const e=eio(cl(p));gx=s.sx+(tx-s.sx)*e;gy=s.sy+(ty-s.sy)*e-Math.sin(Math.PI*e)*40*s.j;s.sz=s.ssz+(tz-s.ssz)*e;s.c=s.sc.map((v,q)=>v+(tc[q]-v)*e);s.a=s.sa+(ta-s.sa)*e}else{s.sz=tz;s.c=tc;s.a=ta}
       if(!dt||reduced){s.x=gx;s.y=gy;s.vx=s.vy=0}else{const w=s.om;s.vx+=(w*w*(gx-s.x)-1.1*w*s.vx)*dt;s.vy+=(w*w*(gy-s.y)-1.1*w*s.vy)*dt;s.x+=s.vx*dt;s.y+=s.vy*dt}}}
   /* Linien zeichnen sich nacheinander, wenn die Sterne angekommen sind */
-  const P=F.p.map(()=>null);st._s.forEach(s=>{if(s.fi>=0)P[s.fi]=s});const lp=stat?1:cl((t-1.7)/1.6),tot=F.l.length;
-  g.lineCap='round';F.l.forEach(([a,b],n)=>{const A=P[a],B=P[b];if(!A||!B)return;const local=cl(lp*tot-n);if(local<=0)return;const foc=F.p[b][3]||F.p[a][3];
+  const P=F.p.map(()=>null);st._s.forEach(s=>{if(s.fi>=0)P[s.fi]=s});const lp=stat?1:cl((t-1.7)/1.6),tot=F.l.length,oa=stat?0:1-cl(t/.55);
+  g.lineCap='round';
+  /* Linien der letzten Folie hängen noch an ihren Sternen und verblassen, während die losfliegen */
+  if(oa>0)st._ol.forEach(([A,B,l,foc,a])=>{a*=oa;g.strokeStyle=foc?`rgba(127,224,194,${.7*a})`:`rgba(232,236,245,${.32*a})`;g.lineWidth=foc?3:2;g.beginPath();g.moveTo(A.x,A.y);g.lineTo(A.x+(B.x-A.x)*l,A.y+(B.y-A.y)*l);g.stroke()});
+  st._ln=[];F.l.forEach(([a,b],n)=>{const A=P[a],B=P[b];if(!A||!B)return;const local=cl(lp*tot-n);if(local<=0)return;const foc=F.p[b][3]||F.p[a][3];st._ln.push([A,B,local,foc,1]);
     const sh=stat?1:.82+.18*Math.sin(T*1.4+n*.9);g.strokeStyle=foc?`rgba(127,224,194,${.75*sh})`:`rgba(232,236,245,${.35*sh})`;g.lineWidth=foc?3:2;g.beginPath();g.moveTo(A.x,A.y);
     if(F.arc&&n===0){g.setLineDash([4,10])}else g.setLineDash([]);
     if(F.arc&&n===0){const steps=40;for(let q=1;q<=steps*local;q++){const tt=q/steps;g.lineTo(280+tt*1360,640-Math.sin(Math.PI*tt)*260+30)}}else g.lineTo(A.x+(B.x-A.x)*local,A.y+(B.y-A.y)*local);g.stroke();
@@ -324,7 +470,9 @@ paint(st,t,T,stat){const c=st._cv,k=c.parentElement.getBoundingClientRect().widt
 renderStatic(st,i){st.querySelectorAll('.slide').forEach(x=>x.remove());const el=document.createElement('section');el.className='slide';el.innerHTML=SX[i].html;st.appendChild(el);finalText(el);
   st._i=i;st._camS=fig(i).cam;this.assign(st,i);this.paint(st,60,0,true)},
 show(st,i,dir){const old=st._sec,el=document.createElement('section');el.className='slide';el.innerHTML=SX[i].html;st.appendChild(el);st._sec=el;
-  const now=performance.now(),first=st._i<0;st._camS=st._F?st._F.cam.slice():[0,0];
+  /* alles startet beim gerade sichtbaren Stand: Kamera, Sterne und Linien, auch mitten im Flug */
+  const now=MO.now(),first=st._i<0,t=(now-st._t0)/1000,ce=eio(cl(t/2.4)),oa=1-cl(t/.55);st._camS=st._F?st._camS.map((c,q)=>c+(st._F.cam[q]-c)*ce):[0,0];
+  st._ol=st._ln.concat(st._ol.map(q=>[...q.slice(0,4),q[4]*oa]).filter(q=>q[4]>.02));
   if(first){st._F={p:[],l:[],cam:[0,0]};this.assign(st,i);st._s.forEach(s=>{const[tx,ty,tz,tc,ta]=this.target(st,{...s,fi:-1},now/1000,1);s.x=tx;s.y=ty;s.sz=tz;s.c=tc;s.a=ta})}
   st._s.forEach(s=>{s.sx=s.x;s.sy=s.y;s.ssz=s.sz;s.sc=s.c.slice();s.sa=s.a});this.assign(st,i);st._i=i;st._t0=now;
   st._s.forEach(s=>{s.dl=(first?.4:.1)+s.j*.6;s.du=1.6+s.j*.5});
@@ -393,58 +541,182 @@ if(QS.length&&!Core.htmlSlides){const show0=Core.show.bind(Core),stat0=Core.rend
     if(old){old._gone=true;if(anim&&!reduced)textOut(old,dir);else old.remove()}
     /* Kern darunter ausblenden, sobald die Ebene deckt (sonst läge sein Text unsichtbar unter der Liste) */
     const hide=()=>{if(q.isConnected&&!q._gone)st.classList.add('q-on')};
-    if(anim&&!reduced){if(!old)q.animate([{opacity:0},{opacity:1}],{duration:800,easing:'ease-out'}).onfinish=hide;else hide();reveal(q,old?350:450,dir)}else hide()};
-  const off=(st,anim)=>{st.classList.remove('q-on');st.querySelectorAll(':scope>.q-over').forEach(q=>{q._gone=true;if(!anim||reduced){q.remove();return}const a=q.animate([{opacity:1},{opacity:0}],{duration:600,easing:'ease-in',fill:'forwards'});a.onfinish=()=>q.remove()})};
-  Core.show=(st,i,dir,k)=>{if(isQ(i)){over(st,i,true,dir);return null}const was=!!st.querySelector(':scope>.q-over'),key=i+':'+(k||0);off(st,true);if(was&&st._qb===key)return null;st._qb=key;return show0(st,i,dir,k)};
+    if(anim&&!reduced){if(!old)glide(q,'q',{},{from:{o:0},duration:800,easing:EZ.in,done:hide});else hide();reveal(q,old?350:450,dir)}else hide()};
+  const off=(st,anim)=>{st.classList.remove('q-on');st.querySelectorAll(':scope>.q-over').forEach(q=>{q._gone=true;if(!anim||reduced){q.remove();return}glide(q,'q',{o:0},{duration:600,easing:EZ.out,done:()=>q.remove()})})};
+  Core.show=(st,i,dir,k,now)=>{if(isQ(i)){over(st,i,!now,dir);return null}const was=!!st.querySelector(':scope>.q-over'),key=i+':'+(k||0);off(st,!now);if(was&&st._qb===key)return null;st._qb=key;return show0(st,i,dir,k,now)};
   Core.renderStatic=(st,i,k)=>{off(st,false);if(isQ(i)){stat0(st,base,stepsOf(base));over(st,i,false);return}stat0(st,i,k)}}
 /* Startposition von außen (App lädt eine Ansicht mitten im Vortrag neu): window.__praesiStart={idx,step,h,c} */
 {const s0=window.__praesiStart;if(s0&&Number.isInteger(s0.idx)&&s0.idx>=0&&s0.idx<Core.slides.length){state={idx:s0.idx,step:Math.min(Math.max(0,s0.step|0),stepsOf(s0.idx))};if(typeof s0.c==='number')poll={c:s0.c,h:Math.max(0,Math.min(s0.c,s0.h|0))}}}
 const stages=new Set();
 const ro=new ResizeObserver(()=>stages.forEach(fit));
 function fit(st){const b=st.parentElement;if(!b)return;const s=Math.min(b.clientWidth/1920,b.clientHeight/1080)||.01;st.style.transform=`translate(-50%,-50%) scale(${s})`;if(st._redraw)st._redraw()}
-function makeStage(box,live){const st=document.createElement('div');st.className='stage';box.appendChild(st);stages.add(st);ro.observe(box);Core.init(st,live);fit(st);return st}
+function makeStage(box,live){const st=document.createElement('div');st.className='stage';box.appendChild(st);stages.add(st);ro.observe(box);Core.init(st,live);softBg(st);fit(st);return st}
+/* Hintergrund ohne Kanten: Ein Bildschirm kennt je Farbe nur 256 Stufen. Ein zarter Verlauf über den ganzen Fernseher zeigt dann breite Ringe, dazu einen Knick, wo der Verlauf endet.
+   Deshalb rechnet softBg die weichen Verläufe der Bühne einmal genau aus: Sie laufen weich aus statt mit Knick, und beim Runden kommt feines Korn (höchstens 1 Stufe) dazu, das die
+   Kanten auflöst. Muster (Raster, Punkte, Hügel) und Papier darüber bleiben, wie sie im CSS stehen. Klappt etwas nicht, bleibt einfach der CSS-Verlauf */
+const BGS=new Map(),BW=1920,BH=1080;
+const cssList=s=>{const o=[];let d=0,a='';for(const c of s){if(c==='(')d++;else if(c===')')d--;if(c===','&&!d){o.push(a.trim());a=''}else a+=c}if(a.trim())o.push(a.trim());return o};
+const cssCol=v=>{const n=(v.match(/-?[\d.]+(?:e-?\d+)?/g)||[]).map(Number),k=/^rgba?\(/.test(v)?1:/^color\(srgb /.test(v)?255:0;return k&&n.length>2?[n[0]*k,n[1]*k,n[2]*k,n.length>3?n[3]:1]:null};
+/* Eine Ebene lesen: t(x, y) = Lage im Verlauf, lut = 4096 Farben (mit Deckkraft malgenommen). null = kein weicher Verlauf */
+function softGrad(layer){const m=/^(linear|radial)-gradient\((.*)\)$/s.exec(layer);if(!m)return null;const P=cssList(m[2]),lin=m[1]==='linear';let hd='';if(!cssCol(P[0].split(/\)\s/)[0]+')'))hd=P.shift();
+  const num=(v,full)=>/%$/.test(v)?parseFloat(v)/100*full:parseFloat(v);let t,len;
+  if(lin){const to=/^to (.+)$/.exec(hd),dg=parseFloat(hd),a=(to?{top:0,right:90,bottom:180,left:270}[to[1]]:/deg$/.test(hd)?dg:hd?NaN:180)*Math.PI/180;if(!isFinite(a))return null;const sx=Math.sin(a),sy=-Math.cos(a);len=Math.abs(BW*sx)+Math.abs(BH*sy);t=(x,y)=>((x-BW/2)*sx+(y-BH/2)*sy)/len+.5}
+  else{const[sz,at]=hd.split(/\s*\bat\s+/),pos=(at||'50% 50%').split(/\s+/),kw={left:'0%',top:'0%',center:'50%',right:'100%',bottom:'100%'},cx=num(kw[pos[0]]||pos[0],BW),cy=num(kw[pos[1]]||pos[1]||'50%',BH),w=sz.split(/\s+/).filter(Boolean),ci=w.includes('circle'),d=w.filter(q=>/^[\d.]/.test(q));let rx,ry;
+    if(d.length){rx=num(d[0],BW);ry=d[1]?num(d[1],BH):rx}else if(w.some(q=>/closest|side/.test(q)))return null;else{const fx=Math.max(cx,BW-cx),fy=Math.max(cy,BH-cy);if(ci)rx=ry=Math.hypot(fx,fy);else{rx=fx*Math.SQRT2;ry=fy*Math.SQRT2}}
+    if(!(rx>0&&ry>0))return null;len=rx;t=(x,y)=>Math.hypot((x-cx)/rx,(y-cy)/ry)}
+  const S=[];for(const q of P){const c=/^[a-z]+\([^)]*\)/.exec(q),k=c&&cssCol(c[0]);if(!k)return null;const p=q.slice(c[0].length).trim().split(/\s+/).filter(Boolean);(p.length?p:[null]).forEach(v=>S.push([k,v===null?null:num(v,len)/(/%$/.test(v)?len:len)]))}
+  if(S.length<2)return null;S[0][1]??=0;S[S.length-1][1]??=1;for(let i=1;i<S.length;i++)if(S[i][1]===null){let j=i;while(S[j][1]===null)j++;S[i][1]=S[i-1][1]+(S[j][1]-S[i-1][1])/(j-i+1)}else S[i][1]=Math.max(S[i][1],S[i-1][1]);
+  /* Harte Kante im Verlauf = Muster, kein weicher Verlauf */
+  for(let i=1;i<S.length;i++)if(S[i][1]-S[i-1][1]<.08&&S[i][0].some((v,j)=>Math.abs(v-S[i-1][0][j])>(j<3?0:.001))&&(S[i][0][3]||S[i-1][0][3]))return null;
+  const N=4096,lut=new Float32Array(N*4),pm=c=>[c[0]*c[3],c[1]*c[3],c[2]*c[3],c[3]];let i=1;const all=lin&&S.length===2&&S[0][1]<=0&&S[1][1]>=1;
+  for(let n=0;n<N;n++){const u=n/(N-1);while(i<S.length-1&&u>S[i][1])i++;const a=S[i-1],b=S[i];let e=K.clamp((u-a[1])/Math.max(1e-6,b[1]-a[1]));if(!all)e=e*e*(3-2*e);const A=pm(a[0]),B=pm(b[0]);for(let j=0;j<4;j++)lut[n*4+j]=A[j]+(B[j]-A[j])*e}
+  return{t,lut,full:S.every(q=>q[0][3]===1)}}
+function softPic(G,bg){const W=BW/2,H=BH/2,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),I=g.createImageData(W,H),D=I.data,R=new Float32Array(9973);for(let i=0;i<R.length;i++)R[i]=Math.random()+Math.random()-1;
+  for(let y=0,o=0,r=0;y<H;y++){r=(r+Math.random()*9973|0)%9973;for(let x=0;x<W;x++,o+=4){let a=bg[0],b=bg[1],d=bg[2];for(const q of G){const k=Math.max(0,Math.min(4095,q.t(x*2+1,y*2+1)*4095+.5|0))*4,L=q.lut,m=1-L[k+3];a=L[k]+a*m;b=L[k+1]+b*m;d=L[k+2]+d*m}
+    if(r>9969)r=0;D[o]=a+R[r++];D[o+1]=b+R[r++];D[o+2]=d+R[r++];D[o+3]=255}}
+  g.putImageData(I,0,0);return new Promise(f=>c.toBlob(b=>f(b&&URL.createObjectURL(b)),'image/png'))}
+function softBg(st){try{const cs=getComputedStyle(st),im=cssList(cs.backgroundImage),bg=cssCol(cs.backgroundColor),of=(p,i)=>{const l=cssList(cs[p]);return l[i%l.length]};
+  let n=im.length;const G=[];while(n>0&&im[n-1]==='none')n--;while(n>0&&/^(auto|auto auto|100% 100%)$/.test(of('backgroundSize',n-1))&&of('backgroundBlendMode',n-1)==='normal'){const q=softGrad(im[n-1]);if(!q)break;G.push(q);n--}
+  /* Unter allem muss etwas Deckendes liegen: die Hintergrundfarbe oder ein Verlauf ohne Durchsicht */
+  const solid=bg&&bg[3]===1;if(!G.length||!solid&&!G[0].full)return;const key=im.slice(n).join('|')+cs.backgroundColor;if(!BGS.has(key))BGS.set(key,softPic(G,solid?bg:[0,0,0]));
+  BGS.get(key).then(url=>{if(!url)return;const put=(p,v)=>st.style.setProperty(p.replace(/[A-Z]/g,c=>'-'+c.toLowerCase()),[...im.slice(0,n).map((q,i)=>p==='backgroundImage'?q:of(p,i)),v].join(', '),'important');
+    put('backgroundImage',`url("${url}")`);put('backgroundSize','100% 100%');put('backgroundPosition','0% 0%');put('backgroundRepeat','no-repeat');put('backgroundBlendMode','normal')})}catch(e){}}
 function fmt(e,v){const d=+(e.dataset.dec||0);return(e.dataset.pre||'')+v.toFixed(d)+(e.dataset.suf||'')}
-function countUp(e,delay,dur){const to=+e.dataset.count;e.textContent=fmt(e,0);setTimeout(()=>{const t0=performance.now();(function g(t){const p=Math.min(1,(t-t0)/(dur||1800));e.textContent=fmt(e,to*(1-Math.pow(1-p,4)));if(p<1)requestAnimationFrame(g)})(t0)},delay)}
 /* ---- Bewegung für alle Kerne ----
-   Federn statt fester Kurven: springF(z) läuft von 0 nach 1, schwingt leicht über und pendelt sich ein (z = Dämpfung, kleiner = mehr Schwung).
-   SPR.* sind dieselben Federn als CSS-Kurven (für Web Animations und CSS-Transitions über var(--spr-soft) usw.). */
-const springF=z=>{const w=6.6/z,wd=w*Math.sqrt(1-z*z);return t=>t>=1?1:t<=0?0:1-Math.exp(-z*w*t)*(Math.cos(wd*t)+z*w/wd*Math.sin(wd*t))};
-const SPR=(()=>{let ok=false;try{document.createElement('div').animate([{opacity:0},{opacity:1}],{duration:1,easing:'linear(0,1)'}).cancel();ok=true}catch(_){}
-  const css=z=>{if(!ok)return'cubic-bezier(.22,1,.36,1)';const f=springF(z);return'linear('+Array.from({length:61},(_,i)=>+f(i/60).toFixed(4)).join(',')+')'};
-  const o={soft:css(.8),bouncy:css(.55),firm:css(.92)};for(const k in o)document.documentElement.style.setProperty('--spr-'+k,o[k]);return o})();
+   Grundregel: Nichts springt. Jede Bewegung startet beim gerade sichtbaren Stand (auch mitten in einer anderen), kommt genau am Ziel an und läuft
+   vorwärts wie rückwärts. Werkzeuge dafür:
+   MO    eine Uhr für alles, was Bild für Bild gerechnet wird (Leitobjekt, Punkte, Zahlen, Effekte). Hängt der Browser kurz (neues 3D-Modell, großes Bild),
+         bleibt sie stehen und läuft danach weiter. Mit der normalen Uhrzeit wäre die verpasste Zeit weg: Die Bewegung liefe an und spränge ans Ende.
+   flow  lässt Zahlen gleiten (Lage, Winkel, Füllstand): immer vom aktuellen Wert und mit dem aktuellen Schwung weiter.
+   glide bewegt HTML-Elemente (Deckkraft, Versatz, Größe, Unschärfe), fade blendet sie ein und aus, tint färbt Text um. Alle drei laufen über flow.
+   Bewusst keine CSS-Übergänge und keine Web Animations: Die rechnet Safari in einem eigenen Prozess. In dessen Engine (WebKitGTK 2.52) bleiben Überblendungen unter
+   Kästen mit Hintergrund oder Rahmen einfach stehen und springen am Ende hart um, und beim Umlenken fehlt der Schwung. Dauerbewegungen ohne Ende (pulsierender Punkt) dürfen CSS sein. */
+const MO=(()=>{const run=new Set(),idle=new Set();/* idle = Dauerbewegungen, die nie fertig werden */let now=0,last=0,on=false,calm=true,pre=null;const rests=[];
+  const loop=t=>{const dt=last?Math.min(50,Math.max(0,t-last)):16;last=t;now+=dt;if(pre)pre();
+    for(const f of[...run]){if(!run.has(f))continue;let r;try{r=f(now,dt)}catch(e){console.error(e);r=false}if(r===false){run.delete(f);idle.delete(f)}}
+    if(!calm&&run.size<=idle.size){calm=true;rests.forEach(f=>f())}
+    if(run.size)requestAnimationFrame(loop);else{on=false;last=0}};
+  const add=(f,ever)=>{run.add(f);if(ever)idle.add(f);else calm=false;if(!on){on=true;requestAnimationFrame(loop)}return()=>run.delete(f)};
+  return{add,now:()=>now,busy:()=>run.size>idle.size,rest:f=>rests.push(f)/* f läuft jedes Mal, wenn alles zur Ruhe gekommen ist */,before(f){pre=f}/* f läuft vor jedem Bild */,after(ms,f){const t=now+ms;return add(n=>{if(n<t)return;f();return false})}}})();
+/* Feder als Zeitkurve 0 → 1 (z = Dämpfung, kleiner = mehr Schwung). Der Rest, den die Feder am Ende noch hätte, wird über die ganze Zeit verteilt,
+   sonst rutschte alles im letzten Bild noch ein Stück (bei einer Ziffernspalte etwa 16 px). */
+const springF=z=>{const w=6.6/z,wd=w*Math.sqrt(1-z*z),f=t=>1-Math.exp(-z*w*t)*(Math.cos(wd*t)+z*w/wd*Math.sin(wd*t)),r=1-f(1);return t=>t>=1?1:t<=0?0:f(t)+r*t*t};
+/* Dieselben Federn als Bézier-Kurven, angepasst an springF(.8 | .55 | .92) */
+const SPR={soft:'cubic-bezier(.45,1.08,.15,1)',bouncy:'cubic-bezier(.34,1.56,.36,1)',firm:'cubic-bezier(.34,.52,.14,1)'};
+for(const k in SPR)document.documentElement.style.setProperty('--spr-'+k,SPR[k]);
+const EZ={soft:K.bez(.45,1.08,.15,1),bouncy:K.bez(.34,1.56,.36,1),firm:K.bez(.34,.52,.14,1),in:K.bez(.2,0,.3,1),out:K.bez(.4,0,.6,1),pen:K.bez(.65,0,.35,1)};
+/* flow(e,'name',ziel,dauer,paint,{from,dl,ease,add,done}): Zahl oder Zahlenliste zum Ziel gleiten lassen, paint(werte,anteil) zeichnet.
+   from = Startwert (nur, wenn es bewusst neu losgehen soll), dl = Wartezeit in ms (entfällt, wenn schon etwas in Bewegung ist), add(p) = Bogen obendrauf (0 an beiden Enden). dauer 0 = sofort */
+const flow=(e,key,to,dur,paint,o)=>{o=o||{};to=[].concat(to);const F=e._flow||(e._flow={});let s=F[key];
+  if(!s||s.x.length!==to.length)s=F[key]={x:[].concat(o.from??to).slice(),v:to.map(()=>0),n:0};else if(o.from!==undefined){s.x=[].concat(o.from).slice();s.v.fill(0)}
+  const n=++s.n;if(!dur||reduced){s.x=to.slice();s.v.fill(0);s.on=false;paint(s.x,1);o.done&&o.done();return s}
+  const a=s.x.slice(),v=s.v.slice(),mv=v.some(q=>Math.abs(q)>1e-6),t0=MO.now()+(mv?0:o.dl||0),E=o.ease||K.eio;s.on=true;paint(s.x,0);
+  MO.add((now,dt)=>{if(s.n!==n)return false;if(!e.isConnected){s.on=false;return false}const p=K.clamp((now-t0)/dur);if(!p)return;
+    /* h: der vorhandene Schwung läuft weich aus, statt dass die Bewegung beim Umlenken kurz stehen bleibt */
+    const k=p>=1?1:E(p),h=mv?dur*p*(1-p)*(1-p):0,x=a.map((q,i)=>q+(to[i]-q)*k+v[i]*h);if(o.add)o.add(p).forEach((q,i)=>{x[i]+=q});
+    if(dt>0)s.v=x.map((q,i)=>(q-s.x[i])/dt);s.x=x;paint(x,p);if(p>=1){s.on=false;s.v.fill(0);o.done&&o.done();return false}});return s};
+/* Bewegungen des Inhalts anhalten (Einblenden, Wandern und Umfärben des Elements selbst laufen weiter) */
+const flowStop=e=>{const F=e._flow;if(F)for(const k in F)if(!/^(ch:|tint|moc)/.test(k)){F[k].n++;F[k].on=false;F[k].v.fill(0)}};
+const opNow=e=>{const o=parseFloat(getComputedStyle(e).opacity);return isNaN(o)?1:o};
+/* glide(e,'kanal',{o,x,y,s,b,r},{from,duration,delay,easing,flat,done}): o Deckkraft, x/y Versatz in px, s Größe, b Unschärfe in px, r Streckung (Höhe gegen Breite).
+   Was fehlt, ist in Ruhe (1, 0, 0, 1, 0, 1).
+   Jeder Anlass hat seinen eigenen Kanal: step = Klick-Element an oder aus, w = Wort wird scharf, sec = ganze Folie, mo = wandert von der alten Folie herüber, dim = tritt zurück …
+   Alle Kanäle eines Elements werden verrechnet. So können mehrere zugleich laufen, ohne sich zu überschreiben, und die eigene Deckkraft aus dem CSS bleibt erhalten.
+   Läuft der Kanal noch, geht es von seinem sichtbaren Stand aus weiter (from zählt dann nicht). translate/scale statt transform: eine eigene Drehung des Elements bleibt */
+const CH0=[1,0,0,1,0,1],chv=q=>[q.o??1,q.x||0,q.y||0,q.s??1,q.b||0,q.r??1];
+const chPut=e=>{const C=e._ch,S=e.style,P=e._cs;let o=1,x=0,y=0,s=1,b=0,r=1;for(const k in C){const v=C[k];o*=v[0];x+=v[1];y+=v[2];s*=v[3];b+=v[4];r*=v[5]}const flat=Math.abs(r-1)<1e-4;
+  if(e._o0===undefined&&e.isConnected){if(P[0]!==undefined)S.opacity=e._oi;e._o0=e.classList.contains('w')?1:opNow(e);if(P[0]!==undefined)S.opacity=P[0]}
+  const put=(i,p,v)=>{if(P[i]!==v){P[i]=v;S[p]=v}},lu=o<.9999||b>=.01;if(e._lu!==lu){e._lu=lu;e.classList.toggle('lu',lu)}
+  put(0,'opacity',o>.9999?e._oi:(K.clamp(o)*(e._o0??1)).toFixed(4));if(P[1]!==undefined||x||y)put(1,'translate',Math.abs(x)+Math.abs(y)<.002?'':`${x.toFixed(3)}px ${y.toFixed(3)}px`);
+  if(P[2]!==undefined||s!==1||!flat)put(2,'scale',!flat?`${s.toFixed(5)} ${(s*r).toFixed(5)}`:Math.abs(s-1)<1e-5?'':s.toFixed(5));if(P[3]!==undefined||b)put(3,'filter',b<.01?'':`blur(${b.toFixed(2)}px)`)};
+/* Chrome und Edge setzen ein Element mit eigener Ebene auf ganze Pixel und verlieren den Bruchteil seiner Lage: Text in einem Kasten bei x = 120,4 fuhr 0,4 Pixel daneben und rutschte am Ende
+   mit einem Ruck hinein, senkrecht bis zu 1 Pixel (Safari rechnet hier richtig). Deshalb rückt alles, was sich bewegt, vor dem ersten Bild auf einen ganzen Bühnen-Pixel und bleibt dort:
+   höchstens ½ Pixel, im Stand nicht zu sehen */
+const BLINK=/Chrom(e|ium)\//.test(navigator.userAgent),GR=new Set();
+MO.before(()=>{if(!GR.size)return;const L=[...GR].filter(e=>e.isConnected).sort((a,b)=>a.compareDocumentPosition(b)&4?-1:1),M=new Map();GR.clear();
+  const R=L.map(e=>{const cs=getComputedStyle(e),st=e.closest('.stage');if(!st||cs.display==='inline'||cs.display==='none'||cs.transform!=='none'||e.style.scale)return null;const r=e.getBoundingClientRect(),q=st.getBoundingClientRect(),k=q.width/1920;if(!r.width||!k)return null;
+    let x=(r.left-q.left)/k,y=(r.top-q.top)/k;for(let p=e;p&&p!==st;p=p.parentElement){const t=p.style.translate;if(t){const[a,b]=t.split(' ');x-=parseFloat(a)||0;y-=parseFloat(b)||0}}
+    return{x,y,abs:/absolute|fixed/.test(cs.position),m:[cs.marginTop,cs.marginRight,cs.marginBottom,cs.marginLeft].map(v=>parseFloat(v)||0),l:parseFloat(cs.left)||0,t:parseFloat(cs.top)||0,pos:cs.position}});
+  L.forEach((e,i)=>{const c=R[i];let p=e.parentElement,sx=0,sy=0;while(p&&!M.has(p))p=p.parentElement;if(p)[sx,sy]=M.get(p);if(!c){M.set(e,[sx,sy]);return}
+    const dx=Math.round(c.x+sx)-c.x-sx,dy=Math.round(c.y+sy)-c.y-sy,S=e.style,px=v=>v.toFixed(3)+'px';M.set(e,[sx+dx,sy+dy]);if(Math.abs(dx)<.01&&Math.abs(dy)<.01)return;
+    if(c.abs)S.margin=[c.m[0]+dy,c.m[1]-dx,c.m[2]-dy,c.m[3]+dx].map(px).join(' ');else{if(c.pos==='static'){S.position='relative';e._al=1}S.left=px((c.pos==='static'?0:c.l)+dx);S.top=px((c.pos==='static'?0:c.t)+dy)}})});
+/* Zwei Klassen (shell.html): lu = Luft um die Buchstaben, solange etwas durchscheinend oder unscharf ist, auch im Stand (sonst schneidet Safari Umlautpunkte und Unterlängen ab).
+   mv = dazu eine eigene Ebene, solange es sich bewegt: Es gleitet auch ganz langsam ohne Pixelstufen, und der Rest der Folie muss nicht jedes Mal neu gezeichnet werden.
+   flat = ohne eigene Ebene: für reines Überblenden und für alles, was am Ende größer stehen bleibt (eine Ebene würde nur vergrößert und erst am Ende scharf) */
+const MV=new Set(),mvOn=e=>{if(BLINK&&!MV.has(e)&&e instanceof HTMLElement)GR.add(e);MV.add(e);e.classList.add('mv')};MO.rest(()=>{MV.forEach(e=>e.classList.remove('mv'));MV.clear()});
+const glide=(e,key,to,o)=>{o=o||{};if(!e._ch){e._ch={};e._cs=[];e._oi=e.style.opacity}const C=e._ch,F=e._flow&&e._flow['ch:'+key],t=chv(to),d=reduced?0:o.duration||0;if(d&&!o.flat)mvOn(e);
+  const rest=t.every((q,i)=>q===CH0[i]);return flow(e,'ch:'+key,t,d,(v,p)=>{if(p>=1&&rest)delete C[key];else C[key]=v;chPut(e)},{from:F&&F.on?undefined:o.from?chv(o.from):C[key]||CH0,dl:o.delay,ease:o.easing||EZ.soft,done:o.done})};
+const gliding=(e,key)=>{const F=e._flow&&e._flow['ch:'+key];return!!(F&&F.on)};
+const fade=(e,on,dl,dur)=>glide(e,'step',{o:on?1:0},{duration:dur??450,delay:dl,easing:on?EZ.in:EZ.out,flat:true});
+/* Text umfärben und zurück: k 1 = Zielfarbe (CSS), 0 = eigene Farbe */
+const tint=(e,on,dur,col)=>{const c=col||'var(--accent)',F=e._flow&&e._flow.tint;if(on&&!(F&&F.x[0]>0))e._c0=getComputedStyle(e).color||'currentColor';
+  flow(e,'tint',on?1:0,dur,x=>{const k=K.clamp(x[0]);e.style.color=k<=0?'':k>=1?c:`color-mix(in srgb,${c} ${(k*100).toFixed(1)}%,${e._c0})`},{from:F?undefined:0/* beim ersten Mal von der eigenen Farbe aus */})};
+/* Zahl zählt hoch (data-count). Zählt sie gerade schon, geht es vom aktuellen Wert aus weiter */
+function countUp(e,delay,dur){const F=e._flow&&e._flow.count,on=F&&F.on,end=+e.dataset.count,T=reduced?null:on?e._ta:typeof FX!=='undefined'&&FX.tally?FX.tally(e,v=>fmt(e,v),end,e.dataset.pre||''):null;e._ta=T;
+  flow(e,'count',end,dur||1700,x=>{if(T)T.show(x[0]);else e.textContent=fmt(e,x[0])},{from:on?undefined:0,dl:delay,ease:K.eout,done(){e._ta=null;if(T)T.done()}})}
+const countSet=e=>{if(e._ta){e._ta.done();e._ta=null}flow(e,'count',+e.dataset.count,0,x=>{e.textContent=fmt(e,x[0])})};
 /* Text fliegt nicht herein, er wird scharf: Wort für Wort, leicht in Richtung der Kamerafahrt (dir 1 vor, -1 zurück, 0 ohne) */
+const boxy=e=>{const s=getComputedStyle(e);return s.backgroundImage!=='none'||s.boxShadow!=='none'||!/^(transparent|rgba\(.*, 0\))$/.test(s.backgroundColor)||['Top','Right','Bottom','Left'].some(k=>s['border'+k+'Style']!=='none'&&parseFloat(s['border'+k+'Width'])>0)};
 function words(e){if(e._w)return e._w;const out=[];if(e.dataset.fx!==undefined){e._w=[];return e._w}/* Effekte (fx.js) erscheinen selbst */
-  if(e.dataset.whole!==undefined||e.dataset.count!==undefined||e.querySelector('[data-count],video')){e._w=[e];return e._w}/* data-whole: als Ganzes scharf werden */
+  /* data-whole: als Ganzes einblenden. Ebenso alles mit Kasten (Hintergrund, Rahmen, Schatten), sonst stünde der Kasten mit einem Schlag da und nur sein Text käme weich */
+  if(e.dataset.whole!==undefined||e.dataset.count!==undefined||e.querySelector('[data-count],video')||[e,...e.querySelectorAll('*')].some(q=>{const f=q.closest('[data-fx]');return!(f&&e.contains(f))&&boxy(q)})){e._w=[e];return e._w}
   const walk=n=>[...n.childNodes].forEach(c=>{if(c.nodeType===3){if(!c.textContent.trim())return;const fr=document.createDocumentFragment();c.textContent.split(/(\s+)/).forEach(p=>{if(!p)return;if(/^\s+$/.test(p))fr.appendChild(document.createTextNode(p));else{const s=document.createElement('span');s.className='w';s.textContent=p;fr.appendChild(s);out.push(s)}});c.replaceWith(fr)}
     else if(c.nodeType===1&&c.namespaceURI==='http://www.w3.org/1999/xhtml'&&c.tagName!=='BR'&&c.dataset.fx===undefined)walk(c)});
   walk(e);e._w=out.length?out:[e];return e._w}
-function wordsIn(e,delay,dir){if(reduced)return;const ws=words(e),big=ws.length<4;
-  /* translate/scale statt transform: Eigene Drehung des Elements (z. B. schräges Polaroid) bleibt erhalten und springt am Ende nicht hinein */
-  ws.forEach((w,k)=>w.animate([{opacity:0,filter:'blur(10px)',translate:`${(dir||0)*30}px 0px`,scale:`${big?1.06:1.03}`},{opacity:1,filter:'blur(0px)',translate:'0px 0px',scale:'1'}],{duration:1050,delay:delay+k*45,easing:SPR.soft,fill:'backwards'}))}
+/* Jedes Wort wird scharf. Unschärfe nur für einzelne Wörter: Safari schneidet bei einer Unschärfe alles ab, was über den Kasten des Elements ragt (Umlautpunkte, Unterlängen,
+   enge Zeilen), und große Flächen kosten viel. Die Klasse mv gibt den Wörtern Luft dafür. Bewusst ohne Größenänderung: Der Browser malt das Wort sonst in der falschen Größe
+   in seine Ebene und zeichnet es erst am Ende scharf nach (ein kleiner Ruck) */
+const WZ=(w,e,dir)=>({o:0,x:(dir||0)*30,b:w!==e?10:0});
+function wordsIn(e,delay,dir){if(reduced)return;const ws=words(e);if(e._win&&ws.some(w=>gliding(w,'w')))return;/* erscheint gerade schon: weiterlaufen lassen */
+  e._win=true;ws.forEach((w,k)=>glide(w,'w',{},{from:WZ(w,e,dir),duration:1050,delay:delay+k*45}))}
+/* Rückwärts: alle Wörter zugleich wieder unscharf, vom sichtbaren Stand aus */
+function wordsOut(e){if(reduced)return;e._win=false;words(e).forEach(w=>glide(w,'w',WZ(w,e,0),{duration:420,easing:EZ.out}))}
 function reveal(el,base,dir){el.querySelectorAll('[data-in]').forEach(e=>{if(!e.parentElement.closest('[data-in]'))wordsIn(e,(base||0)+(+e.dataset.in),dir)})}
-/* Alte Folie: verschwimmt und gleitet gegen die Fahrtrichtung weg */
+/* Alte Folie: verschwimmt und gleitet gegen die Fahrtrichtung weg. secIn holt sie zurück, solange sie noch zu sehen ist (schnelles Zurückgehen) */
 function textOut(el,dir,done){if(reduced){el.remove();done&&done();return}
-  const a=el.animate([{opacity:1,filter:'blur(0px)',translate:'0px 0px',scale:'1'},{opacity:0,filter:'blur(12px)',translate:`${-(dir||0)*70}px 0px`,scale:'.985'}],{duration:480,easing:'cubic-bezier(.3,0,.7,1)',fill:'forwards'});a.onfinish=()=>{el.remove();done&&done()}}
-/* Gleiche data-id auf alter und neuer Folie: das Element wandert an seinen neuen Platz und verwandelt sich (Größe, Farbe), statt zu verschwinden.
+  el._out=true;glide(el,'sec',{o:0,x:-(dir||0)*70,b:12},{duration:480,easing:K.bez(.3,0,.7,1),done(){if(el._out){el.remove();done&&done()}}})}
+function secIn(el){el._out=false;glide(el,'sec',{},{duration:560,easing:K.bez(.2,.6,.2,1)})}
+/* Gleiche data-id auf alter und neuer Folie: das Element wandert an seinen neuen Platz und verwandelt sich, statt zu verschwinden.
+   Gleicher Text ändert Größe und Farbe. Alles andere (Kasten, Bild, anderer Text, andere Schrift) geht ineinander über: Altes und Neues fahren auf demselben Weg genau übereinander,
+   während das eine das andere ablöst. Startet genau da, wo das alte gerade zu sehen ist, auch wenn es selbst noch unterwegs ist, und aus der Ruhe heraus mit weichem Anfang.
    Gibt die neuen Elemente zurück, die so übernommen wurden (sie werden nicht noch einmal eingeblendet). */
-function morph(oldSec,newSec){const kept=new Set();if(!oldSec||!newSec||reduced)return kept;const sc=newSec.parentElement.getBoundingClientRect().width/1920||1;
-  newSec.querySelectorAll('[data-id]').forEach(n=>{if(n.closest('[data-step],[data-until]'))return;const o=oldSec.querySelector(`[data-id="${CSS.escape(n.dataset.id)}"]`);if(!o)return;
-    const hid=o.closest('[data-step],[data-until]');if(hid&&+getComputedStyle(hid).opacity<.05)return;
-    const a=o.getBoundingClientRect(),b=n.getBoundingClientRect();if(!a.width||!b.width)return;const co=getComputedStyle(o),cn=getComputedStyle(n);
-    const s=o.textContent.trim()&&parseFloat(cn.fontSize)?parseFloat(co.fontSize)/parseFloat(cn.fontSize):a.width/b.width;
-    /* translate/scale statt transform, damit eine eigene Drehung bleibt; bei eigener Drehung ohne Größenwechsel und mit eigenem Drehpunkt (sonst springt sie am Ende) */
-    const own=cn.transform&&cn.transform!=='none',k0={translate:`${(a.left-b.left)/sc}px ${(a.top-b.top)/sc}px`,scale:`${own?1:s}`,color:co.color,opacity:+co.opacity||1},k1={translate:'0px 0px',scale:'1',color:cn.color,opacity:+cn.opacity};
-    if(!own){k0.transformOrigin=k1.transformOrigin='0 0'}
-    n.animate([k0,k1],{duration:1300,easing:SPR.soft});
-    o.style.visibility='hidden';kept.add(n)});
+const opAll=(e,top)=>{let o=1;for(;e&&e!==top;e=e.parentElement)o*=opNow(e);return o};
+/* Was ein Element ausmacht: Bildadresse oder Text; '' = Kasten, Zeichnung */
+const motif=e=>e.tagName==='IMG'?e.src:e.tagName==='svg'||e.querySelector('img,svg')||boxy(e)?'':e.textContent.trim();
+/* Rahmen, der auf den anderen gelegt wird: bei reinem Text der Text selbst (n = Zeilen), sonst das ganze Element */
+const frame=e=>{if(e.tagName!=='IMG'&&motif(e)){const g=document.createRange();g.selectNodeContents(e);const R=[...g.getClientRects()].filter(q=>q.width>.1);if(R.length){const l=Math.min(...R.map(q=>q.left)),t=Math.min(...R.map(q=>q.top)),h=Math.max(...R.map(q=>q.bottom))-t;return{left:l,top:t,width:Math.max(...R.map(q=>q.right))-l,height:h,n:Math.max(1,Math.round(h/R[0].height))}}}
+  const r=e.getBoundingClientRect();return{left:r.left,top:r.top,width:r.width,height:r.height,n:0}};
+/* Verschiebung und Größe, mit denen Rahmen f (im Element mit Kasten b) auf Rahmen t liegt. Gleiche Zeilenzahl: genau passend, sonst nur gleich große Schrift */
+const onto=(b,f,t,sc)=>{const h=t.height/(t.n||1)/(f.height/(f.n||1)),w=t.n===f.n&&t.fit!==false&&f.fit!==false?t.width/f.width:h;return{x:(t.left-(f.left-b.left)*w-b.left)/sc,y:(t.top-(f.top-b.top)*h-b.top)/sc,s:w,r:h/w}};
+/* Kopie eines Elements in seiner Ruhelage, zum Überblenden */
+function twin(q,at){const c=q.cloneNode(true),cs=getComputedStyle(q);['data-id','data-in','data-step','data-until','data-fx','id'].forEach(a=>c.removeAttribute(a));c.classList.remove('mv','lu');
+  Object.assign(c.style,{position:'absolute',left:'0',top:'0',right:'auto',bottom:'auto',margin:'0',boxSizing:'border-box',width:q.offsetWidth?Math.ceil(q.offsetWidth+1)+'px':cs.width,height:q.offsetHeight?q.offsetHeight+'px':cs.height,font:cs.font,letterSpacing:cs.letterSpacing,color:cs.color,textAlign:cs.textAlign,zIndex:getComputedStyle(at).zIndex,translate:'none',scale:'none',transform:'none',filter:'none',opacity:'1',visibility:'visible',transformOrigin:'0 0'});
+  at.before(c);return c}
+function morph(oldSec,newSec){const kept=new Set();if(!oldSec||!newSec||reduced)return kept;const L=[],ease=K.bez(.45,0,.15,1),T=1150;
+  newSec.querySelectorAll('[data-id]').forEach(n=>{const h=n.closest('[data-step],[data-until]');if(h&&!h._on)return;const o=oldSec.querySelector(`[data-id="${CSS.escape(n.dataset.id)}"]`);if(!o||o.style.visibility==='hidden')return;const op=opAll(o,oldSec);if(op>=.05)L.push([n,o,op])});
+  L.forEach(([n])=>{(n._mc||[]).forEach(c=>c.remove());n._mc=null;for(const k of['mo','neu'])if(n._ch&&n._ch[k])glide(n,k,{});flow(n,'moc',1,0,()=>{n.style.color=''})});const sc=newSec.getBoundingClientRect().width/1920||1;
+  const M=L.map(([n,o,op])=>{const b=n.getBoundingClientRect(),A=frame(o),B=frame(n),co=getComputedStyle(o),cn=getComputedStyle(n),own=cn.transform&&cn.transform!=='none',t=motif(n),eq=!!t&&t===motif(o),live='canvas,video';
+    /* anderer Text: gleich große Schrift statt gleicher Breite */if(!eq&&A.n&&B.n)B.fit=false;
+    const g=own?{x:(A.left-B.left)/sc,y:(A.top-B.top)/sc}:onto(b,B,A,sc),near=!g.r||Math.abs(g.r-1)<.004;
+    return{n,A,B,g,own,o,ok:A.width&&A.height&&B.width&&B.height,c0:co.color,c1:cn.color,op:op/(+cn.opacity||1),same:own||eq&&near&&A.n===B.n&&co.fontFamily===cn.fontFamily&&co.fontWeight===cn.fontWeight&&!o._mc||o.matches(live)||!!o.querySelector(live),
+      /* deckt das Neue (Bild, Kasten, derselbe Text), bleibt das Alte darunter stehen, bis es verdeckt ist. Sonst schiene der Hintergrund durch */solid:eq&&A.n===B.n||n.tagName==='IMG'||boxy(n)}});
+  M.forEach(m=>{m.was=m.ok&&!m.same?[...(m.o._mc||[]),m.o].map(q=>[q,opAll(q,oldSec)]):[]});
+  M.forEach(m=>{if(!m.ok)return;const n=m.n;
+    /* Eigene Drehung: ohne Größenwechsel und mit eigenem Drehpunkt (sonst springt sie am Ende) */
+    if(!m.own)n.style.transformOrigin='0 0';glide(n,'mo',{},{from:{o:m.same?Math.min(1,m.op):1,...m.g},duration:T,easing:ease,done(){n.style.transformOrigin=''}});
+    if(m.same){const a=cssCol(m.c0),b=cssCol(m.c1);if(a&&b&&m.c0!==m.c1)flow(n,'moc',1,T,x=>{const k=K.clamp(x[0]);n.style.color=k>=1?'':`rgba(${[0,1,2].map(i=>Math.round(a[i]+(b[i]-a[i])*k)).join()},${(a[3]+(b[3]-a[3])*k).toFixed(3)})`},{from:0,ease})}
+    else{glide(n,'neu',{},{from:{o:0},duration:m.solid?450:500,delay:m.solid?40:220,easing:EZ.in,flat:true});
+      n._mc=m.was.map(([q,op])=>{const c=twin(q,n),r=c.getBoundingClientRect(),f=frame(c);f.fit=m.B.fit;
+        glide(c,'mo',onto(r,f,m.B,sc),{from:onto(r,f,{...m.A,fit:true},sc),duration:T,easing:ease,done(){c.remove()}});glide(c,'alt',{o:0},{from:{o:op},duration:m.solid?350:400,delay:m.solid?450:0,easing:EZ.out,flat:true});return c})}
+    m.o.style.visibility='hidden';(m.o._mc||[]).forEach(c=>c.remove());m.o._mc=null;kept.add(n)});
   return kept}
-function finalText(el){el.querySelectorAll('[data-count]').forEach(e=>e.textContent=fmt(e,+e.dataset.count))}
+function finalText(el){el.querySelectorAll('[data-count]').forEach(countSet)}
 const nextOf=s=>s.step<stepsOf(s.idx)?{idx:s.idx,step:s.step+1}:s.idx<Core.slides.length-1?{idx:s.idx+1,step:0}:null;
 const prevOf=s=>s.step>0?{idx:s.idx,step:s.step-1}:s.idx>0?{idx:s.idx-1,step:stepsOf(s.idx-1)}:null;
 
 /* Publikum */
 let aStage=null,video=null,aIdx=-1,aStep=0;
-function audShow(i,step){step=step||0;const dir=aIdx<0?0:(i>aIdx||(i===aIdx&&step>aStep)?1:-1);aIdx=i;aStep=step;const sec=Core.show(aStage,i,dir,step);
+function audShow(i,step,now){step=step||0;const dir=aIdx<0?0:(i>aIdx||(i===aIdx&&step>aStep)?1:-1);aIdx=i;aStep=step;const sec=Core.show(aStage,i,dir,step,now);
   if(video&&sec){const slot=sec.querySelector('.video-slot');if(slot){video.pause();video.currentTime=0;slot.appendChild(video)}}}
 function startAudience(){
   mode='audience';$('#start').style.display='none';const a=$('#aud');a.style.display='block';
@@ -460,7 +732,7 @@ function startAudience(){
 
 /* Referent: Skript groß ("Jetzt" und "Mit dem nächsten Klick"), Uhr mit Plan und Abweichung, Übergabe zwischen Vortragenden, Üben.
    Zeilen im Sprechtext: "~ " kürzbar (fällt weg, wenn du hinter dem Plan bist), "+ " Zusatz (nur wenn Zeit übrig ist), "! " Regie, "!! " wichtige Regie, "@3" 3 s Pause. */
-let cStage,nStage,tRun=false,tAcc=0,tStart=0,stepE=0,lastKey='',pMode='normal',learn=0,peek=false,qZoom=-1,PLAN=null,run={s:{},saved:false},nfs=0;
+let cStage,cBox,nBox,tRun=false,tAcc=0,tStart=0,stepE=0,lastKey='',pMode='normal',learn=0,peek=false,qZoom=-1,PLAN=null,run={s:{},saved:false},nfs=0;
 try{nfs=+localStorage.getItem('praesi-nfs2')||0;learn=+localStorage.getItem('praesi-learn')||0}catch(_){}
 if(!(learn>=0&&learn<=2))learn=0;
 const LATE=20,EARLY=-20,LEARN=['Üben','Üben: Anfangsbuchstaben','Üben: nur Folie'];
@@ -494,12 +766,29 @@ function buildPlan(){const st=[];Core.slides.forEach((s,i)=>{for(let k=0;k<=step
 function account(){if(!lastKey)return;const e=secs(),dt=e-stepE;if(dt>0)run.s[lastKey]=(run.s[lastKey]||0)+dt}
 function saveRun(){if(run.saved||!PLAN)return;const e=secs();if(e<PLAN.T*.75)return;run.saved=true;
   try{const k='praesi-runs-'+Core.id,L=JSON.parse(localStorage.getItem(k)||'[]');L.push({t:Math.round(e),s:run.s});localStorage.setItem(k,JSON.stringify(L.slice(-5)))}catch(_){}}
-function renderPres(){
+/* Links läuft die aktuelle Folie live mit, mit denselben Übergängen wie beim Publikum. now = sofort im Endzustand (erstes Bild, PDF und Vorschaubild aus der App).
+   Alte Decks mit eigenem Kern können das nicht, dort blendet Standbild auf Standbild über */
+let cAt=null;
+function showCur(now){const i=state.idx,k=state.step,same=cAt&&cAt.idx===i&&cAt.step===k;now=now||!cAt;
+  if(!Core.live)cBox.show(st=>Core.renderStatic(st,i,k),now||same);
+  else if(!same||now){const sec=Core.show(cStage,i,!cAt?0:i>cAt.idx||(i===cAt.idx&&k>cAt.step)?1:-1,k,now);if(sec)sec.querySelectorAll('.video-slot').forEach(v=>{v.classList.add('video-ph');v.textContent='Video'})}
+  cAt={idx:i,step:k}}
+/* Rechts die Vorschau auf den nächsten Klick. Sie wird erst kurz nach dem Klick gezeichnet, damit sie die Bewegung links nicht ausbremst, und blendet über */
+let nT=0,nKey='';
+function showNext(now){const n=nextOf(state),i=state.idx,k=state.step,key=keyOf(state);if(key===nKey&&!now&&Core.live)return;const first=!nKey;nKey=key;clearTimeout(nT);
+  const draw=st=>{st.querySelectorAll('.endmask').forEach(x=>x.remove());if(n)Core.renderStatic(st,n.idx,n.step);else{Core.renderStatic(st,i,k);st.appendChild(el('div','endmask','Ende'))}};
+  if(now||first)nBox.show(draw,true);else nT=setTimeout(()=>nBox.show(draw),220)}
+/* Zwei Standbilder übereinander: Das neue blendet über dem alten ein. Kommt währenddessen ein weiteres, wartet es, bis die Blende fertig ist (sonst blitzte der Hintergrund auf) */
+function stillBox(box){const S=[makeStage(box,false)];let on=0,busy=false,next=null;
+  const show=(draw,now)=>{if(now){next=null;busy=false;flowStop(box);draw(S[on]);S.forEach((s,j)=>{s.style.opacity=1;s.style.display=j===on?'':'none'});return}
+    if(busy){next=draw;return}if(!S[1])S[1]=makeStage(box,false);
+    const a=S[on],b=S[on=1-on];busy=true;b.style.display='';b.style.opacity=0;b.style.zIndex=2;a.style.zIndex=1;draw(b);
+    flow(box,'x',0,0,()=>{});flow(box,'x',1,320,x=>{b.style.opacity=x[0].toFixed(3)},{done(){a.style.display='none';busy=false;const d=next;next=null;if(d)show(d)}})};
+  return{show,get stage(){return S[on]}}}
+function renderPres(now){
   const i=state.idx,k=state.step,n=nextOf(state),key=keyOf(state);
   if(key!==lastKey){account();stepE=secs();lastKey=key;peek=false;qZoom=-1;if(PLAN&&key===PLAN.last&&tRun)saveRun()}
-  Core.renderStatic(cStage,i,k);
-  nStage.querySelectorAll('.endmask').forEach(x=>x.remove());
-  if(n)Core.renderStatic(nStage,n.idx,n.step);else{Core.renderStatic(nStage,i,k);const m=document.createElement('div');m.className='endmask';m.textContent='Ende';nStage.appendChild(m)}
+  showCur(now);showNext(now);
   $('#count').textContent=`Folie ${i+1} von ${Core.slides.length}`+(stepsOf(i)?`, Klick ${k} von ${stepsOf(i)}`:'');
   $('#stitle').textContent=slideTitle(i);
   $('#pollCtl').style.display=Core.slides[i].poll?'flex':'none';$('#pollH').textContent=poll.h;$('#pollC').textContent=poll.c;
@@ -573,7 +862,7 @@ function themeUI(){const cv=document.createElement('canvas').getContext('2d'),cs
 function startPresenter(){
   mode='presenter';$('#start').style.display='none';const p=$('#pres');p.style.display='grid';
   themeUI();buildPlan();
-  cStage=makeStage($('#cur'),false);nStage=makeStage($('#nxt'),false);
+  if(Core.live){cStage=makeStage($('#cur'),true);cStage._eco=true}else cBox=stillBox($('#cur'));nBox=stillBox($('#nxt'));
   wake();setInterval(tick,500);setInterval(status,1000);
   $('#next').onclick=()=>{toggleTimer(true);go(nextOf(state))};$('#prev').onclick=()=>go(prevOf(state));
   $('#timer').onclick=()=>toggleTimer();$('#tReset').onclick=()=>{tAcc=0;tStart=Date.now();stepE=0;run={s:{},saved:false};pMode='normal';showNotes();tick()};
@@ -624,7 +913,8 @@ function handle(m){if(!m||m.from===ID||(m.deck&&m.deck!==Core.id))return;
   else if(m.type==='hello')peers[m.role]=Date.now();
   else if(m.type==='ask'){if(mode==='presenter')sendState()}
   else if(m.type==='video'&&mode==='audience'&&video&&video.isConnected){video.paused?video.play().catch(()=>{}):video.pause()}}
-function apply(s){if(!s||s.idx<0||s.idx>=Core.slides.length)return;state={idx:s.idx,step:Math.min(s.step||0,stepsOf(s.idx))};if(mode==='audience')audShow(state.idx,state.step);if(mode==='presenter')renderPres()}
+/* step größer als die Zahl der Klicks (PDF aus der App: step 9999) heißt: letzter Klick, sofort fertig aufgebaut */
+function apply(s){if(!s||s.idx<0||s.idx>=Core.slides.length)return;const max=stepsOf(s.idx),now=s.step>max;state={idx:s.idx,step:Math.min(s.step||0,max)};if(mode==='audience')audShow(state.idx,state.step,now);if(mode==='presenter')renderPres(now)}
 function go(s){if(!s)return;apply(s);sendState()}
 setInterval(()=>{if(mode&&mode!=='pdf')send({type:'hello',role:mode})},2000);
 function status(){const ok=Date.now()-(peers.audience||0)<5000,a=$('#stAud'),way=[NATIVE?'App':null,bc&&!NATIVE?'gleiches Safari':null,server?(sseOk?'Server':'Server getrennt'):null].filter(Boolean).join(' + ')||'keine Verbindung';
@@ -637,7 +927,7 @@ $('#goAud').onclick=()=>ready.then(startAudience);$('#goPres').onclick=()=>ready
 $('#startHint').textContent=bc?'Zwei Fenster im selben Safari verbinden sich direkt. Andere Geräte brauchen den Server auf deinem PC.':'Dieser Browser kann keine zwei Fenster direkt verbinden.';
 if(location.hash==='#publikum')ready.then(startAudience);else if(location.hash==='#referent')ready.then(startPresenter);else if(location.hash==='#pdf')ready.then(startPDF);
 /* Lesezugang für die automatische Prüfung (engine/check.py) */
-window.__praesi={core:Core,get state(){return{idx:state.idx,step:state.step}},get mode(){return mode},lang:LANG,quellen:QS,sourcesTitle:Core.sourcesTitle||QL.h,
+window.__praesi={core:Core,fx:typeof FX==='undefined'?null:FX,busy:()=>{const st=aStage||cStage;return Core.busy&&st?Core.busy(st):MO.busy()},get state(){return{idx:state.idx,step:state.step}},get mode(){return mode},lang:LANG,quellen:QS,sourcesTitle:Core.sourcesTitle||QL.h,
   sources:()=>(Core.sources||[]).map(s=>{const e=qEntry(s);return{...e,text:qText(e)}})};
 
 }

@@ -44,4 +44,22 @@ Klickgesteuert und weich animiert, auch rückwärts: Modell in Teile zerlegen (E
 Er soll passend zum Thema Stil, durchgehendes Element und 3D-Einsatz wählen (nicht immer dasselbe), die neuen Bausteine nutzen und Phase-1-Fehler automatisch prüfen. Danach zwei Test-Präsentationen zu verschiedenen Themen erzeugen, die deutlich verschieden aussehen müssen.
 
 ## Entscheidungen und Ergebnisse
-(wird nach jeder Phase ergänzt)
+
+### Phase 1 (22.12.2026)
+**Gemessen vorher:** Testdeck mit 48 Folien (jeder Effekt allein), jedes Zwischenbild verglichen: 104 von 186 Aufnahmen hatten einen harten Sprung.
+
+**Ursachen und Lösung**
+| Fehler | Ursache | Lösung |
+|---|---|---|
+| a) läuft an, springt dann ans Ende | Safari rechnet CSS-Übergänge und Web Animations in einem eigenen Prozess. Unter Kästen mit Hintergrund oder Rahmen bleiben Überblendungen dort stehen und springen am Ende um (in WebKitGTK 2.52 jedes Mal nachstellbar). Dazu: Bei kurzem Stocken (neues 3D-Modell) lief die Uhr weiter, der verpasste Teil fehlte | Eigener Bewegungskern in `common.js` (`MO`, `flow`, `glide`, `fade`, `tint`). Eine Uhr für alles, sie wartet bei Stocken. Keine `transition` und kein `element.animate` mehr |
+| a) Sprung beim schnellen Klicken und Zurück | Effekte starteten neu statt beim sichtbaren Stand | Jede Bewegung geht vom sichtbaren Stand mit dem vorhandenen Schwung weiter, rückwärts denselben Weg |
+| a) Elemente mit gleicher `data-id` wechselten Farbe und Form beim Klick hart | nur Lage und Schriftgröße wurden bewegt | Altes und Neues liegen auf demselben Weg übereinander und gehen ineinander über |
+| a) Zahlen wackelten beim Zählen | Ziffern sind verschieden breit | Jede Ziffer hat ihren festen Platz |
+| a) kleiner Ruck am Ende (Chrome, Edge) | Chrome setzt alles mit eigener Ebene auf ganze Pixel | Was sich bewegt, liegt auf ganzen Bühnen-Pixeln (`mvOn` in `common.js`, `FX.whole` in `fx.js`) |
+| a) Überschrift im Vergleich wurde beim Klick schlagartig farbig | Umfärben startete beim ersten Mal am Ziel | `tint` beginnt bei der eigenen Farbe |
+| b) abgeschnittene Buchstaben | Safari schneidet Text am Kastenrand ab, sobald er eine eigene Ebene hat oder durchscheinend ist | unsichtbare Kontur (`mv`, `lu` in `shell.html`) |
+| c) Ringe im Hintergrund | Safari rastert Verläufe ohne Korn, dazu Knicke in den Verläufen | `softBg`, `K.soft`, `K.glow`: weicher Auslauf und feines Korn |
+
+**Referentenansicht:** Die laufende Folie links zeigt dieselben Bewegungen live, die Vorschau rechts blendet über.
+
+**Prüfwerkzeuge:** `engine/testdeck_bewegung.py` (Testdeck), `engine/snap.py` (jedes Zwischenbild: Sprünge, Aufblitzen, harter Anfang oder Halt, abgeschnittene Buchstaben; vor, zurück, schnell durcheinander; auch `--referent`).

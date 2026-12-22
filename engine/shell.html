@@ -14,7 +14,11 @@ button{font:inherit;cursor:pointer}
 .stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;overflow:hidden;transform:translate(-50%,-50%)}
 .slide{position:absolute;inset:0;z-index:2}
 .slide>*{position:absolute;margin:0}
-.slide span.w{position:relative;display:inline-block;margin:0}
+.slide span.w{position:relative;display:inline-block}
+/* mv trägt alles, was sich gerade bewegt (glide in common.js): eigene Ebene. lu trägt alles, was gerade durchscheinend oder unscharf ist. In beiden Fällen schneidet Safari Text am Rand
+   seines Kastens ab (Umlautpunkte, Unterlängen, der Haken vom j). Eine unsichtbare Kontur macht die Ebene größer, ohne dass sich im Layout etwas verschiebt */
+.mv{will-change:transform,opacity,filter}
+:where(.mv:not(.slide),.mv:not(.slide) *,.lu:not(.slide),.lu:not(.slide) *,[data-fx],.fx-lay,.fx-lay *,.fx-slot-m){outline:.35em solid transparent}
 .draw{stroke-dasharray:1 2}
 .instant,.instant *{transition:none!important}
 .video-ph{display:grid;place-items:center;background:#e9ebf2;color:#13213F;font:600 60px system-ui,sans-serif}
