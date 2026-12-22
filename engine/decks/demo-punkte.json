@@ -1,0 +1,322 @@
+{
+ "format": "stagelo-deck/1",
+ "title": "Punkte, die alles werden",
+ "lang": "de",
+ "style": "mono",
+ "sourceLevel": "web",
+ "concept": "400 Punkte, die nie verschwinden: Sie verschmelzen, teilen sich und werden zu Anteil, Säulen, Karte, Netz und Zettel.",
+ "dots": {
+  "color": "accent"
+ },
+ "sources": [
+  {
+   "title": "praesi-studio: Engine und Bausteine",
+   "site": "GitHub",
+   "url": "https://github.com/musab661/praesi-studio",
+   "accessed": "2026-12-22",
+   "short": "praesi-studio"
+  }
+ ],
+ "slides": [
+  {
+   "layout": "title",
+   "title": "Punkte, die alles werden",
+   "sub": "Demo der zurückgeholten Bausteine",
+   "dots": {
+    "form": "wave"
+   },
+   "notes": "Am Anfang ist alles ein großer Punkt. Er teilt sich in 400 kleine, die eine ruhige Linie bilden. Diese Punkte bleiben die ganze Präsentation über da."
+  },
+  {
+   "layout": "number",
+   "value": "67 von 100",
+   "label": "Anteil zum Anschauen: erst alle gleich, dann leuchten 67 zufällige auf",
+   "dots": [
+    {
+     "form": "grid",
+     "n": 100,
+     "hl": 67
+    },
+    {
+     "form": "ring"
+    },
+    {
+     "form": "bar",
+     "rows": 4
+    }
+   ],
+   "notes": [
+    "Hundert Punkte, einer pro Person. 67 leuchten in zufälliger Reihenfolge auf.",
+    "Dieselben Punkte laufen zu einem Ring.",
+    "Und rollen sich zu einem Balken aus. Wer geleuchtet hat, leuchtet weiter."
+   ]
+  },
+  {
+   "layout": "figure",
+   "dots": [
+    {
+     "groups": [
+      {
+       "form": "grid",
+       "n": 100,
+       "hl": 67,
+       "title": "67 von 100"
+      }
+     ]
+    },
+    {
+     "groups": [
+      {
+       "form": "grid",
+       "n": 100,
+       "hl": 67,
+       "title": "67 von 100"
+      },
+      {
+       "form": "grid",
+       "n": 100,
+       "hl": 10,
+       "seed": 29,
+       "title": "10 von 100"
+      }
+     ]
+    },
+    {
+     "focus": 1
+    }
+   ],
+   "notes": [
+    "Zuerst nur der erste Anteil.",
+    "Beim Klick löst sich ein Teil der Punkte und baut rechts daneben den Vergleich auf.",
+    "Jetzt steht nur noch der rechte im Licht."
+   ],
+   "title": "Daneben aufbauen, dann den Fokus wechseln"
+  },
+  {
+   "layout": "figure",
+   "dots": [
+    {
+     "form": "stacks",
+     "values": [
+      146
+     ],
+     "labels": [
+      "Projekt A"
+     ],
+     "suf": " €",
+     "unitLabel": "1 Punkt = 1 €"
+    },
+    {
+     "values": [
+      146,
+      22
+     ],
+     "labels": [
+      "Projekt A",
+      "Projekt B"
+     ]
+    },
+    {
+     "values": [
+      146,
+      22,
+      467
+     ],
+     "labels": [
+      "Projekt A",
+      "Projekt B",
+      "Projekt C"
+     ],
+     "unit": 5,
+     "unitLabel": "1 Punkt = 5 €"
+    }
+   ],
+   "pen": [
+    {
+     "on": "467 €",
+     "kind": "circle",
+     "text": "mehr als dreimal so viel",
+     "side": "left"
+    }
+   ],
+   "notes": [
+    "Die Punkte sammeln sich oben und rieseln in die Säule.",
+    "Die Säule macht Platz, daneben entsteht die zweite.",
+    "Jetzt gilt ein neuer Maßstab: Fünf Punkte verschmelzen zu einem. Erst so passt Projekt C daneben.",
+    "Mit dem Stift eingekreist: gut dreimal so viel wie Projekt A."
+   ],
+   "title": "Säulen aus einzelnen Punkten"
+  },
+  {
+   "layout": "text",
+   "title": "Deutschland",
+   "text": "Von Berlin aus läuft die Farbe über das Land.",
+   "dots": {
+    "form": "map",
+    "country": "DE",
+    "marks": [
+     {
+      "at": [
+       13.4,
+       52.5
+      ],
+      "label": "Berlin"
+     }
+    ]
+   },
+   "notes": "Die Punkte bilden Deutschland. Die Farbwelle beginnt in Berlin."
+  },
+  {
+   "layout": "figure",
+   "dots": {
+    "form": "row",
+    "n": 33,
+    "hl": [
+     0,
+     -1
+    ],
+    "ends": [
+     "1994",
+     "2026"
+    ]
+   },
+   "title": "33 Jahre, zwei davon zählen",
+   "notes": "Ein Punkt pro Jahr, nur das erste und das letzte leuchten."
+  },
+  {
+   "layout": "number",
+   "value": "10 von 100",
+   "label": "Hineinzoomen: Die zehn treten nach vorn, der Rest verschmilzt",
+   "dots": [
+    {
+     "form": "grid",
+     "n": 100,
+     "hl": 10,
+     "seed": 29
+    },
+    {
+     "form": "zoom"
+    }
+   ],
+   "notes": [
+    "Zehn von hundert leuchten auf.",
+    "Die zehn kommen groß nach vorn, je zehn andere verschmelzen zu einem grauen Punkt."
+   ]
+  },
+  {
+   "layout": "figure",
+   "dots": [
+    {
+     "form": "net",
+     "nodes": [
+      "Klima",
+      "Energie",
+      "Verkehr",
+      "Politik",
+      "Alltag",
+      "Industrie"
+     ],
+     "links": [
+      "Klima-Energie",
+      "Klima-Verkehr",
+      "Klima-Politik",
+      "Energie-Industrie",
+      "Politik-Industrie",
+      "Verkehr-Alltag",
+      "Politik-Alltag"
+     ],
+     "show": 3,
+     "hl": [
+      0
+     ]
+    },
+    {
+     "show": 6
+    }
+   ],
+   "notes": [
+    "Drei Begriffe, die zusammenhängen.",
+    "Das Netz wächst: Neue Knoten lösen sich aus den alten, dann ziehen sich die Linien."
+   ],
+   "title": "Ein Netz, das wächst"
+  },
+  {
+   "layout": "figure",
+   "dots": [
+    {
+     "form": "grid",
+     "look": "card",
+     "n": 60,
+     "cols": 12,
+     "hl": 38,
+     "off": "#ffffff"
+    },
+    {
+     "form": "stacks",
+     "look": "card",
+     "values": [
+      38,
+      22
+     ],
+     "labels": [
+      "Ja",
+      "Nein"
+     ],
+     "off": "#ffffff"
+    }
+   ],
+   "notes": [
+    "Jeder Punkt wird zu einem Zettel. Beim Auszählen drehen sich 38 um.",
+    "Die Zettel sortieren sich zu zwei Stapeln, die Höhe ist die Stimmenzahl."
+   ],
+   "title": "Zettel drehen sich um und werden gezählt"
+  },
+  {
+   "layout": "figure",
+   "dots": [
+    {
+     "form": "wave",
+     "look": "bar"
+    },
+    {
+     "form": "stacks",
+     "look": "bar",
+     "values": [
+      12,
+      19,
+      31,
+      26
+     ],
+     "labels": [
+      "2023",
+      "2024",
+      "2025",
+      "2026"
+     ]
+    }
+   ],
+   "notes": [
+    "Schmale Balken, die sich bewegen wie eine Stimme.",
+    "Sie wachsen zu vier Säulen zusammen."
+   ],
+   "title": "Balken wie eine Stimme beim Sprechen"
+  },
+  {
+   "layout": "figure",
+   "dots": {
+    "form": "text",
+    "text": "2028?"
+   },
+   "notes": "Die Punkte schreiben eine Zahl oder ein Wort in der Schrift des Styles.",
+   "title": "Wörter und Zahlen aus Punkten"
+  },
+  {
+   "layout": "question",
+   "question": "Und was wird aus deinem Punkt?",
+   "dots": {
+    "form": "one"
+   },
+   "notes": "Alle Punkte verschmelzen wieder zu einem, so wie am Anfang."
+  }
+ ]
+}

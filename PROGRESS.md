@@ -4,8 +4,8 @@ Zuerst lesen, wenn du an diesem Auftrag weiterarbeitest. Immer nur **eine Phase 
 
 | Phase | Inhalt | Status |
 |---|---|---|
-| 1 | Animations- und Renderfehler | fertig (22.12.2026), Test auf dem echten iPad steht aus |
-| 2 | Frühere Elemente zurückholen (Punkte, Linien …) | offen |
+| 1 | Animations- und Renderfehler | fertig, PR 12 gemergt (22.12.2026) |
+| 2 | Frühere Elemente zurückholen (Punkte, Linien …) | fertig, PR 13 (22.12.2026), iPad-Test von Musab offen |
 | 3 | Wirklich verschiedene Stile | offen (erst mindestens 5 Konzepte zeigen, OK abwarten) |
 | 4 | Interaktive 3D-Modelle | offen |
 | 5 | Skill praesi-studio anpassen, zwei Test-Präsentationen | offen |
@@ -70,3 +70,34 @@ Er soll passend zum Thema Stil, durchgehendes Element und 3D-Einsatz wählen (ni
 
 **Nicht geprüft:** echtes iPad und AirPlay (Musab). `swiss` hat im Hintergrund noch Stufen von einem Farbwert, mit bloßem Auge nicht zu sehen.
 Letzter Lauf: 0 Fehler, 2 Warnungen (teilt sich eine Fläche, wird ihr Rand im ersten Bild um höchstens einen Pixel kräftiger).
+
+### Phase 2 (22.12.2026)
+**Gesucht in:** Git-Historie (alle gelöschten Dateien, Vergleich der Meilensteine 4.12. bis 22.12.), allen Decks, `/mnt/project-files`, Musabs erstem Claude-Chat vom 3./4.12. (Versionen, die nie im Repo lagen).
+
+**Warum es weg war:** Fast nichts wurde gelöscht. Seit dem 16.12. entstehen Präsentationen als JSON, und JSON kannte nur zwei Ebenen: Leitobjekt (`object`) und Sternenstaub (`field`). Punkte, Faden und Flächen gingen nur noch in Decks als Code, die seitdem niemand mehr schreibt. Dadurch blieb überall „links Text, rechts Modell“ übrig.
+
+| Element (wann) | Stand vor Phase 2 | Jetzt in jeder Präsentation (JSON) |
+|---|---|---|
+| Punkteschwarm: Linie, Karte, Zeitreihe, Säulen, Anteil, Zahl aus Punkten, ein Punkt (3./4.12.) | nur im Code-Deck `punkte`, aus JSON nicht erreichbar | `dots` mit 16 Formen |
+| Sechs Klick-Techniken: daneben aufbauen, neu skalieren, verwandeln, hineinzoomen, Anmerkung einzeichnen, Fokus wechseln (4.12.) | nur im Code-Deck `klick-aufbau` | Liste in `dots`/`line`/`shapes` (ein Eintrag pro Klick), `groups`, `focus`, `zoom`, `unit`, `pen` |
+| Eine Linie durchs ganze Deck: Balken, Kurve mit Ausschlägen, Ring, Waage, Rahmen (3.12.) | Kurve, Waage, Ring und Rahmen ganz weg (nie im Repo), der Rest nur im Code-Deck `roter-faden` | `line` mit 16 Formen |
+| Stimmzettel: Stapel, Zettel, die sich umdrehen (4.12.) | ganz weg | `dots` mit `look: "card"` |
+| Balken: 160 Balken wie eine Stimme, Streifen, Stufen (4.12.) | ganz weg | `dots` mit `look: "bar"` |
+| Sternbild: Sterne verbinden sich Strich für Strich (4.12.) | nur als eigener Kern `coreX.js` | `look: "star"` mit `stars` oder `net` |
+| Roadtrip: Straße, Punkt fährt von Station zu Station, Kamera fährt mit (4.12.) | nur als eigener Kern `coreY.js` (Style `reise` hat nur die Farben) | `road` |
+| Schrift: Buchstaben fliegen von Folie zu Folie, Strich wandert mit (4.12.) | nur als eigener Kern `coreZ.js` | `letters` |
+| Flächen: Torte wird zu Balken, Kreise nach Größe (4.12.) | nur im Code (`shapes`), aus JSON nicht erreichbar | `shapes` mit 10 Formen |
+
+**Bewusst nicht zurückgeholt** (Musab am 4.12.: gefällt nicht oder soll raus): Kamerafahrt mit gelbem Stern, Farbkreise als Folienwechsel, Hände zählen.
+
+**Neu gebaut:** `engine/formen.js` (alle Formen und ihre Bewegungen), Zettel, Balken und Stapel in den Punkten (`coreP.js`), Ebene `road` (`coreP.js`), fliegende Buchstaben (`FX.fly` in `fx.js`), Beschriftung, Stift und Vorlage `figure` (`json.js`). Beschreibung in `docs/JSON.md` („Punkte, Linie, Flächen“), Auswahlhilfe nach Thema in `docs/KATALOG.md` (2b). Die alten Code-Decks laufen unverändert weiter.
+
+**Demo-Decks:** `demo-punkte`, `demo-linie`, `demo-flaechen` (mit fliegenden Buchstaben), `demo-strasse` in `engine/decks/`. Inhalte sind Beispiele ohne echte Fakten. Seltene Formen und alle Stift-Arten: `zz-qa-formen` aus `engine/testdeck_bewegung.py`.
+
+**Dabei gefunden und behoben:** Buchstaben ohne Partner in der neuen Überschrift wechselten beim Losfliegen schlagartig die Größe. Die Straße sprang bei einem Klick innerhalb einer Folie zurück zur vorigen Station. Beschriftungen wurden am Ende des Umfärbens schlagartig heller. Verschmolzen Hunderte Punkte zu einem, flackerte seine Farbe (Rundungsfehler, auch in den alten Decks). Klickte man schnell vor und zurück, wurden gemeinsame Überschriften mit einem Schlag blasser. Titel saßen in schmalen Schriften zu hoch (jetzt gemessen statt geschätzt, gilt für alle Decks).
+
+**Geprüft (nur am Rechner, Endstand):** Sprungprüfung `snap.py` in Chrome vor, zurück und schnell durcheinander: `demo-punkte`, `demo-linie`, `demo-flaechen`, `demo-strasse`, `zz-qa-formen` und vier Folien aus `zz-qa-bewegung` mit 0 Fehlern. Alte Decks nur vorwärts: `punkte`, `klick-aufbau`, `roter-faden`, `schrift` und zwei Folien `demo-reise` (3D) mit 0 Fehlern. `schrift` hat auf Folie 4 eine Warnung (Bewegung läuft ohne weichen Anfang los), die es vor Phase 2 schon gab. In der Safari-Engine (WebKitGTK) nur ausgewählte Folien der Demos, ohne Sprung. Referentenansicht der vier Demos angesehen. App-Build grün.
+
+**Nicht geprüft:** echtes iPad und AirPlay (Musab), die übrigen 3D-Decks und Styles nach den letzten Änderungen.
+
+**Grenzen:** Der Leuchtpunkte-Look (`star`) gilt nur fürs ganze Deck. Kleine Länder sind grob (Karte 1:110 Mio.). Punkte fliegen beim Wechsel kurz über schon sichtbaren Text.

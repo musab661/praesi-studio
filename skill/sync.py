@@ -15,7 +15,7 @@ import os, shutil, sys, zipfile
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 SK = os.path.join(ROOT, 'skill', 'praesi-studio')
 J = os.path.join
-ENGINE = ['shell.html', 'common.js', 'kit.js', 'objects.js', 'objects2.js', 'fx.js', 'fx.css', 'fx2.js', 'fx2.css', 'looks.css', 'json.js', 'json.css', 'coreP.js', 'build.py', 'check.py', 'motion.py', 'snap.py', 'lib.py']
+ENGINE = ['shell.html', 'common.js', 'kit.js', 'objects.js', 'objects2.js', 'fx.js', 'fx.css', 'fx2.js', 'fx2.css', 'looks.css', 'formen.js', 'json.js', 'json.css', 'coreP.js', 'build.py', 'check.py', 'motion.py', 'snap.py', 'bogen.py', 'lib.py']
 FONTS = ['display.ttf', 'body.ttf', 'montserrat.ttf', 'world.js', 'three.js']  # world.js: Ländergrenzen für Erde, Globus und K.world; three.js: 3D (model, earth)
 OLD_CORES = ['coreX.js', 'coreY.js', 'coreZ.js']
 

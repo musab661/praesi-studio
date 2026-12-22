@@ -1,0 +1,211 @@
+{
+ "format": "stagelo-deck/1",
+ "lang": "de",
+ "sourceLevel": "web",
+ "title": "Eine Linie, die alles zeichnet",
+ "style": "editorial",
+ "concept": "Ein einziger Faden läuft durch die ganze Präsentation und wird zu Kurve, Säulen, Waage, Uhr und Zeitstrahl.",
+ "line": {
+  "width": 7
+ },
+ "slides": [
+  {
+   "layout": "title",
+   "title": "Eine Linie, die alles zeichnet",
+   "sub": "Demo der zurückgeholten Bausteine",
+   "line": {
+    "form": "wave"
+   },
+   "notes": "Ein Faden kommt von links herein. Er reißt die ganze Präsentation über nicht ab."
+  },
+  {
+   "layout": "figure",
+   "title": "Aus dem Faden wird eine Kurve",
+   "line": [
+    {
+     "form": "chart",
+     "values": [
+      12,
+      19,
+      31,
+      26,
+      44
+     ],
+     "labels": [
+      "2022",
+      "2023",
+      "2024",
+      "2025",
+      "2026"
+     ],
+     "hl": [
+      4
+     ]
+    },
+    {
+     "form": "bars"
+    }
+   ],
+   "notes": [
+    "Der Faden legt sich zu einer Kurve.",
+    "Aus denselben Werten werden Säulen, immer noch aus demselben Faden."
+   ]
+  },
+  {
+   "layout": "number",
+   "value": "72 %",
+   "label": "Der Ring füllt sich bis zum Wert, der Rest bleibt blass",
+   "line": {
+    "form": "ring",
+    "value": 72,
+    "label": false
+   },
+   "notes": "Der Faden schließt sich zum Ring."
+  },
+  {
+   "layout": "figure",
+   "title": "Zwei Seiten abwägen",
+   "line": [
+    {
+     "form": "scale",
+     "tilt": 0,
+     "labels": [
+      "Dafür",
+      "Dagegen"
+     ]
+    },
+    {
+     "tilt": 0.8
+    }
+   ],
+   "notes": [
+    "Am Anfang steht die Waage im Gleichgewicht.",
+    "Dann kippt sie."
+   ]
+  },
+  {
+   "layout": "text",
+   "title": "Land als Umriss",
+   "text": "Der Faden fährt die Grenze ab und kreist die Hauptstadt ein.",
+   "line": {
+    "form": "map",
+    "country": "FR",
+    "marks": [
+     {
+      "at": [
+       2.35,
+       48.86
+      ],
+      "label": "Paris"
+     }
+    ]
+   },
+   "notes": "Der Faden wird zu Frankreich."
+  },
+  {
+   "layout": "figure",
+   "title": "Zeitstrahl, der mitläuft",
+   "line": [
+    {
+     "form": "timeline",
+     "items": [
+      {
+       "t": "1969",
+       "sub": "Mondlandung"
+      },
+      {
+       "t": "1989",
+       "sub": "Mauerfall"
+      },
+      {
+       "t": "2007",
+       "sub": "Erstes iPhone"
+      }
+     ],
+     "hl": 0
+    },
+    {
+     "hl": 1
+    },
+    {
+     "hl": 2
+    }
+   ],
+   "notes": [
+    "Der Zeitstrahl beginnt 1969.",
+    "1989 fällt die Mauer.",
+    "2007 kommt das erste iPhone."
+   ]
+  },
+  {
+   "layout": "figure",
+   "title": "Ausschläge und Puls",
+   "line": [
+    {
+     "form": "spikes",
+     "n": 24,
+     "hl": [
+      5,
+      17
+     ]
+    },
+    {
+     "form": "pulse"
+    }
+   ],
+   "notes": [
+    "Kleine Zacken, zwei davon schlagen aus.",
+    "Oder ein Puls."
+   ]
+  },
+  {
+   "layout": "figure",
+   "title": "Stufen",
+   "line": [
+    {
+     "form": "steps",
+     "labels": [
+      "Idee",
+      "Entwurf",
+      "Test",
+      "Fertig"
+     ],
+     "hl": 0
+    },
+    {
+     "hl": 2
+    }
+   ],
+   "notes": [
+    "Der Faden baut eine Treppe.",
+    "Zwei Stufen weiter."
+   ]
+  },
+  {
+   "layout": "figure",
+   "title": "Ziffern aus einem Strich",
+   "line": {
+    "form": "digits",
+    "text": "2026"
+   },
+   "notes": "Der Faden schreibt eine Zahl."
+  },
+  {
+   "layout": "question",
+   "question": "Welche Linie zeichnest du als Nächstes?",
+   "line": {
+    "form": "knot"
+   },
+   "notes": "Am Ende ein Knoten, der offen bleibt."
+  }
+ ],
+ "sources": [
+  {
+   "title": "praesi-studio: Engine und Bausteine",
+   "site": "GitHub",
+   "url": "https://github.com/musab661/praesi-studio",
+   "accessed": "2026-12-22",
+   "short": "praesi-studio"
+  }
+ ]
+}

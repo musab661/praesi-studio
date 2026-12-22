@@ -78,3 +78,24 @@ open(E + '.css', 'w', encoding='utf-8').write(':root{--bg:#F4F1EA;--ink:#1D2230;
                                               '.q-stage{background:#F4F1EA}.t{font-family:Body,sans-serif;font-weight:500;color:var(--ink)}\n')
 os.makedirs(E, exist_ok=True); shutil.copy(os.path.join(H, 'assets', 'testfoto.jpg'), os.path.join(E, 'foto.jpg'))
 print(f'zz-qa-bewegung: {len(S)} Folien')
+
+# Zweites Testdeck: die Formen aus formen.js, die in keinem Demo-Deck vorkommen, und jede Art von Stift (JSON-Deck)
+import json
+F = lambda layer, *st, **k: {'layout': k.pop('layout', 'figure'), 'title': k.pop('title', f'{layer}: ' + ', '.join(str(q.get('form', '')) for q in st if q.get('form'))), layer: list(st), 'notes': ['Test.'] * len(st), **k}
+sl = [
+    F('dots', {'form': 'groups', 'values': [120, 60, 20], 'labels': ['Äpfel', 'Birnen', 'Übrige']}, {'form': 'cloud'}, {'form': 'frame'}),
+    F('dots', {'form': 'stars', 'look': 'star', 'points': [[5, 70], [25, 20], [45, 60], [70, 10], [95, 50]], 'labels': ['Anfang', '', 'Mitte', '', 'Ende']}, {'form': 'net', 'n': 24}),
+    F('dots', {'form': 'map', 'look': 'bar', 'country': 'IT'}, {'form': 'map', 'look': 'square', 'country': 'LU', 'wave': False, 'plain': True}, layout='text', text='Streifen und Quadrate.'),
+    F('dots', {'form': 'path', 'd': 'M100 500 C400 100 800 900 1200 300'}, {'form': 'rest'}, {'form': 'off'}),
+    F('dots', {'form': 'grid', 'n': 60, 'hl': [3, 4, 5], 'place': 'left'}, layout='text', text='Figur links, Text rechts daneben.'),
+    F('line', {'form': 'discs', 'n': 6, 'hl': 2}, {'form': 'frame'}, {'form': 'flat'}),
+    F('line', {'form': 'path', 'd': 'M100 500 C400 100 800 900 1200 300'}, {'form': 'ring', 'value': 30}, layout='text', text='Weniger als die Hälfte.'),
+    F('shapes', {'form': 'donut', 'values': [5, 3, 2], 'labels': ['A', 'B', 'C'], 'hl': 'all'}, {'form': 'area', 'values': [2, 5, 3, 8], 'labels': ['1', '2', '3', '4']}, {'form': 'blob'}, {'form': 'off'}),
+    F('shapes', {'groups': [{'form': 'columns', 'values': [3, 5], 'labels': ['a', 'b'], 'title': 'Früher'}, {'form': 'columns', 'values': [6, 4], 'labels': ['a', 'b'], 'title': 'Heute'}]}, {'focus': 0}),
+    {'layout': 'number', 'value': '146 Mio.', 'label': 'Menschen, mehr als je zuvor', 'pen': [{'on': 'number', 'kind': 'underline', 'text': 'Rekord'}, {'on': 'mehr als je zuvor', 'kind': 'box'}, {'on': [1200, 700, 300, 90], 'kind': 'circle', 'text': 'hier', 'side': 'above'}], 'notes': ['Test.'] * 4},
+    {'layout': 'text', 'title': 'Stift', 'points': ['falsche Antwort', 'richtige Antwort', 'durchgestrichen', 'mit Pfeil'], 'build': 'none', 'pen': [{'on': 'falsche', 'kind': 'cross', 'step': 1}, {'on': 'richtige Antwort', 'kind': 'check', 'step': 1}, {'on': 'durchgestrichen', 'kind': 'strike', 'step': 2, 'until': 3}, {'on': 'Pfeil', 'kind': 'arrow', 'text': 'darum geht es', 'side': 'right', 'step': 3, 'color': 'accent2'}], 'notes': ['Test.'] * 4},
+    {'layout': 'quote', 'quote': 'Ein Zitat, die Punkte ruhen.', 'author': 'Niemand', 'notes': 'Test.'}]
+json.dump({'format': 'stagelo-deck/1', 'title': 'Formen', 'lang': 'de', 'style': 'swiss', 'slides': sl, 'dots': {'rest': 'on'}, 'letters': {'bar': False},
+           'sources': [{'title': 'Testdeck', 'site': 'praesi-studio', 'url': 'https://example.org', 'accessed': '2026-12-22', 'short': 'Test'}]},
+          open(os.path.join(H, 'decks', 'zz-qa-formen.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+print(f'zz-qa-formen: {len(sl)} Folien')

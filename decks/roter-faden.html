@@ -1579,6 +1579,22 @@ function retext(e,from,to,o){const S0=e._sc,r0=S0&&S0.L.lay.getBoundingClientRec
   old.forEach(q=>{if(used.has(q))return;q.gone=true;out.push(q);const a=pos(q);go(q,[a[0],a[1]+o.drop,0,o.small+.3],520,{ease:E.out})});
   S.it=out;close(e,S,o.dur+B.length*o.gap+280)}
 
+/* Buchstaben fliegen von einer Überschrift zur nächsten Folie (morph in common.js, wenn beide data-id und data-fly haben): Gleiche Buchstaben werden wiederverwendet, übrige
+   verschmelzen mit dem nächstgelegenen, fehlende spalten sich ab. Nichts erscheint aus dem Nichts. o = alte, e = neue Überschrift, verschiedene Größe, Lage und Farbe sind erlaubt */
+const letters=e=>{const N=[];(function walk(n){for(const c of n.childNodes){if(c.nodeType===3)N.push(c);else if(c.nodeType===1&&!c.hasAttribute('data-fx-copy'))walk(c)}})(e);
+  const G=N.flatMap(n=>{const c=getComputedStyle(n.parentNode).color;let i=0;return[...n.data].map(ch=>({c:ch,n,a:i,b:i+=ch.length,col:c}))}).filter(g=>g.c.trim()),R=G.length?place(G):[];return G.map((g,i)=>({c:g.c,col:g.col,r:R[i]})).filter(g=>g.r&&g.r.width>.1)};
+/* Fliegen sie noch, geht es von ihrem sichtbaren Platz aus weiter: auch die, die gerade verschwinden, und halb eingeblendete */
+function fly(o,e,op){const rg=document.createRange(),all=o._sc&&o._sc.fly?o._sc.it.map(q=>{rg.selectNodeContents(q.el);return{c:q.c,col:getComputedStyle(q.el).color,r:rg.getBoundingClientRect(),o:K.clamp(q.el._flow.p.x[3]),gone:q.gone}}).filter(q=>q.r.width>.1):letters(o),A=all.filter(q=>!q.gone);if(op<1)all.forEach(q=>{q.o=(q.o??1)*op});clear(e);const B=letters(e);if(!A.length||!B.length)return false;
+  const L=ghost(e),S=e._sc={L,it:[],fly:true},mid=r=>{const[x,y]=L.pos(r);return[x+r.width/L.k/2,y+r.height/L.k/2]},used=new Set(),D=1150,gap=Math.min(26,420/B.length),pr=L.lay.appendChild(span('fx-l','H')),W=widths(L,[...all,...B].map(q=>q.c));rg.selectNodeContents(pr);const hN=rg.getBoundingClientRect().height||B[0].r.height;pr.remove();
+  /* Alle Buchstaben haben die Schriftgröße der neuen Überschrift, alte und kleinere (Einheit neben einer Zahl) werden dafür skaliert */
+  const go=(g,from,to,dl,at,gone)=>{const el=span('fx-l',g.c),w=W.get(g.c),ctr=r=>{const[x,y]=L.pos(r);return[x+w*r.height/hN/2,y+r.height/L.k/2]},c1=ctr(at.r);L.put(el,c1[0]-w/2,c1[1]-hN/L.k/2);el.style.transformOrigin='50% 50%';L.lay.appendChild(el);const a=ctr(from.r),b=ctr(to.r),sa=from.r.height/hN,sb=to.r.height/hN,d=Math.hypot(b[0]-a[0],b[1]-a[1]),up=Math.min(70,d*.16);
+    flow(el,'p',[...b,sb,gone?0:1,1],D,q=>{el.style.transform=`translate(${(q[0]-c1[0]).toFixed(2)}px,${(q[1]-c1[1]).toFixed(2)}px) scale(${Math.max(0,q[2]).toFixed(4)})`;el.style.opacity=K.clamp(q[3]).toFixed(3);const k=K.clamp(q[4]);el.style.color=k>=1||from.col===to.col?to.col:`color-mix(in srgb,${to.col} ${(k*100).toFixed(1)}%,${from.col})`},
+      {from:[...a,sa,from.o??1,0],dl,ease:E.move,add:p=>[0,-up*Math.sin(Math.PI*p),0,0,0]});S.it.push({c:g.c,el,gone})};
+  const find=(b,j,same)=>{let h=null,bd=1e9;A.forEach((q,i)=>{if(used.has(q)||!same(q.c,b.c))return;const d=Math.abs(i/A.length-j/B.length);if(d<bd){bd=d;h=q}});if(h)used.add(h);return h},near=(r,X)=>{const c=mid(r);let h=X[0],bd=1e18;X.forEach(q=>{const m=mid(q.r),d=(m[0]-c[0])**2+(m[1]-c[1])**2;if(d<bd){bd=d;h=q}});return h};
+  B.forEach((b,j)=>{b.q=find(b,j,(x,y)=>x===y)});B.forEach((b,j)=>{if(!b.q)b.alt=find(b,j,(x,y)=>x.toLowerCase()===y.toLowerCase())});
+  B.forEach((b,j)=>{const dl=j*gap;if(b.q)go(b,b.q,b,dl,b);else{const a=b.alt||near(b.r,A);if(b.alt)go(b.alt,b.alt,b,dl,b.alt,true);go(b,{...a,o:0},b,dl,b)}});
+  A.forEach((a,i)=>{if(!used.has(a))go(a,a,near(a.r,B),i*gap*.5,a,true)});all.forEach(a=>{if(a.gone&&a.o>.02)go(a,a,near(a.r,B),0,a,true)});close(e,S,D+B.length*gap+120);return true}
+
 /* ---------- type: Schreibmaschine. data-mode="strike": Altes wird durchgestrichen statt gelöscht ----------
    Der Text steht von Anfang an in seiner fertigen Lage (keine wandernde Mitte, keine Wörter, die beim Tippen in die nächste Zeile springen), sichtbar werden nur
    die schon getippten Zeichen. Zustand: Fassung j, getippte Zeichen n und Strich k je Abschnitt. step() macht von jedem Stand aus den nächsten Schritt zum Ziel. */
@@ -1696,7 +1712,7 @@ return{
       const host=e.closest('[data-in]');if(!host)return;const dl=base+(host!==root?+(host.dataset.in||0):0);
       if(fresh&&T.intro){glide(e,'fx',{},{from:{o:0},duration:450,delay:dl,easing:EZ.in});T.intro(e,dl);return}
       glide(e,'fx',{},{from:{o:0},duration:700,delay:dl,easing:EZ.in,flat:true})})},
-  types:R,glyphs,widths,stagePos,whole,tally,at,paintP,ghost,shown,open,close,clear,retext,span,copy,esc,mod,E};
+  types:R,fly,glyphs,widths,stagePos,whole,tally,at,paintP,ghost,shown,open,close,clear,retext,span,copy,esc,mod,E};
 })();
 
 /* ===== Mehr Effekte auf der Folie (Teil 2): Text, Anmerkung, Daten, Bild, Ablauf =====
@@ -2196,25 +2212,32 @@ function dotsShape(id,L,i,k){const key=id+':'+i+':'+k;if(prepDots.has(key))retur
   let raw=shapeOf(SL[i],id,k),lines=[];if(raw===undefined){const pk=L.park||{};raw=[{x:pk.x??L.origin?.x??960,y:pk.y??L.origin?.y??540,r:pk.r??3,c:pk.c??L.color??L.origin?.c??'#888',a:pk.a??0}]}
   if(!Array.isArray(raw)){lines=raw.lines||[];raw=raw.units}
   const us=raw.map((u,j)=>({...u,j,c:K.rgb(u.c??L.color??'#333'),a:u.a??1}));alloc(us,L.n);
-  us.forEach(u=>{u.w=u.r0?2*u.r0*Math.sqrt(u.n):2*(u.r??L.r??4);u.key=u.key??(u.x+u.y*.0001)});
+  /* bw, bh = feste Breite und Höhe (Balken, Zettel), rot = Drehung, pile = Stapel: jedes Teilchen liegt so viele px über dem vorigen,
+     lk = Aussehen dieser Einheit (sonst das der Ebene): So wird aus einem Punkt ein Zettel oder Balken. rd = Eckenrundung, ca = 1 Papier */
+  us.forEach(u=>{u.w=u.bw??(u.r0?2*u.r0*Math.sqrt(u.n):2*(u.r??L.r??4));u.h=u.bh??u.w;u.rot=u.rot||0;u.lk=u.lk??L.look;u.rd=u.round??(u.lk==='card'?.07:u.lk==='square'&&L.look!=='square'?.08:u.lk==='bar'?L.round??.32:.5);u.ca=u.lk==='card'?1:0;u.key=u.key??(u.x+u.y*.0001)});
   const out={units:us,lines};prepDots.set(key,out);return out}
-function curDots(id,L,u,s,t,T,k){const o={x:u.x,y:u.y,w:u.w,c:u.c,a:u.a};const d=dynOf(s,id);if(d)d(u,o,t,T,k);
-  if(T&&!reduced&&L.drift!==0){const[dx,dy]=K.drift(T,u.x,u.y,L.drift??2.4);o.x+=dx;o.y+=dy}return o}
+function curDots(id,L,u,s,t,T,k,dir){const o={x:u.x,y:u.y,w:u.w,h:u.h,rot:u.rot,c:u.c,a:u.a};const d=dynOf(s,id);if(d)d(u,o,t,T,k,dir);
+  const dr=L.drift??(u.lk==='bar'?0:u.lk==='card'?.8:2.4);if(T&&!reduced&&dr){const[dx,dy]=K.drift(T,u.x,u.y,dr);o.x+=dx;o.y+=dy}return o}
 const orderOf=(s,x,y,j,n,dir,jit)=>{const o=s.order||'x';let v=o==='y'?y/1080:o==='index'?j/Math.max(1,n-1):o==='random'?jit:Array.isArray(o)?Math.min(1,Math.hypot(x-o[0],y-o[1])/1400):x/1920;return dir<0?1-v:v};
 /* Wie weit ist Teilchen p schon unter Teilchen h hervorgekommen (0 = liegt genau darunter, 1 = ganz daneben) */
 const beside=(p,h)=>K.clamp((Math.hypot(p.x-h.x,p.y-h.y)-.4)/(.3*Math.max(p.w,h.w)+1.5));
+/* Zettel: Wechselt die Farbe, dreht er sich um. fl = Lage der Drehung (0 bis 1, bei .5 steht er hochkant und zeigt danach die neue Seite). Mitten in der Drehung geht es vom sichtbaren Stand aus weiter */
+const turnCard=(p,c,dt)=>{if(!p.tc){p.tc=p.fc=p.c.slice();p.fl=1}if(Math.abs(c[0]-p.tc[0])+Math.abs(c[1]-p.tc[1])+Math.abs(c[2]-p.tc[2])>30){p.fc=p.c.slice();p.tc=c;p.fl=p.fl<.5?p.fl:1-p.fl}else p.tc=c;
+  p.fl=Math.min(1,p.fl+dt/.62);p.c=p.fl<.5?p.fc:p.tc};
 const Dots={
 init(st,id,L){const o=L.origin||{x:960,y:540,r:100,c:L.color||'#333'},r=K.rng(9),ps=[];
-  for(let i=0;i<L.n;i++)ps.push({id:i,x:o.x,y:o.y,w:2*(o.r??100),c:K.rgb(o.c||L.color||'#333'),a:o.a??1,vx:0,vy:0,u:null,slot:i,q:i?0:1,hs:[],sx:0,sy:0,sw:0,sc:null,sa:1,dl:0,du:1.6,cv:(r()-.5)*70,jit:r(),om:9+r()*5});
+  for(let i=0;i<L.n;i++)ps.push({id:i,x:o.x,y:o.y,w:o.w??2*(o.r??100),h:o.h??o.w??2*(o.r??100),rot:0,rd:o.rd??.5,ca:o.ca??0,fl:1,c:K.rgb(o.c||L.color||'#333'),a:o.a??1,vx:0,vy:0,u:null,slot:i,q:i?0:1,hs:[],sx:0,sy:0,sw:0,sc:null,sa:1,dl:0,du:1.6,cv:(r()-.5)*70,jit:r(),om:9+r()*5});
   return{ps,units:[],L:[]}},
-show(st,S,id,L,i,k,dir,first,same,T){const sh=dotsShape(id,L,i,k),s=SL[i];S.units=sh.units.map(u=>({...u}));S.k=k;
-  S.units.forEach(u=>u.cur=curDots(id,L,u,s,0,T,k));
+show(st,S,id,L,i,k,dir,first,same,T){const sh=dotsShape(id,L,i,k),s=SL[i],was=S.units;S.units=sh.units.map(u=>({...u}));S.k=k;S.dir=dir;
+  S.units.forEach(u=>u.cur=curDots(id,L,u,s,0,T,k,dir));
   /* Reihenfolge erhalten: Teilchen und Ziele nach Lage sortieren und der Reihe nach zuordnen. Das Teilchen, das eine Einheit sichtbar vertritt, bleibt nach Möglichkeit dasselbe */
   /* hs = Teilchen, unter denen es bisher verborgen lag. Bei schnellem Weiterklicken können das mehrere sein: Sie zählen, solange es noch unter ihnen liegt */
-  S.ps.forEach(p=>{p.hs=p.hs.filter(h=>beside(p,h)<1);const h=p.slot&&p.u&&p.u.p0;if(h&&!p.hs.includes(h))p.hs.push(h)});
+  S.ps.forEach(p=>{p.hs=p.hs.filter(h=>beside(p,h)<1);const h=p.slot&&p.u&&!p.u.pile&&p.u.p0;if(h&&!p.hs.includes(h))p.hs.push(h)});
   const ps=S.ps.slice().sort((a,b)=>(a.x+a.y*.0001)-(b.x+b.y*.0001)),us=S.units.slice().sort((a,b)=>a.key-b.key);let n=0,end=0,mv=false;
-  us.forEach(u=>{const g=ps.slice(n,n+=u.n).sort((a,b)=>b.q-a.q);g.forEach((p,q)=>{p.u=u;p.slot=q});u.p0=g[0]});
-  S.ps.forEach(p=>{p.sx=p.x;p.sy=p.y;p.sw=p.w;p.sc=p.c.slice();p.sa=p.a;p.ox=p.vx;p.oy=p.vy;const t=p.u.cur,ord=orderOf(s,t.x,t.y,p.u.j,S.units.length,dir,p.jit);if(!mv&&Math.hypot(t.x-p.x,t.y-p.y)>14)mv=true;
+  /* Haben alle Einheiten eine Rolle (id) und bleibt ihre Zahl gleich, behält jede ihre Teilchen: Wer im Raster leuchtet, leuchtet auch im Ring */
+  const role=new Map(was.map(u=>[u.id,u])),keep=was.length===S.units.length&&role.size===was.length&&S.units.every(u=>u.id!==undefined&&role.has(u.id)&&role.get(u.id).n===u.n),of=new Map();if(keep)S.ps.forEach(p=>{of.has(p.u)?of.get(p.u).push(p):of.set(p.u,[p])});
+  us.forEach(u=>{const g=(keep?of.get(role.get(u.id)):ps.slice(n,n+=u.n)).sort((a,b)=>u.pile?b.y-a.y:b.q-a.q);g.forEach((p,q)=>{p.u=u;p.slot=q});u.p0=g[0]});
+  S.ps.forEach(p=>{p.sx=p.x;p.sy=p.y;p.sw=p.w;p.sh=p.h;p.sr=p.rot;p.srd=p.rd;p.sca=p.ca;p.sc=p.c.slice();p.sa=p.a;p.ox=p.vx;p.oy=p.vy;const t=p.u.cur,ord=orderOf(s,t.x,t.y,p.u.j,S.units.length,dir,p.jit);if(!mv&&Math.hypot(t.x-p.x,t.y-p.y)>14)mv=true;
     p.dl=(first?.4:same?.02:.05)+ord*(same?.3:.5)+p.jit*.2;p.du=(same?1.2:1.5)+p.jit*.4;end=Math.max(end,p.dl+p.du)});
   /* Linien gehören zu zwei Punkten: Bleibt das Paar, bleibt die Linie stehen. Neue zeichnen sich nacheinander, sobald die Punkte liegen, wegfallende ziehen sich zurück */
   const want=new Map();sh.lines.forEach(([a,b,c])=>{const A=S.units[a],B=S.units[b];if(A&&B)want.set(A.p0.id+'-'+B.p0.id,{a:A.p0,b:B.p0,c:K.rgb(c??L.lineColor??A.c)})});
@@ -2222,26 +2245,35 @@ show(st,S,id,L,i,k,dir,first,same,T){const sh=dotsShape(id,L,i,k),s=SL[i];S.unit
   const lt=mv?(same?.9:1.7):.15,gap=want.size?Math.min(.12,1.4/want.size):0;let j=0;want.forEach(w=>S.L.push({a:w.a,b:w.b,col:w.c,to:w.c,f:0,on:true,t0:T+lt+gap*j++}));
   return end+.5+(want.size?lt+gap*want.size+.5:0)},
 /* Jedes Teilchen hängt an einer Feder: ein Führungspunkt fährt die Bahn, das Teilchen folgt mit Schwung und pendelt sich ein */
-update(st,S,id,L,s,t,T,dt){S.units.forEach(u=>u.cur=curDots(id,L,u,s,t,T,S.k));const now=reduced||!dt,mo=coast(t);
-  for(const p of S.ps){const g=p.u.cur,pr=reduced?1:(t-p.dl)/p.du;let gx=g.x,gy=g.y;
-    if(pr<1){const e=K.eio(K.clamp(pr)),dx=g.x-p.sx,dy=g.y-p.sy,Ln=Math.hypot(dx,dy)||1,bow=Math.sin(Math.PI*e)*p.cv*Math.min(1,Ln/500),eg=e*e*e,es=1-Math.pow(1-e,3);
-      gx=p.sx+dx*e-dy/Ln*bow+p.ox*mo;gy=p.sy+dy*e+dx/Ln*bow+p.oy*mo;p.w=p.sw+(g.w-p.sw)*(g.w>p.sw?eg:es);p.c=K.mix(p.sc,g.c,e);p.a=lerp(p.sa,g.a,e)}
+update(st,S,id,L,s,t,T,dt){S.units.forEach(u=>u.cur=curDots(id,L,u,s,t,T,S.k,S.dir));const now=reduced||!dt,mo=coast(t);
+  for(const p of S.ps){const g=p.u.cur,card=p.u.lk==='card',pr=reduced?1:(t-p.dl)/p.du,rt=g.rot+(p.u.pile?(p.jit-.5)*.1:0);let gx=g.x,gy=g.y-p.slot*(p.u.pile||0);
+    if(pr<1){const e=K.eio(K.clamp(pr)),dx=gx-p.sx,dy=gy-p.sy,Ln=Math.hypot(dx,dy)||1,bow=Math.sin(Math.PI*e)*p.cv*Math.min(1,Ln/500),eg=e*e*e,es=1-Math.pow(1-e,3);
+      gx=p.sx+dx*e-dy/Ln*bow+p.ox*mo;gy=p.sy+dy*e+dx/Ln*bow+p.oy*mo;p.w=p.sw+(g.w-p.sw)*(g.w>p.sw?eg:es);p.h=p.sh+(g.h-p.sh)*(g.h>p.sh?eg:es);p.rot=p.sr+(rt-p.sr)*e;p.rd=lerp(p.srd,p.u.rd,e);p.ca=lerp(p.sca,p.u.ca,e);if(!card)p.c=K.mix(p.sc,g.c,e);p.a=lerp(p.sa,g.a,e)}
     /* Schaltet eine Folie einzelne Punkte um (dyn), gehen Farbe und Größe weich über */
-    else if(now){p.w=g.w;p.c=g.c;p.a=g.a}else{const m=1-Math.exp(-dt*11);p.w+=(g.w-p.w)*m;p.c=K.mix(p.c,g.c,m);p.a+=(g.a-p.a)*m}
+    else if(now){p.w=g.w;p.h=g.h;p.rot=rt;p.c=g.c;p.a=g.a;p.rd=p.u.rd;p.ca=p.u.ca}else{p.rd=p.u.rd;p.ca=p.u.ca;const m=1-Math.exp(-dt*11);p.w+=(g.w-p.w)*m;p.h+=(g.h-p.h)*m;p.rot+=(rt-p.rot)*m;if(!card)p.c=K.mix(p.c,g.c,m);p.a+=(g.a-p.a)*m}
+    /* Zettel drehen sich um, sobald sie unterwegs sind */
+    if(card){if(now){p.c=p.tc=p.fc=g.c;p.fl=1}else turnCard(p,pr>.35?g.c:p.tc||p.c,dt)}else{p.tc=null;if(p.fl<1)p.fl=Math.min(1,p.fl+dt/.62)}
     if(now){p.x=gx;p.y=gy;p.vx=p.vy=0}else{const w=p.om;p.vx+=(w*w*(gx-p.x)-w*p.vx)*dt;p.vy+=(w*w*(gy-p.y)-w*p.vy)*dt;p.x+=p.vx*dt;p.y+=p.vy*dt}}
   /* Verschmolzene Teilchen liegen übereinander, gezeichnet wird dann nur eins (q = Sichtbarkeit). Die übrigen verschwinden erst, wenn sie wirklich angekommen sind,
      und zeigen sich beim Teilen erst, wenn sie unter ihrem bisherigen Vertreter hervorkommen (sonst bekäme der Punkt beim Klick mit einem Schlag einen dickeren Rand) */
   for(const p of S.ps){if(now){p.q=p.slot?0:1;continue}
     if(!p.slot){if(p.q>.5||t>p.dl+p.du||!p.hs.some(h=>!h.slot&&h.q>.5&&beside(p,h)<.15))p.q=Math.min(1,p.q+dt*9);continue}
-    let to=beside(p,p.u.p0);for(const h of p.hs)to=Math.min(to,beside(p,h));p.q+=(to-p.q)*(1-Math.exp(-dt*16));if(to<=0&&p.q<.012)p.q=0}
+    let to=p.u.pile?1:beside(p,p.u.p0);for(const h of p.hs)to=Math.min(to,beside(p,h));p.q+=(to-p.q)*(1-Math.exp(-dt*16));if(to<=0&&p.q<.012)p.q=0}
   for(const l of S.L){if(now){l.f=l.on?1:0;l.col=l.to;continue}if(l.on?T>=l.t0||l.f>0:true)l.f=K.clamp(l.f+(l.on?dt/.5:-dt/.4));l.col=K.mix(l.col,l.to,1-Math.exp(-dt*6))}
   S.L=S.L.filter(l=>l.on||l.f>0)},
-paint(g,S,L,t,T,stat){const look=L.look||'dot';
+paint(g,S,L,t,T,stat){const look=L.look||'dot',cards=S.units.some(u=>u.lk==='card')||S.ps.some(p=>p.ca>0);
   /* Linien zuerst (unter den Punkten), sie zeichnen sich mit leuchtender Stiftspitze */
   g.lineCap='round';for(const l of S.L){const e=stat?1:K.eio(l.f);if(e<=.001)continue;const ax=l.a.x,ay=l.a.y,px=ax+(l.b.x-ax)*e,py=ay+(l.b.y-ay)*e;
     g.strokeStyle=K.css(l.col,L.lineAlpha??.55);g.lineWidth=L.lineWidth??2.5;g.beginPath();g.moveTo(ax,ay);g.lineTo(px,py);g.stroke();
     if(e<1){const q=Math.min(1,4*e*(1-e));g.fillStyle=K.css(l.col,.9*q);g.beginPath();g.arc(px,py,3.4,0,K.TAU);g.fill();g.fillStyle=K.css(l.col,.15*q);g.beginPath();g.arc(px,py,15,0,K.TAU);g.fill()}}
-  for(const p of S.ps){const al=p.a*(stat?1:p.q);if(al<=.004)continue;const r=Math.max(.5,p.w/2),v=p.vx?Math.hypot(p.vx,p.vy):0;g.globalAlpha=al;
+  /* Das bleibende Teilchen einer Einheit (slot 0) zuletzt: Hunderte durchscheinende übereinander verfälschen durch Rundung die Farbe, das deckende darüber macht sie wieder genau */
+  /* Zettel: weiter oben liegende zuletzt, so liegt im Stapel jeder auf dem vorigen */
+  for(const p of cards?S.ps.slice().sort((a,b)=>b.y-a.y):S.ps.filter(p=>p.slot).concat(S.ps.filter(p=>!p.slot))){const al=p.a*(stat?1:p.q);if(al<=.004)continue;const r=Math.max(.5,p.w/2),v=p.vx?Math.hypot(p.vx,p.vy):0;g.globalAlpha=al;
+    if(p.rd<.499||Math.abs(p.w-p.h)>.6){const card=p.ca,w=p.w,h=p.h,rd=Math.min(w,h)*p.rd,sx=!stat&&p.fl<1?Math.max(.04,Math.abs(Math.cos(Math.PI*p.fl))):1,lean=stat||!p.vx?0:K.clamp(p.vx*(.0003+.0002*card),-.5,.5);
+      g.save();g.translate(p.x,p.y);const ro=p.rot+lean;if(ro)g.rotate(ro);if(sx!==1)g.scale(sx,1);g.fillStyle=K.css(p.c);g.beginPath();g.roundRect(-w/2,-h/2,w,h,rd);g.fill();
+      if(card>.02){g.globalAlpha=al*card;/* Papierkante, ab einer gewissen Größe zwei Zeilen und ein Kästchen */const dk=K.css(K.mix(p.c,L._edge||[20,20,24],.34));g.strokeStyle=dk;g.lineWidth=Math.min(1.6,w*.05);g.stroke();
+        if(w>24){g.lineWidth=Math.max(1,w*.045);g.beginPath();for(const q of[-.2,.02,.24]){g.moveTo(-w*.05,h*q);g.lineTo(w*.32,h*q)}g.stroke();const b=w*.15;g.strokeRect(-w*.33,-h*.2-b/2,b,b)}}
+      g.restore();continue}
     if(typeof look==='function'){look(g,p,r,v,T);continue}
     g.fillStyle=K.css(p.c);
     if(look==='star'){/* Stern: Schweif bei Bewegung, Leuchten, Fokus-Sterne mit feinem Lichtstrahl */
@@ -2254,7 +2286,7 @@ paint(g,S,L,t,T,stat){const look=L.look||'dot';
     /* Punkt: schnell bewegte Punkte ziehen sich in Flugrichtung zu einer Schliere */
     if(v>40){const sx=1+Math.min(1.5,v/(800+r*45));g.ellipse(p.x,p.y,r*sx,r/Math.sqrt(sx),Math.atan2(p.vy,p.vx),0,K.TAU)}else g.arc(p.x,p.y,r,0,K.TAU);g.fill()}
   g.globalAlpha=1},
-stat(S,id,L,i,k){const sh=dotsShape(id,L,i,k),s=SL[i];S.units=sh.units.map(u=>({...u}));S.ps=S.units.map(u=>{u.cur=curDots(id,L,u,s,60,0,k);return u.p0={x:u.cur.x,y:u.cur.y,w:u.cur.w,c:u.cur.c,a:u.cur.a,u,slot:0,q:1,jit:(u.j*.618)%1}});
+stat(S,id,L,i,k){const sh=dotsShape(id,L,i,k),s=SL[i];S.units=sh.units.map(u=>({...u}));S.ps=S.units.flatMap(u=>{u.cur=curDots(id,L,u,s,60,0,k);const A=Array.from({length:u.pile?u.n:1},(_,q)=>{const jit=((u.j+q)*.618)%1;return{x:u.cur.x,y:u.cur.y-q*(u.pile||0),w:u.cur.w,h:u.cur.h,rot:u.cur.rot+(u.pile?(jit-.5)*.1:0),rd:u.rd,ca:u.ca,c:u.cur.c,a:u.cur.a,u,slot:q,q:1,fl:1,jit}});u.p0=A[0];return A});
   S.L=sh.lines.map(([a,b,c])=>S.units[a]&&S.units[b]&&{a:S.units[a].p0,b:S.units[b].p0,col:K.rgb(c??L.lineColor??S.units[a].c)}).filter(Boolean)}
 };
 
@@ -2397,12 +2429,59 @@ update(st,S,id,L,s,t,T,dt){const d=objDef(L),to=S.to,fr=S.from;if(!to)return;S.d
 paint(g,S,L,t,T,stat,cam){if(!S.cur)return;const d=objDef(L);g.save();try{d.draw(g,S.cur,stat?0:T,{t:stat?60:t,dt:stat?0:S.dt,k:S.k,i:S.i,stat,mem:S.mem,cam,L,to:S.to,spin:stat?0:S.spin})}finally{g.restore();g.globalAlpha=1}},
 stat(S,id,L,i,k){const d=objDef(L);S.to=objTarget(id,L,i,k);S.cur={...S.to};S.from=null;S.k=k;S.i=i;if(!S.mem)S.mem=d.init?d.init(L):{}}
 };
-const TYPES={dots:Dots,thread:Thread,field:Field,shapes:Shapes,object:Obj};
+/* ---------- road: eine Straße (look 'road') oder Linie (look 'line') durch die ganze Präsentation, jede Folie ist eine Station ----------
+   Beim Klick fährt der Punkt zur nächsten Station und die Kamera fährt mit: Der Text steht fest an seiner Station und bleibt mit ihr zurück. Hinter dem Punkt wird der Weg dunkel.
+   Pro Folie optional {label, marks: {n, hl, ends}, flag}: Name der Station, Markierungen am Weg (z. B. eine pro Jahr), Fahne am Ziel (der Weg dorthin ist gepunktet).
+   S.x = Lage des Punkts auf dem Weg. Alles andere (Kamera, Hügel, Text) folgt daraus, deshalb geht es rückwärts genauso und beim schnellen Klicken von der sichtbaren Stelle weiter. */
+const ROAD=(LAY.find(([,l])=>l.type==='road')||[])[1],HILL=1600;
+const roadY=(L,x)=>(L.amp??44)*(Math.sin(x/820+1)+.6*Math.sin(x/370+2)),stopX=(L,i)=>i*(L.gap??2400);
+const hill=(x,a,ph)=>{const q=2*Math.PI*x/HILL;return a*(.55*Math.sin(q+ph)+.3*Math.sin(2*q+ph*2.3)+.15*Math.sin(3*q+ph*.7))};
+const Road={
+init(){return{x:0,v:0,x0:0,v0:0,x1:0,du:0,on:SL.map(()=>0),i:0}},
+show(st,S,id,L,i,k,dir,first){const to=stopX(L,i);S.i=i;if(first)S.x=to;S.x0=S.x;S.v0=S.v;S.x1=to;S.du=first||Math.abs(to-S.x)<.5?0:Math.min(3.4,1.25+Math.abs(to-S.x)/(L.gap??2400)*1.05);return S.du?S.du+.9:0},
+update(st,S,id,L,s,t,T,dt){const now=reduced||!dt,p=now||!S.du?1:K.clamp(t/S.du),x=p>=1&&t>COAST?S.x1:S.x0+(S.x1-S.x0)*K.eio(p)+(now?0:S.v0*coast(t));S.v=dt?(x-S.x)/dt:0;S.x=x;
+  S.on.forEach((v,i)=>{const to=i===S.i&&(now||t>S.du*.72)?1:0;S.on[i]=now?to:K.clamp(v+(to?1:-1)*dt/(to?.9:.5))});this.sections(st,S,L)},
+/* Folientext an seine Station stellen. Wer aus dem Bild gefahren ist, wird entfernt */
+sections(st,S,L){const yc=roadY(L,S.x);for(const el of st.querySelectorAll(':scope>.slide')){if(el._i===undefined)continue;const X=stopX(L,el._i),x=X-S.x,y=roadY(L,X)-yc;if(el._out&&Math.abs(x)>1900){el.remove();continue}
+  if(el._rx!==x){el._rx=x;glide(el,'road',{x,y},{})}}},
+paint(g,S,L,t,T,stat){const P=L.pal,line=L.look==='line',ax=L.at??420,ay=L.y??968,sx=S.x-ax,yc=roadY(L,S.x)-ay,Y=x=>roadY(L,x+sx)-yc,W=L.width??(line?6:34);
+  if(!line&&L.hills!==false){for(const[b,a,ph,k,c]of[[690,46,0,.12,P.h1],[830,38,2.1,.26,P.h2]]){g.fillStyle=c;g.beginPath();g.moveTo(-20,1100);for(let x=-20;x<=1940;x+=20)g.lineTo(x,b+hill(x+S.x*k,a,ph)-yc*.1-ay*.1);g.lineTo(1940,1100);g.fill()}}
+  const F=SL.findIndex(s=>s.road&&s.road.flag),end=F>=0?stopX(L,F)-sx:1e9,way=(a,b)=>{a=Math.max(-40,a);b=Math.min(1960,b);if(b<=a)return false;g.beginPath();g.moveTo(a,Y(a));for(let x=Math.ceil(a/12)*12;x<b;x+=12)g.lineTo(x,Y(x));g.lineTo(b,Y(b));return true};
+  g.lineCap='round';g.lineJoin='round';g.lineWidth=W;g.strokeStyle=P.base;if(way(-40,Math.min(end,1960)))g.stroke();
+  /* Hinter dem Ziel (Quellenfolie) geht die Straße weiter */
+  const on=F>=0?K.clamp((S.x-stopX(L,F))/700):0;if(on>0&&way(end,1960)){g.globalAlpha=on;g.stroke();g.globalAlpha=1}
+  /* Fahne am Ziel: gepunkteter Weg dorthin */
+  if(F>=0){const s=SL[F].road,a=S.on[F]*(1-on),fx=end+(L.flagAt??1180),fy=Y(end)-150;if(end<2100&&a>.002){g.strokeStyle=P.done;g.lineWidth=line?6:12;const n=30,m=Math.ceil(n*K.eout(a));for(let j=1;j<m;j++){const q=j/n;g.beginPath();g.arc(end+(fx-end)*q,Y(end)+(fy-Y(end))*q*q*(3-2*q),line?3:5.5,0,K.TAU);g.fillStyle=P.done;g.fill()}
+      const u=K.eout(K.clamp(a*2-1));if(u>0){g.lineWidth=7;g.beginPath();g.moveTo(fx,fy);g.lineTo(fx,fy-230*u);g.stroke();g.globalAlpha=u;g.fillStyle=P.car;const w=stat?0:Math.sin(T*2.6)*6;g.beginPath();g.moveTo(fx+3,fy-230*u);g.quadraticCurveTo(fx+90,fy-222*u-w,fx+190*u,fy-190*u+w);g.quadraticCurveTo(fx+90,fy-168*u-w*.6,fx+3,fy-150*u);g.fill();
+        g.fillStyle=P.ink;g.font=`${P.fw} 58px ${P.fd}`;g.textAlign='left';g.textBaseline='alphabetic';if(s.flag!==true)g.fillText(String(s.flag),fx,fy-262);g.globalAlpha=1}}}
+  /* Markierungen am Weg, sie wachsen, wenn der Punkt ankommt */
+  SL.forEach((s,i)=>{const m=s.road&&s.road.marks,a=S.on[i],X=stopX(L,i)-sx;if(!m||X>2300||X<-2300)return;const n=m.n||10,H=new Set([].concat(m.hl??[]).map(q=>q<0?n+q:q)),lw=s.road.label?(g.font=`600 34px ${P.fb}`,g.measureText(String(s.road.label)).width):0,xm=m.x??Math.max(200,ax+40+lw+60),x0=X-ax+xm,w=m.w??1720-xm;
+    for(let j=0;j<n;j++){const q=K.eout(K.clamp(a*2.2-j/n*1.2)),x=x0+j/(n-1||1)*w,b=H.has(j);if(q<=0)continue;g.lineWidth=b?10:5;g.strokeStyle=b?P.car:P.soft;const y=Y(x)-W/2-12;g.beginPath();g.moveTo(x,y);g.lineTo(x,y-(b?120:44)*q);g.stroke()}
+    if(m.ends&&a>.5){g.globalAlpha=K.clamp(a*2-1);g.font=`600 34px ${P.fb}`;g.textBaseline='alphabetic';[0,n-1].forEach((j,e)=>{const x=x0+j/(n-1||1)*w;g.fillStyle=H.has(j)?P.carText:P.ink;g.textAlign=e?'right':'left';g.fillText(m.ends[e],x+(e?6:-6),Y(x)-W/2-(H.has(j)?146:72))});g.globalAlpha=1}});
+  g.lineWidth=W;g.strokeStyle=P.done;if(way(-40,ax))g.stroke();
+  if(!line){g.lineWidth=4;g.strokeStyle=P.mid;g.setLineDash([26,30]);g.lineDashOffset=-(56-((sx%56)+56)%56)+40;if(way(-40,Math.min(end,1960)))g.stroke();if(on>0&&way(end,1960)){g.globalAlpha=on;g.stroke();g.globalAlpha=1}g.setLineDash([])}
+  /* Stationen und ihre Namen */
+  SL.forEach((s,i)=>{const X=stopX(L,i)-sx;if(X<-300||X>2200)return;const past=i<S.i||Math.abs(X-ax)<1;if(line&&!s.quellen){g.fillStyle=X<=ax?P.done:P.base;g.beginPath();g.arc(X,Y(X),11,0,K.TAU);g.fill()}
+    const t0=s.road&&s.road.label;if(t0){g.globalAlpha=.35+.65*S.on[i];g.fillStyle=P.ink;g.font=`600 34px ${P.fb}`;g.textAlign='left';g.textBaseline='alphabetic';g.fillText(String(t0),X+40,Y(X)-W/2-22);g.globalAlpha=1}});
+  /* der Punkt: in Fahrtrichtung gestreckt, je schneller, desto mehr */
+  const an=Math.atan2(Y(ax+4)-Y(ax-4),8),k=stat?0:Math.min(.4,Math.abs(S.v)/5200),r=line?17:22;g.save();g.translate(ax,Y(ax));g.rotate(an);g.scale(1+k,1-k*.45);
+  if(!stat&&!line){const q=(T*.45)%1;g.globalAlpha=(1-q)*.5;g.strokeStyle=P.car;g.lineWidth=4;g.beginPath();g.arc(0,0,r+q*34,0,K.TAU);g.stroke();g.globalAlpha=1}
+  g.fillStyle=P.car;g.strokeStyle=P.bg;g.lineWidth=7;g.beginPath();g.arc(0,0,r,0,K.TAU);g.fill();g.stroke();g.restore()},
+stat(S,id,L,i){S.x=stopX(L,i);S.v=0;S.i=i;S.on=SL.map((_,j)=>j===i?1:0)}
+};
+const TYPES={dots:Dots,thread:Thread,field:Field,shapes:Shapes,object:Obj,road:Road};
+/* Alte Folie verlassen: Auf der Straße bleibt sie an ihrer Station stehen und fährt aus dem Bild, sonst verschwimmt sie */
+/* Eine Folie, die gerade ausblendet, kommt zurück. Haben beide Folien ein gemeinsames Element (data-id), blendet nicht die ganze Folie ein, sondern nur alles andere: Das gemeinsame
+   ist ja schon voll zu sehen und würde sonst mit einem Schlag blasser */
+const back=(old,el)=>{const c=el._ch&&el._ch.sec,q=old&&c&&[...el.querySelectorAll('[data-id]')].some(n=>old.querySelector(`[data-id="${CSS.escape(n.dataset.id)}"]`));if(!q){secIn(el);morph(old,el);return}
+  const from={o:c[0],x:c[1],y:c[2],s:c[3],b:c[4],r:c[5]};el._out=false;glide(el,'sec',{},{});const kept=[...morph(old,el)];
+  (function walk(p){for(const e of p.children){if(kept.includes(e))continue;if(kept.some(m=>e.contains(m)))walk(e);else glide(e,'sec',{},{from,duration:560,easing:K.bez(.2,.6,.2,1)})}})(el)};
+const leave=(el,dir)=>{if(ROAD&&!reduced)el._out=true;else textOut(el,dir)};
 
 /* ---------- Text und Klick-Elemente ---------- */
 /* st-now = gerade dazugekommen, st-past = schon besprochen (Listen und Karten treten dann zurück: ein Fokuspunkt pro Klick) */
 const counts=e=>[e,...e.querySelectorAll('[data-count]')].filter(c=>c.dataset.count!==undefined);
-const pen=(d,to,dur,from,dl)=>flow(d,'draw',to,dur,x=>{d.style.strokeDashoffset=1-x[0]},{from,dl,ease:EZ.pen});
+const pen=(d,to,dur,from,dl)=>flow(d,'draw',to,dur,x=>{d.style.strokeDashoffset=1-x[0];d.style.visibility=x[0]<.002?'hidden':''/* runde Enden zeigen sonst schon vorher einen Punkt */},{from,dl,ease:EZ.pen});
 function stepVis(el,k,anim){el.querySelectorAll('[data-step],[data-until]').forEach(e=>{const a=+(e.dataset.step||0),u=e.dataset.until!==undefined?+e.dataset.until:99,on=k>=a&&k<u,was=e._on;e._on=on;
   const now=on&&a===k,past=on&&a<k,d0=anim&&was?600:0;e.classList.toggle('st-now',now);e.classList.toggle('st-past',past);
   /* data-past="0.4" auf einem Kind: tritt auf diese Deckkraft zurück, sobald der Punkt besprochen ist. data-now: bekommt --now (0 bis 1), solange der Punkt der neueste ist */
@@ -2413,7 +2492,7 @@ function stepVis(el,k,anim){el.querySelectorAll('[data-step],[data-until]').forE
   /* Kommt ein Element zurück, das gerade noch verschwindet (vis), macht es von dort aus kehrt: keine Wartezeit, keine neue Einleitung */
   const vis=opNow(e)>.03,dl=vis?0:+(e.dataset.in||250);
   if(on){fade(e,true,dl,400);wordsIn(e,dl,0);if(!vis){FX.appear(e,dl,true);counts(e).forEach(c=>countUp(c,dl))}
-    e.querySelectorAll('.draw').forEach(d=>pen(d,1,1100,vis?undefined:0,dl+200))}
+    e.querySelectorAll('.draw').forEach(d=>pen(d,1,1100,vis?undefined:0,dl+200+(+d.dataset.dl||0)))}
   else{fade(e,false,0,420);wordsOut(e)}})}
 /* JSON-Decks: zu breite Wörter (breite Schriften) nach dem Einhängen etwas kleiner setzen */
 const fitSec=el=>{if(typeof PJ!=='undefined'&&PJ.fitText)PJ.fitText(el)};
@@ -2424,7 +2503,7 @@ function buildSec(i,pre){const el=pre&&pre.get(i)||rawSec(i);if(pre)pre.delete(i
 function sizeCanvas(c){const k=c.parentElement.getBoundingClientRect().width/1920||.2,f=Math.max(.35,Math.min(2,k*(devicePixelRatio||1)));const W=Math.round(1920*f);if(c.width!==W){c.width=W;c.height=Math.round(1080*f)}return f}
 function paintAll(st,t,T,stat){const c=st._cv,f=sizeCanvas(c),g=c.getContext('2d'),cam=st._cam;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,c.width,c.height);
   for(const[id,L]of LAY){const S=st._L[id];if(!S)continue;
-    if(L.type==='field'){g.setTransform(f,0,0,f,0,0);TYPES.field.paint(g,S,L,t,T,stat,cam);continue}
+    if(L.type==='field'||L.type==='road'){g.setTransform(f,0,0,f,0,0);TYPES[L.type].paint(g,S,L,t,T,stat,cam);continue}
     g.setTransform(f*cam.z,0,0,f*cam.z,f*(960-cam.x*cam.z),f*(540-cam.y*cam.z));TYPES[L.type].paint(g,S,L,t,T,stat,cam)}}
 
 /* Bild ohne Bewegung: für Vorschauen, Übersicht, PDF und den ersten Stand */
@@ -2460,7 +2539,7 @@ init(st,live){if(D.stageClass)st.classList.add(...String(D.stageClass).split(/\s
 busy:busyStage,
 renderStatic(st,i,k){k=k||0;const el=still(st,i,k);el.querySelectorAll('.video-slot').forEach(v=>{v.classList.add('video-ph');v.textContent='Video'});
   const cam=camOf(SL[i],k);st._cam={...cam,vx:0,vy:0,vz:0};
-  for(const[id,L]of LAY){if(!st._L[id])st._L[id]=L.type==='field'?TYPES.field.init(st,id,L):{};TYPES[L.type].stat(st._L[id],id,L,i,k)}
+  for(const[id,L]of LAY){if(!st._L[id])st._L[id]=['field','road'].includes(L.type)?TYPES[L.type].init(st,id,L):{};TYPES[L.type].stat(st._L[id],id,L,i,k)}
   st._static=()=>paintAll(st,60,0,true);st._static()},
 /* dir 1 vor, -1 zurück, 0 Start. now = sofort im Endzustand (erstes Bild der Referentenansicht, PDF aus der App) */
 show(st,i,dir,k,now){k=k||0;const same=st._i===i,first=st._i<0,old=st._sec;st._i=i;st._tl=0;st._camT=camOf(SL[i],k);
@@ -2470,8 +2549,8 @@ show(st,i,dir,k,now){k=k||0;const same=st._i===i,first=st._i<0,old=st._sec;st._i
   if(same){stepVis(old,k,true);FX.set(old,k,true,dir);return old}
   /* Schnell zurück: Die Folie blendet gerade noch aus, dann kehrt genau sie um, statt noch einmal neu zu erscheinen */
   let el=[...st.querySelectorAll(':scope>.slide')].reverse().find(x=>x._i===i&&x._out);
-  if(el){el.querySelectorAll('[data-id]').forEach(n=>{n.style.visibility=''});secIn(el);morph(old,el);stepVis(el,k,true);FX.set(el,k,true,dir);st._sec=el;textOut(old,dir);return el}
-  el=buildSec(i,st._pre);el._i=i;st.appendChild(el);fitSec(el);st._sec=el;const base=first?900:550;
+  if(el){el.querySelectorAll('[data-id]').forEach(n=>{n.style.visibility=''});back(old,el);stepVis(el,k,true);FX.set(el,k,true,dir);st._sec=el;leave(old,dir);return el}
+  el=buildSec(i,st._pre);el._i=i;st.appendChild(el);fitSec(el);st._sec=el;const base=first?900:ROAD?1150:550;if(ROAD&&st._L.road)Road.sections(st,st._L.road,ROAD);
   /* Elemente mit gleicher data-id wandern von der alten Folie herüber, statt neu zu erscheinen */
   const kept=morph(old,el),isKept=e=>{for(const m of kept)if(m===e||m.contains(e))return true;return false};
   el.querySelectorAll('[data-in]:not([data-step]):not([data-until])').forEach(e=>{if(!e.parentElement.closest('[data-in]')&&!isKept(e))wordsIn(e,base+(+e.dataset.in),dir)});
@@ -2480,7 +2559,7 @@ show(st,i,dir,k,now){k=k||0;const same=st._i===i,first=st._i<0,old=st._sec;st._i
   el.querySelectorAll('[data-step],[data-until]').forEach(e=>{if(!e._on||isKept(e)||e.parentElement.closest('[data-step],[data-until]'))return;const dl=base+(+(e.dataset.in||0));
     glide(e,'in',{},{from:{o:0},duration:400,delay:dl,easing:EZ.in,flat:true});wordsIn(e,dl,dir);FX.appear(e,dl,dir>=0&&k===0)});
   if(dir>=0)el.querySelectorAll('[data-count]').forEach(e=>{if(isKept(e))countSet(e);else if(!e.closest('[data-step],[data-until]'))countUp(e,base+(+e.dataset.in||0))});else finalText(el);
-  if(old)textOut(old,dir);
+  if(old)leave(old,dir);
   return el}
 };
 })();
@@ -2653,8 +2732,9 @@ const glide=(e,key,to,o)=>{o=o||{};if(!e._ch){e._ch={};e._cs=[];e._oi=e.style.op
 const gliding=(e,key)=>{const F=e._flow&&e._flow['ch:'+key];return!!(F&&F.on)};
 const fade=(e,on,dl,dur)=>glide(e,'step',{o:on?1:0},{duration:dur??450,delay:dl,easing:on?EZ.in:EZ.out,flat:true});
 /* Text umfärben und zurück: k 1 = Zielfarbe (CSS), 0 = eigene Farbe */
-const tint=(e,on,dur,col)=>{const c=col||'var(--accent)',F=e._flow&&e._flow.tint;if(on&&!(F&&F.x[0]>0))e._c0=getComputedStyle(e).color||'currentColor';
-  flow(e,'tint',on?1:0,dur,x=>{const k=K.clamp(x[0]);e.style.color=k<=0?'':k>=1?c:`color-mix(in srgb,${c} ${(k*100).toFixed(1)}%,${e._c0})`},{from:F?undefined:0/* beim ersten Mal von der eigenen Farbe aus */})};
+const tint=(e,on,dur,col)=>{const c=col||'var(--accent)',F=e._flow&&e._flow.tint;if(on&&!(F&&F.x[0]>0))e._c0=getComputedStyle(e).color;
+  /* War das Element beim ersten Färben noch nicht eingehängt, ist seine eigene Farbe unbekannt: jetzt messen */if(!e._c0&&e.isConnected){const s=e.style.color;e.style.color='';e._c0=getComputedStyle(e).color;e.style.color=s}
+  flow(e,'tint',on?1:0,dur,x=>{const k=K.clamp(x[0]);e.style.color=k<=0?'':k>=1?c:`color-mix(in srgb,${c} ${(k*100).toFixed(1)}%,${e._c0||'currentColor'})`},{from:F?undefined:0/* beim ersten Mal von der eigenen Farbe aus */})};
 /* Zahl zählt hoch (data-count). Zählt sie gerade schon, geht es vom aktuellen Wert aus weiter */
 function countUp(e,delay,dur){const F=e._flow&&e._flow.count,on=F&&F.on,end=+e.dataset.count,T=reduced?null:on?e._ta:typeof FX!=='undefined'&&FX.tally?FX.tally(e,v=>fmt(e,v),end,e.dataset.pre||''):null;e._ta=T;
   flow(e,'count',end,dur||1700,x=>{if(T)T.show(x[0]);else e.textContent=fmt(e,x[0])},{from:on?undefined:0,dl:delay,ease:K.eout,done(){e._ta=null;if(T)T.done()}})}
@@ -2706,6 +2786,8 @@ function morph(oldSec,newSec){const kept=new Set();if(!oldSec||!newSec||reduced)
       /* deckt das Neue (Bild, Kasten, derselbe Text), bleibt das Alte darunter stehen, bis es verdeckt ist. Sonst schiene der Hintergrund durch */solid:eq&&A.n===B.n||n.tagName==='IMG'||boxy(n)}});
   M.forEach(m=>{m.was=m.ok&&!m.same?[...(m.o._mc||[]),m.o].map(q=>[q,opAll(q,oldSec)]):[]});
   M.forEach(m=>{if(!m.ok)return;const n=m.n;
+    /* data-fly: Die Buchstaben der alten Überschrift bauen die neue (FX.fly) */
+    if(!m.same&&n.dataset.fly!==undefined&&m.o.dataset.fly!==undefined&&FX.fly(m.o,n,m.op*opNow(oldSec))){m.o.style.visibility='hidden';kept.add(n);return}
     /* Eigene Drehung: ohne Größenwechsel und mit eigenem Drehpunkt (sonst springt sie am Ende) */
     if(!m.own)n.style.transformOrigin='0 0';glide(n,'mo',{},{from:{o:m.same?Math.min(1,m.op):1,...m.g},duration:T,easing:ease,done(){n.style.transformOrigin=''}});
     if(m.same){const a=cssCol(m.c0),b=cssCol(m.c1);if(a&&b&&m.c0!==m.c1)flow(n,'moc',1,T,x=>{const k=K.clamp(x[0]);n.style.color=k>=1?'':`rgba(${[0,1,2].map(i=>Math.round(a[i]+(b[i]-a[i])*k)).join()},${(a[3]+(b[3]-a[3])*k).toFixed(3)})`},{from:0,ease})}

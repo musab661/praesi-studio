@@ -107,6 +107,22 @@ function retext(e,from,to,o){const S0=e._sc,r0=S0&&S0.L.lay.getBoundingClientRec
   old.forEach(q=>{if(used.has(q))return;q.gone=true;out.push(q);const a=pos(q);go(q,[a[0],a[1]+o.drop,0,o.small+.3],520,{ease:E.out})});
   S.it=out;close(e,S,o.dur+B.length*o.gap+280)}
 
+/* Buchstaben fliegen von einer Überschrift zur nächsten Folie (morph in common.js, wenn beide data-id und data-fly haben): Gleiche Buchstaben werden wiederverwendet, übrige
+   verschmelzen mit dem nächstgelegenen, fehlende spalten sich ab. Nichts erscheint aus dem Nichts. o = alte, e = neue Überschrift, verschiedene Größe, Lage und Farbe sind erlaubt */
+const letters=e=>{const N=[];(function walk(n){for(const c of n.childNodes){if(c.nodeType===3)N.push(c);else if(c.nodeType===1&&!c.hasAttribute('data-fx-copy'))walk(c)}})(e);
+  const G=N.flatMap(n=>{const c=getComputedStyle(n.parentNode).color;let i=0;return[...n.data].map(ch=>({c:ch,n,a:i,b:i+=ch.length,col:c}))}).filter(g=>g.c.trim()),R=G.length?place(G):[];return G.map((g,i)=>({c:g.c,col:g.col,r:R[i]})).filter(g=>g.r&&g.r.width>.1)};
+/* Fliegen sie noch, geht es von ihrem sichtbaren Platz aus weiter: auch die, die gerade verschwinden, und halb eingeblendete */
+function fly(o,e,op){const rg=document.createRange(),all=o._sc&&o._sc.fly?o._sc.it.map(q=>{rg.selectNodeContents(q.el);return{c:q.c,col:getComputedStyle(q.el).color,r:rg.getBoundingClientRect(),o:K.clamp(q.el._flow.p.x[3]),gone:q.gone}}).filter(q=>q.r.width>.1):letters(o),A=all.filter(q=>!q.gone);if(op<1)all.forEach(q=>{q.o=(q.o??1)*op});clear(e);const B=letters(e);if(!A.length||!B.length)return false;
+  const L=ghost(e),S=e._sc={L,it:[],fly:true},mid=r=>{const[x,y]=L.pos(r);return[x+r.width/L.k/2,y+r.height/L.k/2]},used=new Set(),D=1150,gap=Math.min(26,420/B.length),pr=L.lay.appendChild(span('fx-l','H')),W=widths(L,[...all,...B].map(q=>q.c));rg.selectNodeContents(pr);const hN=rg.getBoundingClientRect().height||B[0].r.height;pr.remove();
+  /* Alle Buchstaben haben die Schriftgröße der neuen Überschrift, alte und kleinere (Einheit neben einer Zahl) werden dafür skaliert */
+  const go=(g,from,to,dl,at,gone)=>{const el=span('fx-l',g.c),w=W.get(g.c),ctr=r=>{const[x,y]=L.pos(r);return[x+w*r.height/hN/2,y+r.height/L.k/2]},c1=ctr(at.r);L.put(el,c1[0]-w/2,c1[1]-hN/L.k/2);el.style.transformOrigin='50% 50%';L.lay.appendChild(el);const a=ctr(from.r),b=ctr(to.r),sa=from.r.height/hN,sb=to.r.height/hN,d=Math.hypot(b[0]-a[0],b[1]-a[1]),up=Math.min(70,d*.16);
+    flow(el,'p',[...b,sb,gone?0:1,1],D,q=>{el.style.transform=`translate(${(q[0]-c1[0]).toFixed(2)}px,${(q[1]-c1[1]).toFixed(2)}px) scale(${Math.max(0,q[2]).toFixed(4)})`;el.style.opacity=K.clamp(q[3]).toFixed(3);const k=K.clamp(q[4]);el.style.color=k>=1||from.col===to.col?to.col:`color-mix(in srgb,${to.col} ${(k*100).toFixed(1)}%,${from.col})`},
+      {from:[...a,sa,from.o??1,0],dl,ease:E.move,add:p=>[0,-up*Math.sin(Math.PI*p),0,0,0]});S.it.push({c:g.c,el,gone})};
+  const find=(b,j,same)=>{let h=null,bd=1e9;A.forEach((q,i)=>{if(used.has(q)||!same(q.c,b.c))return;const d=Math.abs(i/A.length-j/B.length);if(d<bd){bd=d;h=q}});if(h)used.add(h);return h},near=(r,X)=>{const c=mid(r);let h=X[0],bd=1e18;X.forEach(q=>{const m=mid(q.r),d=(m[0]-c[0])**2+(m[1]-c[1])**2;if(d<bd){bd=d;h=q}});return h};
+  B.forEach((b,j)=>{b.q=find(b,j,(x,y)=>x===y)});B.forEach((b,j)=>{if(!b.q)b.alt=find(b,j,(x,y)=>x.toLowerCase()===y.toLowerCase())});
+  B.forEach((b,j)=>{const dl=j*gap;if(b.q)go(b,b.q,b,dl,b);else{const a=b.alt||near(b.r,A);if(b.alt)go(b.alt,b.alt,b,dl,b.alt,true);go(b,{...a,o:0},b,dl,b)}});
+  A.forEach((a,i)=>{if(!used.has(a))go(a,a,near(a.r,B),i*gap*.5,a,true)});all.forEach(a=>{if(a.gone&&a.o>.02)go(a,a,near(a.r,B),0,a,true)});close(e,S,D+B.length*gap+120);return true}
+
 /* ---------- type: Schreibmaschine. data-mode="strike": Altes wird durchgestrichen statt gelöscht ----------
    Der Text steht von Anfang an in seiner fertigen Lage (keine wandernde Mitte, keine Wörter, die beim Tippen in die nächste Zeile springen), sichtbar werden nur
    die schon getippten Zeichen. Zustand: Fassung j, getippte Zeichen n und Strich k je Abschnitt. step() macht von jedem Stand aus den nächsten Schritt zum Ziel. */
@@ -224,5 +240,5 @@ return{
       const host=e.closest('[data-in]');if(!host)return;const dl=base+(host!==root?+(host.dataset.in||0):0);
       if(fresh&&T.intro){glide(e,'fx',{},{from:{o:0},duration:450,delay:dl,easing:EZ.in});T.intro(e,dl);return}
       glide(e,'fx',{},{from:{o:0},duration:700,delay:dl,easing:EZ.in,flat:true})})},
-  types:R,glyphs,widths,stagePos,whole,tally,at,paintP,ghost,shown,open,close,clear,retext,span,copy,esc,mod,E};
+  types:R,fly,glyphs,widths,stagePos,whole,tally,at,paintP,ghost,shown,open,close,clear,retext,span,copy,esc,mod,E};
 })();

@@ -16,7 +16,7 @@ description: Änderungen an der Präsentations-Engine (engine/*.js, shell.html, 
 
 ## Nach jeder Änderung
 1. `python engine/build.py` (baut alle Decks in `decks/`). Style oder `engine/galerie/galerie.json` geändert: zusätzlich `python engine/previews.py STYLE`.
-2. Nur die betroffenen Decks prüfen: `python engine/check.py NAME` (nicht alle, ein Deck dauert schon ~1 Min.). Bei Bewegungen zusätzlich `python engine/motion.py NAME` und `python engine/snap.py NAME` (harte Sprünge, abgeschnittene Buchstaben). Neuer oder geänderter Effekt: Folie in `engine/testdeck_bewegung.py`, dann `python engine/snap.py zz-qa-bewegung`.
+2. Nur die betroffenen Decks prüfen: `python engine/check.py NAME` (nicht alle, ein Deck dauert schon ~1 Min.). Bei Bewegungen zusätzlich `python engine/motion.py NAME` und `python engine/snap.py NAME`, zum schnellen Ansehen `python engine/bogen.py NAME 2-5` (ein Blatt mit kleinen Bildern) und `python engine/snap.py NAME` (harte Sprünge, abgeschnittene Buchstaben). Neuer oder geänderter Effekt: Folie in `engine/testdeck_bewegung.py`, dann `python engine/snap.py zz-qa-bewegung`.
 3. Viele Decks auf einmal prüfen oder lange Ausgaben durchsuchen: an einen Subagent geben, der nur „Fehler/Warnungen pro Deck“ zurückmeldet.
 4. Wenn sich `docs/DESIGN.md`, `docs/ENGINE.md`, `docs/JSON.md`, `docs/KATALOG.md` oder Engine-Dateien geändert haben: `python skill/sync.py`.
 5. Fixes immer allgemein in der Engine, nicht in einem einzelnen Deck.

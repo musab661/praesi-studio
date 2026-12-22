@@ -136,7 +136,7 @@ only = sys.argv[1] if len(sys.argv) > 1 else None
 PLAYER = None
 os.makedirs(OUT, exist_ok=True)
 OBJ_NAMES = set(re.findall(r'^OBJ\.(\w+)\s*=', rd('objects.js') + NL + rd('objects2.js'), re.M))
-JSON_LAYOUTS = ['title', 'number', 'text', 'big', 'quote', 'question', 'compare', 'cards', 'chart', 'image', 'stage', 'custom']
+JSON_LAYOUTS = ['title', 'number', 'text', 'big', 'quote', 'question', 'compare', 'cards', 'chart', 'image', 'stage', 'figure', 'custom']
 LIBDIR = os.path.join(H, 'library')
 EARTH_TEX = ['lib:earth-day', 'lib:earth-data', 'lib:earth-night', 'lib:earth-clouds']
 def obj_states(spec):
@@ -237,7 +237,7 @@ def json_deck(name, path):
 # Präsentationen verwandelt (app/Praesi/JSONDeckBuilder.swift macht dasselbe wie assemble() hier). Beides muss gleich bleiben.
 def player_parts():
     css_head = NL.join([BASE_P, rd('fx.css'), rd('fx2.css'), rd('looks.css'), rd('json.css')])
-    core = NL.join([rd('kit.js'), '__P_WORLD__', rd('objects.js'), rd('objects2.js'), rd('fx.js'), rd('fx2.js'), rd('json.js'), '__P_DECK__', rd('coreP.js')])
+    core = NL.join([rd('kit.js'), '__P_WORLD__', rd('objects.js'), rd('objects2.js'), rd('fx.js'), rd('fx2.js'), rd('formen.js'), rd('json.js'), '__P_DECK__', rd('coreP.js')])
     tpl = shell.replace('__COMMON__', common).replace('__THEME_CSS__', css_head + NL + '__P_STYLE__').replace('__CORE__', core)
     for t in ('__P_STYLE__', '__P_WORLD__', '__P_DECK__', '__FONTFACES__', '__LANG__', '__TITLE__', '__HEADING__'):
         if tpl.count(t) != max(1, shell.count(t)): sys.exit(f'Vorlage: Platzhalter {t} kommt unerwartet oft vor')
@@ -251,13 +251,14 @@ def assemble(P, spec, data, deck_css=''):
     """data = die JSON-Daten als Text (Bilder schon als data:-Adressen). Gibt die fertige HTML-Seite zurück."""
     st = P['styles'].get(spec.get('style') or '', {'css': '', 'fonts': [], 'preload': []})
     want = list(dict.fromkeys((spec.get('fonts') or ([] if st['fonts'] else ['display', 'body'])) + st['fonts']))
+    if '"pen"' in data and 'hand' not in want: want.append('hand')  # Handschrift für Anmerkungen
     bad = [f for f in want if f not in P['fonts']]
     if bad: raise ValueError(f'unbekannte Schrift {bad}')
     pre = st['preload'] or ([] if st['fonts'] else ['400 100px Display', '500 40px Body'])
     data = data.replace('</', '<\\/')
     deck = 'const DECK=(()=>{' + NL + 'const DECK=PJ.fromJSON(' + data + ');' + NL + ';return DECK})();' + (NL + 'DECK.fonts=(DECK.fonts||[]).concat(' + json.dumps(pre) + ');' if pre else '')
     obj = (spec.get('object') or {}).get('obj')
-    world = obj in ('globe', 'earth') or 'K.world(' in data
+    world = obj in ('globe', 'earth') or 'K.world(' in data or '"country"' in data or '"countries"' in data
     three = obj in ('model', 'earth')
     title = str(spec.get('title', '')).replace('&', '&amp;').replace('<', '&lt;')
     return (P['template'].replace('__P_STYLE__', st['css'] + (NL + deck_css if deck_css else '')).replace('__P_WORLD__', (P['world'] if world else '') + (NL + P['three'] if three else ''))
@@ -342,7 +343,7 @@ def build(name, src, meta, deck_css, world, is_json=False, three=False):
     wd = [open(os.path.join(A, 'world.js'), encoding='utf-8').read()] if world else []
     # three.js (0,8 MB) nur für Präsentationen mit echtem 3D-Modell (obj: 'model')
     if three: wd = wd + [open(os.path.join(A, 'three.js'), encoding='utf-8').read()]
-    parts = [rd('kit.js')] + wd + [rd('objects.js'), rd('objects2.js'), rd('fx.js'), rd('fx2.js')] + ([rd('json.js')] if is_json else []) + [deck, rd('coreP.js')]
+    parts = [rd('kit.js')] + wd + [rd('objects.js'), rd('objects2.js'), rd('fx.js'), rd('fx2.js')] + ([rd('formen.js'), rd('json.js')] if is_json else []) + [deck, rd('coreP.js')]
     write(name, page(meta['title'], fonts, NL.join(parts), css, meta.get('media'), name, lang))
 if only == '--gallery':
     # Beispiel-Decks der Galerie als HTML (für engine/previews.py). Ziel: checks/galerie (nicht im Repo, nicht in der App)
