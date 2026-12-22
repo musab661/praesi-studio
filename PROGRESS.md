@@ -5,7 +5,7 @@ Zuerst lesen, wenn du an diesem Auftrag weiterarbeitest. Immer nur **eine Phase 
 | Phase | Inhalt | Status |
 |---|---|---|
 | 1 | Animations- und Renderfehler | fertig, PR 12 gemergt (22.12.2026) |
-| 2 | Frühere Elemente zurückholen (Punkte, Linien …) | in Arbeit |
+| 2 | Frühere Elemente zurückholen (Punkte, Linien …) | fertig, PR 13 (22.12.2026), iPad-Test von Musab offen |
 | 3 | Wirklich verschiedene Stile | offen (erst mindestens 5 Konzepte zeigen, OK abwarten) |
 | 4 | Interaktive 3D-Modelle | offen |
 | 5 | Skill praesi-studio anpassen, zwei Test-Präsentationen | offen |
@@ -95,5 +95,9 @@ Letzter Lauf: 0 Fehler, 2 Warnungen (teilt sich eine Fläche, wird ihr Rand im e
 **Demo-Decks:** `demo-punkte`, `demo-linie`, `demo-flaechen` (mit fliegenden Buchstaben), `demo-strasse` in `engine/decks/`. Inhalte sind Beispiele ohne echte Fakten. Seltene Formen und alle Stift-Arten: `zz-qa-formen` aus `engine/testdeck_bewegung.py`.
 
 **Dabei gefunden und behoben:** Buchstaben ohne Partner in der neuen Überschrift wechselten beim Losfliegen schlagartig die Größe. Die Straße sprang bei einem Klick innerhalb einer Folie zurück zur vorigen Station. Beschriftungen wurden am Ende des Umfärbens schlagartig heller. Verschmolzen Hunderte Punkte zu einem, flackerte seine Farbe (Rundungsfehler, auch in den alten Decks). Klickte man schnell vor und zurück, wurden gemeinsame Überschriften mit einem Schlag blasser. Titel saßen in schmalen Schriften zu hoch (jetzt gemessen statt geschätzt, gilt für alle Decks).
+
+**Geprüft (nur am Rechner, Endstand):** Sprungprüfung `snap.py` in Chrome vor, zurück und schnell durcheinander: `demo-punkte`, `demo-linie`, `demo-flaechen`, `demo-strasse`, `zz-qa-formen` und vier Folien aus `zz-qa-bewegung` mit 0 Fehlern. Alte Decks nur vorwärts: `punkte`, `klick-aufbau`, `roter-faden`, `schrift` und zwei Folien `demo-reise` (3D) mit 0 Fehlern. `schrift` hat auf Folie 4 eine Warnung (Bewegung läuft ohne weichen Anfang los), die es vor Phase 2 schon gab. In der Safari-Engine (WebKitGTK) nur ausgewählte Folien der Demos, ohne Sprung. Referentenansicht der vier Demos angesehen. App-Build grün.
+
+**Nicht geprüft:** echtes iPad und AirPlay (Musab), die übrigen 3D-Decks und Styles nach den letzten Änderungen.
 
 **Grenzen:** Der Leuchtpunkte-Look (`star`) gilt nur fürs ganze Deck. Kleine Länder sind grob (Karte 1:110 Mio.). Punkte fliegen beim Wechsel kurz über schon sichtbaren Text.
