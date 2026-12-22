@@ -235,21 +235,39 @@ def json_deck(name, path):
 # Ein JSON-Deck wird immer gleich zusammengesetzt: feste Vorlage + Style + Schriften + [Weltkarte] + die JSON-Daten.
 # Genau diese Teile bekommt auch die iPad-App (python engine/build.py --player), die damit .json-Dateien selbst in
 # Präsentationen verwandelt (app/Praesi/JSONDeckBuilder.swift macht dasselbe wie assemble() hier). Beides muss gleich bleiben.
+# Designs (engine/designs/): Aufbau, Bewegung und Folienübergang. NAME.js = Code, NAME.css = eigene Farben, Schriften und Regeln.
+# "design" im Deck wählt eins davon, "style" liefert dazu nur noch Farben (siehe docs/DESIGNS.md).
+DESIGNS = os.path.join(H, 'designs')
+def designs_js():
+    return NL.join([rd('design.js')] + [open(os.path.join(DESIGNS, f), encoding='utf-8').read() for f in sorted(os.listdir(DESIGNS)) if f.endswith('.js')])
+def style_file(path):
+    c = open(path, encoding='utf-8').read(); sm = re.match(r'\s*/\*\s*@style\s*(\{.*?\})\s*\*/', c, re.S); sj = json.loads(sm.group(1)) if sm else {}
+    return {'css': c, 'fonts': sj.get('fonts', []), 'preload': sj.get('preload', [])}
+COLOR_VARS = ('bg', 'ink', 'mute', 'soft', 'accent', 'accent2', 'startbg', 'startink', 'halo', 'halo-a')
+def style_colors(css):
+    m = re.search(r':root\s*\{(.*?)\}', css, re.S); v = dict(re.findall(r'--([\w-]+)\s*:\s*([^;}]+)', m.group(1))) if m else {}
+    return ':root{' + ';'.join(f'--{k}:{v[k].strip()}' for k in COLOR_VARS if k in v) + '}'
+def deck_style(styles, spec):
+    """CSS, Schriften und Vorladen für "design" und "style". Mit Design liefert der Style nur seine Farben."""
+    st = styles.get(spec.get('style') or '', {'css': '', 'fonts': [], 'preload': []}); d = spec.get('design')
+    if not d: return st
+    ds = styles['design-' + d]; return {**ds, 'css': ds['css'] + (NL + st['colors'] if st.get('colors') else '')}
 def player_parts():
     css_head = NL.join([BASE_P, rd('fx.css'), rd('fx2.css'), rd('looks.css'), rd('json.css')])
-    core = NL.join([rd('kit.js'), '__P_WORLD__', rd('objects.js'), rd('objects2.js'), rd('fx.js'), rd('fx2.js'), rd('formen.js'), rd('json.js'), '__P_DECK__', rd('coreP.js')])
+    core = NL.join([rd('kit.js'), '__P_WORLD__', rd('objects.js'), rd('objects2.js'), rd('fx.js'), rd('fx2.js'), rd('formen.js'), rd('json.js'), designs_js(), '__P_DECK__', rd('coreP.js')])
     tpl = shell.replace('__COMMON__', common).replace('__THEME_CSS__', css_head + NL + '__P_STYLE__').replace('__CORE__', core)
     for t in ('__P_STYLE__', '__P_WORLD__', '__P_DECK__', '__FONTFACES__', '__LANG__', '__TITLE__', '__HEADING__'):
         if tpl.count(t) != max(1, shell.count(t)): sys.exit(f'Vorlage: Platzhalter {t} kommt unerwartet oft vor')
     styles = {}
     for f in sorted(os.listdir(os.path.join(H, 'styles'))):
         if not f.endswith('.css'): continue
-        c = open(os.path.join(H, 'styles', f), encoding='utf-8').read(); sm = re.match(r'\s*/\*\s*@style\s*(\{.*?\})\s*\*/', c, re.S); sj = json.loads(sm.group(1)) if sm else {}
-        styles[f[:-4]] = {'css': c, 'fonts': sj.get('fonts', []), 'preload': sj.get('preload', [])}
+        s = style_file(os.path.join(H, 'styles', f)); styles[f[:-4]] = {**s, 'colors': style_colors(s['css'])}
+    for f in sorted(os.listdir(DESIGNS)):
+        if f.endswith('.css'): styles['design-' + f[:-4]] = style_file(os.path.join(DESIGNS, f))
     return {'template': tpl, 'styles': styles, 'fonts': {k: fontface(k) for k in FONTS}, 'world': open(os.path.join(A, 'world.js'), encoding='utf-8').read(), 'three': open(os.path.join(A, 'three.js'), encoding='utf-8').read()}
 def assemble(P, spec, data, deck_css=''):
     """data = die JSON-Daten als Text (Bilder schon als data:-Adressen). Gibt die fertige HTML-Seite zurück."""
-    st = P['styles'].get(spec.get('style') or '', {'css': '', 'fonts': [], 'preload': []})
+    st = deck_style(P['styles'], spec)
     want = list(dict.fromkeys((spec.get('fonts') or ([] if st['fonts'] else ['display', 'body'])) + st['fonts']))
     if '"pen"' in data and 'hand' not in want: want.append('hand')  # Handschrift für Anmerkungen
     bad = [f for f in want if f not in P['fonts']]
@@ -310,7 +328,7 @@ def export_player(dest):
     for f in sorted(os.listdir(LIBDIR)):
         if f.endswith(('.glb', '.jpg')) or f == 'library.json': shutil.copy(os.path.join(LIBDIR, f), os.path.join(dest, 'library', f))
     for k, v in P['fonts'].items(): w(f'fonts/{k}.css.txt', v)
-    w('styles.json', json.dumps({k: {'fonts': v['fonts'], 'preload': v['preload']} for k, v in P['styles'].items()}, ensure_ascii=False, indent=1))
+    w('styles.json', json.dumps({k: {'fonts': v['fonts'], 'preload': v['preload'], 'colors': v.get('colors', '')} for k, v in P['styles'].items()}, ensure_ascii=False, indent=1))
     # Vorlagen-Galerie: Liste, Beispiel-Decks (baut die App selbst, wenn man "Beispiel ansehen" tippt) und Vorschaubilder
     cat, samples = gallery()
     w('gallery.json', json.dumps(cat, ensure_ascii=False, indent=1))
@@ -343,7 +361,7 @@ def build(name, src, meta, deck_css, world, is_json=False, three=False):
     wd = [open(os.path.join(A, 'world.js'), encoding='utf-8').read()] if world else []
     # three.js (0,8 MB) nur für Präsentationen mit echtem 3D-Modell (obj: 'model')
     if three: wd = wd + [open(os.path.join(A, 'three.js'), encoding='utf-8').read()]
-    parts = [rd('kit.js')] + wd + [rd('objects.js'), rd('objects2.js'), rd('fx.js'), rd('fx2.js')] + ([rd('formen.js'), rd('json.js')] if is_json else []) + [deck, rd('coreP.js')]
+    parts = [rd('kit.js')] + wd + [rd('objects.js'), rd('objects2.js'), rd('fx.js'), rd('fx2.js')] + ([rd('formen.js'), rd('json.js'), designs_js()] if is_json else []) + [deck, rd('coreP.js')]
     write(name, page(meta['title'], fonts, NL.join(parts), css, meta.get('media'), name, lang))
 if only == '--gallery':
     # Beispiel-Decks der Galerie als HTML (für engine/previews.py). Ziel: checks/galerie (nicht im Repo, nicht in der App)
@@ -368,6 +386,7 @@ for path in decks:
     if path.endswith('.json'):
         spec, jcss = json_deck(name, path)
         if spec.get('style') and not os.path.exists(os.path.join(H, 'styles', spec['style'] + '.css')): sys.exit(f'{name}: unbekannter Style "{spec["style"]}". Vorhanden: {", ".join(sorted(os.path.splitext(f)[0] for f in os.listdir(os.path.join(H, "styles"))))}')
+        if spec.get('design') and not os.path.exists(os.path.join(DESIGNS, spec['design'] + '.css')): sys.exit(f'{name}: unbekanntes Design "{spec["design"]}". Vorhanden: {", ".join(sorted(f[:-4] for f in os.listdir(DESIGNS) if f.endswith(".css")))}')
         if not re.fullmatch(r'[a-z]{2}(-[A-Z]{2})?', spec.get('lang') or 'de'): sys.exit(f'{name}: "lang" muss ein Sprachcode sein, z. B. "de" oder "en"')
         PLAYER = PLAYER or player_parts()
         try: write(name, assemble(PLAYER, spec, json.dumps(spec, ensure_ascii=False), (jcss + NL + own_css).strip()))
