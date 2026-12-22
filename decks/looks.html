@@ -1587,7 +1587,7 @@ function retext(e,from,to,o){const S0=e._sc,r0=S0&&S0.L.lay.getBoundingClientRec
 const letters=e=>{const N=[];(function walk(n){for(const c of n.childNodes){if(c.nodeType===3)N.push(c);else if(c.nodeType===1&&!c.hasAttribute('data-fx-copy'))walk(c)}})(e);
   const G=N.flatMap(n=>{const c=getComputedStyle(n.parentNode).color;let i=0;return[...n.data].map(ch=>({c:ch,n,a:i,b:i+=ch.length,col:c}))}).filter(g=>g.c.trim()),R=G.length?place(G):[];return G.map((g,i)=>({c:g.c,col:g.col,r:R[i]})).filter(g=>g.r&&g.r.width>.1)};
 /* Fliegen sie noch, geht es von ihrem sichtbaren Platz aus weiter: auch die, die gerade verschwinden, und halb eingeblendete */
-function fly(o,e){const rg=document.createRange(),all=o._sc&&o._sc.fly?o._sc.it.map(q=>{rg.selectNodeContents(q.el);return{c:q.c,col:getComputedStyle(q.el).color,r:rg.getBoundingClientRect(),o:K.clamp(q.el._flow.p.x[3]),gone:q.gone}}).filter(q=>q.r.width>.1):letters(o),A=all.filter(q=>!q.gone);clear(e);const B=letters(e);if(!A.length||!B.length)return false;
+function fly(o,e,op){const rg=document.createRange(),all=o._sc&&o._sc.fly?o._sc.it.map(q=>{rg.selectNodeContents(q.el);return{c:q.c,col:getComputedStyle(q.el).color,r:rg.getBoundingClientRect(),o:K.clamp(q.el._flow.p.x[3]),gone:q.gone}}).filter(q=>q.r.width>.1):letters(o),A=all.filter(q=>!q.gone);if(op<1)all.forEach(q=>{q.o=(q.o??1)*op});clear(e);const B=letters(e);if(!A.length||!B.length)return false;
   const L=ghost(e),S=e._sc={L,it:[],fly:true},mid=r=>{const[x,y]=L.pos(r);return[x+r.width/L.k/2,y+r.height/L.k/2]},used=new Set(),D=1150,gap=Math.min(26,420/B.length),pr=L.lay.appendChild(span('fx-l','H')),W=widths(L,[...all,...B].map(q=>q.c));rg.selectNodeContents(pr);const hN=rg.getBoundingClientRect().height||B[0].r.height;pr.remove();
   /* Alle Buchstaben haben die Schriftgröße der neuen Überschrift, alte und kleinere (Einheit neben einer Zahl) werden dafür skaliert */
   const go=(g,from,to,dl,at,gone)=>{const el=span('fx-l',g.c),w=W.get(g.c),ctr=r=>{const[x,y]=L.pos(r);return[x+w*r.height/hN/2,y+r.height/L.k/2]},c1=ctr(at.r);L.put(el,c1[0]-w/2,c1[1]-hN/L.k/2);el.style.transformOrigin='50% 50%';L.lay.appendChild(el);const a=ctr(from.r),b=ctr(to.r),sa=from.r.height/hN,sb=to.r.height/hN,d=Math.hypot(b[0]-a[0],b[1]-a[1]),up=Math.min(70,d*.16);
@@ -2220,8 +2220,9 @@ paint(g,S,L,t,T,stat){const look=L.look||'dot',cards=S.units.some(u=>u.lk==='car
   g.lineCap='round';for(const l of S.L){const e=stat?1:K.eio(l.f);if(e<=.001)continue;const ax=l.a.x,ay=l.a.y,px=ax+(l.b.x-ax)*e,py=ay+(l.b.y-ay)*e;
     g.strokeStyle=K.css(l.col,L.lineAlpha??.55);g.lineWidth=L.lineWidth??2.5;g.beginPath();g.moveTo(ax,ay);g.lineTo(px,py);g.stroke();
     if(e<1){const q=Math.min(1,4*e*(1-e));g.fillStyle=K.css(l.col,.9*q);g.beginPath();g.arc(px,py,3.4,0,K.TAU);g.fill();g.fillStyle=K.css(l.col,.15*q);g.beginPath();g.arc(px,py,15,0,K.TAU);g.fill()}}
+  /* Das bleibende Teilchen einer Einheit (slot 0) zuletzt: Hunderte durchscheinende übereinander verfälschen durch Rundung die Farbe, das deckende darüber macht sie wieder genau */
   /* Zettel: weiter oben liegende zuletzt, so liegt im Stapel jeder auf dem vorigen */
-  for(const p of cards?S.ps.slice().sort((a,b)=>b.y-a.y):S.ps){const al=p.a*(stat?1:p.q);if(al<=.004)continue;const r=Math.max(.5,p.w/2),v=p.vx?Math.hypot(p.vx,p.vy):0;g.globalAlpha=al;
+  for(const p of cards?S.ps.slice().sort((a,b)=>b.y-a.y):S.ps.filter(p=>p.slot).concat(S.ps.filter(p=>!p.slot))){const al=p.a*(stat?1:p.q);if(al<=.004)continue;const r=Math.max(.5,p.w/2),v=p.vx?Math.hypot(p.vx,p.vy):0;g.globalAlpha=al;
     if(p.rd<.499||Math.abs(p.w-p.h)>.6){const card=p.ca,w=p.w,h=p.h,rd=Math.min(w,h)*p.rd,sx=!stat&&p.fl<1?Math.max(.04,Math.abs(Math.cos(Math.PI*p.fl))):1,lean=stat||!p.vx?0:K.clamp(p.vx*(.0003+.0002*card),-.5,.5);
       g.save();g.translate(p.x,p.y);const ro=p.rot+lean;if(ro)g.rotate(ro);if(sx!==1)g.scale(sx,1);g.fillStyle=K.css(p.c);g.beginPath();g.roundRect(-w/2,-h/2,w,h,rd);g.fill();
       if(card>.02){g.globalAlpha=al*card;/* Papierkante, ab einer gewissen Größe zwei Zeilen und ein Kästchen */const dk=K.css(K.mix(p.c,L._edge||[20,20,24],.34));g.strokeStyle=dk;g.lineWidth=Math.min(1.6,w*.05);g.stroke();
@@ -2424,6 +2425,11 @@ stat(S,id,L,i){S.x=stopX(L,i);S.v=0;S.i=i;S.on=SL.map((_,j)=>j===i?1:0)}
 };
 const TYPES={dots:Dots,thread:Thread,field:Field,shapes:Shapes,object:Obj,road:Road};
 /* Alte Folie verlassen: Auf der Straße bleibt sie an ihrer Station stehen und fährt aus dem Bild, sonst verschwimmt sie */
+/* Eine Folie, die gerade ausblendet, kommt zurück. Haben beide Folien ein gemeinsames Element (data-id), blendet nicht die ganze Folie ein, sondern nur alles andere: Das gemeinsame
+   ist ja schon voll zu sehen und würde sonst mit einem Schlag blasser */
+const back=(old,el)=>{const c=el._ch&&el._ch.sec,q=old&&c&&[...el.querySelectorAll('[data-id]')].some(n=>old.querySelector(`[data-id="${CSS.escape(n.dataset.id)}"]`));if(!q){secIn(el);morph(old,el);return}
+  const from={o:c[0],x:c[1],y:c[2],s:c[3],b:c[4],r:c[5]};el._out=false;glide(el,'sec',{},{});const kept=[...morph(old,el)];
+  (function walk(p){for(const e of p.children){if(kept.includes(e))continue;if(kept.some(m=>e.contains(m)))walk(e);else glide(e,'sec',{},{from,duration:560,easing:K.bez(.2,.6,.2,1)})}})(el)};
 const leave=(el,dir)=>{if(ROAD&&!reduced)el._out=true;else textOut(el,dir)};
 
 /* ---------- Text und Klick-Elemente ---------- */
@@ -2497,7 +2503,7 @@ show(st,i,dir,k,now){k=k||0;const same=st._i===i,first=st._i<0,old=st._sec;st._i
   if(same){stepVis(old,k,true);FX.set(old,k,true,dir);return old}
   /* Schnell zurück: Die Folie blendet gerade noch aus, dann kehrt genau sie um, statt noch einmal neu zu erscheinen */
   let el=[...st.querySelectorAll(':scope>.slide')].reverse().find(x=>x._i===i&&x._out);
-  if(el){el.querySelectorAll('[data-id]').forEach(n=>{n.style.visibility=''});secIn(el);morph(old,el);stepVis(el,k,true);FX.set(el,k,true,dir);st._sec=el;leave(old,dir);return el}
+  if(el){el.querySelectorAll('[data-id]').forEach(n=>{n.style.visibility=''});back(old,el);stepVis(el,k,true);FX.set(el,k,true,dir);st._sec=el;leave(old,dir);return el}
   el=buildSec(i,st._pre);el._i=i;st.appendChild(el);fitSec(el);st._sec=el;const base=first?900:ROAD?1150:550;if(ROAD&&st._L.road)Road.sections(st,st._L.road,ROAD);
   /* Elemente mit gleicher data-id wandern von der alten Folie herüber, statt neu zu erscheinen */
   const kept=morph(old,el),isKept=e=>{for(const m of kept)if(m===e||m.contains(e))return true;return false};
@@ -2735,7 +2741,7 @@ function morph(oldSec,newSec){const kept=new Set();if(!oldSec||!newSec||reduced)
   M.forEach(m=>{m.was=m.ok&&!m.same?[...(m.o._mc||[]),m.o].map(q=>[q,opAll(q,oldSec)]):[]});
   M.forEach(m=>{if(!m.ok)return;const n=m.n;
     /* data-fly: Die Buchstaben der alten Überschrift bauen die neue (FX.fly) */
-    if(!m.same&&n.dataset.fly!==undefined&&m.o.dataset.fly!==undefined&&FX.fly(m.o,n)){m.o.style.visibility='hidden';kept.add(n);return}
+    if(!m.same&&n.dataset.fly!==undefined&&m.o.dataset.fly!==undefined&&FX.fly(m.o,n,m.op*opNow(oldSec))){m.o.style.visibility='hidden';kept.add(n);return}
     /* Eigene Drehung: ohne Größenwechsel und mit eigenem Drehpunkt (sonst springt sie am Ende) */
     if(!m.own)n.style.transformOrigin='0 0';glide(n,'mo',{},{from:{o:m.same?Math.min(1,m.op):1,...m.g},duration:T,easing:ease,done(){n.style.transformOrigin=''}});
     if(m.same){const a=cssCol(m.c0),b=cssCol(m.c1);if(a&&b&&m.c0!==m.c1)flow(n,'moc',1,T,x=>{const k=K.clamp(x[0]);n.style.color=k>=1?'':`rgba(${[0,1,2].map(i=>Math.round(a[i]+(b[i]-a[i])*k)).join()},${(a[3]+(b[3]-a[3])*k).toFixed(3)})`},{from:0,ease})}

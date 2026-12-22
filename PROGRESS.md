@@ -94,6 +94,6 @@ Letzter Lauf: 0 Fehler, 2 Warnungen (teilt sich eine Fläche, wird ihr Rand im e
 
 **Demo-Decks:** `demo-punkte`, `demo-linie`, `demo-flaechen` (mit fliegenden Buchstaben), `demo-strasse` in `engine/decks/`. Inhalte sind Beispiele ohne echte Fakten. Seltene Formen und alle Stift-Arten: `zz-qa-formen` aus `engine/testdeck_bewegung.py`.
 
-**Dabei gefunden und behoben:** Buchstaben ohne Partner in der neuen Überschrift wechselten beim Losfliegen schlagartig die Größe. Die Straße sprang bei einem Klick innerhalb einer Folie zurück zur vorigen Station. Beschriftungen wurden am Ende des Umfärbens schlagartig heller. Titel saßen in schmalen Schriften zu hoch (jetzt gemessen statt geschätzt, gilt für alle Decks).
+**Dabei gefunden und behoben:** Buchstaben ohne Partner in der neuen Überschrift wechselten beim Losfliegen schlagartig die Größe. Die Straße sprang bei einem Klick innerhalb einer Folie zurück zur vorigen Station. Beschriftungen wurden am Ende des Umfärbens schlagartig heller. Verschmolzen Hunderte Punkte zu einem, flackerte seine Farbe (Rundungsfehler, auch in den alten Decks). Klickte man schnell vor und zurück, wurden gemeinsame Überschriften mit einem Schlag blasser. Titel saßen in schmalen Schriften zu hoch (jetzt gemessen statt geschätzt, gilt für alle Decks).
 
 **Grenzen:** Der Leuchtpunkte-Look (`star`) gilt nur fürs ganze Deck. Kleine Länder sind grob (Karte 1:110 Mio.). Punkte fliegen beim Wechsel kurz über schon sichtbaren Text.

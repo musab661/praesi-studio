@@ -84,8 +84,9 @@ paint(g,S,L,t,T,stat){const look=L.look||'dot',cards=S.units.some(u=>u.lk==='car
   g.lineCap='round';for(const l of S.L){const e=stat?1:K.eio(l.f);if(e<=.001)continue;const ax=l.a.x,ay=l.a.y,px=ax+(l.b.x-ax)*e,py=ay+(l.b.y-ay)*e;
     g.strokeStyle=K.css(l.col,L.lineAlpha??.55);g.lineWidth=L.lineWidth??2.5;g.beginPath();g.moveTo(ax,ay);g.lineTo(px,py);g.stroke();
     if(e<1){const q=Math.min(1,4*e*(1-e));g.fillStyle=K.css(l.col,.9*q);g.beginPath();g.arc(px,py,3.4,0,K.TAU);g.fill();g.fillStyle=K.css(l.col,.15*q);g.beginPath();g.arc(px,py,15,0,K.TAU);g.fill()}}
+  /* Das bleibende Teilchen einer Einheit (slot 0) zuletzt: Hunderte durchscheinende übereinander verfälschen durch Rundung die Farbe, das deckende darüber macht sie wieder genau */
   /* Zettel: weiter oben liegende zuletzt, so liegt im Stapel jeder auf dem vorigen */
-  for(const p of cards?S.ps.slice().sort((a,b)=>b.y-a.y):S.ps){const al=p.a*(stat?1:p.q);if(al<=.004)continue;const r=Math.max(.5,p.w/2),v=p.vx?Math.hypot(p.vx,p.vy):0;g.globalAlpha=al;
+  for(const p of cards?S.ps.slice().sort((a,b)=>b.y-a.y):S.ps.filter(p=>p.slot).concat(S.ps.filter(p=>!p.slot))){const al=p.a*(stat?1:p.q);if(al<=.004)continue;const r=Math.max(.5,p.w/2),v=p.vx?Math.hypot(p.vx,p.vy):0;g.globalAlpha=al;
     if(p.rd<.499||Math.abs(p.w-p.h)>.6){const card=p.ca,w=p.w,h=p.h,rd=Math.min(w,h)*p.rd,sx=!stat&&p.fl<1?Math.max(.04,Math.abs(Math.cos(Math.PI*p.fl))):1,lean=stat||!p.vx?0:K.clamp(p.vx*(.0003+.0002*card),-.5,.5);
       g.save();g.translate(p.x,p.y);const ro=p.rot+lean;if(ro)g.rotate(ro);if(sx!==1)g.scale(sx,1);g.fillStyle=K.css(p.c);g.beginPath();g.roundRect(-w/2,-h/2,w,h,rd);g.fill();
       if(card>.02){g.globalAlpha=al*card;/* Papierkante, ab einer gewissen Größe zwei Zeilen und ein Kästchen */const dk=K.css(K.mix(p.c,L._edge||[20,20,24],.34));g.strokeStyle=dk;g.lineWidth=Math.min(1.6,w*.05);g.stroke();
