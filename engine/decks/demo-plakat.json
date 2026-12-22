@@ -1,0 +1,20 @@
+{
+ "format": "stagelo-deck/1",
+ "title": "Wach auf",
+ "lang": "de",
+ "design": "plakat",
+ "slides": [
+  {"layout": "title", "title": "Wach auf", "sub": "Warum Jugendliche zu wenig schlafen", "notes": {"short": "• Einstieg: Wer ist gerade müde?", "long": "Hand hoch: Wer von euch ist gerade müde? Darum geht es heute."}},
+  {"layout": "number", "value": "8–10", "label": "Stunden pro Nacht empfehlen Fachleute für 13- bis 18-Jährige", "src": "Quelle: American Academy of Sleep Medicine, nach CDC", "notes": {"short": "• Empfehlung 8 bis 10 Stunden", "long": "Die amerikanische Akademie für Schlafmedizin empfiehlt 13- bis 18-Jährigen acht bis zehn Stunden Schlaf pro Nacht."}},
+  {"layout": "number", "value": "24 %", "label": "der Highschool-Schüler in den USA schaffen 8 Stunden", "src": "Quelle: CDC, YRBS 2025", "notes": {"short": "• USA: nur 24 %", "long": "In den USA schafft das nicht einmal jeder Vierte. 24 Prozent schlafen vor einem Schultag mindestens acht Stunden."}},
+  {"layout": "question", "question": "Und in Deutschland?", "answer": "Etwa sieben Stunden", "src": "Quelle: DAK-Präventionsradar 2018, Klasse 9 und 10", "notes": [{"short": "• Schätzen lassen", "long": "Was schätzt ihr: Wie viel schlafen Neunt- und Zehntklässler in Deutschland?"}, {"short": "• Etwa 7 Stunden", "long": "Im Mittel ungefähr sieben Stunden. Die Zahl ist von 2018, neuere habe ich hier nicht verwendet."}]},
+  {"layout": "chart", "title": "Schlaf in Stunden, je nach Bildschirmzeit am Tag", "bars": [{"label": "unter 1 Stunde", "value": 8.9}, {"label": "über 4 Stunden", "value": 7.3, "hl": true}], "src": "Quelle: DAK-Präventionsradar 2018", "notes": {"short": "• 8,9 gegen 7,3 Stunden", "long": "Wer weniger als eine Stunde am Bildschirm sitzt, schläft im Mittel 8,9 Stunden. Bei mehr als vier Stunden sind es nur noch 7,3. Das ist ein Zusammenhang, kein Beweis für die Ursache."}},
+  {"layout": "compare", "title": "Achtklässler mit Konzentrationsproblemen an mehr als zwei Tagen pro Woche", "left": {"head": "38 %", "text": "schlafen unter 8 Stunden"}, "right": {"head": "24 %", "text": "schlafen 8 Stunden oder mehr"}, "notes": [{"short": "• Vergleich erklären", "long": "Hier geht es um Achtklässler, die sich oft schlecht konzentrieren können."}, {"short": "• Wenig Schlaf: 38 %", "long": "Bei denen, die unter acht Stunden schlafen, sind es 38 Prozent."}, {"short": "• Genug Schlaf: 24 %", "long": "Bei denen, die acht Stunden oder mehr schlafen, sind es 24 Prozent."}]},
+  {"layout": "big", "text": "Handy weg. Licht aus.", "notes": {"short": "• Eigene Meinung", "long": "Mein Fazit ist einfach: Handy weg, Licht aus. Das ist meine Meinung, keine Studie."}},
+  {"layout": "title", "title": "Gute Nacht", "sub": "Fragen?", "notes": {"short": "• Schluss", "long": "Danke fürs Zuhören. Habt ihr Fragen?"}}
+ ],
+ "sources": [
+  {"title": "Youth Health in Focus: Sleep", "site": "Centers for Disease Control and Prevention (CDC), YRBS 2025", "url": "https://www.cdc.gov/yrbs/youth-health-in-focus/sleep.html", "accessed": "2026-12-22"},
+  {"title": "Wenig Schlaf schadet Konzentration und Gesundheit", "site": "Deutsches Ärzteblatt, 15.01.2019 (DAK-Präventionsradar 2018, Frankfurt University of Applied Sciences)", "url": "https://www.aerzteblatt.de/nachrichten/100358/Wenig-Schlaf-schadet-Konzentration-und-Gesundheit", "accessed": "2026-12-22"}
+ ]
+}

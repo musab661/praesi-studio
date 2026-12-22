@@ -238,8 +238,9 @@ def json_deck(name, path):
 # Designs (engine/designs/): Aufbau, Bewegung und Folienübergang. NAME.js = Code, NAME.css = eigene Farben, Schriften und Regeln.
 # "design" im Deck wählt eins davon, "style" liefert dazu nur noch Farben (siehe docs/DESIGNS.md).
 DESIGNS = os.path.join(H, 'designs')
-def designs_js():
-    return NL.join([rd('design.js')] + [open(os.path.join(DESIGNS, f), encoding='utf-8').read() for f in sorted(os.listdir(DESIGNS)) if f.endswith('.js')])
+def design_js(name):
+    """Code eines Designs: erst die Zutaten NAME-*.js, dann NAME.js. Eingebettet wird nur das Design, das ein Deck benutzt."""
+    return NL.join(open(os.path.join(DESIGNS, f), encoding='utf-8').read() for f in sorted(os.listdir(DESIGNS)) if f.endswith('.js') and (f[:-3] == name or f.startswith(name + '-')))
 def style_file(path):
     c = open(path, encoding='utf-8').read(); sm = re.match(r'\s*/\*\s*@style\s*(\{.*?\})\s*\*/', c, re.S); sj = json.loads(sm.group(1)) if sm else {}
     return {'css': c, 'fonts': sj.get('fonts', []), 'preload': sj.get('preload', [])}
@@ -251,19 +252,21 @@ def deck_style(styles, spec):
     """CSS, Schriften und Vorladen für "design" und "style". Mit Design liefert der Style nur seine Farben."""
     st = styles.get(spec.get('style') or '', {'css': '', 'fonts': [], 'preload': []}); d = spec.get('design')
     if not d: return st
-    ds = styles['design-' + d]; return {**ds, 'css': ds['css'] + (NL + st['colors'] if st.get('colors') else '')}
+    ds = styles.get('design-' + d)
+    if not ds: raise ValueError(f'unbekanntes Design "{d}". Vorhanden: ' + ', '.join(sorted(k[7:] for k in styles if k.startswith('design-'))))
+    return {**ds, 'css': ds['css'] + (NL + st['colors'] if st.get('colors') else '')}
 def player_parts():
     css_head = NL.join([BASE_P, rd('fx.css'), rd('fx2.css'), rd('looks.css'), rd('json.css')])
-    core = NL.join([rd('kit.js'), '__P_WORLD__', rd('objects.js'), rd('objects2.js'), rd('fx.js'), rd('fx2.js'), rd('formen.js'), rd('json.js'), designs_js(), '__P_DECK__', rd('coreP.js')])
+    core = NL.join([rd('kit.js'), '__P_WORLD__', rd('objects.js'), rd('objects2.js'), rd('fx.js'), rd('fx2.js'), rd('formen.js'), rd('json.js'), rd('design.js'), '__P_DESIGN__', '__P_DECK__', rd('coreP.js')])
     tpl = shell.replace('__COMMON__', common).replace('__THEME_CSS__', css_head + NL + '__P_STYLE__').replace('__CORE__', core)
-    for t in ('__P_STYLE__', '__P_WORLD__', '__P_DECK__', '__FONTFACES__', '__LANG__', '__TITLE__', '__HEADING__'):
+    for t in ('__P_STYLE__', '__P_WORLD__', '__P_DESIGN__', '__P_DECK__', '__FONTFACES__', '__LANG__', '__TITLE__', '__HEADING__'):
         if tpl.count(t) != max(1, shell.count(t)): sys.exit(f'Vorlage: Platzhalter {t} kommt unerwartet oft vor')
     styles = {}
     for f in sorted(os.listdir(os.path.join(H, 'styles'))):
         if not f.endswith('.css'): continue
         s = style_file(os.path.join(H, 'styles', f)); styles[f[:-4]] = {**s, 'colors': style_colors(s['css'])}
     for f in sorted(os.listdir(DESIGNS)):
-        if f.endswith('.css'): styles['design-' + f[:-4]] = style_file(os.path.join(DESIGNS, f))
+        if f.endswith('.css'): styles['design-' + f[:-4]] = {**style_file(os.path.join(DESIGNS, f)), 'js': design_js(f[:-4])}
     return {'template': tpl, 'styles': styles, 'fonts': {k: fontface(k) for k in FONTS}, 'world': open(os.path.join(A, 'world.js'), encoding='utf-8').read(), 'three': open(os.path.join(A, 'three.js'), encoding='utf-8').read()}
 def assemble(P, spec, data, deck_css=''):
     """data = die JSON-Daten als Text (Bilder schon als data:-Adressen). Gibt die fertige HTML-Seite zurück."""
@@ -282,7 +285,7 @@ def assemble(P, spec, data, deck_css=''):
     title = str(spec.get('title', '')).replace('&', '&amp;').replace('<', '&lt;')
     return (P['template'].replace('__P_STYLE__', st['css'] + (NL + deck_css if deck_css else '')).replace('__P_WORLD__', (P['world'] if world else '') + (NL + P['three'] if three else ''))
             .replace('__FONTFACES__', NL.join(P['fonts'][f] for f in want)).replace('__LANG__', spec.get('lang') or 'de')
-            .replace('__TITLE__', title).replace('__HEADING__', title).replace('__P_DECK__', deck))
+            .replace('__TITLE__', title).replace('__HEADING__', title).replace('__P_DESIGN__', st.get('js', '')).replace('__P_DECK__', deck))
 # ---------- Vorlagen-Galerie (Startbildschirm der App) ----------
 # engine/galerie/galerie.json: Kategorien und pro Style Name, Kategorie, Empfohlen und die Titelfolie eines Beispiel-Decks.
 # Aussehen und "Passt zu" stehen schon in der Kommentarzeile jedes Styles, Farben in seinen Variablen: die werden hier gelesen.
@@ -362,7 +365,7 @@ def build(name, src, meta, deck_css, world, is_json=False, three=False):
     wd = [open(os.path.join(A, 'world.js'), encoding='utf-8').read()] if world else []
     # three.js (0,8 MB) nur für Präsentationen mit echtem 3D-Modell (obj: 'model')
     if three: wd = wd + [open(os.path.join(A, 'three.js'), encoding='utf-8').read()]
-    parts = [rd('kit.js')] + wd + [rd('objects.js'), rd('objects2.js'), rd('fx.js'), rd('fx2.js')] + ([rd('formen.js'), rd('json.js'), designs_js()] if is_json else []) + [deck, rd('coreP.js')]
+    parts = [rd('kit.js')] + wd + [rd('objects.js'), rd('objects2.js'), rd('fx.js'), rd('fx2.js')] + ([rd('formen.js'), rd('json.js'), rd('design.js')] if is_json else []) + [deck, rd('coreP.js')]
     write(name, page(meta['title'], fonts, NL.join(parts), css, meta.get('media'), name, lang))
 if only == '--gallery':
     # Beispiel-Decks der Galerie als HTML (für engine/previews.py). Ziel: checks/galerie (nicht im Repo, nicht in der App)

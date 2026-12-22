@@ -1,0 +1,15 @@
+/* @style {"fonts": ["archivo"], "preload": ["700 60px Archivo"]} */
+/* Ein Wort oder eine Zahl füllt den Bildschirm, der Übergang fährt durch den Buchstaben. Passt zu: Thesen, Werbung, Protest, Rekorde, Popkultur, Sport, kurze Vorträge mit wenig Text */
+:root{--bg:#FFBDD2;--ink:#17131C;--mute:#17131C;--soft:#6B4250;--accent:#E3271B;--startbg:#FFBDD2;--startink:#E3271B;--fd:Archivo;--fdw:800;--fb:Archivo;--h-track:-.02em}
+.p-w,.p-w .on,.p-w .cr{position:absolute;inset:0}.p-w>*{position:absolute}
+.d-plakat .t,.d-plakat .h2{font-family:Archivo,sans-serif;font-weight:650;color:var(--ink);line-height:1.12;letter-spacing:-.012em;margin:0;text-wrap:balance}
+.d-plakat .h2{font-weight:750}
+.d-plakat .d-src .t{font-weight:500;color:var(--soft);letter-spacing:0}
+.d-plakat .cut{overflow:hidden}
+.d-plakat .mv{transform-origin:0 0}
+.d-plakat .on .t{display:inline;background:var(--bg);box-decoration-break:clone;-webkit-box-decoration-break:clone;padding:.12em .3em;margin-left:-.1em}
+.d-plakat .cr .t{color:#fff;text-shadow:0 0 6px rgba(0,0,0,.7)}
+/* Quellen */
+.d-plakat .q-h{visibility:hidden}
+.d-plakat .q-e{font-size:28px;font-family:Archivo,sans-serif}.d-plakat .q-col{top:380px;left:64px!important}.d-plakat .q-col+.q-col{left:980px!important}
+.d-plakat .q-f{top:1010px}

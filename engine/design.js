@@ -61,4 +61,4 @@ function deck(spec){const def=REG[spec.design];if(!def)throw new Error(`Unbekann
     layers,way:def.way?def.way(X):{},slides,duration:spec.duration||0,speakers:spec.speakers,questions:spec.questions,sourceLevel:spec.sourceLevel,sources,sourcesTitle:spec.sourcesTitle,sourcesNotes:spec.sourcesNotes,sourcesPerSlide:spec.sourcesPerSlide}}
 /* Zustand der eigenen Ebene auf Folie i nach k Klicks */
 const stOf=(i,k)=>{const L=Core.slides[i]&&Core.slides[i].st||[{}];return L[Math.min(k,L.length-1)]||{}};
-const D_={add,deck,box,reset,stepsIn,fit,col,num,shares,value,list,stOf,photo,crop,lum,contrast,onto,on:false,names:()=>Object.keys(REG)};return D_})();
+const D_={add,deck,plain,md,box,reset,stepsIn,fit,col,num,shares,value,list,stOf,photo,crop,lum,contrast,onto,on:false,names:()=>Object.keys(REG)};return D_})();
