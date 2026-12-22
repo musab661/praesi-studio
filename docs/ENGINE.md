@@ -19,6 +19,7 @@
 - `engine/build.py` baut alles nach `decks/`: eine HTML-Datei pro Präsentation, Schriften und Medien eingebettet, offline lauffähig.
 - `engine/motion.py` prüft jeden Übergang und Klick etwa 60-mal pro Sekunde: Überlappung von Alt und Neu, Leitobjekt über Text, Sprünge, Aufblitzen (`python engine/motion.py NAME`, Bericht in `checks/NAME/bewegung.txt`).
 - `engine/snap.py` spielt jede Bewegung mit angehaltener Uhr Bild für Bild ab (vor, zurück, schnell geklickt): harte Sprünge, Aufblitzen, abgeschnittene Buchstaben (`python engine/snap.py NAME`, Bericht in `checks/NAME/spruenge.txt`). `engine/testdeck_bewegung.py` baut dafür ein Testdeck mit einer Folie pro Effekt.
+- `engine/bogen.py` macht in Sekunden ein Blatt mit kleinen Bildern jeder Folie und jedes Klicks, auf Wunsch mit Zwischenbildern (`python engine/bogen.py NAME 2-5 300,900,1500`, Ergebnis `checks/NAME/bogen.jpg`).
 - `engine/galerie/`: Vorlagen-Galerie für den Startbildschirm der App: `galerie.json` (Kategorien, welcher Style in welche, Beispiel-Inhalt, Leitobjekt pro Style) und `previews/STYLE.jpg` (Vorschaubilder, gemacht von `engine/previews.py`). Siehe „Vorlagen-Galerie“.
 - `engine/check.py` klickt Präsentationen automatisch durch, prüft sie, macht Bilder und auf Wunsch das PDF für die Lehrkraft (nur die Folien).
 - Ältere Präsentationen mit eigenem Kern (Beispiele, nicht für neue Präsentationen): `coreX.js` (Sternbild), `coreY.js` (Roadtrip), `coreZ.js` (Schrift). Sie stehen in `build.py` unter `LEGACY`.
