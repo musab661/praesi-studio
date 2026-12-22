@@ -57,7 +57,8 @@
    "label": "Der Ring füllt sich bis zum Wert, der Rest bleibt blass",
    "line": {
     "form": "ring",
-    "value": 72
+    "value": 72,
+    "label": false
    },
    "notes": "Der Faden schließt sich zum Ring."
   },

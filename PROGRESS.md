@@ -76,16 +76,16 @@ Letzter Lauf: 0 Fehler, 2 Warnungen (teilt sich eine Fläche, wird ihr Rand im e
 
 **Warum es weg war:** Fast nichts wurde gelöscht. Seit dem 16.12. entstehen Präsentationen als JSON, und JSON kannte nur zwei Ebenen: Leitobjekt (`object`) und Sternenstaub (`field`). Punkte, Faden und Flächen gingen nur noch in Decks als Code, die seitdem niemand mehr schreibt. Dadurch blieb überall „links Text, rechts Modell“ übrig.
 
-| Element (wann) | Stand vor Phase 2 |
-|---|---|
-| Punkteschwarm: Linie, Karte, Zeitreihe, Säulen, Anteil, Zahl aus Punkten, ein Punkt (3./4.12.) | nur im Code-Deck `punkte`, aus JSON nicht erreichbar |
-| Sechs Klick-Techniken: daneben aufbauen, neu skalieren, verwandeln, hineinzoomen, Anmerkung einzeichnen, Fokus wechseln (4.12.) | nur im Code-Deck `klick-aufbau` |
-| Eine Linie durchs ganze Deck: Balken, Kurve mit Ausschlägen, Ring, Waage, Rahmen (3.12.) | Kurve, Waage, Ring und Rahmen ganz weg (nie im Repo), der Rest nur im Code-Deck `roter-faden` |
-| Stimmzettel: Stapel, Zettel, die sich umdrehen (4.12.) | ganz weg |
-| Balken: 160 Balken wie eine Stimme, Streifen, Stufen (4.12.) | ganz weg |
-| Sternbild: Sterne verbinden sich Strich für Strich (4.12.) | nur als eigener Kern `coreX.js` |
-| Roadtrip: Straße, Punkt fährt von Station zu Station, Kamera fährt mit (4.12.) | nur als eigener Kern `coreY.js` (Style `reise` hat nur die Farben) |
-| Schrift: Buchstaben fliegen von Folie zu Folie, Strich wandert mit (4.12.) | nur als eigener Kern `coreZ.js` |
-| Flächen: Torte wird zu Balken, Kreise nach Größe (4.12.) | nur im Code (`shapes`), aus JSON nicht erreichbar |
+| Element (wann) | Stand vor Phase 2 | Jetzt in jeder Präsentation (JSON) |
+|---|---|---|
+| Punkteschwarm: Linie, Karte, Zeitreihe, Säulen, Anteil, Zahl aus Punkten, ein Punkt (3./4.12.) | nur im Code-Deck `punkte`, aus JSON nicht erreichbar | `dots` mit 16 Formen |
+| Sechs Klick-Techniken: daneben aufbauen, neu skalieren, verwandeln, hineinzoomen, Anmerkung einzeichnen, Fokus wechseln (4.12.) | nur im Code-Deck `klick-aufbau` | Liste in `dots`/`line`/`shapes` (ein Eintrag pro Klick), `groups`, `focus`, `zoom`, `unit`, `pen` |
+| Eine Linie durchs ganze Deck: Balken, Kurve mit Ausschlägen, Ring, Waage, Rahmen (3.12.) | Kurve, Waage, Ring und Rahmen ganz weg (nie im Repo), der Rest nur im Code-Deck `roter-faden` | `line` mit 16 Formen |
+| Stimmzettel: Stapel, Zettel, die sich umdrehen (4.12.) | ganz weg | `dots` mit `look: "card"` |
+| Balken: 160 Balken wie eine Stimme, Streifen, Stufen (4.12.) | ganz weg | `dots` mit `look: "bar"` |
+| Sternbild: Sterne verbinden sich Strich für Strich (4.12.) | nur als eigener Kern `coreX.js` | `look: "star"` mit `stars` oder `net` |
+| Roadtrip: Straße, Punkt fährt von Station zu Station, Kamera fährt mit (4.12.) | nur als eigener Kern `coreY.js` (Style `reise` hat nur die Farben) | `road` |
+| Schrift: Buchstaben fliegen von Folie zu Folie, Strich wandert mit (4.12.) | nur als eigener Kern `coreZ.js` | `letters` |
+| Flächen: Torte wird zu Balken, Kreise nach Größe (4.12.) | nur im Code (`shapes`), aus JSON nicht erreichbar | `shapes` mit 10 Formen |
 
 **Bewusst nicht zurückgeholt** (Musab am 4.12.: gefällt nicht oder soll raus): Kamerafahrt mit gelbem Stern, Farbkreise als Folienwechsel, Hände zählen.

@@ -163,7 +163,7 @@ main.forEach(b=>{
   if(b.x<-1||b.y<-1||b.x+b.w>1921||b.y+b.h>1081)out.push(`Text ragt aus der Folie: "${short(b.t)}"`);
   else if(b.x<72||b.x+b.w>1848||b.y<36||b.y+b.h>1044)warn.push(`Text sehr nah am Rand (manche Fernseher schneiden ab): "${short(b.t)}"`);
   if(b.fs<21.5)warn.push(`Schrift zu klein (${Math.round(b.fs)} px, mindestens 22): "${short(b.t)}"`);
-  if(!bgCanvas){const f=cover(b.x,b.y,b.w,b.h);if(f>.12)warn.push(`Text liegt auf Grafik (${Math.round(f*100)} % der Textfläche): "${short(b.t)}"`)}});
+  if(!bgCanvas&&!b.e.closest('.j-fl[data-fix],.j-chip')/* Beschriftung, die in die Fläche gehört */){const f=cover(b.x,b.y,b.w,b.h);if(f>.12)warn.push(`Text liegt auf Grafik (${Math.round(f*100)} % der Textfläche): "${short(b.t)}"`)}});
 for(let i=0;i<main.length;i++)for(let j=i+1;j<main.length;j++){const a=main[i],c=main[j],ox=Math.min(a.x+a.w,c.x+c.w)-Math.max(a.x,c.x),oy=Math.min(a.y+a.h,c.y+c.h)-Math.max(a.y,c.y);
   if(ox>3&&oy>3&&!a.e.contains(c.e)&&!c.e.contains(a.e)&&!(a.t.length<=2&&c.t.length<=2))out.push(`Texte überlappen: "${short(a.t)}" und "${short(c.t)}"`)}
 if(words>30)warn.push(`Viel Text (${words} Wörter ohne Quellen). Folien ergänzen das Gesprochene.`);

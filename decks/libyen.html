@@ -6693,7 +6693,7 @@ function title(s,o){const w=o?820:1400,fs=fit(s.title,w,200,90,3),th=hgt(s.title
   return{html:el('h1','h',s.title,box(X,top,w,`font-size:${fs}px`),{attrs:` data-mid="${520+MID}"`})+el('p','t',s.sub,box(X,Math.round(top+th+40),w-60,`font-size:${ss}px`),{attrs:` data-mid="${520+MID}"`})}}
 /* Große Zahl: die Einheit (km², %, Mio. …) steht kleiner daneben, wie in einer guten Infografik. Mit Effekt (roll, count …) bleibt der Text ganz. */
 const unitSplit=t=>{const m=!/\*\*|==|\[\[/.test(t)&&String(t).match(/^([+\-−–~≈]?[\d.,\s ]*\d)\s*(\S.{0,14})$/);return m&&/[^\d.,\s]/.test(m[2])?[m[1],m[2]]:null};
-function number(s,o){const v=tx(s.value);const w=o?860:1500,us=v.attrs?null:unitSplit(v.text),n=us?plain(us[0]).length+plain(us[1]).length*.42:plain(v.text).length,fs=Math.max(150,Math.min(300,Math.round(w/(n*.6)))),ls=fit(s.label,w-80,56,36,3,.5),top=Math.round(510-(fs*.86+44+hgt(s.label||'',w-80,ls,.5,1.25))/2);
+function number(s,o){const v=tx(s.value);const w=o?860:1500,us=v.attrs?null:unitSplit(v.text),n=us?plain(us[0]).length+plain(us[1]).length*.42:plain(v.text).length,fs=Math.max(150,Math.min(300,Math.round(w/(n*.6)))),ls=fit(s.label,w-80,56,36,3,.5),top=Math.round(510-(LOW?80:0)-(fs*.86+44+hgt(s.label||'',w-80,ls,.5,1.25))/2);
   const inner=us?`${md(us[0])}<span class="j-u">${md(us[1])}</span>`:md(v.text);
   return{html:`<div class="h j-num"${at()}${v.attrs} style="${box(X,top,w,`font-size:${fs}px`)}">${inner}</div>`+
     el('p','t j-lab',s.label,box(X,Math.round(top+fs*.86+44),w-80,`font-size:${ls}px`)),steps:v.steps}}
