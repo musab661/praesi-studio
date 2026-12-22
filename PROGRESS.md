@@ -6,7 +6,7 @@ Zuerst lesen, wenn du an diesem Auftrag weiterarbeitest. Immer nur **eine Phase 
 |---|---|---|
 | 1 | Animations- und Renderfehler | fertig, PR 12 gemergt (22.12.2026) |
 | 2 | Frühere Elemente zurückholen (Punkte, Linien …) | fertig, PR 13 gemergt (22.12.2026), Rückmeldung vom iPad offen |
-| 3 | Wirklich verschiedene Stile | Konzepte gezeigt (22.12.2026), wartet auf Musabs OK, noch nichts gebaut |
+| 3 | Wirklich verschiedene Stile | alle sieben gebaut (22.12.2026, Musab: „Alle 7“), PR offen, Rückmeldung vom iPad offen |
 | 4 | Interaktive 3D-Modelle | offen |
 | 5 | Skill praesi-studio anpassen, zwei Test-Präsentationen | offen |
 
@@ -105,7 +105,7 @@ Letzter Lauf: 0 Fehler, 2 Warnungen (teilt sich eine Fläche, wird ihr Rand im e
 ### Phase 3 (ab 22.12.2026)
 **Befund:** Alle 28 Styles setzen nur Farbe, Schrift, Hintergrund und Look (CSS-Variablen, je unter 1 KB, `hud` 2 KB). Kein einziger ändert Aufbau, Bewegung oder Folienübergang. Die Plätze stehen fest in `json.js` (`PLACES`, `FIG_PLACE`) und `json.css`. Deshalb sieht alles gleich aus.
 
-**Vorschlag (noch nicht freigegeben):** Eine neue Ebene „Stil“ legt Aufbau, Bewegung, Übergang und durchgehendes Element fest. Die 28 alten Styles bleiben als Farbwelten darunter. Skizzenblatt in Graustufen ohne Text: `/mnt/project-files/phase-3-konzepte/stilkonzepte.jpg`.
+**Lösung (von Musab freigegeben: „Alle 7“):** Eine neue Ebene „Stil“ (im Deck `"design"`) legt Aufbau, Bewegung, Übergang und durchgehendes Element fest. Die 28 alten Styles bleiben als Farbwelten darunter. Skizzenblatt in Graustufen ohne Text: `/mnt/project-files/phase-3-konzepte/stilkonzepte.jpg`.
 
 | # | Stil | Aufbau | Bewegung und Übergang | Durchgehendes Element | 3D |
 |---|---|---|---|---|---|
@@ -118,3 +118,14 @@ Letzter Lauf: 0 Fehler, 2 Warnungen (teilt sich eine Fläche, wird ihr Rand im e
 | 7 | Fenster | Foto oder Video in einem Ausschnitt mit wechselndem Format, Schrift wie Untertitel | langsam wie im Film, das Fenster ändert die Form | das Fenster, vom Schlitz bis Vollbild | nein |
 
 **Technik-Notiz für Stil 4:** Das 3D-Bild wird heute an einem quadratischen Bereich in der Mitte abgeschnitten, auch wenn `place` die ganze Bühne nennt. Muss dafür über die volle Bühne gehen.
+
+**Gebaut:** `engine/design.js` (Grundlage), `engine/designs/` (die sieben, je Code und CSS), Doku `docs/DESIGNS.md`. Demo-Decks mit echten Quellen: `engine/decks/demo-trennlinie`, `-schwarm`, `-tiefenfahrt`, `-vitrine`, `-plakat`, `-pinnwand`, `-fenster`. Fotos: Smithsonian Open Access (CC0), Material Poly Haven (CC0), Schriften unter freier Lizenz.
+
+**Entscheidungen**
+- Im Deck: `"design": "plakat"`, dazu optional `"style": "hud"` nur für die Farben. Ohne `design` bleibt alles wie vorher, alte Decks laufen weiter.
+- Eingebettet wird nur das Design, das ein Deck benutzt.
+- App: Galerie öffnet mit „Stile“ (die sieben, Beispiel = Demo-Deck), dahinter die alten Kategorien. Beim Erstellen wählt man Stil und auf Wunsch Farben.
+
+**Nebenbei gefundene Fehler (allgemein behoben):** Zählwerk und andere Texteffekte maßen auf gedrehten Flächen falsch und rutschten am Ende (`level` in `fx.js`); eine zweite Quellen-Seite (ab 7 Quellen) hatte in Designs keinen Zustand (`common.js`); harter Stopp beim schnellen Klicken im Plakat; Text der dunklen Seite blitzte in Balken auf (Trennlinie).
+
+**Offen für später:** Phase 5 muss dem Skill beibringen, wann er welches `design` nimmt.

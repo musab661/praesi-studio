@@ -73,10 +73,11 @@ const vec=o=>{const r=o.r,f=o.f||[0,0,W,H],a=o.at||[.5,.45,1];return[...r,...f,a
 /* ein Rechteck in n Streifen: So wird aus einem Fenster mehrere und umgekehrt, ohne dass etwas aufblitzt */
 const slices=(v,n)=>Array.from({length:n},(_,i)=>{const q=v.slice();q[0]=v[0]+v[2]*i/n;q[2]=v[2]/n;return q});
 const zero=()=>Array(N).fill(0);
-const winAt=(v,src,o=1)=>({v,vel:zero(),a:v.slice(),v0:zero(),to:v.slice(),o,vo:0,ao:o,o0:0,tO:o,src,next:src,age:0});
+const winAt=(v,src,o=1)=>({v,vel:zero(),a:v.slice(),v0:zero(),to:v.slice(),o,vo:0,ao:o,o0:0,tO:o,src,next:src});
 /* Öffnung über die Zeit: schließen, Bild tauschen, öffnen. Gleiches Bild: nur (weiter) öffnen */
 const opening=(w,p)=>{if(w.next===w.src&&!w.cut)return w.ao+(w.tO-w.ao)*WIDE(p);const c=w.cut;return p<c?w.ao*(1-SHUT(p/c)):w.tO*WIDE((p-c)/(1-c))};
-const EMA=t=>t<.6?t*Math.pow(1-t/.6,2):0;
+/* Restschwung nach einem schnellen Klick, bis zur Zeit d ausgelaufen */
+const EMA=(t,d=.6)=>t<d?t*Math.pow(1-t/d,2):0;
 const toneOf=(S,src)=>{const q=pic(src),B=S.C.bg;return!q.ok?B:S.C.light?K.mix(B,q.avg,.07):K.mix(B,q.avg.map(x=>x*26/Math.max(26,...q.avg)),.8)};
 const lift=(el,k,now)=>{for(const e of el.querySelectorAll('[data-ys],[data-al]')){const at=a=>{const L=e.dataset[a].split(',');return+L[Math.min(k,L.length-1)]};
   if(e.dataset.ys){const f=x=>{e.style.transform=Math.abs(x[0])<.02?'':`translateY(${x[0].toFixed(2)}px)`},y=at('ys');flow(e,'ys',[y],now?0:1100,f,{ease:GO})}
@@ -104,21 +105,24 @@ show(st,S,id,L,i,k,dir,first,same){const Z=DESIGN.stOf(i,k).w||[];if(!Z.length)r
   if(w.length===1&&Q.length>1)w=slices(w[0].v,Q.length).map(v=>({...w[0],v,vel:w[0].vel.slice()}));
   else if(w.length>1&&Q.length===1){S.join=Q[0];Q=slices(Q[0].v,w.length).map(v=>({v,src:S.join.src}))}
   while(w.length<Q.length){const j=w.length,v=Q[j].v.slice();v[14]=0;w.push(winAt(v,Q[j].src,0))}
-  w.forEach((x,j)=>{const q=Q[j];x.a=x.v.slice();x.v0=x.vel.slice();x.ao=x.o;x.o0=x.vo||0;if(q){x.to=q.v;x.tO=1;x.next=q.src;x.gone=0}else{x.to=x.v.slice();x.to[14]=0;x.tO=0;x.next=x.src;x.gone=1}
-    /* Ist der Spalt schon fast zu, geht das Schließen entsprechend schneller */x.cut=x.next!==x.src?CLOSE*Math.max(.12,Math.sqrt(K.clamp(x.ao))):0});
+  w.forEach((x,j)=>{const q=Q[j];x.a=x.v.slice();x.v0=x.vel.slice();x.ao=x.o;x.o0=x.vo||0;x.re=null;if(q){x.to=q.v;x.tO=1;x.next=q.src;x.gone=0}else{x.to=x.v.slice();x.to[14]=0;x.tO=0;x.next=x.src;x.gone=1}
+    /* Ist der Spalt schon fast zu, geht das Schließen entsprechend schneller. Geht er gerade noch auf, zählt der Schwung mit: sonst klappte er danach schlagartig zu */x.cut=x.next!==x.src?CLOSE*Math.max(.2,Math.sqrt(K.clamp(x.ao+.09*Math.max(0,x.o0)))):0});
   S.w=w;S.t=0;S.du=reduced||first&&!op?0:op?2.6:same?(Z.length===1&&Math.abs(to[0][10]-w[0].a[10])>.05?2.1:1.15):w.some(x=>x.cut)?2.1:1.6;S.b0=S.bg;S.b1=toneOf(S,Z[0].src);if(!S.b0||!S.du)S.bg=S.b1;return S.du+.05},
 update(st,S,id,L,s,t,T,dt){if(!S.w)return;const now=reduced||!dt&&!S.du,p=now||!S.du?1:K.clamp(t/S.du),e=GO(p),m=now||!S.du?0:EMA(t);
-  for(const x of S.w){const ov=x.v,oo=x.o;x.v=x.to.map((b,j)=>p>=1&&!m?b:x.a[j]+(b-x.a[j])*e+x.v0[j]*m);x.o=p>=1&&!m?x.tO:K.clamp(opening(x,p)+x.o0*m);x.vel=dt?x.v.map((q,j)=>(q-ov[j])/dt):zero();x.vo=dt?(x.o-oo)/dt:0;x.age+=dt||0;
-    if(x.cut&&p>=x.cut||x.cut&&p>=1){x.src=x.next;x.cut=0;x.ao=0;x.o0=0;x.re=p;x.age=0}
-    if(x.re!=null&&p<1)x.o=K.clamp(x.tO*WIDE((p-x.re)/(1-x.re)));if(p>=1)x.re=null}
-  if(p>=1&&!m){if(S.join){const a=S.w[0];S.w=[Object.assign(winAt(S.join.v,S.join.src),{age:a.age})];S.join=null}else if(S.w.some(x=>x.gone))S.w=S.w.filter(x=>!x.gone)}
+  for(const x of S.w){const ov=x.v,oo=x.o;x.v=x.to.map((b,j)=>p>=1&&!m?b:x.a[j]+(b-x.a[j])*e+x.v0[j]*m);x.o=p>=1&&!m?x.tO:K.clamp(opening(x,p)+(now||!S.du?0:x.o0*EMA(t,x.cut?Math.min(.6,x.cut*S.du):.6)));x.vel=dt?x.v.map((q,j)=>(q-ov[j])/dt):zero();x.vo=dt?(x.o-oo)/dt:0;
+    if(x.cut&&p>=x.cut||x.cut&&p>=1){x.src=x.next;x.cut=0;x.ao=0;x.o0=0;x.re=p}
+    if(x.re!=null&&p<1){x.o=K.clamp(x.tO*WIDE((p-x.re)/(1-x.re)))}if(p>=1)x.re=null}
+  if(p>=1&&!m){if(S.join){S.w=[winAt(S.join.v,S.join.src)];S.join=null}else if(S.w.some(x=>x.gone))S.w=S.w.filter(x=>!x.gone)}
+  /* Wie lange ein Bild schon zu sehen ist: gilt für alle Fenster, die es zeigen, sonst passten zwei Hälften nicht zusammen */
+  const A=S.age||(S.age={});for(const k in A)if(!S.w.some(x=>x.src===k))delete A[k];for(const x of S.w)A[x.src]??=0;for(const k in A)A[k]+=dt||0;
   if(S.b1){if(!S.b0)S.b0=S.b1;S.bg=K.mix(S.b0,S.b1,K.eio(p))}
   for(const[k,q]of PIC)if(q.vid&&q.vid.v&&q.ok){const on=S.w.some(x=>x.src===k||x.next===k),v=q.vid.v;if(on&&v.paused)v.play().catch(()=>{});else if(!on&&!v.paused)v.pause()}},
 cols(){const bg=DESIGN.col('--bg');return{bg,light:DESIGN.lum(bg)>.25}},
 paint(g,S,L,t,T,stat){if(!S.w)return;S.C=S.C||this.cols();if(stat||!S.bg)S.bg=toneOf(S,S.w[0].src);g.fillStyle=K.css(S.bg);g.fillRect(0,0,W,H);g.imageSmoothingQuality='high';
-  for(const x of S.w){const v=x.v,o=x.o,sl=v[14],w=Math.max(0,sl*(1-o)+v[2]*o),h=v[3],X0=v[0]+(v[2]-w)/2,Y0=v[1];if(w<.2||h<.2)continue;const q=pic(x.src);g.save();g.beginPath();g.rect(X0,Y0,w,h);g.clip();
+  const wide=x=>Math.max(0,x.v[14]*(1-x.o)+x.v[2]*x.o),left=x=>x.v[0]+(x.v[2]-wide(x))/2;
+  for(const[j,x]of S.w.entries()){const v=x.v,h=v[3],X0=left(x),Y0=v[1],y=S.w[j+1];let w=wide(x);/* stoßen zwei Hälften desselben Bildes aneinander, überlappen sie ein wenig: sonst schimmert der Grund durch die Naht */if(y&&y.src===x.src&&Math.abs(X0+w-left(y))<1)w+=1.5;if(w<.2||h<.2)continue;const q=pic(x.src);g.save();g.beginPath();g.rect(X0,Y0,w,h);g.clip();
     g.fillStyle=K.css(K.mix(S.bg,S.C.light?[0,0,0]:[255,255,255],.12));g.fillRect(X0,Y0,w,h);
-    if(q.ok){/* sehr langsames Herangehen, solange das Bild steht */const z=Math.exp(v[10])*(1+.06*(1-Math.exp(-x.age/16))),s=Math.max(v[6]/q.w,v[7]/q.h)*z,dw=q.w*s,dh=q.h*s,cl=(a,lo,hi)=>Math.max(lo,Math.min(hi,a)),dx=cl(v[4]+v[6]/2-v[8]*dw,v[4]+v[6]-dw,v[4]),dy=cl(v[5]+v[7]/2-v[9]*dh,v[5]+v[7]-dh,v[5]);
+    if(q.ok){/* sehr langsames Herangehen, solange das Bild steht */const z=Math.exp(v[10])*(1+.06*(1-Math.exp(-((S.age||{})[x.src]||0)/16))),s=Math.max(v[6]/q.w,v[7]/q.h)*z,dw=q.w*s,dh=q.h*s,cl=(a,lo,hi)=>Math.max(lo,Math.min(hi,a)),dx=cl(v[4]+v[6]/2-v[8]*dw,v[4]+v[6]-dw,v[4]),dy=cl(v[5]+v[7]/2-v[9]*dh,v[5]+v[7]-dh,v[5]);
       if(v[12]<.995)try{g.drawImage(q.im,dx,dy,dw,dh)}catch(e){}
       if(v[12]>.004){g.globalAlpha=K.clamp(v[12]);g.drawImage(q.soft,dx-dw*.01,dy-dh*.01,dw*1.02,dh*1.02);g.globalAlpha=1}}
     if(v[11]>.003){g.fillStyle=S.C.light?`rgba(0,0,0,${K.clamp(v[11]).toFixed(3)})`:K.css(S.bg,K.clamp(v[11]));g.fillRect(X0,Y0,w,h)}
