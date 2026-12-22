@@ -1,7 +1,7 @@
-"""Vorschaubilder für die Vorlagen-Galerie der App (Startbildschirm): die Titelfolie des Beispiel-Decks jedes Styles.
+"""Vorschaubilder für die Vorlagen-Galerie der App (Startbildschirm): die Titelfolie des Beispiel-Decks jedes Stils (engine/designs) und jeder Farbwelt (engine/styles).
 
 Aufruf (im Projektordner):
-  python engine/previews.py              alle Styles
+  python engine/previews.py              alle
   python engine/previews.py hud reise    nur diese
 
 Baut zuerst die Beispiel-Decks (python engine/build.py --gallery, nach checks/galerie/), öffnet jedes unsichtbar
@@ -22,10 +22,11 @@ SHEET = os.path.join(ROOT, 'skill', 'praesi-studio', 'references', 'styles.jpg')
 
 def overview(b):
     """Alle Vorschaubilder mit Style-Namen auf einem Bild (vom Browser gesetzt, kein Zusatzpaket nötig)."""
-    tiles = sorted(f for f in os.listdir(OUT) if f.endswith('.jpg'))
+    design = {f[:-4] for f in os.listdir(os.path.join(H, 'designs')) if f.endswith('.css')}  # die sieben Stile zuerst
+    tiles = sorted((f for f in os.listdir(OUT) if f.endswith('.jpg')), key=lambda f: (f[:-4] not in design, f))
     page = ('<!DOCTYPE html><meta charset="utf-8"><style>body{margin:0;background:#14161c;font:600 20px system-ui,sans-serif;color:#e6e8ee}'
             '.g{display:grid;grid-template-columns:repeat(4,480px);gap:12px;padding:12px}img{width:480px;height:270px;display:block}p{margin:6px 2px 4px}</style>'
-            '<div class="g">' + ''.join(f'<div><img src="{url_of(os.path.join(OUT, f))}"><p>{f[:-4]}</p></div>' for f in tiles) + '</div>')
+            '<div class="g">' + ''.join(f'<div><img src="{url_of(os.path.join(OUT, f))}"><p>{("design: " if f[:-4] in design else "style: ") + f[:-4]}</p></div>' for f in tiles) + '</div>')
     os.makedirs(SRC, exist_ok=True)
     p = os.path.join(SRC, 'styles.html')
     open(p, 'w', encoding='utf-8').write(page)

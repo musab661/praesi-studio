@@ -15,7 +15,7 @@ import os, shutil, sys, zipfile
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 SK = os.path.join(ROOT, 'skill', 'praesi-studio')
 J = os.path.join
-ENGINE = ['shell.html', 'common.js', 'kit.js', 'objects.js', 'objects2.js', 'fx.js', 'fx.css', 'fx2.js', 'fx2.css', 'looks.css', 'formen.js', 'json.js', 'json.css', 'coreP.js', 'build.py', 'check.py', 'motion.py', 'snap.py', 'bogen.py', 'lib.py']
+ENGINE = ['shell.html', 'common.js', 'kit.js', 'objects.js', 'objects2.js', 'fx.js', 'fx.css', 'fx2.js', 'fx2.css', 'looks.css', 'formen.js', 'json.js', 'json.css', 'design.js', 'coreP.js', 'build.py', 'check.py', 'motion.py', 'snap.py', 'bogen.py', 'lib.py']
 FONTS = ['display.ttf', 'body.ttf', 'montserrat.ttf', 'world.js', 'three.js']  # world.js: Ländergrenzen für Erde, Globus und K.world; three.js: 3D (model, earth)
 OLD_CORES = ['coreX.js', 'coreY.js', 'coreZ.js']
 
@@ -30,6 +30,7 @@ def main():
     for f in ENGINE: copy(J(ROOT, 'engine', f), eng)
     for f in FONTS: copy(J(ROOT, 'engine', 'assets', f), J(eng, 'assets'))
     shutil.copytree(J(ROOT, 'engine', 'styles'), J(eng, 'styles'), dirs_exist_ok=True)
+    shutil.copytree(J(ROOT, 'engine', 'designs'), J(eng, 'designs'), dirs_exist_ok=True)
     fdir = J(ROOT, 'engine', 'assets', 'fonts')
     for f in sorted(os.listdir(fdir)): copy(J(fdir, f), J(eng, 'assets', 'fonts'))
     # Modell-Bibliothek (lib:NAME) und Erd-Texturen. In die ZIP-Dateien kommen nur Katalog und Erde, die .glb-Modelle (35 MB)
@@ -39,7 +40,7 @@ def main():
     open(J(eng, 'decks', 'LIESMICH.txt'), 'w', encoding='utf-8').write(
         'Hier entstehen neue Präsentationen: NAME.json (Format: references/JSON.md, Medien in NAME/).\n'
         'Fertige Beispiele: references/beispiele/ im Skill-Ordner.\n')
-    for f in ('DESIGN.md', 'JSON.md', 'KATALOG.md', 'ENGINE.md'): copy(J(ROOT, 'docs', f), J(SK, 'references'))
+    for f in ('DESIGN.md', 'DESIGNS.md', 'JSON.md', 'KATALOG.md', 'ENGINE.md'): copy(J(ROOT, 'docs', f), J(SK, 'references'))
     bsp = J(SK, 'references', 'beispiele')
     for f in sorted(os.listdir(J(ROOT, 'engine', 'decks'))):
         if f.endswith(('.js', '.css', '.json')) and not f.startswith('zz-') and '-test' not in f:  # zz-… und …-test: Testdecks, keine Beispiele

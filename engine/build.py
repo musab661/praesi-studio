@@ -184,6 +184,11 @@ def fetch_data(url, MIME):
     except Exception as e:
         print(f'  Hinweis: {url} ließ sich nicht laden ({e}). Die Präsentation lädt die Datei beim Abspielen (braucht Internet).')
         return None
+MIMES = {'png': 'image/png', 'webp': 'image/webp', 'gif': 'image/gif', 'svg': 'image/svg+xml', 'mp4': 'video/mp4', 'm4v': 'video/mp4', 'mov': 'video/quicktime', 'webm': 'video/webm', 'glb': 'model/gltf-binary'}
+def embed_media(spec, name):
+    """Dateien aus "media" als data:-Adressen in die Daten legen"""
+    spec['media'] = {k: f if re.match(r'data:|https?:', f) else f'data:{MIMES.get(f.rsplit(".", 1)[-1].lower(), "image/jpeg")};base64,' + base64.b64encode(open(media_file(f, name), 'rb').read()).decode()
+                     for k, f in (spec.get('media') or {}).items()}
 def json_deck(name, path):
     """JSON-Deck (Format stagelo-deck/1, docs/JSON.md) prüfen und in Deck-Quelltext für den allgemeinen Kern verwandeln."""
     try: spec = json.load(open(path, encoding='utf-8-sig'))  # utf-8-sig: auch Dateien mit BOM (Windows-Editor) lesen
@@ -202,9 +207,7 @@ def json_deck(name, path):
         if im and not re.match(r'data:|https?:', im) and im not in (spec.get('media') or {}): err.append(f'Folie {i+1}: Bild "{im}" steht nicht in "media"')
     if err: sys.exit(f'{name}.json:\n  ' + '\n  '.join(err))
     # Bilder direkt als data:-Adresse in die Daten legen (die Präsentation läuft offline und ist eine einzige Datei)
-    MIME = {'png': 'image/png', 'webp': 'image/webp', 'gif': 'image/gif', 'svg': 'image/svg+xml', 'mp4': 'video/mp4', 'm4v': 'video/mp4', 'mov': 'video/quicktime', 'webm': 'video/webm', 'glb': 'model/gltf-binary'}
-    spec['media'] = {k: f if re.match(r'data:|https?:', f) else f'data:{MIME.get(f.rsplit(".", 1)[-1].lower(), "image/jpeg")};base64,' + base64.b64encode(open(media_file(f, name), 'rb').read()).decode()
-                     for k, f in (spec.get('media') or {}).items()}
+    MIME = MIMES; embed_media(spec, name)
     # Dateien aus dem Netz ("src": "https://…/modell.glb", Bilder, Videos) einmal laden und einbetten: Die Präsentation läuft danach offline.
     # Klappt das Laden nicht, bleibt die Adresse stehen (dann lädt die Präsentation sie beim Abspielen, mit Internet).
     for k, f in list(spec['media'].items()):
@@ -304,10 +307,22 @@ def gallery():
         look, _, fits = line.partition('Passt zu:')
         look = look.split(':', 1)[-1].strip().rstrip('. ')
         col = lambda k: (re.search(r'--' + k + r':\s*(#[0-9A-Fa-f]{6})', c) or [None, ''])[1]
-        templates.append({'id': sid, 'name': s['name'], 'group': s['group'], 'pick': bool(s.get('pick')), 'look': look, 'fits': fits.strip().rstrip('.'),
+        templates.append({'id': sid, 'name': s['name'], 'group': s['group'], 'pick': False, 'kind': 'style', 'look': look, 'fits': fits.strip().rstrip('.'),
                           'title': s['title'], 'bg': col('bg'), 'ink': col('ink'), 'accent': col('accent'), 'model': s.get('model', '')})
         samples[sid] = sample_deck(sid, s, g['sample'], cat)
-    return {'groups': g['groups'], 'templates': templates}, samples
+    # Die sieben Stile (engine/designs/) stehen vorn. Ihr Beispiel ist ein echtes kurzes Deck aus engine/decks/
+    ids = [f[:-4] for f in os.listdir(DESIGNS) if f.endswith('.css')]
+    if sorted(ids) != sorted(g['designs']): sys.exit('galerie.json: "designs" muss genau die Designs aus engine/designs nennen: ' + ', '.join(sorted(ids)))
+    top = []
+    for did, d in g['designs'].items():
+        c = open(os.path.join(DESIGNS, did + '.css'), encoding='utf-8').read()
+        look, _, fits = next(x for x in re.findall(r'/\*(.*?)\*/', c, re.S) if 'Passt zu:' in x).partition('Passt zu:')
+        col = lambda k: (re.search(r'--' + k + r':\s*(#[0-9A-Fa-f]{6})', c) or [None, ''])[1]
+        spec = json.load(open(os.path.join(H, 'decks', d['deck'] + '.json'), encoding='utf-8')); embed_media(spec, d['deck']); spec['id'] = 'beispiel-' + did
+        top.append({'id': did, 'name': d['name'], 'group': g['groups'][0], 'pick': True, 'kind': 'design', 'look': look.strip().rstrip('. '), 'fits': fits.strip().rstrip('.'),
+                    'title': spec['title'], 'bg': col('bg'), 'ink': col('ink'), 'accent': col('accent'), 'model': ''})
+        samples[did] = spec
+    return {'groups': g['groups'], 'templates': top + templates}, samples
 def sample_deck(sid, s, tpl, cat):
     """Beispiel-Deck eines Styles: die gemeinsame Vorlage aus galerie.json mit Titel, Fach und Leitobjekt dieses Styles."""
     fill = lambda v: {k: fill(x) for k, x in v.items()} if isinstance(v, dict) else [fill(x) for x in v] if isinstance(v, list) else v.replace('{title}', s['title']).replace('{tag}', s['tag']).replace('{sub}', s['sub']) if isinstance(v, str) else v
@@ -327,7 +342,9 @@ def export_player(dest):
     for sub in ('styles', 'fonts'): os.makedirs(os.path.join(dest, sub))
     w = lambda rel, t: open(os.path.join(dest, rel), 'w', encoding='utf-8', newline=NL).write(t)
     w('template.html.txt', P['template']); w('world.js.txt', P['world']); w('three.js.txt', P['three'])
-    for k, v in P['styles'].items(): w(f'styles/{k}.css.txt', v['css'])
+    for k, v in P['styles'].items():
+        w(f'styles/{k}.css.txt', v['css'])
+        if v.get('js'): w(f'styles/{k}.js.txt', v['js'])  # Code eines Designs (design-NAME)
     # Modell-Bibliothek: die App bettet "lib:NAME" selbst ein (JSONDeckBuilder.swift)
     os.makedirs(os.path.join(dest, 'library'))
     for f in sorted(os.listdir(LIBDIR)):

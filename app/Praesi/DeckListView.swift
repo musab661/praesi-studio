@@ -544,7 +544,7 @@ private struct HelpSheet: View {
             List {
                 Section("Neu erstellen") {
                     Label("Neue Präsentation: oben auf die Kachel mit dem Plus tippen, Thema, Dauer und Design wählen, „Auftrag für Claude kopieren“ und in Claude einfügen. Die fertige .json-Datei danach importieren. Später erstellt die App sie selbst.", systemImage: "plus.rectangle")
-                    Label("Designs: oben eine Kategorie wählen (Empfohlen, Schule, Geschichte …) und ein Design antippen. „Beispiel ansehen“ spielt eine kurze Beispiel-Präsentation in diesem Design ab.", systemImage: "square.grid.2x2")
+                    Label("Stile: Unter „Stile“ stehen sieben, die ganz verschieden gebaut sind. Antippen, dann „Beispiel ansehen“. Die anderen Kategorien (Schule, Geschichte …) haben den klassischen Aufbau, ihre Farben passen auch zu den sieben Stilen.", systemImage: "square.grid.2x2")
                 }
                 Section("Referentenansicht") {
                     Label("Groß steht, was du jetzt sagst, darunter, was mit dem nächsten Klick kommt (auch „Übergabe an …“ bei Partnern). Rechts die Folien, der Ablauf und Rückfragen zur Folie.", systemImage: "text.alignleft")

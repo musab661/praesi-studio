@@ -11,6 +11,7 @@ description: Änderungen an der Präsentations-Engine (engine/*.js, shell.html, 
 - Neue Effekte, Leitobjekte, Looks, Styles: der passende Unterabschnitt von „Neue Präsentation“ und dazu `docs/KATALOG.md` (nur der betroffene Teil).
 - Alles, was sich bewegt: Abschnitt „Bewegung“ in `docs/ENGINE.md` (nur `flow`, `glide`, `fade`, `tint`, keine CSS-Übergänge, keine Web Animations).
 - JSON-Vorlagen (`engine/json.js`): `docs/JSON.md`.
+- Designs (`engine/design.js`, `engine/designs/`): `docs/DESIGNS.md`. Testdeck: `python engine/testdeck_designs.py NAME`.
 - Referentenansicht (`shell.html`, `common.js` ab „Referent:“) und Vorlagen-Galerie der App (`engine/galerie/`, `previews.py`): Abschnitte „Referentenansicht“ und „Vorlagen-Galerie“ in `docs/ENGINE.md`. Die Vorgabe für Vorschaubilder und PDF der App dort beachten (`#cur` allein in `#pres>.left`).
 - `docs/DESIGN.md` nur, wenn sich etwas am Aussehen oder an den Animationen ändert.
 
