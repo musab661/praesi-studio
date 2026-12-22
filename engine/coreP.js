@@ -288,12 +288,17 @@ stat(S,id,L,i){S.x=stopX(L,i);S.v=0;S.i=i;S.on=SL.map((_,j)=>j===i?1:0)}
 };
 const TYPES={dots:Dots,thread:Thread,field:Field,shapes:Shapes,object:Obj,road:Road};
 /* Alte Folie verlassen: Auf der Straße bleibt sie an ihrer Station stehen und fährt aus dem Bild, sonst verschwimmt sie */
+/* Eine Folie, die gerade ausblendet, kommt zurück. Haben beide Folien ein gemeinsames Element (data-id), blendet nicht die ganze Folie ein, sondern nur alles andere: Das gemeinsame
+   ist ja schon voll zu sehen und würde sonst mit einem Schlag blasser */
+const back=(old,el)=>{const c=el._ch&&el._ch.sec,q=old&&c&&[...el.querySelectorAll('[data-id]')].some(n=>old.querySelector(`[data-id="${CSS.escape(n.dataset.id)}"]`));if(!q){secIn(el);morph(old,el);return}
+  const from={o:c[0],x:c[1],y:c[2],s:c[3],b:c[4],r:c[5]};el._out=false;glide(el,'sec',{},{});const kept=[...morph(old,el)];
+  (function walk(p){for(const e of p.children){if(kept.includes(e))continue;if(kept.some(m=>e.contains(m)))walk(e);else glide(e,'sec',{},{from,duration:560,easing:K.bez(.2,.6,.2,1)})}})(el)};
 const leave=(el,dir)=>{if(ROAD&&!reduced)el._out=true;else textOut(el,dir)};
 
 /* ---------- Text und Klick-Elemente ---------- */
 /* st-now = gerade dazugekommen, st-past = schon besprochen (Listen und Karten treten dann zurück: ein Fokuspunkt pro Klick) */
 const counts=e=>[e,...e.querySelectorAll('[data-count]')].filter(c=>c.dataset.count!==undefined);
-const pen=(d,to,dur,from,dl)=>flow(d,'draw',to,dur,x=>{d.style.strokeDashoffset=1-x[0]},{from,dl,ease:EZ.pen});
+const pen=(d,to,dur,from,dl)=>flow(d,'draw',to,dur,x=>{d.style.strokeDashoffset=1-x[0];d.style.visibility=x[0]<.002?'hidden':''/* runde Enden zeigen sonst schon vorher einen Punkt */},{from,dl,ease:EZ.pen});
 function stepVis(el,k,anim){el.querySelectorAll('[data-step],[data-until]').forEach(e=>{const a=+(e.dataset.step||0),u=e.dataset.until!==undefined?+e.dataset.until:99,on=k>=a&&k<u,was=e._on;e._on=on;
   const now=on&&a===k,past=on&&a<k,d0=anim&&was?600:0;e.classList.toggle('st-now',now);e.classList.toggle('st-past',past);
   /* data-past="0.4" auf einem Kind: tritt auf diese Deckkraft zurück, sobald der Punkt besprochen ist. data-now: bekommt --now (0 bis 1), solange der Punkt der neueste ist */
@@ -361,7 +366,7 @@ show(st,i,dir,k,now){k=k||0;const same=st._i===i,first=st._i<0,old=st._sec;st._i
   if(same){stepVis(old,k,true);FX.set(old,k,true,dir);return old}
   /* Schnell zurück: Die Folie blendet gerade noch aus, dann kehrt genau sie um, statt noch einmal neu zu erscheinen */
   let el=[...st.querySelectorAll(':scope>.slide')].reverse().find(x=>x._i===i&&x._out);
-  if(el){el.querySelectorAll('[data-id]').forEach(n=>{n.style.visibility=''});secIn(el);morph(old,el);stepVis(el,k,true);FX.set(el,k,true,dir);st._sec=el;leave(old,dir);return el}
+  if(el){el.querySelectorAll('[data-id]').forEach(n=>{n.style.visibility=''});back(old,el);stepVis(el,k,true);FX.set(el,k,true,dir);st._sec=el;leave(old,dir);return el}
   el=buildSec(i,st._pre);el._i=i;st.appendChild(el);fitSec(el);st._sec=el;const base=first?900:ROAD?1150:550;if(ROAD&&st._L.road)Road.sections(st,st._L.road,ROAD);
   /* Elemente mit gleicher data-id wandern von der alten Folie herüber, statt neu zu erscheinen */
   const kept=morph(old,el),isKept=e=>{for(const m of kept)if(m===e||m.contains(e))return true;return false};
