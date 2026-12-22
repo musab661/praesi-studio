@@ -18,7 +18,7 @@ const slots=k=>{const L=k<4?430:420,A=90,B=1830-L,R={1:[[B,480]],2:[[A,430],[B,5
 const seats=(k,ats)=>{const S=slots(k);if(k<2||k>6||!ats.every(Array.isArray))return S;const e=S.map(q=>[q.side==='l'?640:1280,q.y]),a=ats.map(q=>[960+(q[0]-.5)*320,470+(q[1]-.5)*660]);
   const cr=(p,q,r,s)=>{const d=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);return d(p,q,r)*d(p,q,s)<0&&d(r,s,p)*d(r,s,q)<0};let best=null,bc=1e12;
   const go=(o,left)=>{if(!left.length){let c=0;for(let i=0;i<k;i++){c+=Math.hypot(e[o[i]][0]-a[i][0],(e[o[i]][1]-a[i][1])*1.6);for(let j=0;j<i;j++)if(cr(e[o[i]],a[i],e[o[j]],a[j]))c+=5000}if(c<bc-1e-6){bc=c;best=o}return}left.forEach((q,i)=>go([...o,q],left.filter((_,j)=>j!==i)))};go([],S.map((_,i)=>i));return best.map(i=>S[i])};
-const cap=(s,P,v)=>{const L=v&&v.ox<-.1,m=L&&(v.rods||v.pic),r=L&&!m;if(s.src)P.h+=box({k:'d-src',x:r?960:m?660:110,y:1024,w:850,h:34,max:22,min:16,al:r?'r':'l',v:s.src,dl:500});if(s.tag)P.h+=box({k:'d-tag',x:110,y:44,w:1000,h:40,max:28,min:20,v:s.tag})};
+const cap=(s,P,v)=>{const L=v&&v.ox<-.1,m=L&&(v.rods||v.pic),r=L&&!m;if(s.src)P.h+=box({k:'d-src',x:r?960:m?660:110,y:1006,w:850,h:34,max:22,min:16,al:r?'r':'l',v:s.src,dl:500});if(s.tag)P.h+=box({k:'d-tag',x:110,y:44,w:1000,h:40,max:28,min:20,v:s.tag})};
 const V=o=>({...BASE,...o});
 const SL={
 title(s,n,P){if(!n){P.h+=box({x:110,y:s.tag?96:60,w:1700,h:s.sub?330:420,max:280,min:84,va:'m',al:'c',v:s.title,tag:'h1',cls:'h'})+(s.sub?box({x:360,y:s.tag?432:400,w:1200,h:90,max:50,min:28,al:'c',v:s.sub}):'');return{v:[V({ry:-18,rx:16,oy:s.sub?.5:.42,w:1500,h:1080})]}}

@@ -63,9 +63,9 @@ chart(s,n,P){if(['ring','waffle','meter'].includes(s.kind)&&shares(s))return SL.
   B.forEach((b,i)=>{P.h+=small({x:64+i*(w+gap),y:base+20,w:w+gap-10,h:80,max:46,min:20,g:'l',v:b.label})});
   P.st=Array.from({length:ks},(_,k)=>({it:{},bars:A.map((v,i)=>[64+i*(w+gap),w,Math.max(8,at(v,k)/mx*(base-top)),B[i].hl?1:0,at(v,k)]),base,hv,wide:Math.min(1.2,...long.map(t=>{const M=words(t,true);let a=2;while(a>0&&lineW(M,a)*hv/CAP>w)a-=.05;return Math.max(0,a)})),F_}));P.k=ks-1},
 image(s,n,P){const src=PJ._.imgSrc(s.img,X_),M=s.title?words(clean(s.title)):[],it={},f=n%2;photo(src);
-  if(s.fit==='full'){const h=s.text?250:310,B=block(M,64,1080-60-h-(s.text?92:0),1500,h,{va:'b',gap:44,max:3});put(it,'t',M,B);P.st=[{it,img:[src,0,0,1920,1080],plate:M.length?1:0}];if(s.text)P.h+=`<div class="on">${small({x:64,y:940,w:1500,h:80,max:48,va:'m',v:s.text})}</div>`;if(s.credit)P.h+=`<div class="cr">${box({k:'d-src',x:1200,y:20,w:690,h:30,max:20,min:16,al:'r',v:s.credit})}</div>`;return}
+  if(s.fit==='full'){const h=s.text?250:310,B=block(M,64,1080-60-h-(s.text?92:0),1500,h,{va:'b',gap:44,max:3});put(it,'t',M,B);P.st=[{it,img:[src,0,0,1920,1080],plate:M.length?1:0}];if(s.text)P.h+=`<div class="on">${small({x:64,y:940,w:1500,h:80,max:48,va:'m',v:s.text})}</div>`;if(s.credit)P.h+=`<div class="cr">${box({k:'d-src',x:1150,y:38,w:690,h:32,max:22,min:16,al:'r',v:s.credit})}</div>`;return}
   const tb=M.length?270:0,cb=s.text?96:s.credit?46:0,ph=1080-tb-cb-(tb?24:0);put(it,'t',M,block(M,BL,f?cb-6:ph+24,BW,tb,{gap:16}));P.st=[{it,img:[src,0,f?1080-ph:0,1920,ph]}];
-  if(s.text)P.h+=small({x:64,y:f?8:1080-cb+4,w:s.credit?1300:1792,h:cb-16,max:46,min:24,va:'m',v:s.text});if(s.credit)P.h+=box({k:'d-src',x:1400,y:f?28:1036,w:456,h:30,max:20,min:16,al:'r',v:s.credit})},
+  if(s.text)P.h+=small({x:64,y:f?8:1080-cb+4,w:s.credit?1300:1792,h:cb-16,max:46,min:24,va:'m',v:s.text});if(s.credit)P.h+=box({k:'d-src',x:1384,y:f?38:1036,w:456,h:32,max:22,min:16,al:'r',v:s.credit})},
 custom(s,n,P){P.h+=s.html||'';P.st=[{it:{}}];P.k=s.steps||0}};
 SL.figure=SL.stage=(s,n,P)=>s.text&&!s.title?SL.big(s,n,P):SL.text(s,n,P);
 /* ---------- Farben: Grund und Zeichen wechseln reihum, die Zeichenfarbe ist der nächste Grund ---------- */
@@ -102,7 +102,7 @@ const texts=(el,s)=>{for(const e of el._mv||(el._mv=[...el.querySelectorAll('.d-
 const seat=(st,S)=>{for(const el of st.querySelectorAll(':scope>.slide')){if(el._i===undefined)continue;let s=null;for(const[n,q]of S.sl)if(q.i===el._i)s=n;const f=s==null?9:Math.abs(S.D-s);if(el._out&&f>.97){el.remove();continue}const o=1-K.clamp((f-.015)/.26),t=f<1e-5?'':(m=>`translate(${m[1].toFixed(3)}px,${m[2].toFixed(3)}px) scale(${m[0].toFixed(5)})`)(o>0?at(S,s):[1,0,0]);if(el._tt!==t){el._tt=t;el.style.transform=t;el.style.transformOrigin='0 0'}const v=o>=.9999?'':o.toFixed(4);if(el._oo!==v){el._oo=v;el.style.opacity=v}if(s!=null)texts(el,S.sl.get(s))}};
 return{
 setup(spec){X_=spec;WM.clear();return{}},
-slide(s,i,X){const L=s.layout||(s.html?'custom':'text');if(!SL[L]||L[0]==='_')throw new Error(`Folie ${i+1}: unbekannte Vorlage "${L}"`);X.n=X.n||{};const n=X.n[L]=(X.n[L]??-1)+1,P={h:'',st:[{it:{}}],k:0};SL[L](s,n,P);if(s.src)P.h+=box({k:'d-src',x:1056,y:1040,w:800,h:30,max:20,min:15,al:'r',v:s.src,dl:500});if(s.tag&&!s.src)P.h+=box({k:'d-tag',x:1056,y:1036,w:800,h:32,max:24,min:16,al:'r',v:s.tag});
+slide(s,i,X){const L=s.layout||(s.html?'custom':'text');if(!SL[L]||L[0]==='_')throw new Error(`Folie ${i+1}: unbekannte Vorlage "${L}"`);X.n=X.n||{};const n=X.n[L]=(X.n[L]??-1)+1,P={h:'',st:[{it:{}}],k:0};SL[L](s,n,P);if(s.src)P.h+=box({k:'d-src',x:1040,y:1038,w:800,h:32,max:22,min:17,al:'r',v:s.src,dl:500});if(s.tag&&!s.src)P.h+=box({k:'d-tag',x:1056,y:1036,w:800,h:32,max:24,min:16,al:'r',v:s.tag});
   return{html:`<div class="p-w" data-c="${i}">${P.h}</div>`,steps:Math.max(P.k,P.st.length-1),st:P.st}},
 end(){return{st:[{it:{}}]}},
 /* Farben stehen erst fest, wenn das CSS da ist */

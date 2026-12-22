@@ -126,6 +126,8 @@ Letzter Lauf: 0 Fehler, 2 Warnungen (teilt sich eine Fläche, wird ihr Rand im e
 - Eingebettet wird nur das Design, das ein Deck benutzt.
 - App: Galerie öffnet mit „Stile“ (die sieben, Beispiel = Demo-Deck), dahinter die alten Kategorien. Beim Erstellen wählt man Stil und auf Wunsch Farben.
 
-**Nebenbei gefundene Fehler (allgemein behoben):** Zählwerk und andere Texteffekte maßen auf gedrehten Flächen falsch und rutschten am Ende (`level` in `fx.js`); eine zweite Quellen-Seite (ab 7 Quellen) hatte in Designs keinen Zustand (`common.js`); harter Stopp beim schnellen Klicken im Plakat; Text der dunklen Seite blitzte in Balken auf (Trennlinie).
+**Nebenbei gefundene Fehler (allgemein behoben):** Zählwerk und andere Texteffekte maßen auf gedrehten Flächen falsch und rutschten am Ende (`level` in `fx.js`); eine zweite Quellen-Seite (ab 7 Quellen) hatte in Designs keinen Zustand (`common.js`); harter Stopp beim schnellen Klicken im Plakat; Text der dunklen Seite blitzte in Balken auf (Trennlinie). Fenster klappte bei sehr schnellem Klicken schlagartig zu (`x.re` blieb vom vorigen Klick stehen). Zahlen über Balken (Pinnwand) landeten bis zu einem Pixel daneben: Platz immer auf ganzen Pixeln, bewegt wird mit `translate`.
+
+**`check.py` kennt die Designs:** gespiegelter Text der Trennlinie zählt einmal, die Rückseite einer Karte und die kleine Wand am Schluss zählen nicht. Quellenzeilen stehen jetzt über y 1044 (außer Plakat, dort geht alles bis an den Rand).
 
 **Offen für später:** Phase 5 muss dem Skill beibringen, wann er welches `design` nimmt.
