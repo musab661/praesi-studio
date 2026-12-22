@@ -5,8 +5,8 @@ Zuerst lesen, wenn du an diesem Auftrag weiterarbeitest. Immer nur **eine Phase 
 | Phase | Inhalt | Status |
 |---|---|---|
 | 1 | Animations- und Renderfehler | fertig, PR 12 gemergt (22.12.2026) |
-| 2 | Frühere Elemente zurückholen (Punkte, Linien …) | fertig, PR 13 (22.12.2026), iPad-Test von Musab offen |
-| 3 | Wirklich verschiedene Stile | offen (erst mindestens 5 Konzepte zeigen, OK abwarten) |
+| 2 | Frühere Elemente zurückholen (Punkte, Linien …) | fertig, PR 13 gemergt (22.12.2026), Rückmeldung vom iPad offen |
+| 3 | Wirklich verschiedene Stile | Konzepte gezeigt (22.12.2026), wartet auf Musabs OK, noch nichts gebaut |
 | 4 | Interaktive 3D-Modelle | offen |
 | 5 | Skill praesi-studio anpassen, zwei Test-Präsentationen | offen |
 
@@ -101,3 +101,20 @@ Letzter Lauf: 0 Fehler, 2 Warnungen (teilt sich eine Fläche, wird ihr Rand im e
 **Nicht geprüft:** echtes iPad und AirPlay (Musab), die übrigen 3D-Decks und Styles nach den letzten Änderungen.
 
 **Grenzen:** Der Leuchtpunkte-Look (`star`) gilt nur fürs ganze Deck. Kleine Länder sind grob (Karte 1:110 Mio.). Punkte fliegen beim Wechsel kurz über schon sichtbaren Text.
+
+### Phase 3 (ab 22.12.2026)
+**Befund:** Alle 28 Styles setzen nur Farbe, Schrift, Hintergrund und Look (CSS-Variablen, je unter 1 KB, `hud` 2 KB). Kein einziger ändert Aufbau, Bewegung oder Folienübergang. Die Plätze stehen fest in `json.js` (`PLACES`, `FIG_PLACE`) und `json.css`. Deshalb sieht alles gleich aus.
+
+**Vorschlag (noch nicht freigegeben):** Eine neue Ebene „Stil“ legt Aufbau, Bewegung, Übergang und durchgehendes Element fest. Die 28 alten Styles bleiben als Farbwelten darunter. Skizzenblatt in Graustufen ohne Text: `/mnt/project-files/phase-3-konzepte/stilkonzepte.jpg`.
+
+| # | Stil | Aufbau | Bewegung und Übergang | Durchgehendes Element | 3D |
+|---|---|---|---|---|---|
+| 1 | Trennlinie | zwei Flächen hell und dunkel, ihre Größe ist der Wert (70 zu 30), Text gespiegelt | Kante schiebt, kippt, dreht; eine Seite drückt die andere aus dem Bild | die Kante: Grenze, Waage, Horizont | nein |
+| 2 | Schwarm | Punkte randlos, nur eine ruhige Zeile unten Mitte | kein Folienwechsel, Punkte teilen sich, verschmelzen, ordnen sich neu | dieselben Punkte von Anfang bis Ende | nein |
+| 3 | Tiefenfahrt | ein einziges hohes Bild aus Schichten, Text abwechselnd links und rechts | nur senkrecht nach unten, wird dunkler, am Ende ein Zug nach oben | Lot mit Skala (Meter, Jahre, Ebenen) | einzelne Fundstücke |
+| 4 | Vitrine | Modell riesig, oft angeschnitten, Text hängt mit Linien an seinen Teilen | Kamera fliegt ums Modell, jede Folie ein Blickwinkel | das Modell | durchgehend |
+| 5 | Plakat | ein Wort oder eine Zahl füllt den Bildschirm, angeschnitten, Rest klein in den Lücken | schwer, Übergang zoomt durch das Loch eines Buchstabens | ein Zeichen, das wächst, sich füllt, zum nächsten wird | nein |
+| 6 | Pinnwand | Fotos und Zettel schräg übereinander, Handschrift | anheften, umdrehen, einkreisen; Kamera fährt am Faden weiter | der Faden, am Ende die ganze Wand | nein |
+| 7 | Fenster | Foto oder Video in einem Ausschnitt mit wechselndem Format, Schrift wie Untertitel | langsam wie im Film, das Fenster ändert die Form | das Fenster, vom Schlitz bis Vollbild | nein |
+
+**Technik-Notiz für Stil 4:** Das 3D-Bild wird heute an einem quadratischen Bereich in der Mitte abgeschnitten, auch wenn `place` die ganze Bühne nennt. Muss dafür über die volle Bühne gehen.
