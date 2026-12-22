@@ -12,5 +12,5 @@
 .k-shade{position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.72),rgba(0,0,0,.42) 28%,rgba(0,0,0,.12) 50%,transparent 64%)}
 /* Quellen */
 .d-trennlinie .q-h{left:90px;top:110px;font-size:84px}
-.d-trennlinie .q-e{font-size:28px}.d-trennlinie .q-col{left:680px!important;top:120px;width:1120px!important}.d-trennlinie .q-col+.q-col{left:1260px!important}.d-trennlinie .q-col:not(.q-wide){width:540px!important;zoom:.86}
+.d-trennlinie .q-e{font-size:28px}.d-trennlinie .q-col{left:680px!important;top:120px;width:1120px!important}.d-trennlinie .q-col+.q-col{left:1260px!important}.d-trennlinie .q-col:not(.q-wide){left:842px!important;width:610px!important;zoom:.86}.d-trennlinie .q-col+.q-col{left:1545px!important}
 .d-trennlinie .q-f{left:90px;top:960px;width:420px}

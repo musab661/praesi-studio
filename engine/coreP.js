@@ -319,7 +319,7 @@ function stepVis(el,k,anim){el.querySelectorAll('[data-step],[data-until]').forE
 /* JSON-Decks: zu breite Wörter (breite Schriften) nach dem Einhängen etwas kleiner setzen */
 const fitSec=el=>{if(typeof PJ!=='undefined'&&PJ.fitText)PJ.fitText(el)};
 const rawSec=i=>{const el=document.createElement('section');el.className='slide';el.innerHTML=SL[i].html||'';return el};
-function buildSec(i,pre){const el=pre&&pre.get(i)||rawSec(i);if(pre)pre.delete(i);FX.mount(el);return el}
+function buildSec(i,pre){const el=pre&&pre.get(i)||rawSec(i);if(pre)pre.delete(i);el._n=i;FX.mount(el);return el}
 
 /* ---------- Zeichnen ---------- */
 function sizeCanvas(c){const k=c.parentElement.getBoundingClientRect().width/1920||.2,f=Math.max(.35,Math.min(2,k*(devicePixelRatio||1)));const W=Math.round(1920*f);if(c.width!==W){c.width=W;c.height=Math.round(1080*f)}return f}

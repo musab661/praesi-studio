@@ -88,7 +88,7 @@ let mk=null;const AC=new Map();function door(i,k){const key=i+'|'+k;if(AC.has(ke
     let lo=2,hi=200;if(any(3)){while(hi-lo>1){const m=(lo+hi)>>1;if(any(m))lo=m;else hi=m}const u=Math.max(3,Math.floor(lo*.86)),c=any(u,true);out={c,q:Math.min(.3,(u-1.5)*W/w/W)}}}
   if(!out)out={c:[960,560],q:.05};AC.set(key,out);return out}
 /* ---------- Kamera: Szenen stecken ineinander, D = Tiefe (ganze Zahl = eine Folie füllt das Bild) ---------- */
-const Q0=.09,at=(S,s)=>{const f=S.D-s;if(f>=0){const l=S.ln.get(s);if(!l||f<1e-6)return[1,0,0];const z=Math.pow(l.q,-f),p=[0,1].map(j=>(l.c[j]-l.q*[960,540][j])/(1-l.q));return[z,p[0]*(1-z),p[1]*(1-z)]}
+const Q0=.09,at=(S,s)=>{const f=S.D-s;if(f>=0){const l=S.ln.get(s);if(f<1e-6)return[1,0,0];if(!l){const z=Math.pow(Q0,-f);return[z,960*(1-z),540*(1-z)]}const z=Math.pow(l.q,-f),p=[0,1].map(j=>(l.c[j]-l.q*[960,540][j])/(1-l.q));return[z,p[0]*(1-z),p[1]*(1-z)]}
   const l=S.ln.get(s-1);if(!S.sl.has(s-1)||!l){const z=Math.pow(Q0,-f);return[z,960*(1-z),540*(1-z)]}const o=at(S,s-1);return[o[0]*l.q,(l.c[0]-960*l.q)*o[0]+o[1],(l.c[1]-540*l.q)*o[0]+o[2]]};
 /* Vorwärts werden die Wörter erst schmal und rücken dann hoch, rückwärts umgekehrt: So laufen sie aneinander vorbei statt durcheinander */
 const words3=(s,a,du,dir)=>{if(!a.length)return;const n=a.length/4,X=[],Y=[];for(let i=0;i<n;i++){X.push(a[i*4],a[i*4+2],a[i*4+3]);Y.push(a[i*4+1])}const go=()=>{if(!s.vx||!s.vy)return;const r=[];for(let i=0;i<n;i++)r.push(s.vx[i*3],s.vy[i],s.vx[i*3+1],s.vx[i*3+2]);s.it=spread(s.q,r)};
@@ -107,14 +107,15 @@ slide(s,i,X){const L=s.layout||(s.html?'custom':'text');if(!SL[L]||L[0]==='_')th
 end(){return{st:[{it:{}}]}},
 /* Farben stehen erst fest, wenn das CSS da ist */
 mount(sec){const c=K.css,vars=i=>{const T=tone(i);return`;--bg:${c(T.g)};--ink:${c(T.t)};--mute:${c(T.t)};--soft:${c(K.mix(T.t,T.g,.22))};--accent:${c(T.t)}`};for(const e of sec.querySelectorAll('.p-w'))e.style.cssText+=vars(+e.dataset.c);
-  const h=sec.querySelector(':scope>.quellen .q-h');if(h){h.closest('.quellen').style.cssText+=vars(X_.slides.length);const e=DESIGN.stOf(X_.slides.length,0);if(!e.it.t0){const M=words(h.firstChild.textContent.trim());put(e.it,'t',M,block(M,BL,-16,BW,300))}}},
+  const h=sec.querySelector(':scope>.quellen .q-h');if(h){h.closest('.quellen').style.cssText+=vars(sec._n??X_.slides.length);const e=DESIGN.stOf(X_.slides.length,0);if(!e.it.t0){const M=words(h.firstChild.textContent.trim());put(e.it,'t',M,block(M,BL,-16,BW,300))}}},
 layer:()=>({screen:true,
 warm(j,f){const q=DESIGN.stOf(j,0);if(!q||!q.img)return true;const p=photo(q.img[0],f);return p.ok},
 init(){return{D:0,T:0,sl:new Map(),ln:new Map()}},
 show(st,S,id,L,i,k,dir,first,same){if(same&&S.sl.has(S.T)){turn(S.sl.get(S.T),k,reduced?0:950);return 1}
   if(first||!S.sl.size){S.sl=new Map([[0,make(i,k,reduced?null:700)]]);S.ln.clear();S.T=0;S.D=reduced?0:-.5;flow(st,'tiefe',[0],reduced?0:1500,x=>{S.D=x[0]},{from:[S.D],ease:RISE});return 2.2}
   const t=S.T+(dir<0?-1:1),m=Math.min(S.T,t),was=S.sl.get(t);if(was&&was.i===i)turn(was,k,reduced?0:950);else{S.sl.set(t,make(i,k,dir<0||reduced?null:820));S.ln.delete(t);if(dir<0)S.ln.delete(t-1);S.ln.delete(m)}
-  if(!S.ln.has(m)){const o=S.sl.get(m);S.ln.set(m,door(o.i,o.k))}S.T=t;const far=Math.abs(t-S.D),du=reduced?0:1150+350*Math.max(0,far-1)+(dir<0?-100:0);flow(st,'tiefe',[t],du,x=>{S.D=x[0]},{ease:ZOOM});return du/1000+1.1},
+  if(!S.ln.has(m)){const o=S.sl.get(m);S.ln.set(m,door(o.i,o.k))}S.T=t;const far=Math.abs(t-S.D),v=((st._flow&&st._flow.tiefe||{}).v||[0])[0]*(t-S.D);let du=reduced?0:1150+350*Math.max(0,far-1)+(dir<0?-100:0);
+  /* schon mit viel Schwung in die richtige Richtung unterwegs: früher ankommen statt übers Ziel hinaus */if(v>0&&du)du=Math.max(260,Math.min(du,2.4*far*far/v));flow(st,'tiefe',[t],du,x=>{S.D=x[0]},{ease:ZOOM});return du/1000+1.1},
 update(st,S){if(Math.abs(S.D-S.T)<1e-6&&S.sl.size>1){const q=S.sl.get(S.T);S.sl=new Map([[S.T,q]]);S.ln.clear()}seat(st,S)},
 paint(g,S){if(!S.sl.size)return;let b=Math.floor(S.D+1e-9);const css=K.css;while(!S.sl.has(b)&&b<S.D+3)b++;const o=S.sl.get(b);if(!o)return;g.fillStyle=css(o.tone.g);g.fillRect(0,0,W,H);
   for(let s=b;S.sl.has(s)&&s<S.D+3;s++){const[z,x,y]=at(S,s),q=S.sl.get(s);if(z<.004)break;g.save();g.translate(x,y);g.scale(z,z);if(s>b){g.beginPath();g.rect(0,0,W,H);g.clip();g.fillStyle=css(q.tone.g);g.fillRect(0,0,W,H);/* das nächste Zeichen steht nicht plötzlich da, es taucht beim Losfahren auf */g.globalAlpha=K.clamp((S.D-s+1)/.09)}if(g.globalAlpha>.003)scene(g,q);g.restore();if(!S.ln.has(s))break}},

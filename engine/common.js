@@ -49,7 +49,7 @@ const QS=(()=>{const L=Core.sources||[];if(!L.length)return[];
   /* Schriften für Kerne ohne die Variablen --fd/--fb: aus Core.fonts ("800 100px Mont") */
   const fam=f=>{const m=String(f||'').match(/(\d{3})?\s*[\d.]+px(?:\/\S+)?\s+(.+)$/);return m?[m[2].replace(/"/g,"'"),m[1]||'']:['','']},[fh,fw]=fam((Core.fonts||[])[0]),[fb]=fam((Core.fonts||[])[1]||(Core.fonts||[])[0]);
   const fv=(fh?`--q-fh:${fh};`:'')+(fw?`--q-fhw:${fw};`:'')+(fb?`--q-fb:${fb};`:''),idx=[];
-  pages.forEach((pg,k)=>{let s,i;if(!k&&at>=0){s=Core.slides[at];i=at}else{s={quellen:true,auto:true};i=k?idx[k-1]+1:Core.slides.length;Core.slides.splice(i,0,s)}
+  pages.forEach((pg,k)=>{let s,i;if(!k&&at>=0){s=Core.slides[at];i=at}else{s={quellen:true,auto:true};/* weitere Quellen-Seiten sehen aus wie die erste */const q=idx.length&&Core.slides[idx[0]];if(q&&q.st)s.st=q.st;i=k?idx[k-1]+1:Core.slides.length;Core.slides.splice(i,0,s)}
     idx.push(i);s.steps=0;s.html=(s.html||'')+`<div class="quellen" style="${fv}">${quellenHTML(pg,k,pages.length,acc1)}</div>`;if(s.notes==null)s.notes={...note,speaker:note.speaker||sp}});
   return idx})();
 /* Kerne, die keine reinen HTML-Folien zeigen können (eigene Kerne): Quellen-Folie als deckende Ebene über dem Kern */

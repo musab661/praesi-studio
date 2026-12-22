@@ -64,7 +64,7 @@ const light=(e,to,dur,o)=>{const ox=e.style.textAlign==='right'?e.offsetWidth+90
 const lift=(sec,k)=>{for(const e of sec.querySelectorAll('.d-b[data-ys]')){const y=e.dataset.ys.split(',').map(Number),to=y[Math.min(k,y.length-1)];if(e._y===to)continue;const now=e._y==null||sec._still;e._y=to;flow(e,'y',to,now?0:1200,x=>{e.style.top=x[0].toFixed(2)+'px'},{ease:DROP})}};
 const focus=(sec,q,now)=>{for(const e of sec.querySelectorAll('.d-b[data-foc]')){const f=q.foc||0,to=f&&+e.dataset.foc!==f?.4:1;if(e._fo===to)continue;const first=e._fo==null;e._fo=to;glide(e.firstElementChild,'dim',{o:to},{duration:first||now?0:700,easing:EZ.in,flat:true})}};
 /* Folien an ihre Stelle im hohen Bild setzen. Jeder Block hängt ein wenig nach, solange die Kamera fährt */
-function seat(st,S){for(const el of st.querySelectorAll(':scope>.slide')){const i=el._i;if(i===undefined)continue;const y=X_.W.Y(i===X_.W.n?-1:i)-S.y,x=S.lx-X_.home[i];if(el._out&&Math.abs(y)>1200){el.remove();continue}
+function seat(st,S){for(const el of st.querySelectorAll(':scope>.slide')){const i=el._i;if(i===undefined)continue;const y=X_.W.Y(i>=X_.W.n?X_.W.n-1-i:i)-S.y,x=S.lx-X_.home[i];if(el._out&&Math.abs(y)>1200){el.remove();continue}
     const t=`translate(${x.toFixed(2)}px,${y.toFixed(2)}px)`;if(el._t!==t){el._t=t;el.style.transform=Math.abs(x)+Math.abs(y)<.004?'':t}
     const v=K.clamp(S.vy,-5200,5200);(el._tb||(el._tb=texts(el))).forEach((e,j)=>{const d=v*(.006+.007*(j%4)),z=Math.abs(d)<.01?'':`translateY(${d.toFixed(2)}px)`;if(e._d!==z){e._d=z;e.style.transform=z}})}}
 const numOf=v=>typeof v==='number'?v:null;
@@ -77,9 +77,10 @@ slide(s,i,X){const W=W0,lay=s.layout||(s.html?'custom':'text');if(!SL[lay])throw
   /* Neben einem Fundstück hängt das Licht tief, damit die Zahl darunter Platz hat */if(s.obj&&dp.length)r.st=r.st.map(q=>({...q,ly:Math.max(q.ly,930)}));
   if(dp.length)r.st=r.st.length<dp.length?dp.map((_,j)=>r.st[Math.min(j,r.st.length-1)]):r.st;
   return{html:`<div class="z-w" style="${vars(c,t)}">${(r.html||'').replace(/ data-below/g,` data-below style2="${vars(b,W.txt(b))}"`)}</div>`,steps:Math.max(r.steps||0,dp.length-1),st:r.st.map((q,j)=>({...q,i,dp:dp.length?dp[Math.min(j,dp.length-1)]:null,/* Steht dieselbe Zahl schon groß da, fällt sie neben dem Licht weg */hide:lay==='number'&&dp.length&&num(s.value)===dp[0]?1:0}))}},
-end(X){X_.home[W0.n]=1812;return{st:[{lx:1812,ly:860,i:W0.n,dp:null}]}},
+/* Quellen: über der Oberfläche, weitere Quellen-Seiten noch ein Stück höher */
+end(X){for(let j=0;j<12;j++)X_.home[W0.n+j]=1812;return{st:[{lx:1812,ly:860,i:W0.n,dp:null}]}},
 mount(sec){sec.querySelectorAll('[style2]').forEach(e=>{e.style.cssText+=';'+e.getAttribute('style2');e.removeAttribute('style2')});sec.querySelectorAll('.d-b[data-pl]').forEach(e=>{e.style.left=+e.dataset.pl-e.offsetWidth/2+'px'});sec.querySelectorAll('.d-b[data-ys]').forEach(e=>{if(e._y==null)e.style.top=e.dataset.ys.split(',')[0]+'px'})},
-layer:()=>{const Yof=i=>W0.Y(i===W0.n?-1:i);return{screen:true,
+layer:()=>{const Yof=i=>W0.Y(i>=W0.n?W0.n-1-i:i);return{screen:true,
 warm(j,f){const o=X_.find[j];return!o||OBJ.model.warm(o,f)},
 init(){return{y:0,lx:0,ly:0,vy:0,dp:0,B:bounds(W0,X_.surf),bits:bits(W0),lab:[],mem:{},bars:{},tube:{},f:{}}},
 show(st,S,id,L,i,k,dir,first,same,T){const q=DESIGN.stOf(i,k),Y=Yof(i),far=Math.abs(Y-S.y),du=first||reduced?0:same?900:Math.min(3500,1250+far/STEP*480),E=same?DROP:RIDE;S.i=i;S.q=q;

@@ -73,7 +73,7 @@ setup(spec){X_=spec;const o=spec.object;if(!o||o.obj!=='model'||!(o.state&&o.sta
 slide(s,i,X){const lay=s.layout||(s.html?'custom':'text');if(!SL[lay])throw new Error(`Folie ${i+1}: unbekannte Vorlage "${lay}"`);X.n=X.n||{};const n=X.n[lay]=(X.n[lay]??-1)+1,P={h:'',lab:[]},r=SL[lay](s,n,P);cap(s,P,r.v[0]);X_.lb[i]=P.lab;const m=Math.max(r.v.length,X_.vo[i].length);return{html:P.h,steps:Math.max(r.steps||0,X_.vo[i].length-1),st:Array.from({length:m},(_,k)=>r.v[Math.min(k,r.v.length-1)])}},
 end(X){const i=X.spec.slides.length;X_.vb[i]=[X_.vb[i-1][X_.vb[i-1].length-1]];X_.vo[i]=[{}];X_.lb[i]=[];return{st:[V({ry:-18,rx:20,z:1,ox:.35,oy:.04,w:440,h:560})]}},
 mount(sec){sec.querySelectorAll('.d-b[data-ys]').forEach(e=>{if(e._y==null)e.style.top=e.dataset.ys.split(',')[0]+'px'})},
-layer:()=>{const at=(L,k)=>L[Math.min(k,L.length-1)],baseOf=(i,k)=>at(X_.vb[i],k),offOf=(i,k)=>at(X_.vo[i],k);
+layer:()=>{const at=(L,k)=>L[Math.min(k,L.length-1)],nr=i=>Math.min(i,X_.vb.length-1)/* weitere Quellen-Seiten = erste */,baseOf=(i,k)=>at(X_.vb[nr(i)],k),offOf=(i,k)=>at(X_.vo[nr(i)],k);
 /* Stellen am Modell einmal pro Folie bestimmen: für jede Linie in der Ansicht, in der sie erscheint */
 const AN=new Map(),anchors=i=>{if(AN.has(i))return AN.get(i);const L=X_.lb[i]||[];if(L.length&&!OBJ.model.dims(baseOf(i,0).src))return null;const A=L.map(l=>anchor(baseOf(i,l.step),offOf(i,l.step),DESIGN.stOf(i,l.step),l));AN.set(i,A);return A};
 const vis=(l,k)=>k>=l.step&&(l.until==null||k<l.until);

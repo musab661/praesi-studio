@@ -39,7 +39,7 @@ def deck(name):
     for s in S: s.setdefault('notes', n(1)[0])
     extra = {'object': {'obj': 'model', 'state': {'src': 'lib:microscope'}}} if name == 'vitrine' else {}
     json.dump({**extra, 'format': 'stagelo-deck/1', 'title': f'Test {name}', 'lang': 'de', 'design': name, 'media': {'a': picture((.46, .1, .62, .26)), 'b': picture((.1, .18, .3, .36))}, 'slides': S,
-               'sources': [{'title': f'Testquelle {i} mit einem etwas längeren Titel', 'author': 'Muster, Max', 'site': 'Beispiel', 'url': f'https://example.org/quelle-{i}', 'accessed': '2026-12-22'} for i in range(1, 7)]},
+               'sources': [{'title': f'Testquelle {i} mit einem etwas längeren Titel', 'author': 'Muster, Max', 'site': 'Beispiel', 'url': f'https://example.org/quelle-{i}', 'accessed': '2026-12-22'} for i in range(1, 12)]},
               open(os.path.join(H, 'decks', f'zz-d-{name}.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 
 

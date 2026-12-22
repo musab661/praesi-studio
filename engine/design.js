@@ -45,6 +45,12 @@ const value=s=>{const v=s.value,suf=s.suf!=null?s.suf:s.kind?' %':'';if(Array.is
    photo(src) → {ok, im, ar}: lädt einmal, danach zeichnet sich alles neu. crop(q,b,h,fy) → Ausschnitt, der b × h füllt (fy = welcher Teil der Höhe bei hohen Bildern) */
 const PH=new Map(),photo=(src,cb)=>{let q=PH.get(src);if(!q){q={ok:false,im:new Image(),ar:1.5,cb:[]};PH.set(src,q);q.im.onload=()=>{q.ok=true;q.ar=q.im.naturalWidth/q.im.naturalHeight;q.cb.forEach(f=>f(q));dispatchEvent(new Event('praesi-asset'))};q.im.src=src}if(cb&&!q.ok)q.cb.push(cb);return q};
 const crop=(q,b,h,fy)=>{const w=q.im.naturalWidth,H=q.im.naturalHeight,s=Math.max(b/w,h/H),sw=b/s,sh=h/s;return[(w-sw)/2,(H-sh)*(fy??.42),sw,sh]};
+/* Seitenverhältnis eines eingebetteten Bildes sofort aus dem Dateikopf (JPEG, PNG, WebP), ohne auf das Laden zu warten: Der Folienaufbau hängt davon ab. Unbekannt = null */
+const ARS=new Map(),aspect=src=>{if(ARS.has(src))return ARS.get(src);let r=null;try{const m=/^data:image\/(\w+);base64,/.exec(src||'');if(m){const s=atob(src.slice(m[0].length,m[0].length+4*Math.ceil(Math.min(src.length-m[0].length,400000)/4)-4)),b=i=>s.charCodeAt(i),w=i=>b(i)<<8|b(i+1);
+    if(s.slice(1,4)==='PNG')r=(w(16)*65536+w(18))/(w(20)*65536+w(22));
+    else if(b(0)===255&&b(1)===216){for(let i=2;i<s.length-9;){if(b(i)!==255){i++;continue}const c=b(i+1);if(c>=192&&c<=207&&![196,200,204].includes(c)){r=w(i+7)/w(i+5);break}i+=2+w(i+2)}}
+    else if(s.slice(8,12)==='WEBP'){const l=i=>b(i)|b(i+1)<<8,k=s.slice(12,16);r=k==='VP8 '?(l(26)&16383)/(l(28)&16383):k==='VP8X'?((l(24)|b(26)<<16)+1)/((l(27)|b(29)<<16)+1):k==='VP8L'?((l(21)&16383)+1)/(((l(22)>>6|b(24)<<10)&16383)+1):null}}}catch(e){}
+  ARS.set(src,r);return r};
 /* Farbe zum Lesen auf einem Grund: die von beiden mit mehr Abstand */
 const lum=c=>{const f=v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)};return .2126*f(c[0])+.7152*f(c[1])+.0722*f(c[2])},contrast=(a,b)=>{const x=lum(a)+.05,y=lum(b)+.05;return x>y?x/y:y/x},onto=(bg,...C)=>C.sort((a,b)=>contrast(b,bg)-contrast(a,bg))[0];
 /* ---------- Deck ---------- */
@@ -61,4 +67,4 @@ function deck(spec){const def=REG[spec.design];if(!def)throw new Error(`Unbekann
     layers,way:def.way?def.way(X):{},slides,duration:spec.duration||0,speakers:spec.speakers,questions:spec.questions,sourceLevel:spec.sourceLevel,sources,sourcesTitle:spec.sourcesTitle,sourcesNotes:spec.sourcesNotes,sourcesPerSlide:spec.sourcesPerSlide}}
 /* Zustand der eigenen Ebene auf Folie i nach k Klicks */
 const stOf=(i,k)=>{const L=Core.slides[i]&&Core.slides[i].st||[{}];return L[Math.min(k,L.length-1)]||{}};
-const D_={add,deck,plain,md,box,reset,stepsIn,fit,col,num,shares,value,list,stOf,photo,crop,lum,contrast,onto,on:false,names:()=>Object.keys(REG)};return D_})();
+const D_={add,deck,plain,md,box,reset,stepsIn,fit,col,num,shares,value,list,stOf,photo,crop,aspect,lum,contrast,onto,on:false,names:()=>Object.keys(REG)};return D_})();

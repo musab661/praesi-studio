@@ -63,11 +63,12 @@ const line=v=>{const a=v[0]*PI/180,n=[Math.cos(a),Math.sin(a)],t=[n[1],-n[0]],d=
 const poly=(E,side)=>{const s=side==='b'?2600:-2600,A=E.L[E.L.length-1],Z=E.L[0];return[...E.L,[A[0]+E.n[0]*s,A[1]+E.n[1]*s],[Z[0]+E.n[0]*s,Z[1]+E.n[1]*s]]};
 const css=P=>'polygon('+P.map(q=>q[0].toFixed(2)+'px '+q[1].toFixed(2)+'px').join(',')+')';
 /* Text an die Kante binden: u = 1 ganz hinter der Kante, 0 an seinem Platz. ride = fährt mit der Kante mit, bar = sitzt auf einem Balken */
-function seat(sec,v,E){const ca=css(poly(E,'a')),cb=css(poly(E,'b'));for(const c of sec.children){const b=c.classList.contains('k-b');if(!b&&!c.classList.contains('k-a'))continue;const p=b?cb:ca;if(c._cp!==p){c._cp=p;c.style.clipPath=p;c.style.webkitClipPath=p}
+function seat(sec,v,E){const ca=css(poly(E,'a')),cb=css(poly(E,'b'));/* Balken ragen in die andere Fläche: Text der dunklen Seite muss auch hinter ihnen verschwinden */let top=0;for(let i=4;i<v.length;i+=3)if(!isNaN(v[i])&&v[i]>top)top=v[i];
+  for(const c of sec.children){const b=c.classList.contains('k-b');if(!b&&!c.classList.contains('k-a'))continue;const p=b?cb:ca;if(c._cp!==p){c._cp=p;c.style.clipPath=p;c.style.webkitClipPath=p}
     for(const e of blocks(c)){let x=0,y=0;const u=e._u||0,r=e._r;
       if(e.dataset.ride&&!sec._frz){const w=(v[1]-(sec._v0??v[1]))*+e.dataset.ride;x+=E.n[0]*w;y+=E.n[1]*w}else if(e._rx){x+=e._rx[0];y+=e._rx[1]}if(!sec._frz)e._rx=e.dataset.ride?[x,y]:0;
       if(e.dataset.bar!==undefined){const h=v[2+3*e.dataset.bar+2];y-=isNaN(h)?0:h}
-      if(u>1e-4&&r){let far=0;for(const q of[[r.x,r.y],[r.x+r.w,r.y],[r.x,r.y+r.h],[r.x+r.w,r.y+r.h]]){const s=(q[0]+x-CX)*E.n[0]+(q[1]+y-CY)*E.n[1]-v[1];far=Math.max(far,b?s:-s)}far+=24;x+=(b?-1:1)*E.n[0]*far*u;y+=(b?-1:1)*E.n[1]*far*u}
+      if(u>1e-4&&r){let far=0;for(const q of[[r.x,r.y],[r.x+r.w,r.y],[r.x,r.y+r.h],[r.x+r.w,r.y+r.h]]){const s=(q[0]+x-CX)*E.n[0]+(q[1]+y-CY)*E.n[1]-v[1];far=Math.max(far,b?s:-s)}far+=24+(b?top:0);x+=(b?-1:1)*E.n[0]*far*u;y+=(b?-1:1)*E.n[1]*far*u}
       /* Vergleich: Die Seite, um die es gerade nicht geht, tritt zurück */
       if(e.dataset.foc&&!sec._frz){const o=1-.62*K.clamp((e.dataset.foc==='2'?1:-1)*v[1]/215),q=e.firstElementChild,z=o>.999?'':o.toFixed(3);if(e._fo!==z){e._fo=z;q.style.opacity=z}}
       const t=Math.abs(x)+Math.abs(y)<.004?'':`translate(${x.toFixed(2)}px,${y.toFixed(2)}px)`;if(e._t!==t){e._t=t;e.style.transform=t}}}}
@@ -86,7 +87,7 @@ init(){return{v:null,a:null,to:null,t0:0,du:1,dl:0,hl:0,C:null}},
 show(st,S,id,L,i,k,dir,first,same){const q=DESIGN.stOf(i,k);if(!S.v){S.v=vec(q);S.vel=S.v.map(()=>0)}S.a=S.v.slice();S.to=toward(S.a,vec(q));for(let j=0;j<S.v.length;j++)if(isNaN(S.v[j]))S.v[j]=S.a[j];S.v0=S.vel.map(x=>isNaN(x)?0:x);S.q=q;S.du=first?0:same?1:1.2;S.dl=first?0:same?.02:.14;if(q.hl)S.hls=q.hl;
   /* Kästen, die mit der Kante fahren, merken sich die Lage, für die sie gesetzt sind (Klick 0) */S.d0=DESIGN.stOf(i,0).d;return S.du+S.dl+.05},
 update(st,S,id,L,s,t,T,dt){if(!S.to)return;const now=reduced||!dt,p=now||!S.du?1:K.clamp((t-S.dl)/S.du),e=EDGE(p),mo=now||!S.du?0:(q=>q<.6?q*Math.pow(1-q/.6,2):0)(t),old=S.v;S.v=S.to.map((b,j)=>p>=1&&!mo?b:S.a[j]+(b-S.a[j])*e+S.v0[j]*mo);S.vel=dt?S.v.map((x,j)=>{const w=(x-old[j])/dt;return isNaN(w)?0:w}):S.v.map(()=>0);
-  const h=S.q.hl?1:0;S.hl=now?h:S.hl+(h-S.hl)*(1-Math.exp(-dt*7));if(Math.abs(S.hl-h)<.002)S.hl=h;S.E=line(S.v);
+  /* Akzentfarbe der Balken: läuft einem Wert nach, der selbst nachläuft, damit sie weich losgeht */const h=S.q.hl?1:0,z=1-Math.exp(-dt*11);S.h1=now?h:(S.h1??S.hl)+(h-(S.h1??S.hl))*z;S.hl=now?h:S.hl+(S.h1-S.hl)*z;if(Math.abs(S.hl-h)<.002)S.hl=h;S.E=line(S.v);
   for(const el of secs(st)){if(!el._out&&el===st._sec)el._v0=S.d0;seat(el,S.v,S.E)}},
 paint(g,S){if(!S.v)return;const C=S.C||(S.C={b:DESIGN.col('--b-bg'),e:DESIGN.col('--edge','var(--accent)')}),E=S.E||line(S.v),P=poly(E,'b');g.fillStyle=K.css(C.b);g.beginPath();P.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.closePath();g.fill();
   if(S.hl>0&&S.hls){g.globalAlpha=S.hl;g.fillStyle=K.css(C.e);for(const i of S.hls){const[x0,x1,h]=S.v.slice(2+3*i,5+3*i);if(!(h>.05))continue;g.beginPath();[[x0,0],[x0,h],[x1,h],[x1,0]].forEach(([x,y],j)=>{const q=E.p(x-CX,y);j?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1])});g.closePath();g.fill()}g.globalAlpha=1}

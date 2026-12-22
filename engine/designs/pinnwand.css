@@ -1,0 +1,40 @@
+/* @style {"fonts": ["slab", "hand"], "preload": ["800 100px Slab", "700 60px Hand"]} */
+/* Fotos und Notizen an einer Stoffwand, verbunden durch den roten Faden. Passt zu: Kriminalfälle, Biografien, Geschichte, Reiseberichte, Projekte, Ursachen und Zusammenhänge */
+:root{--bg:#4E6255;--ink:#F3F5F1;--mute:#D5DCD5;--soft:#A9B6AC;--accent:#C8172B;--startbg:#4E6255;--startink:#F3F5F1;--fd:Slab;--fdw:800;--fb:Slab;--h-track:-.022em}
+.d-pinnwand .slide{transform-origin:0 0}
+.pz{position:absolute;--ink:#1E2125;--mute:#3B4046;--soft:#6D737A;color:#1E2125}
+.pz.hug{transform-origin:0 50%}.pz .bl{position:absolute;inset:0}.pz .bl>*{position:absolute}
+.pz .dk{position:absolute;inset:0;background:var(--bg);opacity:0}
+.pz .sd{position:absolute;inset:6px 4px 3px 4px;box-shadow:0 2px 4px rgba(0,0,0,.34),3px 16px 26px rgba(0,0,0,.36)}
+.nd{position:absolute;width:42px;height:42px;margin:-21px 0 0 -21px;background:var(--nadel) center/contain no-repeat;z-index:3}
+.nd::before{content:"";position:absolute;left:12px;top:17px;width:44px;height:34px;border-radius:50%;z-index:-1;background:radial-gradient(closest-side,rgba(0,0,0,.42),rgba(0,0,0,.2) 55%,transparent)}
+.p-w>.bl,.p-w.qb{background:linear-gradient(168deg,#FDFDFB,#F1F1ED)}
+.p-l>.bl{background:linear-gradient(90deg,transparent 84px,rgba(206,60,70,.42) 84px 87px,transparent 87px),repeating-linear-gradient(#FCFCF8 0 53px,#B9CBDD 53px 55px)}
+.p-g>.bl{background:repeating-linear-gradient(90deg,rgba(84,132,178,.26) 0 2px,transparent 2px 40px),repeating-linear-gradient(rgba(84,132,178,.26) 0 2px,transparent 2px 40px),#FBFCFB}
+.p-y>.bl{background:linear-gradient(172deg,#FFE165,#F8CF3C)}
+.p-b>.bl{background:linear-gradient(172deg,#CBE4F2,#AFD2E7)}
+.p-y>.bl,.p-b>.bl{border-radius:2px 2px 46px 3px/2px 2px 9px 3px}
+.p-k>.bl{background:linear-gradient(170deg,#F7F3E4,#ECE6D2)}
+.p-s>.bl{background:linear-gradient(175deg,#FFFFFF,#EFEFEB)}
+.p-f>.bl{background:linear-gradient(170deg,#FFFFFF,#F2F2EF)}
+.p-f img{left:28px;top:28px;object-fit:cover;display:block}
+.p-f .d-src .t{color:#6D737A;font-weight:500}
+.d-pinnwand .h,.d-pinnwand .nr{font-family:Slab,serif;font-weight:800;color:var(--ink);line-height:1.02;margin:0;text-wrap:balance}
+.d-pinnwand .nr{letter-spacing:-.045em;line-height:.96;white-space:nowrap;font-variant-numeric:lining-nums}
+.d-pinnwand .t{font-family:Slab,serif;font-weight:600;color:var(--ink);line-height:1.2;margin:0;text-wrap:balance}
+.d-pinnwand .t.hd{font-family:Hand,cursive;font-weight:700;line-height:1.04;letter-spacing:-.005em}.d-pinnwand .t.hd+.t.hd{margin-top:.38em}
+.sm .t{font-weight:500}
+.mk{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible;pointer-events:none}.mk path{fill:none;stroke:var(--accent);stroke-width:11;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1.0005 2;opacity:.9}
+.mk[data-mark=hatch] path{stroke-width:9}
+.rl{border:3px solid #33383E;border-radius:3px;box-sizing:border-box}
+.bar{background:linear-gradient(90deg,#3B78B4,#2F69A4);box-shadow:0 1px 2px rgba(0,0,0,.4),3px 6px 9px rgba(0,0,0,.24)}.bar.hl{background:linear-gradient(90deg,#D3303F,#BD1F30)}
+.ax{height:5px;background:#33383E}
+/* Karte umdrehen */
+.p-k>.bl{perspective:2600px}.p-k:has(.fl)>.bl{background:none}
+.fl{inset:0;transform-style:preserve-3d;-webkit-transform-style:preserve-3d}.fc{position:absolute;inset:0;background:linear-gradient(170deg,#F7F3E4,#ECE6D2);backface-visibility:hidden;-webkit-backface-visibility:hidden}.fc>*{position:absolute}.fr{transform:rotateY(180deg);background:linear-gradient(170deg,#FFE165,#F8CF3C)}
+/* Quellen: die ganze Wand, davor das Blatt */
+.wand{position:absolute;inset:0}.pw-c{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0}
+.quellen.qb{left:1120px!important;top:50px!important;width:720px!important;height:980px!important;right:auto!important;bottom:auto!important;rotate:1deg;box-sizing:border-box}
+.qb .q-h{left:56px;top:62px;font-size:72px;color:#1E2125}.qb .q-col{left:56px!important;top:170px;width:610px!important}.qb .q-f{left:56px;top:auto!important;bottom:40px;font-size:18px}
+.qb .q-e{padding-left:46px;margin-bottom:20px}.qb .q-n{font-size:18px;color:var(--accent)}.qb .q-m{font-size:23px;color:#1E2125}.qb .q-s{font-size:20px;color:#3B4046}.qb .q-u{font-size:17px;color:#6D737A}
+.quellen.qb.two{left:640px!important;width:1220px!important}.qb.two .q-col{width:530px!important}.qb.two .q-col+.q-col{left:640px!important}

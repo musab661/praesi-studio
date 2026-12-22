@@ -60,6 +60,7 @@ FONTS = {
     'atkinson':  ('Atkinson', F + 'AtkinsonNext-VF.woff2', '200 800', F + 'AtkinsonNext-Italic-VF.woff2'),  # Atkinson Hyperlegible Next: für Lesbarkeit gebaut (auch hinten im Raum), Fließtext
     'news':      ('News', F + 'Newsreader-VF.woff2', '200 800', F + 'Newsreader-Italic-VF.woff2'),  # Newsreader: redaktionelle Serifen mit optischen Größen (groß fein, klein robust)
     'archivo':   ('Archivo', F + 'Archivo-VF.woff2', '100 900'),          # Archivo: Grotesk mit Breiten-Achse (font-variation-settings "wdth" 62–125), schmal bis breit
+    'jost':      ('Jost', F + 'Jost-VF.woff2', '100 900'),                # Jost: geometrisch wie Futura, wirkt wie ein Filmtitel, auch klein gut lesbar
     'plexmono':  ('PlexMono', [(F + 'IBMPlexMono-Regular.woff2', '400', 'normal'), (F + 'IBMPlexMono-Medium.woff2', '500', 'normal'), (F + 'IBMPlexMono-SemiBold.woff2', '600', 'normal')]),  # IBM Plex Mono: Daten, Technik, Beschriftungen
 }
 def fontface(key):
