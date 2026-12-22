@@ -49,8 +49,8 @@ sources:[
 ],
 init(st,live){st.classList.add('x-stage');const c=document.createElement('canvas');c.className='pcv';st.appendChild(c);st._cv=c;
   const r=rng(21);st._s=[];for(let k=0;k<N;k++){const z=.25+r()*.75;st._s.push({bx:-300+r()*2520,by:-200+r()*1480,z,ph:r()*6.28,tw:.6+r()*1.6,x:0,y:0,sz:1,c:DIM,a:.5,sx:0,sy:0,ssz:1,sc:DIM,dl:0,du:1.8,j:r(),fi:-1})}
-  st._s.forEach((s,k)=>{s.vx=0;s.vy=0;s.om=6.5+((k*.618)%1)*5});st._cam=[0,0];st._camS=[0,0];st._i=-1;st._t0=performance.now();st._redraw=()=>{if(!live&&st._i>=0)this.paint(st,60,0,true)};
-  if(live){const loop=now=>{if(st._i>=0)this.paint(st,(now-st._t0)/1000,now/1000,false);requestAnimationFrame(loop)};requestAnimationFrame(loop)}},
+  st._s.forEach((s,k)=>{s.vx=0;s.vy=0;s.om=6.5+((k*.618)%1)*5});st._cam=[0,0];st._camS=[0,0];st._i=-1;st._t0=MO.now();st._ln=[];st._ol=[];st._redraw=()=>{if(!live&&st._i>=0)this.paint(st,60,0,true)};
+  if(live)MO.add(now=>{if(st._i>=0)this.paint(st,(now-st._t0)/1000,now/1000,false)},true)},
 assign(st,i){const F=fig(i),M=F.p.length,ord=st._s.map((s,k)=>k).sort((a,b)=>st._s[a].x-st._s[b].x),fo=F.p.map((_,k)=>k).sort((a,b)=>F.p[a][0]-F.p[b][0]);
   st._s.forEach(s=>s.fi=-1);fo.forEach((fj,n)=>{st._s[ord[Math.floor((n+.5)*N/M)]].fi=fj});st._F=F},
 target(st,s,T,camE){const F=st._F;if(s.fi>=0){const q=F.p[s.fi];return[q[0],q[1],q[2],q[3]?MINT:STAR,1]}
@@ -65,8 +65,11 @@ paint(st,t,T,stat){const c=st._cv,k=c.parentElement.getBoundingClientRect().widt
       if(p<1){const e=eio(cl(p));gx=s.sx+(tx-s.sx)*e;gy=s.sy+(ty-s.sy)*e-Math.sin(Math.PI*e)*40*s.j;s.sz=s.ssz+(tz-s.ssz)*e;s.c=s.sc.map((v,q)=>v+(tc[q]-v)*e);s.a=s.sa+(ta-s.sa)*e}else{s.sz=tz;s.c=tc;s.a=ta}
       if(!dt||reduced){s.x=gx;s.y=gy;s.vx=s.vy=0}else{const w=s.om;s.vx+=(w*w*(gx-s.x)-1.1*w*s.vx)*dt;s.vy+=(w*w*(gy-s.y)-1.1*w*s.vy)*dt;s.x+=s.vx*dt;s.y+=s.vy*dt}}}
   /* Linien zeichnen sich nacheinander, wenn die Sterne angekommen sind */
-  const P=F.p.map(()=>null);st._s.forEach(s=>{if(s.fi>=0)P[s.fi]=s});const lp=stat?1:cl((t-1.7)/1.6),tot=F.l.length;
-  g.lineCap='round';F.l.forEach(([a,b],n)=>{const A=P[a],B=P[b];if(!A||!B)return;const local=cl(lp*tot-n);if(local<=0)return;const foc=F.p[b][3]||F.p[a][3];
+  const P=F.p.map(()=>null);st._s.forEach(s=>{if(s.fi>=0)P[s.fi]=s});const lp=stat?1:cl((t-1.7)/1.6),tot=F.l.length,oa=stat?0:1-cl(t/.55);
+  g.lineCap='round';
+  /* Linien der letzten Folie hängen noch an ihren Sternen und verblassen, während die losfliegen */
+  if(oa>0)st._ol.forEach(([A,B,l,foc,a])=>{a*=oa;g.strokeStyle=foc?`rgba(127,224,194,${.7*a})`:`rgba(232,236,245,${.32*a})`;g.lineWidth=foc?3:2;g.beginPath();g.moveTo(A.x,A.y);g.lineTo(A.x+(B.x-A.x)*l,A.y+(B.y-A.y)*l);g.stroke()});
+  st._ln=[];F.l.forEach(([a,b],n)=>{const A=P[a],B=P[b];if(!A||!B)return;const local=cl(lp*tot-n);if(local<=0)return;const foc=F.p[b][3]||F.p[a][3];st._ln.push([A,B,local,foc,1]);
     const sh=stat?1:.82+.18*Math.sin(T*1.4+n*.9);g.strokeStyle=foc?`rgba(127,224,194,${.75*sh})`:`rgba(232,236,245,${.35*sh})`;g.lineWidth=foc?3:2;g.beginPath();g.moveTo(A.x,A.y);
     if(F.arc&&n===0){g.setLineDash([4,10])}else g.setLineDash([]);
     if(F.arc&&n===0){const steps=40;for(let q=1;q<=steps*local;q++){const tt=q/steps;g.lineTo(280+tt*1360,640-Math.sin(Math.PI*tt)*260+30)}}else g.lineTo(A.x+(B.x-A.x)*local,A.y+(B.y-A.y)*local);g.stroke();
@@ -83,7 +86,9 @@ paint(st,t,T,stat){const c=st._cv,k=c.parentElement.getBoundingClientRect().widt
 renderStatic(st,i){st.querySelectorAll('.slide').forEach(x=>x.remove());const el=document.createElement('section');el.className='slide';el.innerHTML=SX[i].html;st.appendChild(el);finalText(el);
   st._i=i;st._camS=fig(i).cam;this.assign(st,i);this.paint(st,60,0,true)},
 show(st,i,dir){const old=st._sec,el=document.createElement('section');el.className='slide';el.innerHTML=SX[i].html;st.appendChild(el);st._sec=el;
-  const now=performance.now(),first=st._i<0;st._camS=st._F?st._F.cam.slice():[0,0];
+  /* alles startet beim gerade sichtbaren Stand: Kamera, Sterne und Linien, auch mitten im Flug */
+  const now=MO.now(),first=st._i<0,t=(now-st._t0)/1000,ce=eio(cl(t/2.4)),oa=1-cl(t/.55);st._camS=st._F?st._camS.map((c,q)=>c+(st._F.cam[q]-c)*ce):[0,0];
+  st._ol=st._ln.concat(st._ol.map(q=>[...q.slice(0,4),q[4]*oa]).filter(q=>q[4]>.02));
   if(first){st._F={p:[],l:[],cam:[0,0]};this.assign(st,i);st._s.forEach(s=>{const[tx,ty,tz,tc,ta]=this.target(st,{...s,fi:-1},now/1000,1);s.x=tx;s.y=ty;s.sz=tz;s.c=tc;s.a=ta})}
   st._s.forEach(s=>{s.sx=s.x;s.sy=s.y;s.ssz=s.sz;s.sc=s.c.slice();s.sa=s.a});this.assign(st,i);st._i=i;st._t0=now;
   st._s.forEach(s=>{s.dl=(first?.4:.1)+s.j*.6;s.du=1.6+s.j*.5});

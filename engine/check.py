@@ -98,8 +98,8 @@ class Browser:
     def wait(self, sec):
         end = time.time() + sec
         while time.time() < end: self.call('Runtime.evaluate', {'expression': '0'}); time.sleep(0.08)
-    def settle(self, minimum, most=8):
-        """Mindestens `minimum` Sekunden warten (Teilchen auf der Zeichenfläche), danach bis alle Text-Animationen fertig sind."""
+    def settle(self, minimum, most=40):
+        """Mindestens `minimum` Sekunden warten, danach bis alles steht. Auf langsamen Rechnern (ohne Grafikkarte) laufen die Bewegungen langsamer, nie ruckartig."""
         self.wait(minimum); t0 = time.time()
         while time.time() - t0 < most and (self.js(RUNNING) or 0) > 0: self.wait(0.15)
     def go(self, url): self.call('Page.navigate', {'url': url})
@@ -116,7 +116,8 @@ class Browser:
         if not os.path.exists(path) or os.path.getsize(path) < 1000: raise RuntimeError('PDF konnte nicht erstellt werden')
     def close(self): self.proc.kill()
 
-RUNNING = "document.getAnimations().filter(a=>a.playState==='running'&&a.effect&&isFinite(a.effect.getComputedTiming().endTime)).length"
+# Läuft noch etwas? Die Engine rechnet ihre Bewegungen selbst (__praesi.busy), dazu CSS-Animationen mit Ende
+RUNNING = "(window.__praesi&&window.__praesi.busy&&window.__praesi.busy()?1:0)+document.getAnimations().filter(a=>a.playState==='running'&&a.effect&&isFinite(a.effect.getComputedTiming().endTime)).length"
 
 # Liest Folien, Sprechtext, Rückfragen und Quellen über den Lesezugang window.__praesi (common.js)
 INFO = r"""(()=>{const P=window.__praesi;if(!P)return null;const C=P.core;

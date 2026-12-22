@@ -97,13 +97,10 @@ CSS_Y = '''
 .y-base{fill:none;stroke:#D5DCD5;stroke-width:34;stroke-linecap:round}
 .y-road{fill:none;stroke:#33433E;stroke-width:34;stroke-linecap:round}
 .y-mid{fill:none;stroke:#fff;stroke-width:4;stroke-dasharray:26 30;opacity:.75}
-.y-stop{opacity:0;transition:opacity .6s ease}.y-stop.on{opacity:1;transition:opacity 1s ease var(--d,0ms)}.y-stop.past{opacity:.28}
+.y-stop{opacity:0}
 .y-big{font-family:Display,sans-serif;fill:#22302C}.y-sign{font-family:Body,sans-serif;font-weight:700;fill:#22302C}
 .y-small{font-family:Body,sans-serif;font-weight:500;fill:#5E716B}.y-src{font-family:Body,sans-serif;font-size:calc(24px / var(--z,1));fill:#8A9A94}
-.y-gx{transform-box:fill-box;transform-origin:0 50%;transform:scaleX(0);transition:transform 1.6s var(--spr-bouncy,cubic-bezier(.22,1,.36,1)) var(--d,0ms)}
-.y-gy{transform-box:fill-box;transform-origin:50% 100%;transform:scaleY(0);transition:transform 1.7s var(--spr-bouncy,cubic-bezier(.22,1,.36,1)) var(--d,0ms)}
-.y-in{transform:scale(.5);transition:transform .6s ease}.on>.y-in{transform:none;transition:transform 1.7s var(--spr-bouncy,cubic-bezier(.22,1,.36,1)) var(--d,0ms)}.past>.y-in{transform:none}
-.on .y-gx,.past .y-gx,.on .y-gy,.past .y-gy{transform:none}
+.y-gx{transform-box:fill-box;transform-origin:0 50%}.y-gy{transform-box:fill-box;transform-origin:50% 100%}
 .y-ring{animation:yr 2.2s ease-out infinite;transform-box:fill-box;transform-origin:center}
 @keyframes yr{from{transform:scale(1);opacity:.8}to{transform:scale(2.8);opacity:0}}
 .y-flag{animation:yf 2.6s ease-in-out infinite;transform-box:fill-box;transform-origin:0 50%}@keyframes yf{50%{transform:scaleX(.8)}}'''
@@ -111,9 +108,9 @@ CSS_Z = '''
 :root{--startbg:#ECEAF4;--startink:#241F3A;--bg:#ECEAF4;--ink:#241F3A;--mute:#7D7898;--soft:#9C97B5;--accent:#5B45D6;--fd:Mont;--fdw:800;--fb:Mont}#aud{background:#ECEAF4}.z-stage{background:#ECEAF4}
 .z-meas{position:absolute;left:0;top:0;visibility:hidden}
 .z-line{position:absolute;white-space:pre;font-family:Mont,sans-serif;font-weight:800;line-height:1}.z-line span{display:inline-block}
-.z-l{position:absolute;font-family:Mont,sans-serif;font-weight:800;line-height:1;transform-origin:0 0;z-index:2;animation:zf 7s ease-in-out infinite;animation-delay:calc(var(--k,0)*-.61s)}
+.z-l{position:absolute;font-family:Mont,sans-serif;font-weight:800;line-height:1;transform-origin:0 0;z-index:2;outline:.35em solid transparent;animation:zf 7s ease-in-out infinite;animation-delay:calc(var(--k,0)*-.61s)}
 @keyframes zf{0%,100%{translate:0 0;rotate:0deg}33%{translate:0 -5px;rotate:.6deg}66%{translate:0 3px;rotate:-.5deg}}.instant .z-l{animation:none}
-.z-bar{position:absolute;left:0;top:0;width:100px;height:14px;border-radius:7px;background:#5B45D6;transform-origin:0 0;transition:transform 1.9s var(--spr-bouncy,cubic-bezier(.65,0,.35,1));z-index:1}
+.z-bar{position:absolute;left:0;top:0;width:100px;height:14px;border-radius:7px;background:#5B45D6;transform-origin:0 0;z-index:1}
 .z-txt{font-family:Mont,sans-serif;font-weight:500;color:#7D7898;line-height:1.25}
 .z-src{font-family:Mont,sans-serif;font-size:22px;color:#9C97B5;left:175px;top:1000px}'''
 LEGACY = [  # Dateiname, Titel, Sprache, Schriften, Kern-Dateien, CSS  (eigene Kerne, nicht der allgemeine)
@@ -383,4 +380,4 @@ for path in decks:
 for name, title, lang, fonts, cores, css in LEGACY:
     if only and name != only: continue
     if not all(os.path.exists(os.path.join(H, c)) for c in cores): continue  # z. B. in der Skill-Kopie ohne alte Kerne
-    write(name, page(title, fonts, NL.join(rd(c) for c in cores), css, {'VID': 'video.mp4'}, None, lang))
+    write(name, page(title, fonts, NL.join(rd(c) for c in ['kit.js'] + cores), css, {'VID': 'video.mp4'}, None, lang))

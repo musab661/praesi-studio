@@ -1,0 +1,72 @@
+# Fortschritt: große Überarbeitung (ab 22.12.2026)
+
+Zuerst lesen, wenn du an diesem Auftrag weiterarbeitest. Immer nur **eine Phase auf einmal**: fertig machen, hier eintragen, committen, Musab kurz berichten, stoppen.
+
+| Phase | Inhalt | Status |
+|---|---|---|
+| 1 | Animations- und Renderfehler | fertig (22.12.2026), Test auf dem echten iPad steht aus |
+| 2 | Frühere Elemente zurückholen (Punkte, Linien …) | offen |
+| 3 | Wirklich verschiedene Stile | offen (erst mindestens 5 Konzepte zeigen, OK abwarten) |
+| 4 | Interaktive 3D-Modelle | offen |
+| 5 | Skill praesi-studio anpassen, zwei Test-Präsentationen | offen |
+
+## Regeln für alle Phasen (von Musab)
+- Die 3D-Darstellung ist gut und bleibt. Gründlich arbeiten, Zeit ist egal.
+- Nur relevante Dateien und Abschnitte lesen (erst suchen), gezielt editieren, **keine Subagents**.
+- Prüfen möglichst per Skript. Screenshots nur gezielt und klein.
+- Ursache beheben, nicht kaschieren. Fixes allgemein in der Engine, nicht in einzelnen Decks.
+- Nicht auf dem echten iPad gelaufen = ungetestet.
+
+## Der Auftrag
+
+### Phase 1: Animations- und Renderfehler
+- a) Animationen laufen an und springen dann hart zum Endzustand. Jeder Übergang muss flüssig bis zum Ende laufen, auch bei schnellem Weiterklicken und Zurückgehen.
+- b) Zahlen und Buchstaben sind während der Animation abgeschnitten (auch Ober- und Unterlängen, Umlaute).
+- c) Hintergrundverläufe zeigen sichtbare Kanten und Stufen (Banding).
+- Zwischenbilder jeder Animationsart prüfen, nicht nur das Endbild. Gilt für Publikums- und Referentenansicht.
+
+### Phase 2: Frühere Elemente zurückholen
+Am Anfang gab es unter anderem Animationen mit Punkten und Linien, die rausgeflogen sind. In der Git-Historie und alten Decks suchen, was verloren ging, auflisten und als wiederverwendbare Bausteine wieder einbauen. Nichts gefunden: Musab fragen.
+
+### Phase 3: Wirklich verschiedene Stile
+Problem: Alle Vorlagen sind gleich (links Text, rechts ein Bild oder Modell, das sich verschiebt), nur Farben, Schrift und Modell wechseln.
+Ziel: Stile, die sich grundlegend unterscheiden in Layout/Komposition, Bewegungssprache, Folienübergang, Typografie, Darstellung von Inhalten und durchgehendem Element.
+- Jede Präsentation hat ein Element, das sich durch das Ganze zieht und sich dabei weiterentwickelt. Das kann ein 3D-Modell oder Bild sein, muss aber nicht (z. B. Linie, Punktenetz, Zeitstrahl, Form, Zahl, Kamerafahrt).
+- 3D-Modelle dürfen auch nur auf einzelnen Folien vorkommen. Es gibt auch Stile ganz ohne 3D.
+- Auch innerhalb einer Präsentation wechselt der Folienaufbau.
+- Test: In Graustufen und ohne Text müssen die Stile trotzdem klar unterscheidbar sein.
+- Zuerst mindestens 5 Stilkonzepte (je 3 Zeilen) zeigen und auf das OK warten. Dann einzeln bauen, je mit kurzem Demo-Deck.
+
+### Phase 4: Interaktive 3D-Modelle
+Klickgesteuert und weich animiert, auch rückwärts: Modell in Teile zerlegen (Explosionsansicht) und zusammensetzen, Kamerazoom auf ein bestimmtes Teil, Teil hervorheben (Rest abdimmen), Beschriftung am Teil, Drehen, Schnittansicht. Modelle brauchen dafür benannte Einzelteile. Saubere Beleuchtung und Schattierung ohne Kanten oder Flackern.
+
+### Phase 5: Skill praesi-studio anpassen
+Er soll passend zum Thema Stil, durchgehendes Element und 3D-Einsatz wählen (nicht immer dasselbe), die neuen Bausteine nutzen und Phase-1-Fehler automatisch prüfen. Danach zwei Test-Präsentationen zu verschiedenen Themen erzeugen, die deutlich verschieden aussehen müssen.
+
+## Entscheidungen und Ergebnisse
+
+### Phase 1 (22.12.2026)
+**Gemessen vorher:** Testdeck mit 48 Folien (jeder Effekt allein), jedes Zwischenbild verglichen: 104 von 186 Aufnahmen hatten einen harten Sprung.
+
+**Ursachen und Lösung**
+| Fehler | Ursache | Lösung |
+|---|---|---|
+| a) läuft an, springt dann ans Ende | Safari rechnet CSS-Übergänge und Web Animations in einem eigenen Prozess. Unter Kästen mit Hintergrund oder Rahmen bleiben Überblendungen dort stehen und springen am Ende um (in WebKitGTK 2.52 jedes Mal nachstellbar). Dazu: Bei kurzem Stocken (neues 3D-Modell) lief die Uhr weiter, der verpasste Teil fehlte | Eigener Bewegungskern in `common.js` (`MO`, `flow`, `glide`, `fade`, `tint`). Eine Uhr für alles, sie wartet bei Stocken. Keine `transition` und kein `element.animate` mehr |
+| a) Sprung beim schnellen Klicken und Zurück | Effekte starteten neu statt beim sichtbaren Stand | Jede Bewegung geht vom sichtbaren Stand mit dem vorhandenen Schwung weiter, rückwärts denselben Weg |
+| a) Elemente mit gleicher `data-id` wechselten Farbe und Form beim Klick hart | nur Lage und Schriftgröße wurden bewegt | Altes und Neues liegen auf demselben Weg übereinander und gehen ineinander über |
+| a) Zahlen wackelten beim Zählen | Ziffern sind verschieden breit | Jede Ziffer hat ihren festen Platz |
+| a) kleiner Ruck am Ende (Chrome, Edge) | Chrome setzt alles mit eigener Ebene auf ganze Pixel | Was sich bewegt, liegt auf ganzen Bühnen-Pixeln (`mvOn` in `common.js`, `FX.whole` in `fx.js`) |
+| a) Überschrift im Vergleich wurde beim Klick schlagartig farbig | Umfärben startete beim ersten Mal am Ziel | `tint` beginnt bei der eigenen Farbe |
+| a) große Zahlen sprangen beim Zählen 12 bis 16 Pixel nach unten und am Ende zurück | In zentrierten Kästen und auf Klick-Elementen maß die Engine die Zeile falsch | `place` in `fx.js` misst jetzt immer die echte Zeile |
+| a) einzelne Punkte wechselten schlagartig die Farbe | vom Deck geschaltet, ohne Übergang | Farbe und Größe gehen in `coreP.js` weich über |
+| b) abgeschnittene Buchstaben | Safari schneidet Text am Kastenrand ab, sobald er eine eigene Ebene hat oder durchscheinend ist | unsichtbare Kontur (`mv`, `lu` in `shell.html`) |
+| c) Ringe im Hintergrund | Safari rastert Verläufe ohne Korn, dazu Knicke in den Verläufen | `softBg`, `K.soft`, `K.glow`: weicher Auslauf und feines Korn |
+
+**Referentenansicht:** Die laufende Folie links zeigt dieselben Bewegungen live, die Vorschau rechts blendet über.
+
+**Prüfwerkzeuge:** `engine/testdeck_bewegung.py` (Testdeck), `engine/snap.py` (jedes Zwischenbild: Sprünge, Aufblitzen, harter Anfang oder Halt, abgeschnittene Buchstaben; vor, zurück, schnell durcheinander; auch `--referent`).
+
+**Geprüft (nur am Rechner):** in Chrome jedes Zwischenbild, vor, zurück und schnell durcheinander: alle Effekte (Testdeck), alle 24 Folienlayouts, die Demo-Decks; bei den Decks mit 3D-Modell und Video nur einzelne Folien. In der Safari-Engine (WebKitGTK) die Effekte, die drei alten Decks und die Referentenansicht mit 3D und Video.
+
+**Nicht geprüft:** echtes iPad und AirPlay (Musab). `swiss` hat im Hintergrund noch Stufen von einem Farbwert, mit bloßem Auge nicht zu sehen.
+Letzter Lauf: 0 Fehler, 2 Warnungen (teilt sich eine Fläche, wird ihr Rand im ersten Bild um höchstens einen Pixel kräftiger).

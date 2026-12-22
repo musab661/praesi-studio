@@ -58,58 +58,182 @@ if(QS.length&&!Core.htmlSlides){const show0=Core.show.bind(Core),stat0=Core.rend
     if(old){old._gone=true;if(anim&&!reduced)textOut(old,dir);else old.remove()}
     /* Kern darunter ausblenden, sobald die Ebene deckt (sonst läge sein Text unsichtbar unter der Liste) */
     const hide=()=>{if(q.isConnected&&!q._gone)st.classList.add('q-on')};
-    if(anim&&!reduced){if(!old)q.animate([{opacity:0},{opacity:1}],{duration:800,easing:'ease-out'}).onfinish=hide;else hide();reveal(q,old?350:450,dir)}else hide()};
-  const off=(st,anim)=>{st.classList.remove('q-on');st.querySelectorAll(':scope>.q-over').forEach(q=>{q._gone=true;if(!anim||reduced){q.remove();return}const a=q.animate([{opacity:1},{opacity:0}],{duration:600,easing:'ease-in',fill:'forwards'});a.onfinish=()=>q.remove()})};
-  Core.show=(st,i,dir,k)=>{if(isQ(i)){over(st,i,true,dir);return null}const was=!!st.querySelector(':scope>.q-over'),key=i+':'+(k||0);off(st,true);if(was&&st._qb===key)return null;st._qb=key;return show0(st,i,dir,k)};
+    if(anim&&!reduced){if(!old)glide(q,'q',{},{from:{o:0},duration:800,easing:EZ.in,done:hide});else hide();reveal(q,old?350:450,dir)}else hide()};
+  const off=(st,anim)=>{st.classList.remove('q-on');st.querySelectorAll(':scope>.q-over').forEach(q=>{q._gone=true;if(!anim||reduced){q.remove();return}glide(q,'q',{o:0},{duration:600,easing:EZ.out,done:()=>q.remove()})})};
+  Core.show=(st,i,dir,k,now)=>{if(isQ(i)){over(st,i,!now,dir);return null}const was=!!st.querySelector(':scope>.q-over'),key=i+':'+(k||0);off(st,!now);if(was&&st._qb===key)return null;st._qb=key;return show0(st,i,dir,k,now)};
   Core.renderStatic=(st,i,k)=>{off(st,false);if(isQ(i)){stat0(st,base,stepsOf(base));over(st,i,false);return}stat0(st,i,k)}}
 /* Startposition von außen (App lädt eine Ansicht mitten im Vortrag neu): window.__praesiStart={idx,step,h,c} */
 {const s0=window.__praesiStart;if(s0&&Number.isInteger(s0.idx)&&s0.idx>=0&&s0.idx<Core.slides.length){state={idx:s0.idx,step:Math.min(Math.max(0,s0.step|0),stepsOf(s0.idx))};if(typeof s0.c==='number')poll={c:s0.c,h:Math.max(0,Math.min(s0.c,s0.h|0))}}}
 const stages=new Set();
 const ro=new ResizeObserver(()=>stages.forEach(fit));
 function fit(st){const b=st.parentElement;if(!b)return;const s=Math.min(b.clientWidth/1920,b.clientHeight/1080)||.01;st.style.transform=`translate(-50%,-50%) scale(${s})`;if(st._redraw)st._redraw()}
-function makeStage(box,live){const st=document.createElement('div');st.className='stage';box.appendChild(st);stages.add(st);ro.observe(box);Core.init(st,live);fit(st);return st}
+function makeStage(box,live){const st=document.createElement('div');st.className='stage';box.appendChild(st);stages.add(st);ro.observe(box);Core.init(st,live);softBg(st);fit(st);return st}
+/* Hintergrund ohne Kanten: Ein Bildschirm kennt je Farbe nur 256 Stufen. Ein zarter Verlauf über den ganzen Fernseher zeigt dann breite Ringe, dazu einen Knick, wo der Verlauf endet.
+   Deshalb rechnet softBg die weichen Verläufe der Bühne einmal genau aus: Sie laufen weich aus statt mit Knick, und beim Runden kommt feines Korn (höchstens 1 Stufe) dazu, das die
+   Kanten auflöst. Muster (Raster, Punkte, Hügel) und Papier darüber bleiben, wie sie im CSS stehen. Klappt etwas nicht, bleibt einfach der CSS-Verlauf */
+const BGS=new Map(),BW=1920,BH=1080;
+const cssList=s=>{const o=[];let d=0,a='';for(const c of s){if(c==='(')d++;else if(c===')')d--;if(c===','&&!d){o.push(a.trim());a=''}else a+=c}if(a.trim())o.push(a.trim());return o};
+const cssCol=v=>{const n=(v.match(/-?[\d.]+(?:e-?\d+)?/g)||[]).map(Number),k=/^rgba?\(/.test(v)?1:/^color\(srgb /.test(v)?255:0;return k&&n.length>2?[n[0]*k,n[1]*k,n[2]*k,n.length>3?n[3]:1]:null};
+/* Eine Ebene lesen: t(x, y) = Lage im Verlauf, lut = 4096 Farben (mit Deckkraft malgenommen). null = kein weicher Verlauf */
+function softGrad(layer){const m=/^(linear|radial)-gradient\((.*)\)$/s.exec(layer);if(!m)return null;const P=cssList(m[2]),lin=m[1]==='linear';let hd='';if(!cssCol(P[0].split(/\)\s/)[0]+')'))hd=P.shift();
+  const num=(v,full)=>/%$/.test(v)?parseFloat(v)/100*full:parseFloat(v);let t,len;
+  if(lin){const to=/^to (.+)$/.exec(hd),dg=parseFloat(hd),a=(to?{top:0,right:90,bottom:180,left:270}[to[1]]:/deg$/.test(hd)?dg:hd?NaN:180)*Math.PI/180;if(!isFinite(a))return null;const sx=Math.sin(a),sy=-Math.cos(a);len=Math.abs(BW*sx)+Math.abs(BH*sy);t=(x,y)=>((x-BW/2)*sx+(y-BH/2)*sy)/len+.5}
+  else{const[sz,at]=hd.split(/\s*\bat\s+/),pos=(at||'50% 50%').split(/\s+/),kw={left:'0%',top:'0%',center:'50%',right:'100%',bottom:'100%'},cx=num(kw[pos[0]]||pos[0],BW),cy=num(kw[pos[1]]||pos[1]||'50%',BH),w=sz.split(/\s+/).filter(Boolean),ci=w.includes('circle'),d=w.filter(q=>/^[\d.]/.test(q));let rx,ry;
+    if(d.length){rx=num(d[0],BW);ry=d[1]?num(d[1],BH):rx}else if(w.some(q=>/closest|side/.test(q)))return null;else{const fx=Math.max(cx,BW-cx),fy=Math.max(cy,BH-cy);if(ci)rx=ry=Math.hypot(fx,fy);else{rx=fx*Math.SQRT2;ry=fy*Math.SQRT2}}
+    if(!(rx>0&&ry>0))return null;len=rx;t=(x,y)=>Math.hypot((x-cx)/rx,(y-cy)/ry)}
+  const S=[];for(const q of P){const c=/^[a-z]+\([^)]*\)/.exec(q),k=c&&cssCol(c[0]);if(!k)return null;const p=q.slice(c[0].length).trim().split(/\s+/).filter(Boolean);(p.length?p:[null]).forEach(v=>S.push([k,v===null?null:num(v,len)/(/%$/.test(v)?len:len)]))}
+  if(S.length<2)return null;S[0][1]??=0;S[S.length-1][1]??=1;for(let i=1;i<S.length;i++)if(S[i][1]===null){let j=i;while(S[j][1]===null)j++;S[i][1]=S[i-1][1]+(S[j][1]-S[i-1][1])/(j-i+1)}else S[i][1]=Math.max(S[i][1],S[i-1][1]);
+  /* Harte Kante im Verlauf = Muster, kein weicher Verlauf */
+  for(let i=1;i<S.length;i++)if(S[i][1]-S[i-1][1]<.08&&S[i][0].some((v,j)=>Math.abs(v-S[i-1][0][j])>(j<3?0:.001))&&(S[i][0][3]||S[i-1][0][3]))return null;
+  const N=4096,lut=new Float32Array(N*4),pm=c=>[c[0]*c[3],c[1]*c[3],c[2]*c[3],c[3]];let i=1;const all=lin&&S.length===2&&S[0][1]<=0&&S[1][1]>=1;
+  for(let n=0;n<N;n++){const u=n/(N-1);while(i<S.length-1&&u>S[i][1])i++;const a=S[i-1],b=S[i];let e=K.clamp((u-a[1])/Math.max(1e-6,b[1]-a[1]));if(!all)e=e*e*(3-2*e);const A=pm(a[0]),B=pm(b[0]);for(let j=0;j<4;j++)lut[n*4+j]=A[j]+(B[j]-A[j])*e}
+  return{t,lut,full:S.every(q=>q[0][3]===1)}}
+function softPic(G,bg){const W=BW/2,H=BH/2,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),I=g.createImageData(W,H),D=I.data,R=new Float32Array(9973);for(let i=0;i<R.length;i++)R[i]=Math.random()+Math.random()-1;
+  for(let y=0,o=0,r=0;y<H;y++){r=(r+Math.random()*9973|0)%9973;for(let x=0;x<W;x++,o+=4){let a=bg[0],b=bg[1],d=bg[2];for(const q of G){const k=Math.max(0,Math.min(4095,q.t(x*2+1,y*2+1)*4095+.5|0))*4,L=q.lut,m=1-L[k+3];a=L[k]+a*m;b=L[k+1]+b*m;d=L[k+2]+d*m}
+    if(r>9969)r=0;D[o]=a+R[r++];D[o+1]=b+R[r++];D[o+2]=d+R[r++];D[o+3]=255}}
+  g.putImageData(I,0,0);return new Promise(f=>c.toBlob(b=>f(b&&URL.createObjectURL(b)),'image/png'))}
+function softBg(st){try{const cs=getComputedStyle(st),im=cssList(cs.backgroundImage),bg=cssCol(cs.backgroundColor),of=(p,i)=>{const l=cssList(cs[p]);return l[i%l.length]};
+  let n=im.length;const G=[];while(n>0&&im[n-1]==='none')n--;while(n>0&&/^(auto|auto auto|100% 100%)$/.test(of('backgroundSize',n-1))&&of('backgroundBlendMode',n-1)==='normal'){const q=softGrad(im[n-1]);if(!q)break;G.push(q);n--}
+  /* Unter allem muss etwas Deckendes liegen: die Hintergrundfarbe oder ein Verlauf ohne Durchsicht */
+  const solid=bg&&bg[3]===1;if(!G.length||!solid&&!G[0].full)return;const key=im.slice(n).join('|')+cs.backgroundColor;if(!BGS.has(key))BGS.set(key,softPic(G,solid?bg:[0,0,0]));
+  BGS.get(key).then(url=>{if(!url)return;const put=(p,v)=>st.style.setProperty(p.replace(/[A-Z]/g,c=>'-'+c.toLowerCase()),[...im.slice(0,n).map((q,i)=>p==='backgroundImage'?q:of(p,i)),v].join(', '),'important');
+    put('backgroundImage',`url("${url}")`);put('backgroundSize','100% 100%');put('backgroundPosition','0% 0%');put('backgroundRepeat','no-repeat');put('backgroundBlendMode','normal')})}catch(e){}}
 function fmt(e,v){const d=+(e.dataset.dec||0);return(e.dataset.pre||'')+v.toFixed(d)+(e.dataset.suf||'')}
-function countUp(e,delay,dur){const to=+e.dataset.count;e.textContent=fmt(e,0);setTimeout(()=>{const t0=performance.now();(function g(t){const p=Math.min(1,(t-t0)/(dur||1800));e.textContent=fmt(e,to*(1-Math.pow(1-p,4)));if(p<1)requestAnimationFrame(g)})(t0)},delay)}
 /* ---- Bewegung für alle Kerne ----
-   Federn statt fester Kurven: springF(z) läuft von 0 nach 1, schwingt leicht über und pendelt sich ein (z = Dämpfung, kleiner = mehr Schwung).
-   SPR.* sind dieselben Federn als CSS-Kurven (für Web Animations und CSS-Transitions über var(--spr-soft) usw.). */
-const springF=z=>{const w=6.6/z,wd=w*Math.sqrt(1-z*z);return t=>t>=1?1:t<=0?0:1-Math.exp(-z*w*t)*(Math.cos(wd*t)+z*w/wd*Math.sin(wd*t))};
-const SPR=(()=>{let ok=false;try{document.createElement('div').animate([{opacity:0},{opacity:1}],{duration:1,easing:'linear(0,1)'}).cancel();ok=true}catch(_){}
-  const css=z=>{if(!ok)return'cubic-bezier(.22,1,.36,1)';const f=springF(z);return'linear('+Array.from({length:61},(_,i)=>+f(i/60).toFixed(4)).join(',')+')'};
-  const o={soft:css(.8),bouncy:css(.55),firm:css(.92)};for(const k in o)document.documentElement.style.setProperty('--spr-'+k,o[k]);return o})();
+   Grundregel: Nichts springt. Jede Bewegung startet beim gerade sichtbaren Stand (auch mitten in einer anderen), kommt genau am Ziel an und läuft
+   vorwärts wie rückwärts. Werkzeuge dafür:
+   MO    eine Uhr für alles, was Bild für Bild gerechnet wird (Leitobjekt, Punkte, Zahlen, Effekte). Hängt der Browser kurz (neues 3D-Modell, großes Bild),
+         bleibt sie stehen und läuft danach weiter. Mit der normalen Uhrzeit wäre die verpasste Zeit weg: Die Bewegung liefe an und spränge ans Ende.
+   flow  lässt Zahlen gleiten (Lage, Winkel, Füllstand): immer vom aktuellen Wert und mit dem aktuellen Schwung weiter.
+   glide bewegt HTML-Elemente (Deckkraft, Versatz, Größe, Unschärfe), fade blendet sie ein und aus, tint färbt Text um. Alle drei laufen über flow.
+   Bewusst keine CSS-Übergänge und keine Web Animations: Die rechnet Safari in einem eigenen Prozess. In dessen Engine (WebKitGTK 2.52) bleiben Überblendungen unter
+   Kästen mit Hintergrund oder Rahmen einfach stehen und springen am Ende hart um, und beim Umlenken fehlt der Schwung. Dauerbewegungen ohne Ende (pulsierender Punkt) dürfen CSS sein. */
+const MO=(()=>{const run=new Set(),idle=new Set();/* idle = Dauerbewegungen, die nie fertig werden */let now=0,last=0,on=false,calm=true,pre=null;const rests=[];
+  const loop=t=>{const dt=last?Math.min(50,Math.max(0,t-last)):16;last=t;now+=dt;if(pre)pre();
+    for(const f of[...run]){if(!run.has(f))continue;let r;try{r=f(now,dt)}catch(e){console.error(e);r=false}if(r===false){run.delete(f);idle.delete(f)}}
+    if(!calm&&run.size<=idle.size){calm=true;rests.forEach(f=>f())}
+    if(run.size)requestAnimationFrame(loop);else{on=false;last=0}};
+  const add=(f,ever)=>{run.add(f);if(ever)idle.add(f);else calm=false;if(!on){on=true;requestAnimationFrame(loop)}return()=>run.delete(f)};
+  return{add,now:()=>now,busy:()=>run.size>idle.size,rest:f=>rests.push(f)/* f läuft jedes Mal, wenn alles zur Ruhe gekommen ist */,before(f){pre=f}/* f läuft vor jedem Bild */,after(ms,f){const t=now+ms;return add(n=>{if(n<t)return;f();return false})}}})();
+/* Feder als Zeitkurve 0 → 1 (z = Dämpfung, kleiner = mehr Schwung). Der Rest, den die Feder am Ende noch hätte, wird über die ganze Zeit verteilt,
+   sonst rutschte alles im letzten Bild noch ein Stück (bei einer Ziffernspalte etwa 16 px). */
+const springF=z=>{const w=6.6/z,wd=w*Math.sqrt(1-z*z),f=t=>1-Math.exp(-z*w*t)*(Math.cos(wd*t)+z*w/wd*Math.sin(wd*t)),r=1-f(1);return t=>t>=1?1:t<=0?0:f(t)+r*t*t};
+/* Dieselben Federn als Bézier-Kurven, angepasst an springF(.8 | .55 | .92) */
+const SPR={soft:'cubic-bezier(.45,1.08,.15,1)',bouncy:'cubic-bezier(.34,1.56,.36,1)',firm:'cubic-bezier(.34,.52,.14,1)'};
+for(const k in SPR)document.documentElement.style.setProperty('--spr-'+k,SPR[k]);
+const EZ={soft:K.bez(.45,1.08,.15,1),bouncy:K.bez(.34,1.56,.36,1),firm:K.bez(.34,.52,.14,1),in:K.bez(.2,0,.3,1),out:K.bez(.4,0,.6,1),pen:K.bez(.65,0,.35,1)};
+/* flow(e,'name',ziel,dauer,paint,{from,dl,ease,add,done}): Zahl oder Zahlenliste zum Ziel gleiten lassen, paint(werte,anteil) zeichnet.
+   from = Startwert (nur, wenn es bewusst neu losgehen soll), dl = Wartezeit in ms (entfällt, wenn schon etwas in Bewegung ist), add(p) = Bogen obendrauf (0 an beiden Enden). dauer 0 = sofort */
+const flow=(e,key,to,dur,paint,o)=>{o=o||{};to=[].concat(to);const F=e._flow||(e._flow={});let s=F[key];
+  if(!s||s.x.length!==to.length)s=F[key]={x:[].concat(o.from??to).slice(),v:to.map(()=>0),n:0};else if(o.from!==undefined){s.x=[].concat(o.from).slice();s.v.fill(0)}
+  const n=++s.n;if(!dur||reduced){s.x=to.slice();s.v.fill(0);s.on=false;paint(s.x,1);o.done&&o.done();return s}
+  const a=s.x.slice(),v=s.v.slice(),mv=v.some(q=>Math.abs(q)>1e-6),t0=MO.now()+(mv?0:o.dl||0),E=o.ease||K.eio;s.on=true;paint(s.x,0);
+  MO.add((now,dt)=>{if(s.n!==n)return false;if(!e.isConnected){s.on=false;return false}const p=K.clamp((now-t0)/dur);if(!p)return;
+    /* h: der vorhandene Schwung läuft weich aus, statt dass die Bewegung beim Umlenken kurz stehen bleibt */
+    const k=p>=1?1:E(p),h=mv?dur*p*(1-p)*(1-p):0,x=a.map((q,i)=>q+(to[i]-q)*k+v[i]*h);if(o.add)o.add(p).forEach((q,i)=>{x[i]+=q});
+    if(dt>0)s.v=x.map((q,i)=>(q-s.x[i])/dt);s.x=x;paint(x,p);if(p>=1){s.on=false;s.v.fill(0);o.done&&o.done();return false}});return s};
+/* Bewegungen des Inhalts anhalten (Einblenden, Wandern und Umfärben des Elements selbst laufen weiter) */
+const flowStop=e=>{const F=e._flow;if(F)for(const k in F)if(!/^(ch:|tint|moc)/.test(k)){F[k].n++;F[k].on=false;F[k].v.fill(0)}};
+const opNow=e=>{const o=parseFloat(getComputedStyle(e).opacity);return isNaN(o)?1:o};
+/* glide(e,'kanal',{o,x,y,s,b,r},{from,duration,delay,easing,flat,done}): o Deckkraft, x/y Versatz in px, s Größe, b Unschärfe in px, r Streckung (Höhe gegen Breite).
+   Was fehlt, ist in Ruhe (1, 0, 0, 1, 0, 1).
+   Jeder Anlass hat seinen eigenen Kanal: step = Klick-Element an oder aus, w = Wort wird scharf, sec = ganze Folie, mo = wandert von der alten Folie herüber, dim = tritt zurück …
+   Alle Kanäle eines Elements werden verrechnet. So können mehrere zugleich laufen, ohne sich zu überschreiben, und die eigene Deckkraft aus dem CSS bleibt erhalten.
+   Läuft der Kanal noch, geht es von seinem sichtbaren Stand aus weiter (from zählt dann nicht). translate/scale statt transform: eine eigene Drehung des Elements bleibt */
+const CH0=[1,0,0,1,0,1],chv=q=>[q.o??1,q.x||0,q.y||0,q.s??1,q.b||0,q.r??1];
+const chPut=e=>{const C=e._ch,S=e.style,P=e._cs;let o=1,x=0,y=0,s=1,b=0,r=1;for(const k in C){const v=C[k];o*=v[0];x+=v[1];y+=v[2];s*=v[3];b+=v[4];r*=v[5]}const flat=Math.abs(r-1)<1e-4;
+  if(e._o0===undefined&&e.isConnected){if(P[0]!==undefined)S.opacity=e._oi;e._o0=e.classList.contains('w')?1:opNow(e);if(P[0]!==undefined)S.opacity=P[0]}
+  const put=(i,p,v)=>{if(P[i]!==v){P[i]=v;S[p]=v}},lu=o<.9999||b>=.01;if(e._lu!==lu){e._lu=lu;e.classList.toggle('lu',lu)}
+  put(0,'opacity',o>.9999?e._oi:(K.clamp(o)*(e._o0??1)).toFixed(4));if(P[1]!==undefined||x||y)put(1,'translate',Math.abs(x)+Math.abs(y)<.002?'':`${x.toFixed(3)}px ${y.toFixed(3)}px`);
+  if(P[2]!==undefined||s!==1||!flat)put(2,'scale',!flat?`${s.toFixed(5)} ${(s*r).toFixed(5)}`:Math.abs(s-1)<1e-5?'':s.toFixed(5));if(P[3]!==undefined||b)put(3,'filter',b<.01?'':`blur(${b.toFixed(2)}px)`)};
+/* Chrome und Edge setzen ein Element mit eigener Ebene auf ganze Pixel und verlieren den Bruchteil seiner Lage: Text in einem Kasten bei x = 120,4 fuhr 0,4 Pixel daneben und rutschte am Ende
+   mit einem Ruck hinein, senkrecht bis zu 1 Pixel (Safari rechnet hier richtig). Deshalb rückt alles, was sich bewegt, vor dem ersten Bild auf einen ganzen Bühnen-Pixel und bleibt dort:
+   höchstens ½ Pixel, im Stand nicht zu sehen */
+const BLINK=/Chrom(e|ium)\//.test(navigator.userAgent),GR=new Set();
+MO.before(()=>{if(!GR.size)return;const L=[...GR].filter(e=>e.isConnected).sort((a,b)=>a.compareDocumentPosition(b)&4?-1:1),M=new Map();GR.clear();
+  const R=L.map(e=>{const cs=getComputedStyle(e),st=e.closest('.stage');if(!st||cs.display==='inline'||cs.display==='none'||cs.transform!=='none'||e.style.scale)return null;const r=e.getBoundingClientRect(),q=st.getBoundingClientRect(),k=q.width/1920;if(!r.width||!k)return null;
+    let x=(r.left-q.left)/k,y=(r.top-q.top)/k;for(let p=e;p&&p!==st;p=p.parentElement){const t=p.style.translate;if(t){const[a,b]=t.split(' ');x-=parseFloat(a)||0;y-=parseFloat(b)||0}}
+    return{x,y,abs:/absolute|fixed/.test(cs.position),m:[cs.marginTop,cs.marginRight,cs.marginBottom,cs.marginLeft].map(v=>parseFloat(v)||0),l:parseFloat(cs.left)||0,t:parseFloat(cs.top)||0,pos:cs.position}});
+  L.forEach((e,i)=>{const c=R[i];let p=e.parentElement,sx=0,sy=0;while(p&&!M.has(p))p=p.parentElement;if(p)[sx,sy]=M.get(p);if(!c){M.set(e,[sx,sy]);return}
+    const dx=Math.round(c.x+sx)-c.x-sx,dy=Math.round(c.y+sy)-c.y-sy,S=e.style,px=v=>v.toFixed(3)+'px';M.set(e,[sx+dx,sy+dy]);if(Math.abs(dx)<.01&&Math.abs(dy)<.01)return;
+    if(c.abs)S.margin=[c.m[0]+dy,c.m[1]-dx,c.m[2]-dy,c.m[3]+dx].map(px).join(' ');else{if(c.pos==='static'){S.position='relative';e._al=1}S.left=px((c.pos==='static'?0:c.l)+dx);S.top=px((c.pos==='static'?0:c.t)+dy)}})});
+/* Zwei Klassen (shell.html): lu = Luft um die Buchstaben, solange etwas durchscheinend oder unscharf ist, auch im Stand (sonst schneidet Safari Umlautpunkte und Unterlängen ab).
+   mv = dazu eine eigene Ebene, solange es sich bewegt: Es gleitet auch ganz langsam ohne Pixelstufen, und der Rest der Folie muss nicht jedes Mal neu gezeichnet werden.
+   flat = ohne eigene Ebene: für reines Überblenden und für alles, was am Ende größer stehen bleibt (eine Ebene würde nur vergrößert und erst am Ende scharf) */
+const MV=new Set(),mvOn=e=>{if(BLINK&&!MV.has(e)&&e instanceof HTMLElement)GR.add(e);MV.add(e);e.classList.add('mv')};MO.rest(()=>{MV.forEach(e=>e.classList.remove('mv'));MV.clear()});
+const glide=(e,key,to,o)=>{o=o||{};if(!e._ch){e._ch={};e._cs=[];e._oi=e.style.opacity}const C=e._ch,F=e._flow&&e._flow['ch:'+key],t=chv(to),d=reduced?0:o.duration||0;if(d&&!o.flat)mvOn(e);
+  const rest=t.every((q,i)=>q===CH0[i]);return flow(e,'ch:'+key,t,d,(v,p)=>{if(p>=1&&rest)delete C[key];else C[key]=v;chPut(e)},{from:F&&F.on?undefined:o.from?chv(o.from):C[key]||CH0,dl:o.delay,ease:o.easing||EZ.soft,done:o.done})};
+const gliding=(e,key)=>{const F=e._flow&&e._flow['ch:'+key];return!!(F&&F.on)};
+const fade=(e,on,dl,dur)=>glide(e,'step',{o:on?1:0},{duration:dur??450,delay:dl,easing:on?EZ.in:EZ.out,flat:true});
+/* Text umfärben und zurück: k 1 = Zielfarbe (CSS), 0 = eigene Farbe */
+const tint=(e,on,dur,col)=>{const c=col||'var(--accent)',F=e._flow&&e._flow.tint;if(on&&!(F&&F.x[0]>0))e._c0=getComputedStyle(e).color||'currentColor';
+  flow(e,'tint',on?1:0,dur,x=>{const k=K.clamp(x[0]);e.style.color=k<=0?'':k>=1?c:`color-mix(in srgb,${c} ${(k*100).toFixed(1)}%,${e._c0})`},{from:F?undefined:0/* beim ersten Mal von der eigenen Farbe aus */})};
+/* Zahl zählt hoch (data-count). Zählt sie gerade schon, geht es vom aktuellen Wert aus weiter */
+function countUp(e,delay,dur){const F=e._flow&&e._flow.count,on=F&&F.on,end=+e.dataset.count,T=reduced?null:on?e._ta:typeof FX!=='undefined'&&FX.tally?FX.tally(e,v=>fmt(e,v),end,e.dataset.pre||''):null;e._ta=T;
+  flow(e,'count',end,dur||1700,x=>{if(T)T.show(x[0]);else e.textContent=fmt(e,x[0])},{from:on?undefined:0,dl:delay,ease:K.eout,done(){e._ta=null;if(T)T.done()}})}
+const countSet=e=>{if(e._ta){e._ta.done();e._ta=null}flow(e,'count',+e.dataset.count,0,x=>{e.textContent=fmt(e,x[0])})};
 /* Text fliegt nicht herein, er wird scharf: Wort für Wort, leicht in Richtung der Kamerafahrt (dir 1 vor, -1 zurück, 0 ohne) */
+const boxy=e=>{const s=getComputedStyle(e);return s.backgroundImage!=='none'||s.boxShadow!=='none'||!/^(transparent|rgba\(.*, 0\))$/.test(s.backgroundColor)||['Top','Right','Bottom','Left'].some(k=>s['border'+k+'Style']!=='none'&&parseFloat(s['border'+k+'Width'])>0)};
 function words(e){if(e._w)return e._w;const out=[];if(e.dataset.fx!==undefined){e._w=[];return e._w}/* Effekte (fx.js) erscheinen selbst */
-  if(e.dataset.whole!==undefined||e.dataset.count!==undefined||e.querySelector('[data-count],video')){e._w=[e];return e._w}/* data-whole: als Ganzes scharf werden */
+  /* data-whole: als Ganzes einblenden. Ebenso alles mit Kasten (Hintergrund, Rahmen, Schatten), sonst stünde der Kasten mit einem Schlag da und nur sein Text käme weich */
+  if(e.dataset.whole!==undefined||e.dataset.count!==undefined||e.querySelector('[data-count],video')||[e,...e.querySelectorAll('*')].some(q=>{const f=q.closest('[data-fx]');return!(f&&e.contains(f))&&boxy(q)})){e._w=[e];return e._w}
   const walk=n=>[...n.childNodes].forEach(c=>{if(c.nodeType===3){if(!c.textContent.trim())return;const fr=document.createDocumentFragment();c.textContent.split(/(\s+)/).forEach(p=>{if(!p)return;if(/^\s+$/.test(p))fr.appendChild(document.createTextNode(p));else{const s=document.createElement('span');s.className='w';s.textContent=p;fr.appendChild(s);out.push(s)}});c.replaceWith(fr)}
     else if(c.nodeType===1&&c.namespaceURI==='http://www.w3.org/1999/xhtml'&&c.tagName!=='BR'&&c.dataset.fx===undefined)walk(c)});
   walk(e);e._w=out.length?out:[e];return e._w}
-function wordsIn(e,delay,dir){if(reduced)return;const ws=words(e),big=ws.length<4;
-  /* translate/scale statt transform: Eigene Drehung des Elements (z. B. schräges Polaroid) bleibt erhalten und springt am Ende nicht hinein */
-  ws.forEach((w,k)=>w.animate([{opacity:0,filter:'blur(10px)',translate:`${(dir||0)*30}px 0px`,scale:`${big?1.06:1.03}`},{opacity:1,filter:'blur(0px)',translate:'0px 0px',scale:'1'}],{duration:1050,delay:delay+k*45,easing:SPR.soft,fill:'backwards'}))}
+/* Jedes Wort wird scharf. Unschärfe nur für einzelne Wörter: Safari schneidet bei einer Unschärfe alles ab, was über den Kasten des Elements ragt (Umlautpunkte, Unterlängen,
+   enge Zeilen), und große Flächen kosten viel. Die Klasse mv gibt den Wörtern Luft dafür. Bewusst ohne Größenänderung: Der Browser malt das Wort sonst in der falschen Größe
+   in seine Ebene und zeichnet es erst am Ende scharf nach (ein kleiner Ruck) */
+const WZ=(w,e,dir)=>({o:0,x:(dir||0)*30,b:w!==e?10:0});
+function wordsIn(e,delay,dir){if(reduced)return;const ws=words(e);if(e._win&&ws.some(w=>gliding(w,'w')))return;/* erscheint gerade schon: weiterlaufen lassen */
+  e._win=true;ws.forEach((w,k)=>glide(w,'w',{},{from:WZ(w,e,dir),duration:1050,delay:delay+k*45}))}
+/* Rückwärts: alle Wörter zugleich wieder unscharf, vom sichtbaren Stand aus */
+function wordsOut(e){if(reduced)return;e._win=false;words(e).forEach(w=>glide(w,'w',WZ(w,e,0),{duration:420,easing:EZ.out}))}
 function reveal(el,base,dir){el.querySelectorAll('[data-in]').forEach(e=>{if(!e.parentElement.closest('[data-in]'))wordsIn(e,(base||0)+(+e.dataset.in),dir)})}
-/* Alte Folie: verschwimmt und gleitet gegen die Fahrtrichtung weg */
+/* Alte Folie: verschwimmt und gleitet gegen die Fahrtrichtung weg. secIn holt sie zurück, solange sie noch zu sehen ist (schnelles Zurückgehen) */
 function textOut(el,dir,done){if(reduced){el.remove();done&&done();return}
-  const a=el.animate([{opacity:1,filter:'blur(0px)',translate:'0px 0px',scale:'1'},{opacity:0,filter:'blur(12px)',translate:`${-(dir||0)*70}px 0px`,scale:'.985'}],{duration:480,easing:'cubic-bezier(.3,0,.7,1)',fill:'forwards'});a.onfinish=()=>{el.remove();done&&done()}}
-/* Gleiche data-id auf alter und neuer Folie: das Element wandert an seinen neuen Platz und verwandelt sich (Größe, Farbe), statt zu verschwinden.
+  el._out=true;glide(el,'sec',{o:0,x:-(dir||0)*70,b:12},{duration:480,easing:K.bez(.3,0,.7,1),done(){if(el._out){el.remove();done&&done()}}})}
+function secIn(el){el._out=false;glide(el,'sec',{},{duration:560,easing:K.bez(.2,.6,.2,1)})}
+/* Gleiche data-id auf alter und neuer Folie: das Element wandert an seinen neuen Platz und verwandelt sich, statt zu verschwinden.
+   Gleicher Text ändert Größe und Farbe. Alles andere (Kasten, Bild, anderer Text, andere Schrift) geht ineinander über: Altes und Neues fahren auf demselben Weg genau übereinander,
+   während das eine das andere ablöst. Startet genau da, wo das alte gerade zu sehen ist, auch wenn es selbst noch unterwegs ist, und aus der Ruhe heraus mit weichem Anfang.
    Gibt die neuen Elemente zurück, die so übernommen wurden (sie werden nicht noch einmal eingeblendet). */
-function morph(oldSec,newSec){const kept=new Set();if(!oldSec||!newSec||reduced)return kept;const sc=newSec.parentElement.getBoundingClientRect().width/1920||1;
-  newSec.querySelectorAll('[data-id]').forEach(n=>{if(n.closest('[data-step],[data-until]'))return;const o=oldSec.querySelector(`[data-id="${CSS.escape(n.dataset.id)}"]`);if(!o)return;
-    const hid=o.closest('[data-step],[data-until]');if(hid&&+getComputedStyle(hid).opacity<.05)return;
-    const a=o.getBoundingClientRect(),b=n.getBoundingClientRect();if(!a.width||!b.width)return;const co=getComputedStyle(o),cn=getComputedStyle(n);
-    const s=o.textContent.trim()&&parseFloat(cn.fontSize)?parseFloat(co.fontSize)/parseFloat(cn.fontSize):a.width/b.width;
-    /* translate/scale statt transform, damit eine eigene Drehung bleibt; bei eigener Drehung ohne Größenwechsel und mit eigenem Drehpunkt (sonst springt sie am Ende) */
-    const own=cn.transform&&cn.transform!=='none',k0={translate:`${(a.left-b.left)/sc}px ${(a.top-b.top)/sc}px`,scale:`${own?1:s}`,color:co.color,opacity:+co.opacity||1},k1={translate:'0px 0px',scale:'1',color:cn.color,opacity:+cn.opacity};
-    if(!own){k0.transformOrigin=k1.transformOrigin='0 0'}
-    n.animate([k0,k1],{duration:1300,easing:SPR.soft});
-    o.style.visibility='hidden';kept.add(n)});
+const opAll=(e,top)=>{let o=1;for(;e&&e!==top;e=e.parentElement)o*=opNow(e);return o};
+/* Was ein Element ausmacht: Bildadresse oder Text; '' = Kasten, Zeichnung */
+const motif=e=>e.tagName==='IMG'?e.src:e.tagName==='svg'||e.querySelector('img,svg')||boxy(e)?'':e.textContent.trim();
+/* Rahmen, der auf den anderen gelegt wird: bei reinem Text der Text selbst (n = Zeilen), sonst das ganze Element */
+const frame=e=>{if(e.tagName!=='IMG'&&motif(e)){const g=document.createRange();g.selectNodeContents(e);const R=[...g.getClientRects()].filter(q=>q.width>.1);if(R.length){const l=Math.min(...R.map(q=>q.left)),t=Math.min(...R.map(q=>q.top)),h=Math.max(...R.map(q=>q.bottom))-t;return{left:l,top:t,width:Math.max(...R.map(q=>q.right))-l,height:h,n:Math.max(1,Math.round(h/R[0].height))}}}
+  const r=e.getBoundingClientRect();return{left:r.left,top:r.top,width:r.width,height:r.height,n:0}};
+/* Verschiebung und Größe, mit denen Rahmen f (im Element mit Kasten b) auf Rahmen t liegt. Gleiche Zeilenzahl: genau passend, sonst nur gleich große Schrift */
+const onto=(b,f,t,sc)=>{const h=t.height/(t.n||1)/(f.height/(f.n||1)),w=t.n===f.n&&t.fit!==false&&f.fit!==false?t.width/f.width:h;return{x:(t.left-(f.left-b.left)*w-b.left)/sc,y:(t.top-(f.top-b.top)*h-b.top)/sc,s:w,r:h/w}};
+/* Kopie eines Elements in seiner Ruhelage, zum Überblenden */
+function twin(q,at){const c=q.cloneNode(true),cs=getComputedStyle(q);['data-id','data-in','data-step','data-until','data-fx','id'].forEach(a=>c.removeAttribute(a));c.classList.remove('mv','lu');
+  Object.assign(c.style,{position:'absolute',left:'0',top:'0',right:'auto',bottom:'auto',margin:'0',boxSizing:'border-box',width:q.offsetWidth?Math.ceil(q.offsetWidth+1)+'px':cs.width,height:q.offsetHeight?q.offsetHeight+'px':cs.height,font:cs.font,letterSpacing:cs.letterSpacing,color:cs.color,textAlign:cs.textAlign,zIndex:getComputedStyle(at).zIndex,translate:'none',scale:'none',transform:'none',filter:'none',opacity:'1',visibility:'visible',transformOrigin:'0 0'});
+  at.before(c);return c}
+function morph(oldSec,newSec){const kept=new Set();if(!oldSec||!newSec||reduced)return kept;const L=[],ease=K.bez(.45,0,.15,1),T=1150;
+  newSec.querySelectorAll('[data-id]').forEach(n=>{const h=n.closest('[data-step],[data-until]');if(h&&!h._on)return;const o=oldSec.querySelector(`[data-id="${CSS.escape(n.dataset.id)}"]`);if(!o||o.style.visibility==='hidden')return;const op=opAll(o,oldSec);if(op>=.05)L.push([n,o,op])});
+  L.forEach(([n])=>{(n._mc||[]).forEach(c=>c.remove());n._mc=null;for(const k of['mo','neu'])if(n._ch&&n._ch[k])glide(n,k,{});flow(n,'moc',1,0,()=>{n.style.color=''})});const sc=newSec.getBoundingClientRect().width/1920||1;
+  const M=L.map(([n,o,op])=>{const b=n.getBoundingClientRect(),A=frame(o),B=frame(n),co=getComputedStyle(o),cn=getComputedStyle(n),own=cn.transform&&cn.transform!=='none',t=motif(n),eq=!!t&&t===motif(o),live='canvas,video';
+    /* anderer Text: gleich große Schrift statt gleicher Breite */if(!eq&&A.n&&B.n)B.fit=false;
+    const g=own?{x:(A.left-B.left)/sc,y:(A.top-B.top)/sc}:onto(b,B,A,sc),near=!g.r||Math.abs(g.r-1)<.004;
+    return{n,A,B,g,own,o,ok:A.width&&A.height&&B.width&&B.height,c0:co.color,c1:cn.color,op:op/(+cn.opacity||1),same:own||eq&&near&&A.n===B.n&&co.fontFamily===cn.fontFamily&&co.fontWeight===cn.fontWeight&&!o._mc||o.matches(live)||!!o.querySelector(live),
+      /* deckt das Neue (Bild, Kasten, derselbe Text), bleibt das Alte darunter stehen, bis es verdeckt ist. Sonst schiene der Hintergrund durch */solid:eq&&A.n===B.n||n.tagName==='IMG'||boxy(n)}});
+  M.forEach(m=>{m.was=m.ok&&!m.same?[...(m.o._mc||[]),m.o].map(q=>[q,opAll(q,oldSec)]):[]});
+  M.forEach(m=>{if(!m.ok)return;const n=m.n;
+    /* Eigene Drehung: ohne Größenwechsel und mit eigenem Drehpunkt (sonst springt sie am Ende) */
+    if(!m.own)n.style.transformOrigin='0 0';glide(n,'mo',{},{from:{o:m.same?Math.min(1,m.op):1,...m.g},duration:T,easing:ease,done(){n.style.transformOrigin=''}});
+    if(m.same){const a=cssCol(m.c0),b=cssCol(m.c1);if(a&&b&&m.c0!==m.c1)flow(n,'moc',1,T,x=>{const k=K.clamp(x[0]);n.style.color=k>=1?'':`rgba(${[0,1,2].map(i=>Math.round(a[i]+(b[i]-a[i])*k)).join()},${(a[3]+(b[3]-a[3])*k).toFixed(3)})`},{from:0,ease})}
+    else{glide(n,'neu',{},{from:{o:0},duration:m.solid?450:500,delay:m.solid?40:220,easing:EZ.in,flat:true});
+      n._mc=m.was.map(([q,op])=>{const c=twin(q,n),r=c.getBoundingClientRect(),f=frame(c);f.fit=m.B.fit;
+        glide(c,'mo',onto(r,f,m.B,sc),{from:onto(r,f,{...m.A,fit:true},sc),duration:T,easing:ease,done(){c.remove()}});glide(c,'alt',{o:0},{from:{o:op},duration:m.solid?350:400,delay:m.solid?450:0,easing:EZ.out,flat:true});return c})}
+    m.o.style.visibility='hidden';(m.o._mc||[]).forEach(c=>c.remove());m.o._mc=null;kept.add(n)});
   return kept}
-function finalText(el){el.querySelectorAll('[data-count]').forEach(e=>e.textContent=fmt(e,+e.dataset.count))}
+function finalText(el){el.querySelectorAll('[data-count]').forEach(countSet)}
 const nextOf=s=>s.step<stepsOf(s.idx)?{idx:s.idx,step:s.step+1}:s.idx<Core.slides.length-1?{idx:s.idx+1,step:0}:null;
 const prevOf=s=>s.step>0?{idx:s.idx,step:s.step-1}:s.idx>0?{idx:s.idx-1,step:stepsOf(s.idx-1)}:null;
 
 /* Publikum */
 let aStage=null,video=null,aIdx=-1,aStep=0;
-function audShow(i,step){step=step||0;const dir=aIdx<0?0:(i>aIdx||(i===aIdx&&step>aStep)?1:-1);aIdx=i;aStep=step;const sec=Core.show(aStage,i,dir,step);
+function audShow(i,step,now){step=step||0;const dir=aIdx<0?0:(i>aIdx||(i===aIdx&&step>aStep)?1:-1);aIdx=i;aStep=step;const sec=Core.show(aStage,i,dir,step,now);
   if(video&&sec){const slot=sec.querySelector('.video-slot');if(slot){video.pause();video.currentTime=0;slot.appendChild(video)}}}
 function startAudience(){
   mode='audience';$('#start').style.display='none';const a=$('#aud');a.style.display='block';
@@ -125,7 +249,7 @@ function startAudience(){
 
 /* Referent: Skript groß ("Jetzt" und "Mit dem nächsten Klick"), Uhr mit Plan und Abweichung, Übergabe zwischen Vortragenden, Üben.
    Zeilen im Sprechtext: "~ " kürzbar (fällt weg, wenn du hinter dem Plan bist), "+ " Zusatz (nur wenn Zeit übrig ist), "! " Regie, "!! " wichtige Regie, "@3" 3 s Pause. */
-let cStage,nStage,tRun=false,tAcc=0,tStart=0,stepE=0,lastKey='',pMode='normal',learn=0,peek=false,qZoom=-1,PLAN=null,run={s:{},saved:false},nfs=0;
+let cStage,cBox,nBox,tRun=false,tAcc=0,tStart=0,stepE=0,lastKey='',pMode='normal',learn=0,peek=false,qZoom=-1,PLAN=null,run={s:{},saved:false},nfs=0;
 try{nfs=+localStorage.getItem('praesi-nfs2')||0;learn=+localStorage.getItem('praesi-learn')||0}catch(_){}
 if(!(learn>=0&&learn<=2))learn=0;
 const LATE=20,EARLY=-20,LEARN=['Üben','Üben: Anfangsbuchstaben','Üben: nur Folie'];
@@ -159,12 +283,29 @@ function buildPlan(){const st=[];Core.slides.forEach((s,i)=>{for(let k=0;k<=step
 function account(){if(!lastKey)return;const e=secs(),dt=e-stepE;if(dt>0)run.s[lastKey]=(run.s[lastKey]||0)+dt}
 function saveRun(){if(run.saved||!PLAN)return;const e=secs();if(e<PLAN.T*.75)return;run.saved=true;
   try{const k='praesi-runs-'+Core.id,L=JSON.parse(localStorage.getItem(k)||'[]');L.push({t:Math.round(e),s:run.s});localStorage.setItem(k,JSON.stringify(L.slice(-5)))}catch(_){}}
-function renderPres(){
+/* Links läuft die aktuelle Folie live mit, mit denselben Übergängen wie beim Publikum. now = sofort im Endzustand (erstes Bild, PDF und Vorschaubild aus der App).
+   Alte Decks mit eigenem Kern können das nicht, dort blendet Standbild auf Standbild über */
+let cAt=null;
+function showCur(now){const i=state.idx,k=state.step,same=cAt&&cAt.idx===i&&cAt.step===k;now=now||!cAt;
+  if(!Core.live)cBox.show(st=>Core.renderStatic(st,i,k),now||same);
+  else if(!same||now){const sec=Core.show(cStage,i,!cAt?0:i>cAt.idx||(i===cAt.idx&&k>cAt.step)?1:-1,k,now);if(sec)sec.querySelectorAll('.video-slot').forEach(v=>{v.classList.add('video-ph');v.textContent='Video'})}
+  cAt={idx:i,step:k}}
+/* Rechts die Vorschau auf den nächsten Klick. Sie wird erst kurz nach dem Klick gezeichnet, damit sie die Bewegung links nicht ausbremst, und blendet über */
+let nT=0,nKey='';
+function showNext(now){const n=nextOf(state),i=state.idx,k=state.step,key=keyOf(state);if(key===nKey&&!now&&Core.live)return;const first=!nKey;nKey=key;clearTimeout(nT);
+  const draw=st=>{st.querySelectorAll('.endmask').forEach(x=>x.remove());if(n)Core.renderStatic(st,n.idx,n.step);else{Core.renderStatic(st,i,k);st.appendChild(el('div','endmask','Ende'))}};
+  if(now||first)nBox.show(draw,true);else nT=setTimeout(()=>nBox.show(draw),220)}
+/* Zwei Standbilder übereinander: Das neue blendet über dem alten ein. Kommt währenddessen ein weiteres, wartet es, bis die Blende fertig ist (sonst blitzte der Hintergrund auf) */
+function stillBox(box){const S=[makeStage(box,false)];let on=0,busy=false,next=null;
+  const show=(draw,now)=>{if(now){next=null;busy=false;flowStop(box);draw(S[on]);S.forEach((s,j)=>{s.style.opacity=1;s.style.display=j===on?'':'none'});return}
+    if(busy){next=draw;return}if(!S[1])S[1]=makeStage(box,false);
+    const a=S[on],b=S[on=1-on];busy=true;b.style.display='';b.style.opacity=0;b.style.zIndex=2;a.style.zIndex=1;draw(b);
+    flow(box,'x',0,0,()=>{});flow(box,'x',1,320,x=>{b.style.opacity=x[0].toFixed(3)},{done(){a.style.display='none';busy=false;const d=next;next=null;if(d)show(d)}})};
+  return{show,get stage(){return S[on]}}}
+function renderPres(now){
   const i=state.idx,k=state.step,n=nextOf(state),key=keyOf(state);
   if(key!==lastKey){account();stepE=secs();lastKey=key;peek=false;qZoom=-1;if(PLAN&&key===PLAN.last&&tRun)saveRun()}
-  Core.renderStatic(cStage,i,k);
-  nStage.querySelectorAll('.endmask').forEach(x=>x.remove());
-  if(n)Core.renderStatic(nStage,n.idx,n.step);else{Core.renderStatic(nStage,i,k);const m=document.createElement('div');m.className='endmask';m.textContent='Ende';nStage.appendChild(m)}
+  showCur(now);showNext(now);
   $('#count').textContent=`Folie ${i+1} von ${Core.slides.length}`+(stepsOf(i)?`, Klick ${k} von ${stepsOf(i)}`:'');
   $('#stitle').textContent=slideTitle(i);
   $('#pollCtl').style.display=Core.slides[i].poll?'flex':'none';$('#pollH').textContent=poll.h;$('#pollC').textContent=poll.c;
@@ -238,7 +379,7 @@ function themeUI(){const cv=document.createElement('canvas').getContext('2d'),cs
 function startPresenter(){
   mode='presenter';$('#start').style.display='none';const p=$('#pres');p.style.display='grid';
   themeUI();buildPlan();
-  cStage=makeStage($('#cur'),false);nStage=makeStage($('#nxt'),false);
+  if(Core.live){cStage=makeStage($('#cur'),true);cStage._eco=true}else cBox=stillBox($('#cur'));nBox=stillBox($('#nxt'));
   wake();setInterval(tick,500);setInterval(status,1000);
   $('#next').onclick=()=>{toggleTimer(true);go(nextOf(state))};$('#prev').onclick=()=>go(prevOf(state));
   $('#timer').onclick=()=>toggleTimer();$('#tReset').onclick=()=>{tAcc=0;tStart=Date.now();stepE=0;run={s:{},saved:false};pMode='normal';showNotes();tick()};
@@ -289,7 +430,8 @@ function handle(m){if(!m||m.from===ID||(m.deck&&m.deck!==Core.id))return;
   else if(m.type==='hello')peers[m.role]=Date.now();
   else if(m.type==='ask'){if(mode==='presenter')sendState()}
   else if(m.type==='video'&&mode==='audience'&&video&&video.isConnected){video.paused?video.play().catch(()=>{}):video.pause()}}
-function apply(s){if(!s||s.idx<0||s.idx>=Core.slides.length)return;state={idx:s.idx,step:Math.min(s.step||0,stepsOf(s.idx))};if(mode==='audience')audShow(state.idx,state.step);if(mode==='presenter')renderPres()}
+/* step größer als die Zahl der Klicks (PDF aus der App: step 9999) heißt: letzter Klick, sofort fertig aufgebaut */
+function apply(s){if(!s||s.idx<0||s.idx>=Core.slides.length)return;const max=stepsOf(s.idx),now=s.step>max;state={idx:s.idx,step:Math.min(s.step||0,max)};if(mode==='audience')audShow(state.idx,state.step,now);if(mode==='presenter')renderPres(now)}
 function go(s){if(!s)return;apply(s);sendState()}
 setInterval(()=>{if(mode&&mode!=='pdf')send({type:'hello',role:mode})},2000);
 function status(){const ok=Date.now()-(peers.audience||0)<5000,a=$('#stAud'),way=[NATIVE?'App':null,bc&&!NATIVE?'gleiches Safari':null,server?(sseOk?'Server':'Server getrennt'):null].filter(Boolean).join(' + ')||'keine Verbindung';
@@ -302,5 +444,5 @@ $('#goAud').onclick=()=>ready.then(startAudience);$('#goPres').onclick=()=>ready
 $('#startHint').textContent=bc?'Zwei Fenster im selben Safari verbinden sich direkt. Andere Geräte brauchen den Server auf deinem PC.':'Dieser Browser kann keine zwei Fenster direkt verbinden.';
 if(location.hash==='#publikum')ready.then(startAudience);else if(location.hash==='#referent')ready.then(startPresenter);else if(location.hash==='#pdf')ready.then(startPDF);
 /* Lesezugang für die automatische Prüfung (engine/check.py) */
-window.__praesi={core:Core,get state(){return{idx:state.idx,step:state.step}},get mode(){return mode},lang:LANG,quellen:QS,sourcesTitle:Core.sourcesTitle||QL.h,
+window.__praesi={core:Core,fx:typeof FX==='undefined'?null:FX,busy:()=>{const st=aStage||cStage;return Core.busy&&st?Core.busy(st):MO.busy()},get state(){return{idx:state.idx,step:state.step}},get mode(){return mode},lang:LANG,quellen:QS,sourcesTitle:Core.sourcesTitle||QL.h,
   sources:()=>(Core.sources||[]).map(s=>{const e=qEntry(s);return{...e,text:qText(e)}})};

@@ -20,6 +20,8 @@ const mix=(a,b,t)=>{a=rgb(a);b=rgb(b);return[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])
 const css=(c,a)=>{c=rgb(c);return a===undefined||a>=1?`rgb(${c[0]|0},${c[1]|0},${c[2]|0})`:`rgba(${c[0]|0},${c[1]|0},${c[2]|0},${a})`};
 /* ---- Zahlen und Zufall (immer mit festem Startwert, damit jede Vorführung gleich aussieht) ---- */
 const clamp=(x,a=0,b=1)=>x<a?a:x>b?b:x;
+/* Bézier-Zeitkurve wie in CSS (cubic-bezier), für Bewegungen, die Bild für Bild gerechnet werden */
+const bez=(a,b,c,d)=>{const X=t=>3*a*t*(1-t)*(1-t)+3*c*t*t*(1-t)+t*t*t,Y=t=>3*b*t*(1-t)*(1-t)+3*d*t*t*(1-t)+t*t*t;return x=>{if(x<=0)return 0;if(x>=1)return 1;let l=0,h=1,t=x;for(let i=0;i<22;i++){const q=X(t);if(Math.abs(q-x)<2e-5)break;if(q<x)l=t;else h=t;t=(l+h)/2}return Y(t)}};
 const eio=x=>x<=0?0:x>=1?1:x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
 const eout=x=>1-Math.pow(1-clamp(x),3);
 function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -115,8 +117,22 @@ function pieShapes(values,cx,cy,r,colors,o={}){const tot=values.reduce((a,b)=>a+
 function barShapes(values,x,base,w,gap,maxH,colors,o={}){const mx=o.max??Math.max(...values);
   return values.map((v,i)=>{const h=Math.max(2,v/mx*maxH);return o.horizontal?{key:o.keys?o.keys[i]:'s'+i,pts:rect(x,base+i*(w+gap),h,w,o.radius||0),c:colors[i%colors.length]}
     :{key:o.keys?o.keys[i]:'s'+i,pts:rect(x+i*(w+gap),base-h,w,h,o.radius||0),c:colors[i%colors.length]}})}
+/* Listen, die sich zwischen zwei Folien ändern (Orte, Bögen): Neues blendet ein, Wegfallendes aus. mem = Gedächtnis des Objekts, liefert [[Eintrag, Sichtbarkeit], …] */
+const fadeList=(mem,name,list,dt,now)=>{const M=mem['_'+name]||(mem['_'+name]=new Map()),keys=new Set();(list||[]).forEach(v=>{if(!v)return;const k=JSON.stringify(v);keys.add(k);if(!M.has(k))M.set(k,{v,a:now?1:0})});
+  for(const[k,q]of[...M]){const on=keys.has(k);q.a=now?+on:clamp(q.a+(on?1:-1)*(dt||0)/.45);if(!on&&q.a<=0)M.delete(k)}return[...M.values()].map(q=>[q.v,q.a*q.a*(3-2*q.a)])};
+/* Verlauf füllen, der weich von Deckkraft a (bei p0) auf b (bei p1) läuft, ohne Knick am Anfang und Ende */
+const soft=(gr,c,a,b=0,p0=0,p1=1)=>{for(let i=0;i<=10;i++){const t=i/10;gr.addColorStop(p0+(p1-p0)*t,css(c,a+(b-a)*t*t*(3-2*t)))}return gr};
+/* Weicher Lichtschein oder Schatten ohne Ringe: glatte Kurve, die am Rand mit Steigung 0 ausläuft, dazu ein kaum sichtbares Korn gegen Stufen.
+   Bildschirme kennen je Farbe nur 256 Stufen: Ein zarter Verlauf über 1000 Pixel zeigt sonst breite Ringe. Das Korn (etwa 1 Stufe) löst ihre Kanten auf.
+   c = Farbe, a = Deckkraft in der Mitte, p = Form (1 breit, größer = enger). Einmal gerechnet, danach nur noch skaliert gezeichnet */
+const GLOW=new Map();let gseed=1;const grain=()=>{gseed=(gseed*16807)%2147483647;const a=gseed/2147483647;gseed=(gseed*16807)%2147483647;return a+gseed/2147483647-1};
+const glow=(g,x,y,r,c,a,p=1)=>{if(!(a>.002)||!(r>0))return;c=rgb(c).map(v=>v|0);const m=g.getTransform(),px=2*r*Math.max(Math.hypot(m.a,m.b),Math.hypot(m.c,m.d)),N=px>700?1024:px>260?512:px>90?256:128,ab=[.06,.12,.25,.5,1].find(v=>a<=v)||1,key=N+'|'+c+'|'+ab+'|'+p.toFixed(2);let S=GLOW.get(key);
+  if(!S){if(GLOW.size>24)GLOW.clear();S=document.createElement('canvas');S.width=S.height=N;const q=S.getContext('2d'),I=q.createImageData(N,N),D=I.data,n=1.4/ab;
+    for(let j=0,i=0;j<N;j++)for(let k=0;k<N;k++,i+=4){const u=(k+.5)/N*2-1,v=(j+.5)/N*2-1,t=1-u*u-v*v;D[i]=c[0];D[i+1]=c[1];D[i+2]=c[2];if(t<=0)continue;const f=255*Math.pow(t,2*p);D[i+3]=Math.max(0,f+grain()*n*Math.min(1,f/(2*n)))}
+    q.putImageData(I,0,0);GLOW.set(key,S)}
+  const o=g.globalAlpha;g.globalAlpha=o*a;g.drawImage(S,x-r,y-r,2*r,2*r);g.globalAlpha=o};
 const drift=(T,x,y,a)=>{const q=x*.009+y*.012;return[Math.sin(T*.62+q)*a,Math.cos(T*.49+q*1.3)*a]};
 
-return{TAU,rgb,mix,css,clamp,eio,eout,rng,rank,pulse,after,inPoly,geo,fill,textPts,resample,rect,pie,ngon,star,blob,move,pieShapes,barShapes,
+return{TAU,rgb,mix,css,clamp,eio,eout,bez,fadeList,soft,glow,grain,rng,rank,pulse,after,inPoly,geo,fill,textPts,resample,rect,pie,ngon,star,blob,move,pieShapes,barShapes,
   grid,stack,ringOf,along,inside,bars,arc,circle,wave,scribble,circleFill,disc,box,curl,chart,glyphs,glyphWidth,drift};
 })();

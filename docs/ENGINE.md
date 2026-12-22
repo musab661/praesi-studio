@@ -17,6 +17,7 @@
 - `engine/decks/NAME.js` (+ optional `NAME.css`, Medien in `engine/decks/NAME/`): eine Präsentation als Code (nur noch für Sonderfälle, die JSON nicht kann). Neu: `engine/decks/NAME.json`.
 - `engine/build.py` baut alles nach `decks/`: eine HTML-Datei pro Präsentation, Schriften und Medien eingebettet, offline lauffähig.
 - `engine/motion.py` prüft jeden Übergang und Klick etwa 60-mal pro Sekunde: Überlappung von Alt und Neu, Leitobjekt über Text, Sprünge, Aufblitzen (`python engine/motion.py NAME`, Bericht in `checks/NAME/bewegung.txt`).
+- `engine/snap.py` spielt jede Bewegung mit angehaltener Uhr Bild für Bild ab (vor, zurück, schnell geklickt): harte Sprünge, Aufblitzen, abgeschnittene Buchstaben (`python engine/snap.py NAME`, Bericht in `checks/NAME/spruenge.txt`). `engine/testdeck_bewegung.py` baut dafür ein Testdeck mit einer Folie pro Effekt.
 - `engine/galerie/`: Vorlagen-Galerie für den Startbildschirm der App: `galerie.json` (Kategorien, welcher Style in welche, Beispiel-Inhalt, Leitobjekt pro Style) und `previews/STYLE.jpg` (Vorschaubilder, gemacht von `engine/previews.py`). Siehe „Vorlagen-Galerie“.
 - `engine/check.py` klickt Präsentationen automatisch durch, prüft sie, macht Bilder und auf Wunsch das PDF für die Lehrkraft (nur die Folien).
 - Ältere Präsentationen mit eigenem Kern (Beispiele, nicht für neue Präsentationen): `coreX.js` (Sternbild), `coreY.js` (Roadtrip), `coreZ.js` (Schrift). Sie stehen in `build.py` unter `LEGACY`.
@@ -123,10 +124,11 @@ Jedes Element der obersten Ebene ist absolut positioniert (`left`, `top` in px a
 - `data-id="titel"`: Steht dieselbe `data-id` auf der nächsten Folie, wandert das Element dorthin und ändert dabei Größe und Farbe (z. B. große Überschrift wird kleines Etikett).
 - Stift-Anmerkung: `<svg …><path class="draw" pathLength="1" d="…" fill="none" stroke="…"/></svg>` in einem `data-step`-Behälter zeichnet sich beim Klick.
 - Video: `<div class="video-slot" data-in="400" style="left:…;top:…;width:…;height:…"></div>` und `video` im DECK.
+- `data-past="0.4"` auf einem Kind eines `data-step`-Behälters: tritt auf diese Deckkraft zurück, sobald der Punkt besprochen ist. `data-now` auf einem Kind: bekommt die CSS-Variable `--now` (0 bis 1), solange der Punkt der neueste ist (für Akzentlinien). Der Behälter selbst trägt dazu die Klassen `st-now` und `st-past`.
 - `data-whole` (zusammen mit `data-in`): Der Block wird als Ganzes scharf statt Wort für Wort (für längere Texte, z. B. Listen).
 
 ### Effekte auf der Folie (`data-fx`, aus `fx.js`)
-Text und Elemente, die sich selbst verwandeln. `data-v` = Zustände, getrennt mit `|`. Zustand 0 gilt, sobald das Element sichtbar ist, jeder weitere kommt mit einem Klick (gezählt ab dem Klick, an dem das Element erscheint, also ab `data-step` des umgebenden Behälters). Eigene Klicks: `data-at="1,3"` (ab Klick 1 Zustand 1, ab Klick 3 Zustand 2). Mit `data-in` läuft beim Erscheinen eine Einleitung (nur vorwärts auf Klick 0, sonst wird es weich scharf). Rückwärts springt alles ohne Bewegung zurück. Im Ruhezustand ist alles schlichtes HTML, darum sehen Vorschau, PDF und Prüfung den echten Text. Bei reduzierter Bewegung erscheinen nur die Endzustände.
+Text und Elemente, die sich selbst verwandeln. `data-v` = Zustände, getrennt mit `|`. Zustand 0 gilt, sobald das Element sichtbar ist, jeder weitere kommt mit einem Klick (gezählt ab dem Klick, an dem das Element erscheint, also ab `data-step` des umgebenden Behälters). Eigene Klicks: `data-at="1,3"` (ab Klick 1 Zustand 1, ab Klick 3 Zustand 2). Mit `data-in` läuft beim Erscheinen eine Einleitung (nur vorwärts auf Klick 0, sonst wird es weich scharf). Rückwärts läuft jeder Effekt denselben Weg zurück. Im Ruhezustand ist alles schlichtes HTML, darum sehen Vorschau, PDF und Prüfung den echten Text. Bei reduzierter Bewegung erscheinen nur die Endzustände.
 - **`type`** Schreibmaschine: `<h1 class="h" data-fx="type" data-in="200" data-v="Erst das|Dann das">`. Tippt mit leicht unregelmäßigem Tempo und Pausen nach Satzzeichen, löscht beim Wechsel bis zum gemeinsamen Anfang. `data-mode="strike"`: Das Alte wird durchgestrichen und bleibt stehen, das Neue wird dahinter getippt (Irrtum → Korrektur). `data-speed` = Zeichen pro Sekunde (16).
 - **`flap`** Fallblatt-Anzeige wie am Bahnhof: `<div data-fx="flap" data-len="8" data-v="BERLIN|NEW YORK">`. Jedes Feld klappt über Zufallsbuchstaben zum neuen Zeichen. Farben: `--flap-bg`, `--flap-ink`, Feldgröße `--flap-w`, `--flap-h`, Abstand `--flap-gap`, Schriftgröße über `font-size` des Elements oder Behälters. `data-speed` = ms pro Blatt (90).
 - **`roll`** Zählwerk: `<p data-fx="roll" data-in="300" data-v="60|3.600|86.400">`. Ziffern rollen wie ein Kilometerzähler (die Einerstellen drehen extra Runden), Punkte, Kommas und Text bleiben stehen. Für große Zahlen `font-variant-numeric: lining-nums` setzen, wenn die Schrift Mediävalziffern hat (z. B. Playfair).
@@ -135,7 +137,7 @@ Text und Elemente, die sich selbst verwandeln. `data-v` = Zustände, getrennt mi
 - **`spot`** Spotlight über der ganzen Folie: `<div data-fx="spot" data-v="off|1070,520,260|1390,520,260" data-dim=".55"></div>` (x, y, Radius in Bühnen-Pixeln oder `off`). Das Licht gleitet mit Feder von Ziel zu Ziel, der Rest wird abgedunkelt. `data-color="12,14,22"` = Farbe der Abdunkelung (RGB). Lenkt den Blick auf ein Detail eines Bildes, einer Karte oder einer Grafik.
 
 ### Mehr Effekte (`data-fx`, aus `fx2.js`)
-Gleiche Regeln wie oben: Zustände in `data-v` (mit `|`) oder als Kinder, ein Klick = ein Zustand, `data-at` für eigene Klicks, `data-in` für die Einleitung. Rückwärts ohne Bewegung. Effekte mit Bild, Grafik oder SVG brauchen eine **feste Breite und Höhe** im `style`. Beispiele für alle: `engine/decks/effekte.js`.
+Gleiche Regeln wie oben: Zustände in `data-v` (mit `|`) oder als Kinder, ein Klick = ein Zustand, `data-at` für eigene Klicks, `data-in` für die Einleitung, rückwärts denselben Weg zurück. Effekte mit Bild, Grafik oder SVG brauchen eine **feste Breite und Höhe** im `style`. Beispiele für alle: `engine/decks/effekte.js`.
 
 **Text**
 - **`scramble`** Zufallszeichen werden zu Text (Code, Geheimnis, Daten): `<p data-fx="scramble" data-in="300" data-v="ENIGMA|GEKNACKT">`. Am besten mit `mono`. `data-chars` = Zeichenvorrat, `data-speed` = ms (1500).
@@ -280,14 +282,31 @@ Alle Ebenen bleiben über die ganze Präsentation bestehen und verwandeln sich. 
 - **HINWEIS**: Zahl ohne sichtbare Quelle, Quellenzeile passt zu keinem Eintrag im Verzeichnis, sehr kurzer Sprechtext, `sourceLevel` fehlt, Wikipedia als Quelle, doppelter Link.
 - `--pdf`: `handouts/NAME.pdf` für die Lehrkraft: nur die Folien, jede fertig aufgebaut auf einer Seite (16:9, 960 × 540 pt), ohne Sprechtext. Gedruckt aus der Ansicht `#pdf`, Text bleibt Text. Dazu `handouts/NAME-quellen.txt`.
 - `--sprechtext`: zusätzlich `handouts/NAME-sprechtext.pdf` zum Üben (jede Folie mit ausformuliertem Sprechtext, Rückfragen, Quellen). `--mid`: zusätzlich je ein Bild mitten in der Bewegung.
+- `python engine/snap.py NAME` (mit `--vor` nur vorwärts, `3-5,8` nur diese Folien, `--referent` für die Referentenansicht): findet harte Sprünge, Aufblitzen und abgeschnittene Buchstaben in den Zwischenbildern. **Nach jeder Änderung an Bewegungen laufen lassen.** Was dort „in Safari“ heißt, sieht man auf dem PC in Edge oder Chrome nicht, auf dem iPad schon.
 - Was die Prüfung nicht sieht: ob das Konzept gut ist, ob es einen klaren Fokus gibt, ob die Bewegung schön ist. Dafür die Bilder ansehen.
 
 ## Bewegung (gemeinsam in `common.js`)
-- `springF(z)` / `SPR.soft`, `SPR.bouncy`, `SPR.firm`: Federn statt fester Kurven. Sie schwingen leicht über und pendeln sich ein. Als CSS-Variablen `--spr-soft` usw. auch für Transitions nutzbar.
-- `wordsIn(el, delay, dir)`, `reveal(el, base, dir)`: Text wird Wort für Wort scharf (Unschärfe → scharf), leicht in Richtung der Kamerafahrt (`dir` 1 vor, -1 zurück).
-- `textOut(el, dir)`: alte Folie verschwimmt und gleitet gegen die Fahrtrichtung weg.
+**Regel: Nichts springt.** Jede Bewegung startet beim gerade sichtbaren Stand, kommt genau am Ziel an und läuft vorwärts wie rückwärts. Wer mitten in der Bewegung klickt, lenkt sie um (mit dem vorhandenen Schwung).
+
+**Keine CSS-Übergänge (`transition`) und keine Web Animations (`element.animate`) für etwas, das ein Ziel hat.** Safari rechnet sie in einem eigenen Prozess. In der Safari-Engine (nachgestellt mit WebKitGTK 2.52) bleiben Überblendungen unter Kästen mit Hintergrund oder Rahmen stehen und springen am Ende hart um. Nur Dauerbewegungen ohne Ende (pulsierender Punkt) dürfen `@keyframes` sein.
+
+Werkzeuge (überall in der Engine und in Decks benutzbar):
+- `MO`: eine Uhr für alles. Hängt der Browser kurz (großes 3D-Modell), bleibt sie stehen und läuft danach weiter, statt den verpassten Teil zu überspringen. `MO.add(f, true)` für Dauerbewegungen, `MO.after(ms, f)` statt `setTimeout`, `MO.busy()`.
+- `flow(el, 'name', ziel, ms, paint, {from, dl, ease, done})`: lässt eine Zahl oder Zahlenliste gleiten, `paint(werte)` zeichnet. Damit sind alle Effekte gebaut.
+- `glide(el, 'kanal', {o, x, y, s, b}, {from, duration, delay, easing, flat, done})`: bewegt ein HTML-Element (Deckkraft, Versatz, Größe, Unschärfe). Jeder Anlass hat einen eigenen Kanal, alle Kanäle werden verrechnet und stören sich nicht. `fade(el, an, delay, ms)` blendet, `tint(el, an, ms, farbe)` färbt Text um.
+- `EZ.soft`, `EZ.bouncy`, `EZ.firm` (Federn als Kurve), `EZ.in`, `EZ.out`, `EZ.pen`; eigene Kurve: `K.bez(x1, y1, x2, y2)`. `springF(z)` = echte Feder.
+- `wordsIn(el, delay, dir)`, `reveal(el, base, dir)`: Text wird Wort für Wort scharf (Unschärfe → scharf), leicht in Richtung der Kamerafahrt (`dir` 1 vor, -1 zurück). Alles mit einem Kasten (Hintergrund, Rahmen, Schatten) blendet als Ganzes ein, sonst stünde der Kasten mit einem Schlag da. Bewusst ohne Größenänderung: Was mit falscher Größe in eine eigene Ebene gemalt wird, zeichnet der Browser erst am Ende scharf nach.
+- `textOut(el, dir)`: alte Folie verschwimmt und gleitet gegen die Fahrtrichtung weg. Klickt man schnell zurück, holt `secIn(el)` genau diese Folie wieder.
 - `morph(alteFolie, neueFolie)`: Elemente mit gleicher `data-id` wandern herüber.
 - In den Ebenen hängen Teilchen, Fadenpunkte und Flächen an Federn (folgen einem Führungspunkt mit etwas Verzögerung, schwingen beim Ankommen nach). Zwischen den Klicks leises Treiben, nie hektisch. Bei „Bewegung reduzieren“ im System gibt es nur Endzustände.
+
+**Buchstaben nicht abschneiden:** Safari schneidet Text am Rand seines Kastens ab, sobald er eine eigene Ebene bekommt oder durchscheinend ist (Umlautpunkte, Unterlängen, der Haken vom j). `glide` gibt solchen Elementen deshalb die Klasse `mv` (bewegt sich, eigene Ebene) und `lu` (durchscheinend oder unscharf, auch im Stand). Beide haben eine unsichtbare Kontur, die die Ebene größer macht (`shell.html`). Wer selbst Text mit `will-change`, `filter` oder `opacity` bewegt, nimmt dieselbe Kontur. Nie `overflow: hidden` um bewegten Text, der genau in den Kasten passt.
+
+**Ganze Pixel:** Chrome und Edge setzen alles, was eine eigene Ebene hat, auf ganze Pixel. Ein Kasten bei x = 120,4 fuhr daneben und rutschte am Ende mit einem kleinen Ruck an seinen Platz. Deshalb rückt `mvOn` alles, was sich bewegt, vor dem ersten Bild auf einen ganzen Bühnen-Pixel (höchstens ½ Pixel, bleibt so), und die Buchstaben der Effekte machen dasselbe mit `FX.whole`. Wer selbst Elemente mit `will-change: transform` bewegt, nimmt `mvOn(el)`.
+
+**Text, der sich verwandelt** (`FX.glyphs`, `FX.ghost`, `FX.at` in `fx.js`): Der echte Text steht unsichtbar schon am Ziel, darüber laufen Kopien der Zeichen an genau gemessenen Plätzen. So rutscht am Ende nichts nach. Zählende Zahlen (`countUp`, `FX.tally`) geben jeder Ziffer einen festen Platz, damit beim Zählen nichts seitlich wackelt.
+
+**Hintergrundverläufe:** Weiche Verläufe der Bühne rechnet `softBg` beim Start neu (weicher Auslauf, feines Korn), sonst zeigt Safari Ringe. Muster, Papier und Verläufe mit harten Kanten bleiben, wie sie im CSS stehen. In Leitobjekten: `K.soft` für Verläufe und `K.glow` für Leuchten statt eigener `createRadialGradient` mit zwei Farben.
 
 ## Eigener Kern (nur wenn der allgemeine wirklich nicht reicht)
 ```js
@@ -298,7 +317,8 @@ const Core = {
   speakers, questions, sources, sourceLevel, // wie im DECK (sources ist Pflicht)
   init(stage, live) {},                   // live=true: Publikum, sonst Vorschau
   renderStatic(stage, i, step) {},        // Endzustand ohne Animation (Vorschau)
-  show(stage, i, dir, step) {},           // animiert zu Folie i, Klick step
+  show(stage, i, dir, step, now) {},      // animiert zu Folie i, Klick step; now = sofort im Endzustand
+  live: true,                             // optional: show darf auch in der Referentenansicht laufen (sonst zeigt sie Standbilder)
   pollChanged(stage) {}                   // optional
 };
 ```
@@ -307,6 +327,7 @@ Das Quellenverzeichnis legt die Engine bei eigenen Kernen als deckende Ebene üb
 
 ## Referentenansicht (`#referent`, Code in `common.js` ab „Referent:“, Aussehen in `shell.html`)
 Aufbau im Querformat (iPad im Vollbild): links groß das Skript („Jetzt“ und „Mit dem nächsten Klick“), rechts die aktuelle Folie, darunter die nächste, darunter „Falls gefragt“ (Rückfragen der Folie) oder „Ablauf“ (die nächsten Folien mit geplanter Startzeit). Oben Uhr, Plan, Folie „n / m“ mit Titel und ein Fortschrittsbalken (Füllung = verstrichene Zeit, Strich = wo man laut Plan sein sollte). Unten die Werkzeuge und Zurück/Weiter.
+- **Bewegung:** Die aktuelle Folie läuft live mit, mit denselben Übergängen wie beim Publikum (Videos als Platzhalter, im Ruhezustand nur jedes zweite Bild). Die nächste Folie ist ein Standbild und blendet kurz nach dem Klick über. Kerne ohne `live: true` zeigen auch links Standbilder, die überblenden.
 - **Farben** kommen aus dem Deck (`--bg`, `--ink`, `--accent`; ältere Decks `--startbg`/`--startink`). `themeUI()` prüft den Kontrast: Schrift auf dem Weiter-Knopf wird schwarz oder weiß, ein zu schwacher Akzent fällt auf die Schriftfarbe zurück. In der App meldet die Seite `{type:'theme', bg, dark}`, damit die Leiste oben dieselbe Farbe bekommt.
 - **Zeitplan** pro Klick-Zustand: Wörter ÷ 2,3 pro Sekunde + Pausen (`@N`) + 1,5 s. Mit `duration` wird alles auf die Zielzeit gestreckt („Ziel 10:00“), ohne heißt es „Ziel ≈ m:ss“. Bei unter 20 Wörtern Sprechtext gibt es keinen Plan, nur die Uhr. Ein Probelauf, der bis zum Ende geht und mindestens 3/4 der Zielzeit dauert, wird gespeichert (`localStorage` `praesi-runs-ID`, die letzten 5); danach rechnet der Plan mit den gemessenen Zeiten.
 - **Abweichung:** „Im Plan“ (unter 5 s), sonst „+m:ss hinter Plan“ bzw. „−m:ss vor Plan“. Ab 20 s hinter dem Plan werden `~`-Zeilen ausgeblendet, ab 20 s davor `+`-Zeilen eingeblendet (Chip oben sagt es an). Die Uhr startet mit dem ersten Weiter; Antippen hält sie an, „Uhr auf 0“ setzt Uhr und Probelauf zurück.
@@ -314,7 +335,7 @@ Aufbau im Querformat (iPad im Vollbild): links groß das Skript („Jetzt“ und
 - **Quellen-Folie:** Hat das Deck `questions`, zeigt das Skript dort statt des Sprechtexts die Rückfragen als Karten (Antippen vergrößert eine), weil dort meist die Diskussion beginnt.
 - **Folientitel** für Zähler und Ablauf: `title` der Folie, sonst die erste Überschrift (`h1, h2, .h, h3`). JSON-Decks setzen `title` selbst (aus `title`, `question`, `tag`, Zahl + Beschriftung …).
 - **Größen:** Hochformat (ab 601 px Breite): beide Folien oben nebeneinander, darunter Skript und Rückfragen. Handy (bis 600 px Breite, z. B. Partner per Link): Skript groß, Folien klein, ohne Rückfragen-Kasten. Querformat unter 500 px Höhe: ohne nächste Folie und Rückfragen.
-- **Vorgabe für App-Vorschaubilder und PDF:** `Thumbnails.swift` und `PDFExport.swift` blenden alles außer `#cur` aus und ziehen `#cur` auf die volle Fläche. Darum muss `#cur` allein in seinem Behälter in `#pres>.left` liegen (keine Geschwister mit `position`, keine `::before/::after` daneben), und `#pres` wird beim Start `display:grid`.
+- **Vorgabe für App-Vorschaubilder und PDF:** `Thumbnails.swift` und `PDFExport.swift` blenden alles außer `#cur` aus und ziehen `#cur` auf die volle Fläche. Darum muss `#cur` allein in seinem Behälter in `#pres>.left` liegen (keine Geschwister mit `position`, keine `::before/::after` daneben), und `#pres` wird beim Start `display:grid`. Das erste Bild und jeder `state` mit `step` über dem letzten Klick (PDF: 9999) stehen sofort im Endzustand.
 
 ## Vorlagen-Galerie (Startbildschirm der App)
 `engine/galerie/galerie.json` ordnet jeden Style Kategorien zu (`groups`: Empfohlen, Schule, Geschichte, Technik, Natur & Reise, Kreativ, Gesellschaft, Alle), sagt, welche Styles unter „Empfohlen“ stehen (`pick`), welches Leitobjekt das Beispiel zeigt (`model`, `lib:NAME` oder `earth`) und enthält einen gemeinsamen Beispiel-Inhalt (4 Folien, Platzhalter ohne echte Fakten). `build.py` prüft, dass jeder Style genau einmal vorkommt und jede Gruppe existiert.
