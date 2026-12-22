@@ -41,6 +41,12 @@ const shares=s=>{if(s.kind==='ring'||s.kind==='waffle'||s.kind==='meter')return 
   if(!L.length||!L.every(q=>/%|Prozent|percent/i.test(String(q))))return null;const n=L.map(num);return n.every(q=>q!=null&&q>=0&&q<=100)?n:null};
 /* Zahl als Text mit Zählwerk, wenn es mehrere Werte gibt */
 const value=s=>{const v=s.value,suf=s.suf!=null?s.suf:s.kind?' %':'';if(Array.isArray(v)||typeof v==='number'){const f=q=>typeof q==='number'?FORM.num(q,{dec:s.dec??((String(q).split('.')[1]||'').length)})+suf:String(q),L=list(v).map(f);return L.length>1?{text:L[0],fx:'roll',v:L}:L[0]}return v};
+/* ---------- Fotos für die Zeichenfläche ----------
+   photo(src) → {ok, im, ar}: lädt einmal, danach zeichnet sich alles neu. crop(q,b,h,fy) → Ausschnitt, der b × h füllt (fy = welcher Teil der Höhe bei hohen Bildern) */
+const PH=new Map(),photo=(src,cb)=>{let q=PH.get(src);if(!q){q={ok:false,im:new Image(),ar:1.5,cb:[]};PH.set(src,q);q.im.onload=()=>{q.ok=true;q.ar=q.im.naturalWidth/q.im.naturalHeight;q.cb.forEach(f=>f(q));dispatchEvent(new Event('praesi-asset'))};q.im.src=src}if(cb&&!q.ok)q.cb.push(cb);return q};
+const crop=(q,b,h,fy)=>{const w=q.im.naturalWidth,H=q.im.naturalHeight,s=Math.max(b/w,h/H),sw=b/s,sh=h/s;return[(w-sw)/2,(H-sh)*(fy??.42),sw,sh]};
+/* Farbe zum Lesen auf einem Grund: die von beiden mit mehr Abstand */
+const lum=c=>{const f=v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)};return .2126*f(c[0])+.7152*f(c[1])+.0722*f(c[2])},contrast=(a,b)=>{const x=lum(a)+.05,y=lum(b)+.05;return x>y?x/y:y/x},onto=(bg,...C)=>C.sort((a,b)=>contrast(b,bg)-contrast(a,bg))[0];
 /* ---------- Deck ---------- */
 function add(name,def){REG[name]=def}
 function deck(spec){const def=REG[spec.design];if(!def)throw new Error(`Unbekanntes Design "${spec.design}". Vorhanden: ${Object.keys(REG).join(', ')}`);
@@ -55,4 +61,4 @@ function deck(spec){const def=REG[spec.design];if(!def)throw new Error(`Unbekann
     layers,way:def.way?def.way(X):{},slides,duration:spec.duration||0,speakers:spec.speakers,questions:spec.questions,sourceLevel:spec.sourceLevel,sources,sourcesTitle:spec.sourcesTitle,sourcesNotes:spec.sourcesNotes,sourcesPerSlide:spec.sourcesPerSlide}}
 /* Zustand der eigenen Ebene auf Folie i nach k Klicks */
 const stOf=(i,k)=>{const L=Core.slides[i]&&Core.slides[i].st||[{}];return L[Math.min(k,L.length-1)]||{}};
-const D_={add,deck,box,reset,stepsIn,fit,col,num,shares,value,list,stOf,on:false,names:()=>Object.keys(REG)};return D_})();
+const D_={add,deck,box,reset,stepsIn,fit,col,num,shares,value,list,stOf,photo,crop,lum,contrast,onto,on:false,names:()=>Object.keys(REG)};return D_})();

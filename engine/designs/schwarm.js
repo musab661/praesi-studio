@@ -4,7 +4,7 @@
    Eigene Formen: "dots" auf der Folie wie in docs/JSON.md (Karte, Netz, Raster, Wort …), jede Einheit wird dann aus mehreren Punkten gelegt.
    Zustand: {f: () => Ziele [{x,y,r,c,a,g,am,c2,t2}], photo, ln: Verbindungen, voice}. g = Gruppe: Bei einem Klick innerhalb der Folie wandern nur die Punkte, die die Gruppe wechseln. */
 DESIGN.add('schwarm',(()=>{
-const {box,list,num,shares,value,stepsIn,col}=DESIGN,TAU=K.TAU,FLY=K.bez(.45,.02,.12,1),OPEN=K.bez(.2,.7,.1,1),A0=[130,64,1660,690];
+const {box,list,num,shares,value,stepsIn,col,photo}=DESIGN,TAU=K.TAU,FLY=K.bez(.45,.02,.12,1),OPEN=K.bez(.2,.7,.1,1),A0=[130,64,1660,690];
 let N=1500,C=null,SPEC={};
 const pal=()=>C||(C={bg:col('--bg'),ink:col('--ink'),mute:col('--mute'),soft:col('--soft'),accent:col('--accent')});
 /* ---------- Formen: alle liefern Ziele, der Rest des Schwarms treibt als feiner Staub ---------- */
@@ -69,11 +69,10 @@ custom(s){return{html:s.html||'',steps:s.steps||0,st:[{f:floor}]}}};
 /* Ruhe: Der Schwarm liegt als flache Düne am unteren Rand */
 const floor=()=>{const r=K.rng(6),P=pal();return Array.from({length:N},(_,i)=>{const u=(i+r())/N,h=34+22*Math.sin(u*9)+16*Math.sin(u*23+2);return{x:u*1940-10,y:1084-Math.pow(r(),1.5)*h,r:3+r()*3,c:i%13?P.soft:P.accent,a:.9,am:1.5}})};
 /* ---------- Foto aus Punkten: Jeder Punkt nimmt die Farbe seiner Stelle an, dann wachsen alle, bis das Foto geschlossen ist ---------- */
-const IMG=new Map();
-const photoOf=src=>{let q=IMG.get(src);if(!q){q={ok:false,im:new Image()};IMG.set(src,q);q.im.onload=()=>{q.ok=true;q.ar=q.im.naturalWidth/q.im.naturalHeight;CACHE.clear();dispatchEvent(new Event('praesi-asset'))};q.im.src=src}return q};
+const photoOf=src=>photo(src,()=>CACHE.clear());
 const rectOf=(q,full)=>{if(full)return[0,0,1920,1080];const H=788;if(q.ok&&q.ar<1.25){const h=H-40,w=h*q.ar;return[960-w/2,40,w,h]}return[0,0,1920,H]};
-const crop=(q,R)=>{const w=q.im.naturalWidth,h=q.im.naturalHeight,s=Math.max(R[2]/w,R[3]/h),sw=R[2]/s,sh=R[3]/s;return[(w-sw)/2,(h-sh)*.42,sw,sh]};
-function photoDots(src,full,n){const q=photoOf(src),R=rectOf(q,full),P=pal(),{P:Q,sp}=mask(()=>true,[R[0]-8,R[1]-8,R[2]+16,R[3]+16],N,70);let px=null;
+const crop=(q,R)=>DESIGN.crop(q,R[2],R[3]);
+function photoDots(src,full,n){const q=photoOf(src),R=rectOf(q,full),P=pal(),{P:Q,sp}=mask(()=>true,[R[0]-10,R[1]-10,R[2]+44,R[3]+44],N,70);let px=null;
   if(q.ok){const c=document.createElement('canvas');c.width=192;c.height=Math.round(192*R[3]/R[2]);const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(q.im,...crop(q,R),0,0,c.width,c.height);try{const d=g.getImageData(0,0,c.width,c.height).data;px=(x,y)=>{const X=K.clamp((x-R[0])/R[2],0,.999)*c.width|0,Y=K.clamp((y-R[1])/R[3],0,.999)*c.height|0,i=(Y*c.width+X)*4;return[d[i],d[i+1],d[i+2]]}}catch(e){}}
   return fill(Q.map(([x,y])=>({x,y,r:sp*.4,rf:sp*.66,c:px?px(x,y):P.soft,am:0,ph:true})),9)}
 /* ---------- eigene Formen aus "dots": Jede Einheit wird aus mehreren Punkten gelegt ---------- */
@@ -106,10 +105,10 @@ slide(s,i,X){const lay=s.layout||(s.html?'custom':'text');X.n=X.n||{};const n=X.
 end(){return{st:[{f:floor}]}},
 layer:()=>({screen:true,
 init(){const P=pal(),r=K.rng(17);return{ps:Array.from({length:N},(_,i)=>{const a=i*2.399963,d=7*Math.sqrt(i);return{x:960+d*Math.cos(a),y:470+d*Math.sin(a),r:4,c:P.ink.slice(),a:1,vx:0,vy:0,j:r(),tg:null,ti:0}}),ph:[],ln:[]}},
-show(st,S,id,L,i,k,dir,first,same,T){const q=DESIGN.stOf(i,k),Z=targets(i,k),hold=S.ph.some(p=>p.to&&p.f>.2)&&!(q.photo&&S.ph.some(p=>p.to&&p.src===q.photo.src));assign(S.ps,Z,same);S.voice=!!q.voice;let end=0;
+show(st,S,id,L,i,k,dir,first,same,T){const q=DESIGN.stOf(i,k),Z=targets(i,k),hold=S.ph.some(p=>p.to&&p.f>.2)&&!(q.photo&&S.ph.some(p=>p.to&&p.src===q.photo.src));S.ps.forEach(p=>{p.hr=!!(p.tg&&p.tg.ph)});assign(S.ps,Z,same);S.voice=!!q.voice;let end=0;
   S.ps.forEach(p=>{p.sx=p.x;p.sy=p.y;p.sr=p.r;p.sc=p.c.slice();p.sa=p.a;p.ox=p.vx;p.oy=p.vy;const t=p.tg,far=Math.hypot(t.x-p.x,t.y-p.y),o=(dir<0?1-t.x/1920:t.x/1920);p.still=far<3;p.dl=(first?.25:0)+(hold?.34:0)+(same?.22:.42)*K.clamp(o)+p.j*(same?.35:.22);p.du=(same?1.25:1.55)+p.j*.35;end=Math.max(end,p.dl+p.du)});
   /* Fotos: das alte zieht sich in seine Punkte zurück, das neue wächst, sobald die Punkte liegen */
-  S.ph.forEach(p=>{p.to=0});if(q.photo){let p=S.ph.find(p=>p.src===q.photo.src);if(!p){p={src:q.photo.src,full:q.photo.full,f:0,at:0};S.ph.push(p)}p.to=1;p.at=p.f>.5?0:end-.25;end+=.9}
+  S.ph.forEach(p=>{p.to=0});if(q.photo){let p=S.ph.find(p=>p.src===q.photo.src);if(!p){p={src:q.photo.src,full:q.photo.full,f:0,at:0};S.ph.push(p)}p.rf=S.ps.map(d=>d.tg.rf||0);/* Größe jedes Punkts im fertigen Foto: gilt auch noch, wenn die Punkte schon zur nächsten Form gehören */p.to=1;p.at=p.f>.5?0:end-.25;end+=.9}
   /* Verbindungen (Netz) */
   const want=q.ln||[];S.ln.forEach(l=>{l.to=0});want.forEach((w,j)=>{const key=w.slice(0,4).map(Math.round).join();const l=S.ln.find(l=>l.key===key);if(l){l.to=1;l.w=w;l.at=0}else S.ln.push({key,w,f:0,to:1,at:(same?1:1.6)+j*.05})});if(want.length)end=Math.max(end,2.2+want.length*.05);return end+.05},
 update(st,S,id,L,s,t,T,dt){const now=reduced||!dt,mo=t<.6?t*Math.pow(1-t/.6,2):0;
@@ -121,12 +120,12 @@ update(st,S,id,L,s,t,T,dt){const now=reduced||!dt,mo=t<.6?t*Math.pow(1-t/.6,2):0
   for(const l of S.ln)l.f=now?l.to:l.to?t>l.at?Math.min(1,l.f+dt/.55):l.f:Math.max(0,l.f-dt/.3);S.ln=S.ln.filter(l=>l.to||l.f>0)},
 paint(g,S,L,t,T,stat){if(stat&&S.re&&S.re()){}
   for(const l of S.ln){const[x0,y0,x1,y1,c,ra,rb]=l.w,e=K.eio(l.f),d=Math.hypot(x1-x0,y1-y0)||1,ux=(x1-x0)/d,uy=(y1-y0)/d,ln=Math.max(0,d-ra-rb)*(l.to?e:1);if(e<=.002)continue;g.globalAlpha=l.to?1:e;g.strokeStyle=K.css(c);g.lineWidth=3;g.lineCap='round';g.beginPath();g.moveTo(x0+ux*ra,y0+uy*ra);g.lineTo(x0+ux*(ra+ln),y0+uy*(ra+ln));g.stroke()}
-  g.globalAlpha=1;/* Unter einem fertigen Foto ziehen sich die Punkte zurück (sie stehen sonst am Rand über) */const cur=S.ph.find(p=>p.to),hid=cur&&photoOf(cur.src).ok?1-K.clamp((cur.f-.35)/.4):1,done=S.ph.some(p=>p.f>=1&&p.full&&photoOf(p.src).ok);let key='';
-  if(!done){for(const p of S.ps){const a=p.a,z=(p.c[0]&255)<<16|(p.c[1]&255)<<8|p.c[2]&255,q=z+'/'+(a*50|0);if(q!==key){if(key)g.fill();key=q;g.fillStyle=K.css(p.c,a);g.beginPath()}const r=p.tg.ph?p.r*hid:p.r;if(r<.05)continue;g.moveTo(p.x+r,p.y);g.arc(p.x,p.y,r,0,TAU)}if(key)g.fill()}
+  g.globalAlpha=1;/* Unter einem fertigen Foto ziehen sich die Punkte zurück (sie stehen sonst am Rand über) */const cur=S.ph.slice().sort((a,b)=>b.f-a.f)[0],hid=cur&&photoOf(cur.src).ok?1-K.clamp((cur.f-.35)/.4):1,done=S.ph.some(p=>p.f>=1&&p.full&&photoOf(p.src).ok);let key='';
+  if(!done){for(const p of S.ps){const a=p.a,z=(p.c[0]&255)<<16|(p.c[1]&255)<<8|p.c[2]&255,q=z+'/'+(a*50|0);if(q!==key){if(key)g.fill();key=q;g.fillStyle=K.css(p.c,a);g.beginPath()}const r=hid<1&&(p.tg.ph||p.hr)?p.r*hid:p.r;if(r<.05)continue;g.moveTo(p.x+r,p.y);g.arc(p.x,p.y,r,0,TAU)}if(key)g.fill()}
   for(const p of S.ph){const q=photoOf(p.src);if(!q.ok||p.f<=0)continue;const R=rectOf(q,p.full);if(p.f>=1){g.drawImage(q.im,...crop(q,R),...R);continue}
     const m=g.getTransform(),W=g.canvas.width,H=g.canvas.height,o=S.off||(S.off=document.createElement('canvas'));if(o.width!==W||o.height!==H){o.width=W;o.height=H}const h=o.getContext('2d');h.setTransform(1,0,0,1,0,0);h.globalCompositeOperation='source-over';h.clearRect(0,0,W,H);h.setTransform(m);const e=K.eio(p.f);h.fillStyle='#000';h.beginPath();
-    for(const d of S.ps){const rf=d.tg.rf||d.r,r=d.r+(rf-d.r)*e;h.moveTo(d.x+r,d.y);h.arc(d.x,d.y,r,0,TAU)}h.fill();h.globalCompositeOperation='source-in';h.drawImage(q.im,...crop(q,R),...R);g.save();g.setTransform(1,0,0,1,0,0);g.globalAlpha=Math.min(1,p.f*3.2);g.drawImage(o,0,0);g.restore()}},
-stat(S,id,L,i,k){const set=()=>{const q=DESIGN.stOf(i,k),Z=targets(i,k);S.ps=Z.map(t=>{const c=t.c2||t.c;return{x:t.x,y:t.y+(t.v!=null?voiceY(t,3):0),r:t.r,c,a:t.a??1,tg:t}});S.ph=q.photo?[{...q.photo,f:1,to:1}]:[];S.ln=(q.ln||[]).map(w=>({w,f:1,to:1}));return q};const q=set();S.re=q.photo&&!photoOf(q.photo.src).ok?()=>{if(photoOf(q.photo.src).ok){S.re=null;set()}}:null}}),
+    for(let j=0;j<S.ps.length;j++){const d=S.ps[j],rf=p.rf&&p.rf[j];if(!rf)continue;const r=d.r+(rf-d.r)*e;h.moveTo(d.x+r,d.y);h.arc(d.x,d.y,r,0,TAU)}h.fill();h.globalCompositeOperation='source-in';h.drawImage(q.im,...crop(q,R),...R);g.save();g.setTransform(1,0,0,1,0,0);g.globalAlpha=Math.min(1,p.f*3.2);g.drawImage(o,0,0);g.restore()}},
+stat(S,id,L,i,k){const set=()=>{const q=DESIGN.stOf(i,k),Z=targets(i,k);S.ps=Z.map(t=>{const c=t.c2||t.c;return{x:t.x,y:t.y+(t.v!=null?voiceY(t,3):0),r:t.r,c,a:t.a??1,tg:t}});S.ph=q.photo?[{...q.photo,f:1,to:1,rf:S.ps.map(d=>d.tg.rf||0)}]:[];S.ln=(q.ln||[]).map(w=>({w,f:1,to:1}));return q};const q=set();S.re=q.photo&&!photoOf(q.photo.src).ok?()=>{if(photoOf(q.photo.src).ok){S.re=null;set()}}:null}}),
 mount(sec){sec.querySelectorAll('.d-b[data-ys]').forEach(e=>{if(e._y==null)e.style.top=e.dataset.ys.split(',')[0]+'px'})},
 way:()=>({base:700,
 in(e,dl,dir,first){const F=e._flow&&e._flow.spalt;if(e.classList.contains('s-shade')){glide(e,'in',{},{from:{o:0},duration:700,delay:dl,flat:true});return}open(e,1,first?1200:820,{from:F&&F.on?undefined:0,dl,ease:OPEN})},

@@ -277,7 +277,8 @@ def assemble(P, spec, data, deck_css=''):
     deck = 'const DECK=(()=>{' + NL + 'const DECK=PJ.fromJSON(' + data + ');' + NL + ';return DECK})();' + (NL + 'DECK.fonts=(DECK.fonts||[]).concat(' + json.dumps(pre) + ');' if pre else '')
     obj = (spec.get('object') or {}).get('obj')
     world = obj in ('globe', 'earth') or 'K.world(' in data or '"country"' in data or '"countries"' in data
-    three = obj in ('model', 'earth')
+    # Designs zeigen 3D-Modelle auch einzeln pro Folie ("obj": {"src": …}), ohne "object" für das ganze Deck
+    three = obj in ('model', 'earth') or bool(spec.get('design') and any(s.get('src') for s in obj_states(spec)))
     title = str(spec.get('title', '')).replace('&', '&amp;').replace('<', '&lt;')
     return (P['template'].replace('__P_STYLE__', st['css'] + (NL + deck_css if deck_css else '')).replace('__P_WORLD__', (P['world'] if world else '') + (NL + P['three'] if three else ''))
             .replace('__FONTFACES__', NL.join(P['fonts'][f] for f in want)).replace('__LANG__', spec.get('lang') or 'de')
