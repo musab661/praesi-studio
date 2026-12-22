@@ -53,37 +53,97 @@ button{font:inherit;cursor:pointer}
 #fs{position:fixed;right:14px;bottom:14px;z-index:9;padding:12px 16px;border:0;border-radius:12px;background:rgba(127,127,127,.25);color:#fff;font-size:15px;transition:opacity .4s}
 #fs.hide{opacity:0;pointer-events:none}
 
-#pres{position:fixed;inset:0;display:none;background:#14161c;color:#eef0f6;padding:14px;gap:14px;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;font-family:system-ui,sans-serif}
-#pres .top{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;font-size:17px}
-#pres .count{font-weight:700}
-#timer{font:700 30px/1 system-ui,sans-serif;font-variant-numeric:tabular-nums;background:none;border:0;color:#fff;padding:6px 0}
-#timer.run{color:#9fe0a6}
-.chip{padding:8px 12px;border-radius:999px;background:#262a35;font-size:14px}
-.chip.ok{background:#1f4d2c;color:#c8f5d0}.chip.bad{background:#4d1f22;color:#ffd0d3}
-.tbtn{padding:10px 14px;border:0;border-radius:10px;background:#262a35;color:#fff;font-size:15px;min-height:44px}
-#pres .left{display:grid;grid-template-rows:minmax(0,1fr) auto;gap:12px;min-height:0}
+/* Referentenansicht: Farben aus der Präsentation (--bg, --ink, --accent), Schrift vom System, damit das Skript immer gut lesbar ist.
+   Wichtig für App-Vorschaubilder und PDF (Thumbnails.swift, PDFExport.swift): #cur steckt allein in #pres>.left, ohne Rand, Schatten nach innen oder weitere Ebenen dahinter. */
+:root{--p-bg:var(--bg,var(--startbg,#14161c));--p-ink:var(--ink,var(--startink,#eef0f6));--p-acc:var(--accent,#5b7cfa);--p-acct:var(--p-acc);--p-on:#fff;--p-late:#C8372F;--p-early:#237A4B;
+  --p-mute:color-mix(in srgb,var(--p-ink) 60%,var(--p-bg));--p-panel:color-mix(in srgb,var(--p-ink) 6%,var(--p-bg));--p-line:color-mix(in srgb,var(--p-ink) 15%,var(--p-bg))}
+#pres{position:fixed;inset:0;display:none;background:var(--p-bg);color:var(--p-ink);padding:12px 18px 14px;gap:14px 18px;font-family:system-ui,-apple-system,sans-serif;
+  grid-template-columns:minmax(0,1fr) minmax(0,35%);grid-template-rows:auto auto auto minmax(0,1fr) auto;grid-template-areas:"top top" "say cur" "say nxt" "say faq" "tools nav"}
+#pres>.left,#pres>.right,#pres>.bottom{display:contents}
+#pres [hidden]{display:none!important}
+#pres button{color:inherit}
+#pres button:focus-visible,#pres select:focus-visible{outline:3px solid var(--p-acct);outline-offset:2px}
+#pres .top{grid-area:top;position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:6px 22px;padding:0 0 16px}
+#pres #timer{font:600 56px/1 system-ui,-apple-system,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.02em;background:none;border:0;padding:2px 0;color:var(--p-mute)}
+#pres #timer.run{color:var(--p-ink)}
+.p-plan{display:grid;gap:3px;font-size:16px;line-height:1.2;color:var(--p-mute);font-variant-numeric:tabular-nums}
+#delta{font-size:24px;font-weight:600;color:var(--p-ink)}#delta.late{color:var(--p-late)}#delta.early{color:var(--p-early)}
+.p-mode{padding:7px 12px;border-radius:9px;font-size:15px;background:var(--p-panel);color:var(--p-mute)}
+.p-mode.late{background:color-mix(in srgb,var(--p-late) 13%,var(--p-bg));color:var(--p-late)}.p-mode.early{background:color-mix(in srgb,var(--p-early) 13%,var(--p-bg));color:var(--p-early)}
+.p-where{margin-left:auto;min-width:0;max-width:46%;text-align:right}
+#count{display:block;font-size:15px;color:var(--p-mute);font-variant-numeric:tabular-nums}
+#stitle{display:block;font-size:22px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pres .chip{display:inline-flex;align-items:center;gap:8px;padding:7px 13px;border-radius:999px;background:var(--p-panel);font-size:14px}
+#pres .chip::before{content:'';width:8px;height:8px;border-radius:50%;background:currentColor}
+#pres .chip.ok{color:var(--p-early)}#pres .chip.bad{color:var(--p-late)}
+#stWay,.native #stAud{display:none!important}
+.p-prog{position:absolute;left:0;right:0;bottom:0;height:6px;border-radius:3px;background:var(--p-line)}
+.p-prog i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:3px;background:var(--p-acc)}
+.p-prog u{position:absolute;top:-4px;bottom:-4px;left:0;width:3px;margin-left:-1px;border-radius:2px;background:var(--p-ink)}
+/* Skript */
+.p-say{grid-area:say;display:grid;grid-template-rows:minmax(0,1.3fr) minmax(0,1fr);gap:14px;min-height:0}
+.p-box{display:flex;flex-direction:column;min-height:0;border-radius:18px;padding:14px 24px 12px}
+.p-now{background:var(--p-bg);box-shadow:inset 0 0 0 2px var(--p-line)}
+.p-next{background:var(--p-panel)}
+.p-lbl{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:0 0 8px;font-size:15px;font-weight:600;color:var(--p-mute)}
+.p-next .p-lbl{color:var(--p-acct)}
+.p-lbl small{font-size:inherit;font-weight:400;color:var(--p-mute)}
+#notes,#nnote{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;font-size:40px}
+#notes p,#nnote p{margin:0 0 .42em;line-height:1.28}
+#notes p:last-child,#nnote p:last-child{margin-bottom:0}
+#nnote{color:color-mix(in srgb,var(--p-ink) 80%,var(--p-panel))}
+#pres .s-opt{color:var(--p-mute)}#pres .s-bonus{color:var(--p-early)}
+#pres .s-regie{font-size:.64em;font-style:italic;color:var(--p-mute)}
+#pres .s-hl{font-style:normal;font-weight:700;color:var(--p-late)}
+#pres .s-tag{display:inline-block;margin-right:.6em;font-size:.42em;font-weight:600;font-style:normal;vertical-align:.3em;color:var(--p-mute)}
+#pres .s-dim{opacity:.45}
+#pres .s-free{font-size:.6em;color:var(--p-mute)}
+#pres .p-who{padding:3px 12px;border-radius:999px;background:var(--p-acc);color:var(--p-on);font-weight:700}
+#pres .p-who.other{background:var(--p-panel);color:var(--p-mute);box-shadow:inset 0 0 0 1px var(--p-line)}
+#pres .p-who.soon{background:color-mix(in srgb,var(--p-early) 15%,var(--p-bg));color:var(--p-early)}
+#pres .p-learn{padding:3px 12px;border-radius:999px;background:var(--p-panel);color:var(--p-ink);font-weight:600}
+/* Rückfragen auf der Quellen-Folie: groß, antippen vergrößert eine Frage */
+#qcards{display:none}
+.p-say.qmode{grid-template-rows:auto minmax(0,1fr)}.p-say.qmode .p-next{display:none}.p-say.qmode .p-now{max-height:30vh}
+.p-say.qmode #qcards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:10px;min-height:0}
+#qcards .qc{display:block;min-height:0;overflow:hidden;padding:10px 16px;border:0;border-radius:14px;background:var(--p-panel);text-align:left;font:inherit;cursor:pointer}
+#qcards .qc b{display:block;margin:0 0 .2em;line-height:1.15}#qcards .qc b i{margin-right:.4em;font-style:normal;color:var(--p-acct)}
+#qcards .qc span{display:block;line-height:1.22;color:var(--p-mute)}
+.p-say.qmode #qcards.zoom{grid-template-columns:minmax(0,1fr);grid-auto-rows:minmax(0,1fr)}#qcards.zoom .qc:not(.big){display:none}#qcards.zoom .qc.big{padding:3vh 3vw}
+/* Folien */
+.p-curbox{grid-area:cur;position:relative;align-self:start;aspect-ratio:16/9}
+.p-nxtbox{grid-area:nxt;position:relative;align-self:start;aspect-ratio:16/9}
+#cur,#nxt{position:absolute;inset:0;border-radius:12px;background:var(--p-bg);box-shadow:0 0 0 1px var(--p-line)}
+.p-cap{position:absolute;left:10px;bottom:10px;z-index:3;padding:3px 10px;border-radius:999px;background:color-mix(in srgb,var(--p-bg) 86%,transparent);color:var(--p-ink);font-size:13px;font-weight:600;pointer-events:none}
 .mini{position:relative;overflow:hidden;border-radius:10px;background:#000}
 .mini .stage{pointer-events:none}
-#cur{min-height:0}
-#pres .nav{display:grid;grid-template-columns:1fr 2fr;gap:12px}
-#pres .nav button{min-height:88px;border:0;border-radius:16px;font-size:24px;font-weight:700}
-#prev{background:#2b303d;color:#fff}#next{background:#3B4FD8;color:#fff}
-#pres .right{display:grid;grid-template-rows:auto auto minmax(0,1fr);gap:10px;min-height:0}
-#pres .lbl{font-size:14px;color:#9aa3b8}
-#nxt{aspect-ratio:16/9}
-#notes{overflow:auto;background:#1c1f27;border-radius:12px;padding:16px 18px;font-size:var(--nfs,24px);line-height:1.4;white-space:pre-wrap}
-#pres .bottom{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-#pollCtl{display:none;gap:8px;align-items:center;background:#1f3a8a;border-radius:12px;padding:6px 10px;font-size:15px}
-#pollCtl b{min-width:2.2em;text-align:center;font-size:22px}
-#over{position:fixed;inset:0;background:rgba(10,12,16,.96);display:none;overflow:auto;padding:20px;z-index:20}
-#over .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
-#over .grid button{border:0;padding:0;background:none;color:#fff;text-align:left}
-#over .grid .mini{aspect-ratio:16/9;margin-bottom:6px}
-#notes .who{display:inline-block;margin:0 0 10px;padding:4px 12px;border-radius:999px;background:#2b3a6b;color:#d6deff;font-size:.68em;font-weight:700}
-#notes .who.other{background:#30333c;color:#aab1c2}#notes .who.soon{margin:14px 0 0;background:#1f4d2c;color:#c8f5d0}#notes .txt.dim{opacity:.45}
-#qa{position:fixed;inset:0;background:rgba(10,12,16,.96);display:none;overflow:auto;padding:20px;z-index:21}
-#qa .box{max-width:960px;margin:0 auto}#qa h3{font-size:16px;color:#9aa3b8;margin:22px 0 10px;font-weight:600}
-#qa .qa{background:#1c1f27;border-radius:12px;padding:14px 18px;margin:0 0 10px;font-size:var(--nfs,24px);line-height:1.35}#qa .qa p{margin:6px 0 0;color:#c4cad8}
+#nxt .endmask{background:color-mix(in srgb,var(--p-bg) 84%,transparent);color:var(--p-ink);font:700 120px system-ui,-apple-system,sans-serif}
+.p-faq{grid-area:faq;min-height:0;overflow:auto;overscroll-behavior:contain;font-size:17px;line-height:1.35}
+.p-faq h4{margin:0 0 4px;font-size:14px;font-weight:600;color:var(--p-mute)}
+.p-faq dl{margin:0}.p-faq dt{margin:10px 0 0;font-weight:600}.p-faq dd{margin:2px 0 0;color:var(--p-mute)}
+.p-flow{margin:0;padding:0;list-style:none}.p-flow li{display:flex;gap:10px;align-items:baseline;padding:5px 0;border-top:1px solid var(--p-line);color:var(--p-mute)}
+.p-flow li.now{color:var(--p-ink);font-weight:600}.p-flow b{min-width:1.6em;font-weight:600;font-variant-numeric:tabular-nums}
+.p-flow span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.p-flow time{font-variant-numeric:tabular-nums}
+/* Bedienung */
+.p-tools{grid-area:tools;display:flex;flex-wrap:wrap;align-items:center;align-self:center;gap:8px}
+.tbtn{padding:10px 14px;border:0;border-radius:10px;background:#262a35;color:#fff;font-size:15px;min-height:44px}
+#pres .tbtn,#qa .tbtn{background:var(--p-panel);color:var(--p-ink);box-shadow:inset 0 0 0 1px var(--p-line)}
+#pres .tbtn.on{background:color-mix(in srgb,var(--p-acc) 18%,var(--p-bg));box-shadow:inset 0 0 0 2px var(--p-acc)}
+#pres .tbtn.ic{min-width:48px;font-weight:700}
+#pres .nav{grid-area:nav;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:10px}
+#pres .nav button{min-height:76px;border:0;border-radius:16px;font-size:24px;font-weight:700}
+#prev{background:var(--p-panel);box-shadow:inset 0 0 0 1px var(--p-line)}#pres #next{background:var(--p-acc);color:var(--p-on)}
+#pollCtl{display:none;gap:6px;align-items:center;padding:4px 8px;border-radius:12px;background:var(--p-panel);font-size:15px}
+#pollCtl b{min-width:2.2em;text-align:center;font-size:20px}#pollCtl .tbtn{min-width:44px;background:var(--p-bg)}
+#over{position:fixed;inset:0;display:none;overflow:auto;padding:20px;z-index:20;background:color-mix(in srgb,var(--p-bg) 97%,transparent);color:var(--p-ink);font-family:system-ui,-apple-system,sans-serif}
+#over .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+#over .grid button{border:0;padding:0;background:none;color:inherit;text-align:left;font:inherit;font-size:15px;line-height:1.3}
+#over .grid .mini{aspect-ratio:16/9;margin-bottom:6px;background:var(--p-bg);box-shadow:0 0 0 1px var(--p-line)}
+#over .grid .now .mini{box-shadow:0 0 0 3px var(--p-acc)}
+#over .grid b{margin-right:.45em;color:var(--p-mute);font-variant-numeric:tabular-nums}
+#qa{position:fixed;inset:0;display:none;overflow:auto;padding:20px;z-index:21;background:color-mix(in srgb,var(--p-bg) 97%,transparent);color:var(--p-ink);font-family:system-ui,-apple-system,sans-serif}
+#qa .box{max-width:960px;margin:0 auto}#qa h3{margin:22px 0 10px;font-size:16px;font-weight:600;color:var(--p-mute)}
+#qa .qa{margin:0 0 10px;padding:14px 18px;border-radius:12px;background:var(--p-panel);font-size:var(--nfs,24px);line-height:1.35}#qa .qa p{margin:6px 0 0;color:var(--p-mute)}
 /* Nur die Folien (#pdf): jede Folie fertig aufgebaut auf einer eigenen Seite, ohne Sprechtext. Zum Drucken oder als PDF für die Lehrkraft. */
 #pdfv{display:none;min-height:100%;background:#2a2d35;color:#eef0f6;padding:0 16px 24px;font-family:system-ui,sans-serif}
 #pdfv .bar{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;max-width:1280px;margin:0 auto 16px;padding:14px 0;background:#2a2d35}
@@ -95,31 +155,29 @@ button{font:inherit;cursor:pointer}
 html,body{height:auto;background:#fff}#pdfv{padding:0;background:none}#pdfv .bar{display:none}
 #pdfv .pw{width:auto!important;height:auto!important;margin:0;border-radius:0;break-after:page}#pdfv .pw:last-child{break-after:auto}
 #pdfv .pg{transform:none!important}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
-@media (orientation:portrait){
-#pres{grid-template-columns:1fr;grid-template-rows:auto auto minmax(0,1fr) auto}
-#pres .left{grid-template-rows:auto auto}#cur{aspect-ratio:16/9}
-#pres .right{grid-template-columns:minmax(0,2fr) minmax(0,3fr);grid-template-rows:auto minmax(0,1fr)}
-#nxt{grid-column:1;grid-row:2;align-self:start}#notes{grid-column:2;grid-row:1/3}}
+/* iPad hochkant: beide Folien nebeneinander oben, Skript darunter über die ganze Breite */
+@media (orientation:portrait) and (min-width:601px){
+#pres{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto auto auto;grid-template-areas:"top top" "cur nxt" "say say" "faq faq" "tools tools" "nav nav"}
+.p-faq{max-height:16vh}.p-where{max-width:52%}}
 /* Handy (z. B. Partner im Browser): Skript groß, Folien klein. Greift nur unter 600 px Breite bzw. 500 px Höhe, also nie am iPad im Vollbild. */
 @media (max-width:600px){
-#pres{padding:10px;gap:8px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto auto}
-#pres .top{font-size:14px;gap:6px 10px}#timer{font-size:24px;padding:2px 0}.chip{padding:5px 10px;font-size:12px}
-#pres .left,#pres .right{display:contents}#pres .right>.lbl{display:none}
-#cur{grid-column:1;grid-row:2;align-self:start;aspect-ratio:16/9}
-#nxt{grid-column:2;grid-row:2;align-self:start}
-#nxt::after{content:'Als Nächstes';position:absolute;left:6px;bottom:6px;z-index:3;padding:2px 8px;border-radius:999px;background:rgba(20,22,28,.8);color:#eef0f6;font-size:11px}
-#notes{grid-column:1/-1;grid-row:3;padding:12px 14px}
-#pres .nav{grid-column:1/-1;grid-row:4}#pres .nav button{min-height:60px;font-size:20px}
-#pres .bottom{grid-row:5;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}#pres .bottom>*{flex:none}
-.tbtn{min-height:40px;padding:8px 12px;font-size:14px}}
+#pres{padding:8px 10px;gap:8px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto auto;grid-template-areas:"top top" "cur nxt" "say say" "tools tools" "nav nav"}
+#pres .top{gap:4px 14px;padding-bottom:12px}#pres #timer{font-size:34px}.p-plan{font-size:12px}#delta{font-size:16px}
+.p-mode{padding:4px 9px;font-size:12px}#stAud{display:none!important}
+.p-where{order:5;flex-basis:100%;max-width:none;margin:0;text-align:left}#count{display:inline;font-size:13px;margin-right:8px}#stitle{display:inline;font-size:15px}
+.p-say{grid-template-rows:minmax(0,1.6fr) minmax(0,1fr);gap:8px}.p-box{padding:9px 14px 8px;border-radius:14px}.p-lbl{font-size:13px;margin-bottom:4px}
+.p-faq{display:none}.p-cap{left:6px;bottom:6px;font-size:11px;padding:2px 8px}
+.p-tools{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.p-tools>*{flex:none}
+#pres .nav button{min-height:58px;font-size:20px;border-radius:14px}
+#pres .tbtn{min-height:40px;padding:8px 12px;font-size:14px}}
 @media (max-height:500px) and (min-width:601px){
-#pres{padding:8px 10px;gap:8px;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr)}
-#pres .top{font-size:13px;gap:4px 10px}#timer{font-size:20px;padding:0}.chip{padding:4px 9px;font-size:12px}
-#pres .left{gap:8px}#pres .nav button{min-height:50px;font-size:18px;border-radius:12px}
-#pres .right{grid-template-rows:minmax(0,1fr)}#pres .right>.lbl,#nxt{display:none}
-#notes{padding:10px 14px}
-#pres .bottom{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}#pres .bottom>*{flex:none}
-.tbtn{min-height:36px;padding:6px 11px;font-size:13px}}
+#pres{padding:6px 10px;gap:6px 10px;grid-template-columns:minmax(0,1fr) minmax(0,30%);grid-template-rows:auto auto minmax(0,1fr) auto;grid-template-areas:"top top" "say cur" "say faq" "tools nav"}
+#pres .top{gap:2px 14px;padding-bottom:10px}#pres #timer{font-size:28px}.p-plan{font-size:12px}#delta{font-size:15px}.p-mode{padding:3px 8px;font-size:12px}
+#count{font-size:12px}#stitle{font-size:15px}#pres .chip{padding:3px 9px;font-size:12px}
+.p-say{grid-template-rows:minmax(0,1fr)}.p-next,.p-nxtbox,.p-faq{display:none}.p-box{padding:8px 14px 6px;border-radius:12px}.p-lbl{font-size:12px;margin-bottom:2px}
+.p-tools{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.p-tools>*{flex:none}
+#pres .nav button{min-height:46px;font-size:17px;border-radius:12px}
+#pres .tbtn{min-height:36px;padding:6px 11px;font-size:13px}}
 /* ---- Theme ---- */
 
 :root{--bg:#fff;--ink:#1B2233;--mute:#707B92;--soft:#9AA2B5;--accent:#2E48C9;--fd:Display;--fb:Body;--startbg:var(--bg);--startink:var(--ink)}
@@ -386,31 +444,38 @@ html,body{height:auto;background:#fff}#pdfv{padding:0;background:none}#pdfv .bar
 <div id="pdfv"><div class="bar"><b id="pdfT"></b><span>Ohne Sprechtext. Im Druckfenster „Als PDF speichern“ wählen.</span><button class="tbtn" id="pdfPrint">Drucken oder als PDF speichern</button></div></div>
 <div id="pres">
   <div class="top">
-    <span class="count" id="count"></span>
-    <button id="timer" title="Timer starten oder pausieren">00:00</button>
-    <span class="lbl"></span>
-    <span class="chip bad" id="stAud">Publikum: nicht verbunden</span>
-    <span class="chip" id="stWay"></span>
+    <button id="timer" title="Uhr starten oder anhalten">00:00</button>
+    <div class="p-plan" id="plan"><span id="planTxt"></span><b id="delta"></b></div>
+    <span class="p-mode" id="pMode" hidden></span>
     <select class="tbtn" id="who" style="display:none" title="Wessen Skript?"></select>
+    <div class="p-where"><span class="count" id="count"></span><b id="stitle"></b></div>
+    <span class="chip bad" id="stAud">Publikum nicht verbunden</span>
+    <span class="chip" id="stWay"></span>
+    <div class="p-prog" id="prog"><i></i><u></u></div>
   </div>
-  <div class="left">
-    <div class="mini" id="cur"></div>
-    <div class="nav"><button id="prev">Zurück</button><button id="next">Weiter</button></div>
-  </div>
+  <div class="left"><div class="p-curbox"><div class="mini" id="cur"></div></div></div>
   <div class="right">
-    <div class="lbl">Als Nächstes</div>
-    <div class="mini" id="nxt"></div>
-    <div id="notes"></div>
+    <div class="p-say" id="say">
+      <div class="p-box p-now"><div class="p-lbl" id="nowLbl">Jetzt</div><div id="notes"></div></div>
+      <div class="p-box p-next"><div class="p-lbl" id="nextLbl">Mit dem nächsten Klick</div><div id="nnote"></div></div>
+      <div id="qcards"></div>
+    </div>
+    <div class="p-nxtbox"><div class="mini" id="nxt"></div><span class="p-cap">Als Nächstes</span></div>
+    <div class="p-faq" id="faq" hidden></div>
   </div>
   <div class="bottom">
-    <button class="tbtn" id="nMode" style="display:none">Ausformuliert zeigen</button>
-    <button class="tbtn" id="qBtn" style="display:none">Rückfragen</button>
-    <button class="tbtn" id="ovBtn">Übersicht</button>
-    <button class="tbtn" id="vidBtn">Video abspielen/pausieren</button>
-    <button class="tbtn" id="fMinus">Text kleiner</button>
-    <button class="tbtn" id="fPlus">Text größer</button>
-    <button class="tbtn" id="tReset">Timer zurücksetzen</button>
-    <div id="pollCtl">Ja-Stimmen <button class="tbtn" id="hMinus">−</button><b id="pollH">0</b><button class="tbtn" id="hPlus">+</button> Klasse <button class="tbtn" id="cMinus">−</button><b id="pollC">24</b><button class="tbtn" id="cPlus">+</button></div>
+    <div class="p-tools">
+      <button class="tbtn" id="nMode" style="display:none">Ausformuliert zeigen</button>
+      <button class="tbtn" id="learnBtn" title="Üben: erst Anfangsbuchstaben, dann nur die Folie">Üben</button>
+      <button class="tbtn" id="qBtn" style="display:none">Rückfragen</button>
+      <button class="tbtn" id="ovBtn">Übersicht</button>
+      <button class="tbtn" id="vidBtn">Video starten oder anhalten</button>
+      <button class="tbtn ic" id="fMinus" aria-label="Text kleiner" title="Text kleiner">A−</button>
+      <button class="tbtn ic" id="fPlus" aria-label="Text größer" title="Text größer">A+</button>
+      <button class="tbtn" id="tReset">Uhr auf 0</button>
+      <div id="pollCtl">Ja-Stimmen <button class="tbtn" id="hMinus">−</button><b id="pollH">0</b><button class="tbtn" id="hPlus">+</button> Klasse <button class="tbtn" id="cMinus">−</button><b id="pollC">24</b><button class="tbtn" id="cPlus">+</button></div>
+    </div>
+    <div class="nav"><button id="prev">Zurück</button><button id="next">Weiter</button></div>
   </div>
 </div>
 <div id="over"><div class="grid" id="ovGrid"></div></div>
@@ -2286,52 +2351,141 @@ function startAudience(){
   send({type:'ask'});
 }
 
-/* Referent */
-let cStage,nStage,tRun=false,tAcc=0,tStart=0,nfs=24;
-try{nfs=+localStorage.getItem('praesi-nfs')||(Math.min(innerWidth,innerHeight)<500?20:24)}catch(_){}
+/* Referent: Skript groß ("Jetzt" und "Mit dem nächsten Klick"), Uhr mit Plan und Abweichung, Übergabe zwischen Vortragenden, Üben.
+   Zeilen im Sprechtext: "~ " kürzbar (fällt weg, wenn du hinter dem Plan bist), "+ " Zusatz (nur wenn Zeit übrig ist), "! " Regie, "!! " wichtige Regie, "@3" 3 s Pause. */
+let cStage,nStage,tRun=false,tAcc=0,tStart=0,stepE=0,lastKey='',pMode='normal',learn=0,peek=false,qZoom=-1,PLAN=null,run={s:{},saved:false},nfs=0;
+try{nfs=+localStorage.getItem('praesi-nfs2')||0;learn=+localStorage.getItem('praesi-learn')||0}catch(_){}
+if(!(learn>=0&&learn<=2))learn=0;
+const LATE=20,EARLY=-20,LEARN=['Üben','Üben: Anfangsbuchstaben','Üben: nur Folie'];
+const secs=()=>(tAcc+(tRun?Date.now()-tStart:0))/1000;
+const clk=s=>{s=Math.max(0,Math.floor(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+const mmss=s=>{s=Math.round(Math.abs(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const keyOf=s=>s.idx+':'+s.step;
+const wc=t=>String(t||'').split(/\s+/).filter(w=>/[\p{L}\p{N}]/u.test(w)).length;
+const initials=t=>t.replace(/(\p{L})[\p{L}\p{M}'’-]*/gu,'$1');
+function lns(t){return String(t||'').split('\n').map(l=>{l=l.trim();let m;if(!l)return null;
+  if((m=l.match(/^!!\s+(.+)/)))return{k:'regie',hl:true,t:m[1]};
+  if((m=l.match(/^([~+!])\s+(.+)/)))return{k:{'~':'opt','+':'bonus','!':'regie'}[m[1]],t:m[2],hl:m[1]==='!'&&/^HIGHLIGHT\b/.test(m[2])};
+  if((m=l.match(/^@(\d+(?:[.,]\d+)?)$/)))return{k:'pause',s:parseFloat(m[1].replace(',','.'))};
+  return{k:'core',t:l}}).filter(Boolean)}
+const TT=[];function slideTitle(i){if(TT[i]!=null)return TT[i];const s=Core.slides[i]||{};let t=s.title||'';
+  if(!t&&s.quellen)t=Core.sourcesTitle||QL.h;
+  if(!t&&s.html)try{const h=new DOMParser().parseFromString(s.html,'text/html').querySelector('h1,h2,.h,h3');if(h)t=h.textContent}catch(_){}
+  return TT[i]=String(t).replace(/\s+/g,' ').trim()}
+/* Plan: Sekunden pro Klick-Zustand. Geschätzt aus dem Sprechtext (2,3 Wörter pro Sekunde, Pausen, 1,5 s pro Klick), nach Probeläufen gemessen. Mit "duration" auf die Zielzeit gestreckt. */
+function buildPlan(){const st=[];Core.slides.forEach((s,i)=>{for(let k=0;k<=stepsOf(i);k++)st.push({key:i+':'+k,i,k})});
+  let runs=[];try{runs=JSON.parse(localStorage.getItem('praesi-runs-'+Core.id)||'[]')}catch(_){}
+  const ms={};runs.forEach(r=>Object.entries(r.s||{}).forEach(([k,v])=>{(ms[k]=ms[k]||[]).push(v)}));
+  let words=0;const raw=st.map((x,j)=>{const t=noteOf(x.i,x.k).long,same=j&&st[j-1].i===x.i&&noteOf(x.i,x.k-1).long===t;
+    const L=same?[]:lns(t),w=L.filter(l=>l.k==='core'||l.k==='opt').reduce((a,l)=>a+wc(l.t),0),p=L.filter(l=>l.k==='pause').reduce((a,l)=>a+l.s,0);words+=w;
+    const m=ms[x.key];return m?m.reduce((a,b)=>a+b,0)/m.length:w/2.3+p+1.5});
+  const sum=raw.reduce((a,b)=>a+b,0)||1,fixed=Core.duration>0,T=fixed?Core.duration*60:sum,f=T/sum,d=new Map(),at=new Map();let acc=0;
+  st.forEach((x,j)=>{d.set(x.key,raw[j]*f);at.set(x.key,acc);acc+=raw[j]*f});
+  PLAN={T,fixed,ok:words>=20||runs.length>0,runs:runs.length,d,at,last:st[st.length-1].key,
+    opt:Core.slides.some((s,i)=>{for(let k=0;k<=stepsOf(i);k++)if(lns(noteOf(i,k).long).some(l=>l.k==='opt'||l.k==='bonus'))return true;return false})}}
+/* Probelauf: Zeit pro Zustand mitschreiben; ein ganzer Durchlauf (mindestens 3/4 der Zielzeit) verbessert den Plan beim nächsten Mal */
+function account(){if(!lastKey)return;const e=secs(),dt=e-stepE;if(dt>0)run.s[lastKey]=(run.s[lastKey]||0)+dt}
+function saveRun(){if(run.saved||!PLAN)return;const e=secs();if(e<PLAN.T*.75)return;run.saved=true;
+  try{const k='praesi-runs-'+Core.id,L=JSON.parse(localStorage.getItem(k)||'[]');L.push({t:Math.round(e),s:run.s});localStorage.setItem(k,JSON.stringify(L.slice(-5)))}catch(_){}}
 function renderPres(){
-  const i=state.idx,k=state.step,n=nextOf(state);Core.renderStatic(cStage,i,k);
+  const i=state.idx,k=state.step,n=nextOf(state),key=keyOf(state);
+  if(key!==lastKey){account();stepE=secs();lastKey=key;peek=false;qZoom=-1;if(PLAN&&key===PLAN.last&&tRun)saveRun()}
+  Core.renderStatic(cStage,i,k);
   nStage.querySelectorAll('.endmask').forEach(x=>x.remove());
   if(n)Core.renderStatic(nStage,n.idx,n.step);else{Core.renderStatic(nStage,i,k);const m=document.createElement('div');m.className='endmask';m.textContent='Ende';nStage.appendChild(m)}
-  $('#count').textContent=`Folie ${i+1} von ${Core.slides.length}`+(stepsOf(i)?`, Klick ${k} von ${stepsOf(i)}`:'');showNotes(i,k,n);
+  $('#count').textContent=`Folie ${i+1} von ${Core.slides.length}`+(stepsOf(i)?`, Klick ${k} von ${stepsOf(i)}`:'');
+  $('#stitle').textContent=slideTitle(i);
   $('#pollCtl').style.display=Core.slides[i].poll?'flex':'none';$('#pollH').textContent=poll.h;$('#pollC').textContent=poll.c;
   $('#vidBtn').style.display=Core.video?'':'none';
-  document.documentElement.style.setProperty('--nfs',nfs+'px');
+  document.documentElement.style.setProperty('--nfs',Math.round(nfsNow()*.62)+'px');
+  showNotes();showFaq();tick();
 }
 /* Skript: Stichpunkte oder ausformuliert; bei mehreren Vortragenden sieht jeder auf seinem Gerät, wann er dran ist */
-let nShort=true,who='';try{nShort=localStorage.getItem('praesi-nmode')!=='long';who=localStorage.getItem('praesi-who-'+Core.id)||''}catch(_){}
+let nShort=false,who='';try{nShort=localStorage.getItem('praesi-nmode2')==='short';who=localStorage.getItem('praesi-who-'+Core.id)||''}catch(_){}
 const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e};
-function showNotes(i,k,n){const N=noteOf(i,k),both=!!(N.short&&N.long&&N.short!==N.long),box=$('#notes'),mine=!who||!N.speaker||who===N.speaker;box.innerHTML='';
-  const mb=$('#nMode');mb.style.display=both?'':'none';mb.textContent=nShort?'Ausformuliert zeigen':'Stichpunkte zeigen';
-  if(N.speaker)box.appendChild(el('div','who'+(mine?'':' other'),!who?N.speaker:mine?'Du bist dran':N.speaker+' spricht'));
-  box.appendChild(el('div','txt'+(mine?'':' dim'),both&&nShort?N.short:N.long));
-  if(who&&n&&!mine&&noteOf(n.idx,n.step).speaker===who)box.appendChild(el('div','who soon','Gleich bist du dran'))}
+const nfsNow=()=>nfs||Math.round(Math.max(22,Math.min(58,Math.min(innerWidth,innerHeight*1.45)*.034)));
+function textOf(N){return learn?N.long:(N.short&&N.long&&N.short!==N.long&&nShort?N.short:N.long)}
+function lines(box,text,dim){box.innerHTML='';
+  if(learn===2&&!peek){if(text.trim())box.appendChild(el('p','s-free','Frei sprechen, die Folie ist dein Hinweis. Antippen zeigt den Text.'));return}
+  lns(text).forEach(l=>{if(l.k==='pause'||(l.k==='opt'&&pMode==='late')||(l.k==='bonus'&&pMode!=='early'))return;
+    const p=el('p','s-'+l.k+(l.hl?' s-hl':'')+(dim?' s-dim':''));
+    if(l.k==='opt'||l.k==='bonus')p.appendChild(el('span','s-tag',l.k==='opt'?'kürzbar':'Zeit übrig'));
+    p.append(learn===1&&l.k!=='regie'?initials(l.t):l.t);box.appendChild(p)})}
+function fitText(box,max,min){let px=max;box.style.fontSize=px+'px';while(px>min&&box.scrollHeight>box.clientHeight+1){px-=2;box.style.fontSize=px+'px'}}
+function showNotes(){const i=state.idx,k=state.step,n=nextOf(state),s=Core.slides[i],N=noteOf(i,k),mine=!who||!N.speaker||who===N.speaker;
+  const both=!!(N.short&&N.long&&N.short!==N.long),mb=$('#nMode');mb.style.display=both&&!learn?'':'none';mb.textContent=nShort?'Ausformuliert zeigen':'Stichpunkte zeigen';
+  const lb=$('#learnBtn');lb.textContent=LEARN[learn];lb.classList.toggle('on',learn>0);
+  const nl=$('#nowLbl');nl.textContent='Jetzt';
+  if(N.speaker)nl.appendChild(el('span','p-who'+(mine?'':' other'),!who?N.speaker:mine?'Du bist dran':N.speaker+' spricht'));
+  const txt=textOf(N);lines($('#notes'),txt,!mine);
+  /* Was nach dem nächsten Klick kommt */
+  const xl=$('#nextLbl'),nb=$('#nnote');xl.textContent='';nb.innerHTML='';
+  if(!n){xl.textContent='Ende der Präsentation';nb.appendChild(el('p','s-free','Das war der letzte Klick.'))}
+  else{const NN=noteOf(n.idx,n.step),ns=n.idx!==i,ttl=slideTitle(n.idx),nmine=!who||!NN.speaker||who===NN.speaker;let t;
+    if(NN.speaker&&NN.speaker!==N.speaker)t=(who&&NN.speaker===who?'Gleich bist du dran':'Übergabe an '+NN.speaker)+(ns&&ttl?': '+ttl:'');
+    else t=ns?'Nächste Folie'+(ttl?': '+ttl:''):'Mit dem nächsten Klick';
+    xl.append(t);if(!ns)xl.appendChild(el('small','',`Klick ${n.step} von ${stepsOf(n.idx)}`));
+    const nt=textOf(NN);if(!ns&&NN.long===N.long)nb.appendChild(el('p','s-free','Gleicher Sprechtext, die Folie baut nur weiter auf.'));else lines(nb,nt,!nmine)}
+  /* Quellen-Folie: die Rückfragen groß statt des nächsten Schritts */
+  const qs=s.quellen?(Core.questions||[]):[],say=$('#say'),qc=$('#qcards');say.classList.toggle('qmode',qs.length>0);qc.innerHTML='';qc.classList.toggle('zoom',qZoom>=0);
+  qs.forEach((x,j)=>{const b=el('button','qc'+(j===qZoom?' big':'')),h=el('b');h.append(el('i','',String(j+1)),x.q);b.append(h,el('span','',x.a||''));b.onclick=()=>{qZoom=qZoom===j?-1:j;showNotes()};qc.appendChild(b)});
+  const base=nfsNow();fitText($('#notes'),base,Math.min(base,18));fitText(nb,Math.round(base*.8),Math.min(base,16));
+  if(qs.length){const cards=[...qc.children].filter(c=>qZoom<0||c.classList.contains('big'));let px=qZoom>=0?Math.round(base*1.7):Math.round(base*.8);
+    const ap=()=>cards.forEach(c=>{c.style.fontSize=px+'px'});ap();while(px>12&&cards.some(c=>c.scrollHeight>c.clientHeight+1)){px-=1;ap()}}}
+/* Rechts unten: Rückfragen zu dieser Folie, sonst der Ablauf ab hier (mit geplanter Startzeit) */
+function showFaq(){const i=state.idx,q=Core.slides[i].questions||[],f=$('#faq');f.innerHTML='';f.hidden=false;
+  if(q.length){f.appendChild(el('h4','','Falls gefragt'));const dl=el('dl');q.forEach(x=>{dl.append(el('dt','',x.q),el('dd','',x.a||''))});f.appendChild(dl);return}
+  const ol=el('ol','p-flow');for(let j=i;j<Math.min(Core.slides.length,i+8);j++){const li=el('li',j===i?'now':'');li.append(el('b','',String(j+1)),el('span','',slideTitle(j)||'Folie '+(j+1)));
+    if(PLAN&&PLAN.ok)li.appendChild(el('time','',mmss(PLAN.at.get(j+':0')||0)));ol.appendChild(li)}
+  f.append(el('h4','','Ablauf'),ol);while(ol.children.length>2&&f.scrollHeight>f.clientHeight+1)ol.lastChild.remove()}
 function openQA(){const box=$('#qaBox');box.innerHTML='';
   const part=(title,list)=>{if(!list||!list.length)return;box.appendChild(el('h3','',title));list.forEach(x=>{const d=el('div','qa');d.append(el('b','',x.q),el('p','',x.a));box.appendChild(d)})};
   part('Zu dieser Folie',Core.slides[state.idx].questions);part('Allgemein',Core.questions);$('#qa').style.display='block'}
-function tick(){const ms=tAcc+(tRun?Date.now()-tStart:0),m=Math.floor(ms/60000),sec=Math.floor(ms/1000)%60;const t=$('#timer');t.textContent=String(m).padStart(2,'0')+':'+String(sec).padStart(2,'0');t.classList.toggle('run',tRun)}
+function tick(){const e=secs(),t=$('#timer');t.textContent=clk(e);t.classList.toggle('run',tRun);if(!PLAN)return;
+  const pl=$('#plan'),pr=$('#prog'),D=$('#delta'),M=$('#pMode');
+  if(!PLAN.ok&&!PLAN.fixed){pl.hidden=true;pr.hidden=true;M.hidden=true;return}
+  const k=keyOf(state),p0=PLAN.at.get(k)||0,pd=PLAN.d.get(k)||0,exp=PLAN.ok?p0+Math.min(Math.max(0,e-stepE),pd):e,d=e-exp,goal=(PLAN.fixed?'Ziel ':'Ziel ≈ ')+mmss(PLAN.T);
+  $('#planTxt').textContent=!tRun&&e<1?'Uhr startet mit dem ersten Weiter · '+goal:PLAN.ok?'Plan hier '+mmss(exp)+' · '+goal:goal;
+  const show=PLAN.ok&&(tRun||e>=1);D.hidden=!show;D.textContent=Math.abs(d)<5?'Im Plan':(d>0?'+':'−')+mmss(d)+(d>0?' hinter Plan':' vor Plan');D.className=d>LATE?'late':d<EARLY?'early':'';
+  pr.querySelector('i').style.width=Math.min(100,e/PLAN.T*100)+'%';const u=pr.querySelector('u');u.hidden=!PLAN.ok;u.style.left=Math.min(100,exp/PLAN.T*100)+'%';
+  const m=!show?'normal':!tRun?pMode:d>LATE?'late':d<EARLY?'early':'normal';
+  M.hidden=!PLAN.opt||m==='normal';M.className='p-mode '+m;M.textContent=m==='late'?'Kürzbare Sätze ausgeblendet':m==='early'?'Zusätze eingeblendet':'';
+  if(m!==pMode){pMode=m;if(PLAN.opt)showNotes()}}
 function toggleTimer(force){const on=force===undefined?!tRun:force;if(on===tRun)return;if(on)tStart=Date.now();else tAcc+=Date.now()-tStart;tRun=on;tick()}
 function setPoll(h,c){c=Math.max(4,Math.min(40,c));poll={c,h:Math.max(0,Math.min(c,h))};renderPres();send({type:'poll',h:poll.h,c:poll.c})}
+/* Farben der Präsentation für die Bedienung: Schrift auf dem Akzent (Weiter-Knopf) schwarz oder weiß, Akzent als Schrift nur mit genug Kontrast */
+function themeUI(){const cv=document.createElement('canvas').getContext('2d'),cs=getComputedStyle(document.documentElement);
+  const rgb=v=>{cv.fillStyle='#000';cv.fillStyle=v.trim()||'#000';const h=cv.fillStyle;if(h[0]==='#')return[1,3,5].map(j=>parseInt(h.slice(j,j+2),16));const m=h.match(/[\d.]+/g)||[0,0,0];return m.slice(0,3).map(Number)};
+  const lum=c=>{const f=x=>(x/=255)<=.03928?x/12.92:Math.pow((x+.055)/1.055,2.4);return .2126*f(c[0])+.7152*f(c[1])+.0722*f(c[2])};
+  const con=(a,b)=>{const x=lum(a),y=lum(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+  const bg=rgb(cs.getPropertyValue('--p-bg')),ink=rgb(cs.getPropertyValue('--p-ink')),acc=rgb(cs.getPropertyValue('--p-acc')),dark=lum(bg)<.25,r=document.documentElement.style;
+  r.setProperty('--p-on',con(acc,[0,0,0])>=con(acc,[255,255,255])?'#000':'#fff');
+  r.setProperty('--p-acct',con(acc,bg)>=3?'var(--p-acc)':'var(--p-ink)');
+  if(dark){r.setProperty('--p-late','#FF7B72');r.setProperty('--p-early','#5BD08F')}
+  if(NATIVE)try{window.webkit.messageHandlers.praesi.postMessage(JSON.stringify({type:'theme',bg:'#'+bg.map(x=>(+x).toString(16).padStart(2,'0')).join(''),dark}))}catch(_){}}
 function startPresenter(){
   mode='presenter';$('#start').style.display='none';const p=$('#pres');p.style.display='grid';
+  themeUI();buildPlan();
   cStage=makeStage($('#cur'),false);nStage=makeStage($('#nxt'),false);
-  if(Core.duration>0)$('#pres .top .lbl').textContent='von '+String(Core.duration).padStart(2,'0')+':00';
-  renderPres();wake();setInterval(tick,500);setInterval(status,1000);
+  wake();setInterval(tick,500);setInterval(status,1000);
   $('#next').onclick=()=>{toggleTimer(true);go(nextOf(state))};$('#prev').onclick=()=>go(prevOf(state));
-  $('#timer').onclick=()=>toggleTimer();$('#tReset').onclick=()=>{tAcc=0;tStart=Date.now();tick()};
-  $('#fMinus').onclick=()=>{nfs=Math.max(14,nfs-2);saveF()};$('#fPlus').onclick=()=>{nfs=Math.min(60,nfs+2);saveF()};
+  $('#timer').onclick=()=>toggleTimer();$('#tReset').onclick=()=>{tAcc=0;tStart=Date.now();stepE=0;run={s:{},saved:false};pMode='normal';showNotes();tick()};
+  $('#fMinus').onclick=()=>{nfs=Math.max(16,nfsNow()-2);saveF()};$('#fPlus').onclick=()=>{nfs=Math.min(72,nfsNow()+2);saveF()};
   $('#vidBtn').onclick=()=>send({type:'video'});
   $('#hMinus').onclick=()=>setPoll(poll.h-1,poll.c);$('#hPlus').onclick=()=>setPoll(poll.h+1,poll.c);
   $('#cMinus').onclick=()=>setPoll(poll.h,poll.c-1);$('#cPlus').onclick=()=>setPoll(poll.h,poll.c+1);
   $('#ovBtn').onclick=openOverview;$('#over').onclick=e=>{if(e.target.id==='over')$('#over').style.display='none'};
-  $('#nMode').onclick=()=>{nShort=!nShort;try{localStorage.setItem('praesi-nmode',nShort?'short':'long')}catch(_){}renderPres()};
+  $('#nMode').onclick=()=>{nShort=!nShort;try{localStorage.setItem('praesi-nmode2',nShort?'short':'long')}catch(_){}showNotes()};
+  $('#learnBtn').onclick=()=>{learn=(learn+1)%3;peek=false;try{localStorage.setItem('praesi-learn',learn)}catch(_){}showNotes()};
+  $('#notes').onclick=()=>{if(learn===2){peek=!peek;showNotes()}};
   if((Core.questions||[]).length||Core.slides.some(s=>(s.questions||[]).length)){$('#qBtn').style.display='';$('#qBtn').onclick=openQA}
   $('#qa').onclick=e=>{if(e.target.id==='qa'||e.target.id==='qaClose')$('#qa').style.display='none'};
   const sp=Core.speakers||[],ws=$('#who');if(sp.length){ws.style.display='';ws.append(new Option('Skript: alle',''),...sp.map(s=>new Option('Skript: '+s,s)));ws.value=sp.includes(who)?who:'';who=ws.value;
-    ws.onchange=()=>{who=ws.value;try{localStorage.setItem('praesi-who-'+Core.id,who)}catch(_){}renderPres()}}else who='';
+    ws.onchange=()=>{who=ws.value;try{localStorage.setItem('praesi-who-'+Core.id,who)}catch(_){}showNotes()}}else who='';
   renderPres();
+  let rz=0;const RO=new ResizeObserver(()=>{cancelAnimationFrame(rz);rz=requestAnimationFrame(()=>{showNotes();showFaq()})});RO.observe($('#say'));RO.observe($('#faq'));
   let sx=null;p.addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});
-  p.addEventListener('touchend',e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx;sx=null;if(e.target.closest('#notes,button'))return;if(dx<-60){toggleTimer(true);go(nextOf(state))}else if(dx>60)go(prevOf(state))});
+  p.addEventListener('touchend',e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx;sx=null;if(e.target.closest('#notes,#nnote,#qcards,#faq,.p-tools,button'))return;if(dx<-60){toggleTimer(true);go(nextOf(state))}else if(dx>60)go(prevOf(state))});
   /* Erst fragen, ob schon jemand vorträgt (z. B. Partner kommt mitten im Vortrag dazu). Nur wenn niemand antwortet, gilt der eigene Stand. */
   send({type:'ask'});setTimeout(()=>{if(!synced)sendState()},700);
 }
@@ -2341,9 +2495,13 @@ function startPDF(){
   const pages=Core.slides.map((s,i)=>{const w=el('div','pw'),p=el('div','pg');w.appendChild(p);v.appendChild(w);Core.renderStatic(makeStage(p,false),i,stepsOf(i));return[w,p]});
   const sc=()=>{const s=Math.min(1,(v.clientWidth-32)/1280);pages.forEach(([w,p])=>{w.style.width=1280*s+'px';w.style.height=720*s+'px';p.style.transform=s<1?`scale(${s})`:''})};
   sc();addEventListener('resize',sc);$('#pdfPrint').onclick=()=>print()}
-function saveF(){try{localStorage.setItem('praesi-nfs',nfs)}catch(_){}renderPres()}
-function openOverview(){const g=$('#ovGrid');g.innerHTML='';Core.slides.forEach((s,i)=>{const b=document.createElement('button'),m=document.createElement('div');m.className='mini';b.appendChild(m);const l=document.createElement('div');l.textContent='Folie '+(i+1);b.appendChild(l);g.appendChild(b);b.onclick=()=>{$('#over').style.display='none';go({idx:i,step:0})};$('#over').style.display='block';const st=makeStage(m,false);Core.renderStatic(st,i,stepsOf(i))});$('#over').style.display='block';requestAnimationFrame(()=>stages.forEach(fit))}
-
+function saveF(){try{localStorage.setItem('praesi-nfs2',nfs)}catch(_){}document.documentElement.style.setProperty('--nfs',Math.round(nfsNow()*.62)+'px');showNotes()}
+/* Übersicht: einmal aufbauen (jede Vorschau ist eine eigene Bühne), danach nur die aktuelle Folie markieren */
+let ovBuilt=false;
+function openOverview(){const g=$('#ovGrid'),o=$('#over');o.style.display='block';
+  if(!ovBuilt){ovBuilt=true;Core.slides.forEach((s,i)=>{const b=el('button'),m=el('div','mini'),l=el('div');b.appendChild(m);l.append(el('b','',String(i+1)),slideTitle(i)||'Folie '+(i+1));b.appendChild(l);g.appendChild(b);
+    b.onclick=()=>{o.style.display='none';go({idx:i,step:0})};Core.renderStatic(makeStage(m,false),i,stepsOf(i))})}
+  [...g.children].forEach((b,i)=>b.classList.toggle('now',i===state.idx));requestAnimationFrame(()=>stages.forEach(fit))}
 /* Synchronisation */
 const ID=Math.random().toString(36).slice(2);
 let bc=null,server=false,sseOk=false,synced=false;const peers={};
@@ -2362,7 +2520,8 @@ function handle(m){if(!m||m.from===ID||(m.deck&&m.deck!==Core.id))return;
 function apply(s){if(!s||s.idx<0||s.idx>=Core.slides.length)return;state={idx:s.idx,step:Math.min(s.step||0,stepsOf(s.idx))};if(mode==='audience')audShow(state.idx,state.step);if(mode==='presenter')renderPres()}
 function go(s){if(!s)return;apply(s);sendState()}
 setInterval(()=>{if(mode&&mode!=='pdf')send({type:'hello',role:mode})},2000);
-function status(){const ok=Date.now()-(peers.audience||0)<5000,a=$('#stAud');a.textContent='Publikum: '+(ok?'verbunden':'nicht verbunden');a.className='chip '+(ok?'ok':'bad');$('#stWay').textContent='Weg: '+([NATIVE?'App':null,bc&&!NATIVE?'gleiches Safari':null,server?(sseOk?'Server':'Server getrennt'):null].filter(Boolean).join(' + ')||'keine Verbindung')}
+function status(){const ok=Date.now()-(peers.audience||0)<5000,a=$('#stAud'),way=[NATIVE?'App':null,bc&&!NATIVE?'gleiches Safari':null,server?(sseOk?'Server':'Server getrennt'):null].filter(Boolean).join(' + ')||'keine Verbindung';
+  a.textContent=ok?'Publikum verbunden':'Publikum nicht verbunden';a.className='chip '+(ok?'ok':'bad');a.title='Weg: '+way;$('#stWay').textContent='Weg: '+way}
 let wl=null;async function wake(){try{wl=await navigator.wakeLock.request('screen')}catch(_){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&mode)wake()});
 document.addEventListener('keydown',e=>{if(!mode||mode==='pdf')return;if(['ArrowRight','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();if(mode==='presenter')toggleTimer(true);go(nextOf(state))}else if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){e.preventDefault();go(prevOf(state))}});

@@ -3,7 +3,7 @@
 ## Ziel
 Eine eigene iPad-App, mit der ich meine Präsentationen (HTML-Dateien aus `decks/`) vortrage:
 - **Externer Bildschirm** (AirPlay zum Apple TV oder Kabel): zeigt nur die Publikumsansicht, bildschirmfüllend.
-- **iPad**: zeigt die Referentenansicht (Skript, nächster Klick, Timer, Weiter/Zurück).
+- **iPad**: zeigt die Referentenansicht (Skript groß, nächster Klick, aktuelle und nächste Folie, Uhr mit Zeitplan, Weiter/Zurück; Aufbau in `docs/ENGINE.md`, „Referentenansicht“).
 - **Ohne Fernseher**: Folien oder, per Knopf, die Referentenansicht (die Wahl wird gemerkt). Sobald der Bildschirm geteilt wird, gilt automatisch die Aufteilung oben. Wird gespiegelt, ohne dass die App den externen Bildschirm bekommt (`sceneCaptureState` aktiv), wechselt das iPad nach 1,5 s auf die Folien, damit das Publikum nie das Skript sieht.
 - Ohne externen Bildschirm: Publikumsansicht auf dem iPad, Weiterschalten per Tippen.
 
@@ -16,8 +16,14 @@ Eine eigene iPad-App, mit der ich meine Präsentationen (HTML-Dateien aus `decks
 
 ## Präsentationen in die App bringen
 1. Mitgeliefert: die Decks aus `decks/` werden beim Build ins App-Bundle kopiert (offline).
-2. Importieren: HTML-Datei über die Dateien-App oder „Teilen → Praesi“ öffnen; die App speichert sie lokal.
-3. Optional: Liste vom PC-Server laden (Adresse eingeben, z. B. `http://192.168.x.x:8000/`), herunterladen, offline nutzen.
+2. Importieren: HTML- oder JSON-Datei über die Dateien-App, „Teilen → Praesi“ oder den Import-Knopf; die App speichert sie lokal (JSON wird beim Import in HTML umgewandelt).
+3. Nicht umgesetzt: Liste vom PC-Server laden.
+
+## Startbildschirm (wie die Vorlagen bei PowerPoint)
+- Oben „Neu erstellen“: Kategorien-Leiste, dann eine Reihe aus der Kachel „Neue Präsentation“ und den Designs der Kategorie (Vorschaubild, Name). Darunter „Meine Präsentationen“.
+- Design antippen: Vorschau, „Passt zu“, „Mit diesem Design erstellen“, „Beispiel ansehen“ (Beispiel-Deck mit Platzhaltern, nicht in der Liste).
+- „Neue Präsentation“: Thema, Fach/Anlass, Dauer, Design, Quellen/Notizen. Heute entsteht daraus ein kopierbarer Auftrag für Claude (Skill `praesi-studio`), das Ergebnis wird als `.json` importiert. **Später** (In-App-KI) erzeugt die App an dieser Stelle selbst ein JSON-Deck aus denselben Feldern; die Felder sind dafür schon so gewählt.
+- Daten kommen aus `engine/galerie/` (siehe `docs/ENGINE.md`, „Vorlagen-Galerie“).
 
 ## Übersicht der Präsentationen
 - Raster mit Vorschaubild (erste Folie) oder Liste, Suche (Titel, Dateiname), Sortieren (neueste, älteste, zuletzt geöffnet, Name A–Z/Z–A), Filter (alle, importiert, mitgeliefert).

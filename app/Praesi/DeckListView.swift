@@ -75,12 +75,15 @@ enum DeckFilter: String, CaseIterable, Identifiable {
     }
 }
 
-/// Startbildschirm: alle Präsentationen als Raster (mit Vorschaubild) oder Liste,
+/// Startbildschirm wie bei PowerPoint: oben "Neu erstellen" (neue Präsentation und Designs in Kategorien),
+/// darunter die eigenen Präsentationen als Raster (mit Vorschaubild) oder Liste,
 /// mit Suche, Sortieren, Filtern, Auswählen und Löschen. Öffnen, Importieren, Teilen und PDF
 /// übernimmt der RootViewController.
 struct DeckListView: View {
     @ObservedObject var library: DeckLibrary
     let onOpen: (Deck) -> Void
+    /// Beispiel-Deck eines Designs zeigen (zählt nicht als "zuletzt geöffnet")
+    let onPreview: (Deck) -> Void
     let onImport: () -> Void
     let onShare: (Deck) -> Void
     let onPDF: (Deck) -> Void
@@ -94,12 +97,15 @@ struct DeckListView: View {
     @State private var pendingDelete: [Deck] = []
     @State private var confirmDelete = false
     @State private var showHelp = false
+    @State private var shownTemplate: DesignTemplate?
+    @State private var newRequest: NewDeckRequest?
 
     // Ausdrücklich, weil die privaten @State-Werte den automatischen Initializer privat machen würden
-    init(library: DeckLibrary, onOpen: @escaping (Deck) -> Void, onImport: @escaping () -> Void,
-         onShare: @escaping (Deck) -> Void, onPDF: @escaping (Deck) -> Void) {
+    init(library: DeckLibrary, onOpen: @escaping (Deck) -> Void, onPreview: @escaping (Deck) -> Void,
+         onImport: @escaping () -> Void, onShare: @escaping (Deck) -> Void, onPDF: @escaping (Deck) -> Void) {
         _library = ObservedObject(wrappedValue: library)
         self.onOpen = onOpen
+        self.onPreview = onPreview
         self.onImport = onImport
         self.onShare = onShare
         self.onPDF = onPDF
@@ -143,6 +149,36 @@ struct DeckListView: View {
                     Text(library.message ?? "")
                 }
                 .sheet(isPresented: $showHelp) { HelpSheet() }
+                .sheet(item: $shownTemplate) { template in
+                    TemplateSheet(template: template, onPreview: preview, onCreate: { template in
+                        shownTemplate = nil
+                        // Erst das eine Blatt schließen, dann das nächste öffnen
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) { newRequest = NewDeckRequest(template: template) }
+                    })
+                }
+                .sheet(item: $newRequest) { request in
+                    NewDeckSheet(template: request.template, onImport: onImport)
+                }
+        }
+    }
+
+    /// "Neu erstellen" nur ohne Suche und ohne Auswahl, und nur, wenn die App die Galerie mitbringt
+    private var showCreate: Bool {
+        !selecting && query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && TemplateGallery.available
+    }
+
+    private var createSection: some View {
+        CreateSection(onNew: { newRequest = NewDeckRequest(template: $0) },
+                      onTemplate: { shownTemplate = $0 })
+    }
+
+    /// Beispiel-Deck bauen und zeigen
+    private func preview(_ template: DesignTemplate) {
+        shownTemplate = nil
+        do {
+            onPreview(try TemplateGallery.sampleDeck(template))
+        } catch {
+            library.message = "Das Beispiel ließ sich nicht öffnen:\n\(error.localizedDescription)"
         }
     }
 
@@ -151,52 +187,82 @@ struct DeckListView: View {
     @ViewBuilder
     private var content: some View {
         let decks = visible
-        if library.decks.isEmpty {
-            ContentUnavailableView {
-                Label("Keine Präsentationen", systemImage: "rectangle.stack")
-            } description: {
-                Text("Importieren geht über den Knopf oben rechts, über „Teilen → Praesi“ oder indem du HTML-Dateien in der Dateien-App unter „Auf meinem iPad → Praesi“ ablegst.")
-            } actions: {
-                Button("Importieren", action: onImport)
-                    .buttonStyle(.borderedProminent)
-                if library.hiddenCount > 0 {
-                    Button("Mitgelieferte wiederherstellen") { library.restoreBuiltIn() }
-                }
-            }
-        } else if grid {
+        if grid {
             ScrollView {
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 240, maximum: 360), spacing: 20, alignment: .top)],
-                          alignment: .leading, spacing: 26) {
-                    Section {
-                        ForEach(decks) { deck in
-                            Button { tap(deck) } label: {
-                                DeckCard(deck: deck, subtitle: subtitle(deck), selecting: selecting,
-                                         selected: selection.contains(deck.url))
-                            }
-                            .buttonStyle(.plain)
-                            .contextMenu { menu(for: deck) }
+                VStack(alignment: .leading, spacing: 30) {
+                    if showCreate { createSection }
+                    VStack(alignment: .leading, spacing: 16) {
+                        if showCreate {
+                            Text("Meine Präsentationen")
+                                .font(.title2.bold())
                         }
-                    } header: {
                         header
+                        if library.decks.isEmpty {
+                            emptyLibrary
+                        } else if decks.isEmpty {
+                            noResults.padding(.top, 8)
+                        } else {
+                            LazyVGrid(columns: [GridItem(.adaptive(minimum: 240, maximum: 360), spacing: 20, alignment: .top)],
+                                      alignment: .leading, spacing: 26) {
+                                ForEach(decks) { deck in
+                                    Button { tap(deck) } label: {
+                                        DeckCard(deck: deck, subtitle: subtitle(deck), selecting: selecting,
+                                                 selected: selection.contains(deck.url))
+                                    }
+                                    .buttonStyle(.plain)
+                                    .contextMenu { menu(for: deck) }
+                                }
+                            }
+                        }
                     }
+                    .padding(.horizontal, 20)
                 }
-                .padding(.horizontal, 20)
-                .padding(.top, 4)
+                .padding(.top, 6)
                 .padding(.bottom, 32)
-                if decks.isEmpty {
-                    noResults.padding(.top, 24)
-                }
             }
         } else {
             List {
+                if showCreate {
+                    Section {
+                        createSection
+                            .padding(.vertical, 8)
+                            .listRowInsets(EdgeInsets())
+                            .listRowBackground(Color.clear)
+                    }
+                }
                 Section {
-                    if decks.isEmpty {
+                    if library.decks.isEmpty {
+                        emptyLibrary.listRowBackground(Color.clear)
+                    } else if decks.isEmpty {
                         noResults.listRowBackground(Color.clear)
                     }
                     ForEach(decks) { deck in row(deck) }
                 } header: {
-                    header.textCase(nil)
+                    VStack(alignment: .leading, spacing: 10) {
+                        if showCreate {
+                            Text("Meine Präsentationen")
+                                .font(.title2.bold())
+                                .foregroundStyle(.primary)
+                        }
+                        header
+                    }
+                    .textCase(nil)
                 }
+            }
+        }
+    }
+
+    /// Noch keine einzige Präsentation in der App
+    private var emptyLibrary: some View {
+        ContentUnavailableView {
+            Label("Noch keine Präsentationen", systemImage: "rectangle.stack")
+        } description: {
+            Text("Oben eine neue anfangen, oder importieren: Knopf oben rechts, „Teilen → Praesi“ oder die Dateien-App (Auf meinem iPad → Praesi).")
+        } actions: {
+            Button("Importieren", action: onImport)
+                .buttonStyle(.borderedProminent)
+            if library.hiddenCount > 0 {
+                Button("Mitgelieferte wiederherstellen") { library.restoreBuiltIn() }
             }
         }
     }
@@ -476,6 +542,15 @@ private struct HelpSheet: View {
     var body: some View {
         NavigationStack {
             List {
+                Section("Neu erstellen") {
+                    Label("Neue Präsentation: oben auf die Kachel mit dem Plus tippen, Thema, Dauer und Design wählen, „Auftrag für Claude kopieren“ und in Claude einfügen. Die fertige .json-Datei danach importieren. Später erstellt die App sie selbst.", systemImage: "plus.rectangle")
+                    Label("Designs: oben eine Kategorie wählen (Empfohlen, Schule, Geschichte …) und ein Design antippen. „Beispiel ansehen“ spielt eine kurze Beispiel-Präsentation in diesem Design ab.", systemImage: "square.grid.2x2")
+                }
+                Section("Referentenansicht") {
+                    Label("Groß steht, was du jetzt sagst, darunter, was mit dem nächsten Klick kommt (auch „Übergabe an …“ bei Partnern). Rechts die Folien, der Ablauf und Rückfragen zur Folie.", systemImage: "text.alignleft")
+                    Label("Die Uhr startet mit dem ersten Weiter und zeigt, ob du hinter oder vor dem Plan bist. Mit Dauer in der Präsentation rechnet der Plan auf diese Zeit hin.", systemImage: "timer")
+                    Label("„Üben“ blendet den Text schrittweise aus: erst nur Anfangsbuchstaben, dann nur die Folie (antippen zeigt den Text kurz).", systemImage: "graduationcap")
+                }
                 Section("Vortragen") {
                     Label("Apple TV: Kontrollzentrum öffnen, „Bildschirmsynchronisierung“ antippen und das Apple TV wählen. Oder ein Kabel anstecken. Dann die Präsentation öffnen.", systemImage: "tv")
                     Label("Der Fernseher zeigt nur die Folien, das iPad die Referentenansicht. Ohne Fernseher zeigt das iPad die Folien: rechts tippen für weiter, im linken Drittel für zurück.", systemImage: "ipad.landscape")
@@ -509,6 +584,7 @@ final class RootViewController: UIViewController, UIDocumentPickerDelegate {
         let list = DeckListView(
             library: DeckLibrary.shared,
             onOpen: { [weak self] deck in self?.open(deck) },
+            onPreview: { [weak self] deck in self?.open(deck, remember: false) },
             onImport: { [weak self] in self?.showImporter() },
             onShare: { [weak self] deck in self?.share(deck.url) },
             onPDF: { [weak self] deck in self?.exportPDF(deck) }
@@ -528,15 +604,17 @@ final class RootViewController: UIViewController, UIDocumentPickerDelegate {
         ThumbnailStore.shared.paused = false   // z. B. nach dem Beenden einer Präsentation
     }
 
-    private func open(_ deck: Deck, attempt: Int = 0) {
-        // Ein Menü (z. B. lange gedrückt → Präsentieren) schließt gerade noch: kurz warten
+    private func open(_ deck: Deck, remember: Bool = true, attempt: Int = 0) {
+        // Ein Menü oder Blatt (z. B. lange gedrückt → Präsentieren, Design ansehen) schließt gerade noch: kurz warten
         if presentedViewController != nil {
-            guard attempt < 15 else { return }
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { [weak self] in self?.open(deck, attempt: attempt + 1) }
+            guard attempt < 25 else { return }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { [weak self] in
+                self?.open(deck, remember: remember, attempt: attempt + 1)
+            }
             return
         }
         ThumbnailStore.shared.paused = true
-        DeckLibrary.shared.markOpened(deck)
+        if remember { DeckLibrary.shared.markOpened(deck) }
         let presentation = PresentationViewController(deck: deck)
         presentation.modalPresentationStyle = .fullScreen
         present(presentation, animated: true)
@@ -616,7 +694,13 @@ final class RootViewController: UIViewController, UIDocumentPickerDelegate {
         }
     }
 
-    private func showImporter() {
+    private func showImporter(attempt: Int = 0) {
+        // Ein Blatt (z. B. "Neue Präsentation") schließt gerade noch: kurz warten
+        if presentedViewController != nil {
+            guard attempt < 25 else { return }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { [weak self] in self?.showImporter(attempt: attempt + 1) }
+            return
+        }
         let picker = UIDocumentPickerViewController(forOpeningContentTypes: [.html, .json], asCopy: true)
         picker.allowsMultipleSelection = true
         picker.delegate = self

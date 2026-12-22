@@ -66,6 +66,10 @@ jobs:
           test -f build/Build/Products/Release-iphoneos/Praesi.app/Player/library/library.json
           test -f build/Build/Products/Release-iphoneos/Praesi.app/Player/library/bulb.glb
           test -f build/Build/Products/Release-iphoneos/Praesi.app/Player/library/earth-day.jpg
+          # Vorlagen-Galerie des Startbildschirms
+          test -f build/Build/Products/Release-iphoneos/Praesi.app/Player/gallery.json
+          test -f build/Build/Products/Release-iphoneos/Praesi.app/Player/samples/swiss.json
+          test -f build/Build/Products/Release-iphoneos/Praesi.app/Player/previews/swiss.jpg
 
       - name: IPA packen
         working-directory: app

@@ -266,6 +266,39 @@ def assemble(P, spec, data, deck_css=''):
     return (P['template'].replace('__P_STYLE__', st['css'] + (NL + deck_css if deck_css else '')).replace('__P_WORLD__', (P['world'] if world else '') + (NL + P['three'] if three else ''))
             .replace('__FONTFACES__', NL.join(P['fonts'][f] for f in want)).replace('__LANG__', spec.get('lang') or 'de')
             .replace('__TITLE__', title).replace('__HEADING__', title).replace('__P_DECK__', deck))
+# ---------- Vorlagen-Galerie (Startbildschirm der App) ----------
+# engine/galerie/galerie.json: Kategorien und pro Style Name, Kategorie, Empfohlen und die Titelfolie eines Beispiel-Decks.
+# Aussehen und "Passt zu" stehen schon in der Kommentarzeile jedes Styles, Farben in seinen Variablen: die werden hier gelesen.
+GALDIR = os.path.join(H, 'galerie')
+def gallery():
+    g = json.load(open(os.path.join(GALDIR, 'galerie.json'), encoding='utf-8'))
+    have = sorted(f[:-4] for f in os.listdir(os.path.join(H, 'styles')) if f.endswith('.css'))
+    missing, unknown = [k for k in have if k not in g['styles']], [k for k in g['styles'] if k not in have]
+    if missing or unknown: sys.exit('galerie.json: ' + (f'Styles fehlen: {", ".join(missing)}. ' if missing else '') + (f'unbekannte Styles: {", ".join(unknown)}' if unknown else ''))
+    cat, templates, samples = lib_cat()['models'], [], {}
+    for sid, s in g['styles'].items():
+        if s['group'] not in g['groups']: sys.exit(f'galerie.json: {sid}: unbekannte Kategorie "{s["group"]}"')
+        c = open(os.path.join(H, 'styles', sid + '.css'), encoding='utf-8').read()
+        line = next((x for x in re.findall(r'/\*(.*?)\*/', c, re.S) if 'Passt zu:' in x), '')
+        look, _, fits = line.partition('Passt zu:')
+        look = look.split(':', 1)[-1].strip().rstrip('. ')
+        col = lambda k: (re.search(r'--' + k + r':\s*(#[0-9A-Fa-f]{6})', c) or [None, ''])[1]
+        templates.append({'id': sid, 'name': s['name'], 'group': s['group'], 'pick': bool(s.get('pick')), 'look': look, 'fits': fits.strip().rstrip('.'),
+                          'title': s['title'], 'bg': col('bg'), 'ink': col('ink'), 'accent': col('accent'), 'model': s.get('model', '')})
+        samples[sid] = sample_deck(sid, s, g['sample'], cat)
+    return {'groups': g['groups'], 'templates': templates}, samples
+def sample_deck(sid, s, tpl, cat):
+    """Beispiel-Deck eines Styles: die gemeinsame Vorlage aus galerie.json mit Titel, Fach und Leitobjekt dieses Styles."""
+    fill = lambda v: {k: fill(x) for k, x in v.items()} if isinstance(v, dict) else [fill(x) for x in v] if isinstance(v, list) else v.replace('{title}', s['title']).replace('{tag}', s['tag']).replace('{sub}', s['sub']) if isinstance(v, str) else v
+    spec = fill(tpl); spec['title'] = s['title']; spec['style'] = sid; spec['id'] = 'beispiel-' + sid
+    m = s.get('model')
+    if m == 'earth': spec['object'] = {'obj': 'earth'}
+    elif m:
+        if m not in cat: sys.exit(f'galerie.json: {sid}: Modell "{m}" gibt es nicht in engine/library')
+        spec['object'] = {'obj': 'model', 'state': {'src': 'lib:' + m}}
+        info = cat[m]
+        spec['sources'] = spec['sources'] + [{'title': f'3D-Modell „{info["title"]}“ von {", ".join(info.get("authors") or ["Poly Haven"])}, Lizenz CC0', 'site': 'Poly Haven', 'url': info['source']}]
+    return spec
 def export_player(dest):
     """Teile des Abspielers für die App schreiben (Ordner, der ins App-Bundle kommt)."""
     P = player_parts(); import shutil
@@ -280,6 +313,14 @@ def export_player(dest):
         if f.endswith(('.glb', '.jpg')) or f == 'library.json': shutil.copy(os.path.join(LIBDIR, f), os.path.join(dest, 'library', f))
     for k, v in P['fonts'].items(): w(f'fonts/{k}.css.txt', v)
     w('styles.json', json.dumps({k: {'fonts': v['fonts'], 'preload': v['preload']} for k, v in P['styles'].items()}, ensure_ascii=False, indent=1))
+    # Vorlagen-Galerie: Liste, Beispiel-Decks (baut die App selbst, wenn man "Beispiel ansehen" tippt) und Vorschaubilder
+    cat, samples = gallery()
+    w('gallery.json', json.dumps(cat, ensure_ascii=False, indent=1))
+    os.makedirs(os.path.join(dest, 'samples')); os.makedirs(os.path.join(dest, 'previews'))
+    for k, v in samples.items(): w(f'samples/{k}.json', json.dumps(v, ensure_ascii=False))
+    prev = os.path.join(GALDIR, 'previews')
+    for f in sorted(os.listdir(prev)) if os.path.isdir(prev) else []:
+        if f.endswith('.jpg'): shutil.copy(os.path.join(prev, f), os.path.join(dest, 'previews', f))
     print(f'Abspieler für die App: {dest} ({sum(len(x) for x in [P["template"], P["world"]] + list(P["fonts"].values())) / 1e6:.1f} MB)')
 def build(name, src, meta, deck_css, world, is_json=False, three=False):
     lang = meta.get('lang', 'de')
@@ -306,6 +347,15 @@ def build(name, src, meta, deck_css, world, is_json=False, three=False):
     if three: wd = wd + [open(os.path.join(A, 'three.js'), encoding='utf-8').read()]
     parts = [rd('kit.js')] + wd + [rd('objects.js'), rd('objects2.js'), rd('fx.js'), rd('fx2.js')] + ([rd('json.js')] if is_json else []) + [deck, rd('coreP.js')]
     write(name, page(meta['title'], fonts, NL.join(parts), css, meta.get('media'), name, lang))
+if only == '--gallery':
+    # Beispiel-Decks der Galerie als HTML (für engine/previews.py). Ziel: checks/galerie (nicht im Repo, nicht in der App)
+    dest = sys.argv[2] if len(sys.argv) > 2 else os.path.join(H, '..', 'checks', 'galerie')
+    os.makedirs(dest, exist_ok=True); P = player_parts(); _, samples = gallery()
+    for sid, spec in samples.items():
+        src = os.path.join(dest, sid + '.json'); json.dump(spec, open(src, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+        sp, jcss = json_deck(sid, src)
+        open(os.path.join(dest, sid + '.html'), 'w', encoding='utf-8', newline=NL).write(assemble(P, sp, json.dumps(sp, ensure_ascii=False), jcss))
+    print(f'Galerie: {len(samples)} Beispiel-Decks in {os.path.abspath(dest)}'); sys.exit(0)
 if only == '--player':
     export_player(sys.argv[2] if len(sys.argv) > 2 else os.path.join(H, '..', 'app', 'Praesi', 'Player')); sys.exit(0)
 decks = sorted(glob.glob(os.path.join(H, 'decks', '*.js')) + glob.glob(os.path.join(H, 'decks', '*.json')))

@@ -166,6 +166,9 @@ main.forEach(b=>{
 for(let i=0;i<main.length;i++)for(let j=i+1;j<main.length;j++){const a=main[i],c=main[j],ox=Math.min(a.x+a.w,c.x+c.w)-Math.max(a.x,c.x),oy=Math.min(a.y+a.h,c.y+c.h)-Math.max(a.y,c.y);
   if(ox>3&&oy>3&&!a.e.contains(c.e)&&!c.e.contains(a.e)&&!(a.t.length<=2&&c.t.length<=2))out.push(`Texte überlappen: "${short(a.t)}" und "${short(c.t)}"`)}
 if(words>30)warn.push(`Viel Text (${words} Wörter ohne Quellen). Folien ergänzen das Gesprochene.`);
+/* Sprachregeln für Folientext: kein Gedankenstrich (Punkt, Doppelpunkt oder neue Zeile), keine Gegensatzformel wie "nicht X, sondern Y" */
+const dash=txt.match(/\S*\s[–—-]\s\S*/);if(dash)warn.push(`Gedankenstrich auf der Folie (besser Punkt, Doppelpunkt oder neue Zeile): "${short(dash[0].trim())}"`);
+if(/\b(nicht|kein[a-z]*)\b[^.!?]{1,48}\bsondern\b|\bnot\b[^.!?]{1,48},\s*but\b/i.test(txt))hint.push('Gegensatzformel („nicht X, sondern Y“) wirkt wie KI-Sprache. Schlicht sagen, worum es geht.');
 const num=txt.replace(/\b(1[5-9]|20)\d\d\b/g,'').match(/\S*\d\S*/);
 if(num&&!vis.some(b=>b.src))hint.push(`Zahl ohne sichtbare Quelle: "${short(num[0])}"`);
 return{out,warn,hint,words,srcT:main.filter(b=>b.src).map(b=>b.t)}})()"""
@@ -201,8 +204,9 @@ def check(b, name, mid=False):
             r = b.js(PROBE) or {'err': ['Prüfung in der Seite fehlgeschlagen']}
             f = f'{i+1:02d}-{k}.jpg'; b.shot(os.path.join(d, f)); tiles.append((f, where, i, k))
             report += [f'FEHLER {where}: {m}' for m in r.get('out', []) + r.get('err', [])]
-            report += [f'WARNUNG {where}: {m}' for m in r.get('warn', [])]
-            report += [f'HINWEIS {where}: {m}' for m in r.get('hint', [])]
+            lang = ('Gedankenstrich', 'Gegensatzformel')  # Sprachregeln gelten nicht für Titel im Quellenverzeichnis
+            report += [f'WARNUNG {where}: {m}' for m in r.get('warn', []) if not (s['quellen'] and m.startswith(lang))]
+            report += [f'HINWEIS {where}: {m}' for m in r.get('hint', []) if not (s['quellen'] and m.startswith(lang))]
             if keys and not s['quellen']:
                 report += [f'HINWEIS {where}: Quellenzeile passt zu keinem Eintrag im Quellenverzeichnis: "{t[:60]}"' for t in r.get('srcT', []) if not src_match(t, keys)]
     # Robustheit: schnell zurück und wieder vor klicken (Bewegungen werden unterbrochen)
