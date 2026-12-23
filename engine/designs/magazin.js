@@ -56,7 +56,7 @@ paint(g,S){const x=S.f.x,C=S.C||(S.C={b:DESIGN.col('--bg'),s:DESIGN.col('--spalt
     g.restore()}
   for(let j=0;j<NB;j++){const o=B0+j*4,h=x[o+2];if(h<.6)continue;const u=K.clamp(x[o+3]);g.fillStyle=K.css(C.s.map((v,m)=>{const g_=C.b[m]*.88;return g_+(v-g_)*u}));g.fillRect(x[o],930-h+(h>930?h-930:0),x[o+1],h)}},
 stat(S,id,L,i,k){aim(S,i,k,true)}}),
-way(){/* kommt zügig an: Ein langer, langsamer Auslauf würde auf den letzten Pixeln in Stufen rücken */const ENDE=K.bez(.22,.5,.66,1),schieb=(e,von,bis,d,o)=>{/* Text schiebt sich hinter einer Kante hervor */flow(e,'schieb',bis,d,x=>{const u=x[0],n=e.firstElementChild;e.style.clipPath=u>.0005?`inset(-12% -8% ${(u*112-12).toFixed(2)}% -8%)`:'';if(n)n.style.transform=u>.0005?`translateY(${(u*46).toFixed(2)}px)`:''},{from:von,...o})};
+way(){/* kommt zügig an: Ein langer, langsamer Auslauf würde auf den letzten Pixeln in Stufen rücken */const ENDE=K.bez(.22,.5,.66,1),schieb=(e,von,bis,d,o)=>{/* Text schiebt sich hinter einer Kante hervor */if(d&&!reduced&&e.firstElementChild)mvOn(e.firstElementChild)/* eigene Ebene: gleitet ohne Pixelstufen */;flow(e,'schieb',bis,d,x=>{const u=x[0],n=e.firstElementChild;e.style.clipPath=u>.0005?`inset(-12% -8% ${(u*112-12).toFixed(2)}% -8%)`:'';if(n)n.style.transform=u>.0005?`translateY(${(u*46).toFixed(2)}px)`:''},{from:von,...o})};
   return{base:520,
 in(e,dl,dir,first){if(!e.classList.contains('d-b')){glide(e,'in',{},{from:{o:0},duration:600,delay:dl,easing:EZ.in,flat:true});return}glide(e,'in',{},{from:{o:0},duration:460,delay:dl,easing:EZ.in,flat:true});schieb(e,1,0,first?1000:820,{dl,ease:ENDE})},
 out(e){fade(e,false,0,300)},

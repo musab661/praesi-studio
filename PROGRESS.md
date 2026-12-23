@@ -207,3 +207,8 @@ Raus: keines. Offene Risiken: Nachtlicht auf schwachem Beamer, Magazin ohne gute
 - Figuren mit mehreren Klicks (Säulen, Ringe, Schlaufen) müssen über alle Klicks dieselbe Punktaufteilung behalten, sonst zerknüllt die Linie zwischen zwei Klicks.
 - `update` einer Ebene bekommt an fünfter Stelle die Folien-Daten, nicht den Klick. Den Klick in `show` selbst merken. Der Fehler zeigte sich nur in der Referentenansicht (alles leer), darum jede neue Vorlage dort ansehen.
 - `python engine/check.py` öffnet auch die Referentenansicht und findet so etwas. Vor der Sprungprüfung laufen lassen.
+- Federn und Kurven dürfen am Ende nicht lange kriechen: Die letzten Pixel rasten sonst einzeln ein, das sieht wie ein Nachruckeln aus. Für Vorhänge und Einblendungen `K.bez(.22,.5,.66,1)`.
+- Eine Welle, die mit vollem Hub startet, ruckt im ersten Bild. Den Hub mit einer Feder anstoßen (`wellen.js`, `S.w`).
+- Nicht gebrauchte Tropfen, Punkte oder Balken behalten ihre Farbe, bis sie ganz weg sind, und verschwinden hinter etwas, nicht im Freien.
+- Kommt ein Klick-Element zurück, während es noch verschwindet, darf die Eingangsbewegung nicht von vorn beginnen. Dafür gibt es `kehrt()` in `common.js` (gilt für alle Designs).
+- Jedes Wort mit eigener Deckkraft braucht in Safari Luft (`outline:.35em solid transparent`), sonst sind Unterlängen und Anführungszeichen abgeschnitten.

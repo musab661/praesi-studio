@@ -47,18 +47,18 @@ custom:s=>({h:s.html||'',k:s.steps||0,d:[{T:[kr(1800,970,60)]}]})};
    Felder je Tropfen: x, y, w, h, r, c. Größen federn etwas nach wie Wasser. kleb = wie zäh er gerade an den anderen hängt */
 const F=6,zielT=(i,k)=>{const q=DESIGN.stOf(i,k),m=MESS.get(i);return(q.T||[kr(1800,970,60)]).map(b=>{const w=b.an&&m&&m[b.an];if(!w)return b;const B=Math.round(w+2*b.pad);return{...b,w:B,x:b.x0+B/2,r:Math.min(b.r,B/2)}})};
 function aim(S,i,k,now){const T=zielT(i,k),q=DESIGN.stOf(i,k),l=T[T.length-1];S.i=i;S.k=k;
-  for(let j=0;j<M;j++){/* Wer nicht gebraucht wird, steckt unsichtbar im letzten Tropfen und kann sich von dort lösen (bei Zeilen am linken Ende) */const b=T[j]||{x:l.an?l.x0+l.h*.5:l.x,y:l.y,w:Math.min(l.w,l.h)*(l.an?.8:.5),h:Math.min(l.w,l.h)*(l.an?.8:.5),r:Math.min(l.w,l.h)*(l.an?.4:.25),c:l.c||0},o=j*F,z=[b.x,b.y,b.w,b.h,b.r,b.c||0];S.da[j]=T[j]?1:0;for(let m=0;m<F;m++){S.z[o+m]=z[m];if(now){S.x[o+m]=S.m[o+m]=z[m];S.v[o+m]=0}}if(now)S.kleb[j]=0}
+  for(let j=0;j<M;j++){/* Wer nicht gebraucht wird, steckt unsichtbar im letzten Tropfen und kann sich von dort lösen (bei Zeilen am linken Ende) */const b=T[j]||{x:l.an?l.x0+l.h*.5:l.x,y:l.y,w:Math.min(l.w,l.h)*(l.an?.8:.5),h:Math.min(l.w,l.h)*(l.an?.8:.5),r:Math.min(l.w,l.h)*(l.an?.4:.25),c:l.c||0},o=j*F,z=[b.x,b.y,b.w,b.h,b.r,b.c||0];S.da[j]=T[j]?1:0;for(let m=0;m<F;m++){S.z[o+m]=z[m];if(now){S.x[o+m]=S.m[o+m]=z[m];S.v[o+m]=0}}if(now)S.kleb[j]=S.kz[j]=0}
   S.ruhe=!!now;if(q.ph!==S.ph){if(S.ph&&S.pa>.01)S.alt={src:S.ph,a:S.pa,b:S.pb};S.ph=q.ph||null;S.pa=now&&q.ph?1:0;S.pt=0}if(now)S.alt=null}
 function step(S,dt){if(S.ph)S.pt+=dt;if(S.ph&&S.pt>.28)S.pa=Math.min(1,S.pa+dt/.6);if(S.alt){S.alt.a-=dt/.32;if(S.alt.a<=0)S.alt=null}if(S.ruhe)return;const n=Math.max(1,Math.ceil(dt/.008)),h=dt/n;
   for(let s=0;s<n;s++)for(let o=0;o<M*F;o++){const c=o%F===5,w=c?9:9.4,d=c?1:.74;/* Ort und Größe federn gleich, damit linksbündige Zeilen linksbündig bleiben */S.m[o]+=(S.z[o]-S.m[o])*(1-Math.exp(-20*h));S.v[o]+=(w*w*(S.m[o]-S.x[o])-2*d*w*S.v[o])*h;S.x[o]+=S.v[o]*h}
-  let mv=0;for(let j=0;j<M;j++){const o=j*F,D=Math.hypot(S.z[o]-S.x[o],S.z[o+1]-S.x[o+1]);S.kleb[j]+=(Math.min(1,D/110)*120-S.kleb[j])*(1-Math.exp(-14*dt));for(let f=0;f<F;f++)mv=Math.max(mv,Math.abs(S.z[o+f]-S.x[o+f])*(f===5?60:1),Math.abs(S.v[o+f])*(f===5?6:.03));mv=Math.max(mv,S.kleb[j])}
-  if(mv<.04){S.x.set(S.z);S.m.set(S.z);S.v.fill(0);S.kleb.fill(0);S.ruhe=true}}
+  let mv=0;for(let j=0;j<M;j++){const o=j*F,D=Math.hypot(S.z[o]-S.x[o],S.z[o+1]-S.x[o+1]);/* zweistufig, damit die Tropfen nicht schlagartig zäh werden */S.kz[j]+=(Math.min(1,D/110)*120-S.kz[j])*(1-Math.exp(-20*dt));S.kleb[j]+=(S.kz[j]-S.kleb[j])*(1-Math.exp(-20*dt));for(let f=0;f<F;f++)mv=Math.max(mv,Math.abs(S.z[o+f]-S.x[o+f])*(f===5?60:1),Math.abs(S.v[o+f])*(f===5?6:.03));mv=Math.max(mv,S.kleb[j])}
+  if(mv<.04){S.x.set(S.z);S.m.set(S.z);S.v.fill(0);S.kleb.fill(0);S.kz.fill(0);S.ruhe=true}}
 /* sichtbare Form: streckt sich ein wenig in Laufrichtung */
 const form=(S,j)=>{const o=j*F,x=S.x,a=Math.min(.22,Math.abs(S.v[o])/11000),b=Math.min(.22,Math.abs(S.v[o+1])/11000),w=Math.max(0,x[o+2])*(1+a-b*.6),h=Math.max(0,x[o+3])*(1+b-a*.6);return[x[o],x[o+1],w,h,Math.max(0,Math.min(x[o+4],w/2,h/2))]};
 const G=12,GX=170,GY=100,feld=new Float32Array(GX*GY);
 /* gemeinsame Form aller Tropfen als Kontur: Abstandsfeld im 12er-Raster, weiches Minimum, dann Linien durch die Nullstellen */
-function kontur(g,S){const L=[];for(let j=0;j<M;j++)L.push([form(S,j),S.kleb[j]]);L.sort((a,b)=>a[1]-b[1]);feld.fill(1e4);
-  for(const[[cx,cy,w,h,r],k]of L){if(w<.5||h<.5)continue;const hw=w/2-r,hh=h/2-r;for(let v=0;v<GY;v++){const qy=Math.abs(v*G-54-cy)-hh;if(qy>r+140)continue;for(let u=0;u<GX;u++){const qx=Math.abs(u*G-54-cx)-hw;if(qx>r+140)continue;const d=(qx>0&&qy>0?Math.sqrt(qx*qx+qy*qy):Math.max(qx,qy))-r,i=v*GX+u,a=feld[i];if(k>.5){const t=Math.max(0,k-Math.abs(a-d))/k;feld[i]=Math.min(a,d)-t*t*k*.25}else if(d<a)feld[i]=d}}}
+function kontur(g,S){const L=[];for(let j=0;j<M;j++)L.push([form(S,j),S.kleb[j]]);L.sort((a,b)=>a[1]-b[1]);let l=[0,0,0,0,0];feld.fill(1e4);
+  for(const[[cx,cy,w,h,r],k]of L){if(w<.5||h<.5)continue;/* unbenutzte Tropfen stecken genau ineinander: nur einmal zählen, sonst bläht sich die Form auf */if(Math.abs(cx-l[0])+Math.abs(cy-l[1])+Math.abs(w-l[2])+Math.abs(h-l[3])<2)continue;l=[cx,cy,w,h,r];const hw=w/2-r,hh=h/2-r;for(let v=0;v<GY;v++){const qy=Math.abs(v*G-54-cy)-hh;if(qy>r+140)continue;for(let u=0;u<GX;u++){const qx=Math.abs(u*G-54-cx)-hw;if(qx>r+140)continue;const d=(qx>0&&qy>0?Math.sqrt(qx*qx+qy*qy):Math.max(qx,qy))-r,i=v*GX+u,a=feld[i];if(k>.5){const t=Math.max(0,k-Math.abs(a-d))/k;feld[i]=Math.min(a,d)-t*t*k*.25}else if(d<a)feld[i]=d}}}
   for(let u=0;u<GX;u++){feld[u]=Math.max(feld[u],1);feld[(GY-1)*GX+u]=Math.max(feld[(GY-1)*GX+u],1)}for(let v=0;v<GY;v++){feld[v*GX]=Math.max(feld[v*GX],1);feld[v*GX+GX-1]=Math.max(feld[v*GX+GX-1],1)}
   /* Kantenpunkte: waagerechte Kante u,v = 2i, senkrechte = 2i+1 */const nx=new Map(),P=(e)=>{const i=e>>1,u=i%GX,v=i/GX|0,a=feld[i],b=feld[e&1?i+GX:i+1],t=a/(a-b);return e&1?[u*G-54,(v+t)*G-54]:[(u+t)*G-54,v*G-54]};
   for(let v=0;v<GY-1;v++)for(let u=0;u<GX-1;u++){const i=v*GX+u,a=feld[i]<0,b=feld[i+1]<0,c=feld[i+GX+1]<0,d=feld[i+GX]<0;if(a===b&&b===c&&c===d)continue;const o=2*i,re=2*(i+1)+1,un=2*(i+GX),li=2*i+1,s=(a?1:0)|(b?2:0)|(c?4:0)|(d?8:0);
@@ -71,7 +71,7 @@ end:()=>({st:[{T:[pl(960,540,1840,1020,110)]}]}),
 /* Tropfen um eine Zeile: so breit wie ihr Text */
 mount(sec){if(sec.classList.contains('quellen'))return;const E=sec.querySelectorAll('[data-an]');if(!E.length)return;const m={};E.forEach(e=>{const r=DESIGN.textRect(sec,e);if(r)m[`[data-an="${e.dataset.an}"]`]=r.w});MESS.set(sec._n,m);const S=DESIGN.lay(sec);if(S&&S.i===sec._n)aim(S,S.i,S.k,S.ruhe&&S.fest)},
 layer:()=>({screen:true,
-init(){const S={i:-1,k:0,pa:0,pt:0,ruhe:true};for(const a of['x','m','v','z'])S[a]=new Float64Array(M*F);S.kleb=new Float64Array(M);S.da=new Uint8Array(M);return S},
+init(){const S={i:-1,k:0,pa:0,pt:0,ruhe:true};for(const a of['x','m','v','z'])S[a]=new Float64Array(M*F);S.kleb=new Float64Array(M);S.kz=new Float64Array(M);S.da=new Uint8Array(M);return S},
 show(st,S,id,L,i,k,dir,first){st._dir=first?0:dir;S.fest=false;if(first){/* Anfang: Ein Tropfen fällt herein und breitet sich aus */for(let j=0;j<M;j++){const o=j*F;[960,-160,120,120,60,0].forEach((v,m)=>{S.x[o+m]=S.m[o+m]=v;S.v[o+m]=0})}}aim(S,i,k);return 1.7},
 update(st,S,id,L,s,t,T,dt){if(S.i<0)return;if(!dt||reduced){if(!S.ruhe)aim(S,S.i,S.k,true);S.alt=null;if(S.ph)S.pa=1;return}step(S,dt)},
 paint(g,S){const C=S.C||(S.C=[[255,255,255],DESIGN.col('--blass')]),bahn=(j,e=0)=>{const[x,y,w,h,r]=form(S,j);if(w<.5||h<.5)return false;g.beginPath();g.roundRect(x-w/2-e,y-h/2-e,w+2*e,h+2*e,r+e);return true},rr=j=>bahn(j),
@@ -85,7 +85,7 @@ paint(g,S){const C=S.C||(S.C=[[255,255,255],DESIGN.col('--blass')]),bahn=(j,e=0)
 stat(S,id,L,i,k){S.fest=true;aim(S,i,k,true)}}),
 way(){return{base:460,
 in(e,dl){glide(e,'in',{},{from:{o:0,y:16},duration:560,delay:dl,easing:EZ.in})},
-out(e){fade(e,false,0,220)},
+out(e){fade(e,false,0,320)},
 leave(st,el){glide(el,'sec',{o:0},{duration:190,easing:EZ.out,flat:true,done(){if(el._out)el.remove()}})},
 back(st,old,el){glide(el,'sec',{},{duration:480,easing:EZ.in,flat:true})},
 still(st,el,i,k){DESIGN.act(el,k,true)},step(st,el,k){DESIGN.act(el,k,reduced)}}}

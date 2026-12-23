@@ -73,8 +73,13 @@ function aim(S,i,k,now){const q=DESIGN.stOf(i,k),f=S.f,same=S.i===i,r=S.rw,B=q.b
   S.ruhe=!!now;if(!same&&!now)S.hub=.32;/* seit = Zeit seit dem Klick: Wird der Text erst danach gemessen, laufen die Wartezeiten weiter statt neu zu beginnen */if(now)S.hub=S.w=S.wv=0;if((q.ph||null)!==S.ph){if(S.ph&&S.pa>.02)S.alt={src:S.ph,R:S.R,a:S.pa};S.ph=q.ph||null;S.R=q.foto;S.pa=now&&q.ph?1:0;S.pt=0}if(now)S.alt=null}
 function messen(sec){const m=[];sec.querySelectorAll('[data-l],[data-aus],.d-src,.d-tag').forEach(e=>{const r=DESIGN.textRect(sec,e);if(r)m.push({...r,l:e.dataset.l!=null?+e.dataset.l:null,ab:+(e.dataset.ab||0),bis:e.dataset.bis!=null?+e.dataset.bis:null,aus:e.dataset.l==null})});sec.querySelectorAll('.d-b[data-wx]').forEach((e,i)=>{const r=DESIGN.textRect(sec,e);if(r)m.push({wx:i,w:r.w,ab:0})});MESS.set(sec._n,m)}
 /* Streifen eines Bündels von Linien als Fläche: wo t > 0 ist */
-function bahn(g,Y,T,ok,von=0,bis=Z){for(let j=von;j<bis;j++){const o=j*NX;let u=0;while(u<NX){while(u<NX&&!(T[o+u]>.12&&ok(o+u)))u++;if(u>=NX)break;const a=u;while(u<NX&&T[o+u]>.12&&ok(o+u))u++;const b=u-1;if(b===a)continue;
-      g.moveTo(a*DX,Y[o+a]-T[o+a]/2);for(let v=a+1;v<=b;v++)g.lineTo(v*DX,Y[o+v]-T[o+v]/2);for(let v=b;v>=a;v--)g.lineTo(v*DX,Y[o+v]+T[o+v]/2);g.closePath()}}}
+function bahn(g,Y,T,ok,von=0,bis=Z){
+  /* Fällt eine dicke Linie bis zum Nachbarn auf fast nichts ab (Balkenspitze), endet sie dort. z = wie weit die Spitze noch reicht: Sie wird stetig kürzer, statt mit einem Schlag gerade zu werden */
+  const da=p=>T[p]>.12&&ok(p),ab=(p,q)=>Math.min(T[p],T[q])<Math.min(1,Math.max(T[p],T[q])/2),spitze=(p,q)=>{const z=(T[q]-.12)/.88;return[z,Y[p]+(Y[q]-Y[p])*z,(T[p]+(T[q]-T[p])*z)/2]};
+  for(let j=von;j<bis;j++){const o=j*NX;let u=0;while(u<NX){while(u<NX&&!da(o+u))u++;if(u>=NX)break;const a=u++;while(u<NX&&da(o+u)&&!ab(o+u-1,o+u))u++;const b=u-1,L=a&&da(o+a-1)&&T[o+a]>T[o+a-1]?spitze(o+a,o+a-1):0,R=u<NX&&da(o+u)&&T[o+b]>T[o+u]?spitze(o+b,o+u):0;if(b===a&&!L&&!R)continue;
+      if(L){g.moveTo((a-L[0])*DX,L[1]+L[2]);g.lineTo((a-L[0])*DX,L[1]-L[2]);g.lineTo(a*DX,Y[o+a]-T[o+a]/2)}else g.moveTo(a*DX,Y[o+a]-T[o+a]/2);
+      for(let v=a+1;v<=b;v++)g.lineTo(v*DX,Y[o+v]-T[o+v]/2);if(R){g.lineTo((b+R[0])*DX,R[1]-R[2]);g.lineTo((b+R[0])*DX,R[1]+R[2])}
+      for(let v=b;v>=a;v--)g.lineTo(v*DX,Y[o+v]+T[o+v]/2);g.closePath()}}}
 return{zahl:'blend',
 setup(spec){X_={...spec,b:0};MESS.clear();GL.clear();return{}},
 slide:DESIGN.bau(SL,{src:{x:110,y:1014,w:1200},tag:{x:110,y:34,w:1200}}),
@@ -93,7 +98,7 @@ paint(g,S){const f=S.f,Y=S.y,T=S.tt,C=S.cc,W=S.w,ph=(S.T||0)*8*(S.rw?-1:1);
   const G=S.tg||(S.tg=new Float32Array(A));let an=false;for(let o=0;o<A;o++){const u=o%NX,c=Math.max(C[o],u?C[o-1]:0,u<NX-1?C[o+1]:0);G[o]=T[o]*c;an=an||G[o]>.12}if(an){g.fillStyle=K.css(c[1]);g.beginPath();bahn(g,Y,G,()=>true);g.fill()}
   /* Foto: füllt die dicken Linien, bis sie sich berühren */
   for(const p of[S.alt,S.ph&&{src:S.ph,R,a:S.pa}]){if(!p||p.a<=.004)continue;const b=DESIGN.photo(p.src);if(!b.ok)continue;const[x,y,w,h_]=p.R,z=DESIGN.crop(b,w,h_);if(fertig&&p!==S.alt){g.drawImage(b.im,...z,x,y,w,h_);continue}
-    g.save();g.beginPath();g.rect(x,y,w,h_);g.clip();g.beginPath();bahn(g,Y,T,()=>true,Math.max(0,Math.floor(y/SP)-2),Math.min(Z,Math.ceil((y+h_)/SP)+2));g.clip();g.globalAlpha=K.clamp(p.a);g.drawImage(b.im,...z,x,y,w,h_);g.restore()}},
+    g.save();g.beginPath();g.rect(x,y,w,h_);g.clip();g.beginPath();bahn(g,Y,T,()=>true,Math.max(0,Math.floor(y/SP)-2),Math.min(Z,Math.ceil((y+h_)/SP)+2));g.clip();const a=K.clamp(p.a);g.globalAlpha=a*a*(3-2*a);g.drawImage(b.im,...z,x,y,w,h_);g.restore()}},
 stat(S,id,L,i,k){S.fest=true;aim(S,i,k,true)}}),
 way(){const wx=(sec,k,now)=>{for(const e of sec.querySelectorAll('.d-b[data-wx]')){const w=e.dataset.wx.split(',').map(Number),x=w[Math.min(k,w.length-1)],fresh=e._wx==null;if(e._wx===x&&!now)continue;e._wx=x;flow(e,'wx',x,now||fresh?0:900,v=>{e.style.left=v[0].toFixed(2)+'px'},{ease:EZ.firm})}};
   return{base:460,

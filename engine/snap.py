@@ -70,6 +70,8 @@ S.push=async(b64,lim,fac)=>{const im=await createImageBitmap(await (await fetch(
   else if(e[c]>200&&Math.max(e[c-1],e[c-2])<3&&e[c]>.7*Math.max(e[c+1],e[c+2],e[c+3]))kind='Start';
   else if(e[c]>200&&Math.max(e[c+1],e[c+2])<3&&e[c]>.7*Math.max(e[c-1],e[c-2],e[c-3]))kind='Stopp';if(!kind)return{e:mv};
   const M=new Uint8Array(W*H);dif(F[c-1].d,F[c].d,mask(F[c-1].no,F[c].no),M);
+  /* Große Flächen, die gleichmäßig überblenden, liegen mal knapp über, mal knapp unter der Schwelle von dif: kein Sprung, wenn sich dieselben Stellen im Bild davor oder danach ähnlich stark ändern */
+  if(kind==='Sprung'&&Math.max(hint(F[c-2].d,F[c-1].d,M),hint(F[c].d,F[c+1].d,M))>1/fac)return{e:mv};
   if(kind==='Start'&&hint(F[c-2].d,F[c-1].d,M)>.02||kind==='Stopp'&&hint(F[c].d,F[c+1].d,M)>.02)return{e:mv};
   let x0=W,y0=H,x1=-1,y1=-1,n=0,hard=0;for(let p=0;p<W*H;p++)if(M[p]>30){const x=p%W,y=p/W|0;n++;if(M[p]>64)hard++;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}if(n<12)return{e:mv};
   /* Kommt etwas vom Rand herein (oder geht dort hinaus), war es draußen schon in Bewegung: kein harter Start */
