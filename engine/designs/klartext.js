@@ -24,14 +24,14 @@ custom:s=>({h:Z(s.html||''),k:s.steps||0})};
 SL.figure=SL.stage=s=>s.text&&!s.title?SL.big(s):SL.text(s);
 /* ---------- Lage ---------- */
 /* Verschiebung der Spalte bei jedem Klick: Die neueste Zeile steht auf der Lesestelle. Kommt mit einem Klick keine neue, bleibt alles stehen */
-function measure(sec){const b=sec.querySelector('.band');if(!b)return;const Z_=[...b.children],V=Z_.map(z=>({z,t:z.offsetTop,h:z.offsetHeight,s:z.dataset.step===undefined?-1:+z.dataset.step})),K_=Math.max(0,...V.map(v=>v.s));sec._y=[];sec._d=[];
+function measure(sec){const b=sec.querySelector('.band');if(!b)return;const Z_=[...b.children],V=Z_.map(z=>({z,t:z.offsetTop,h:z.offsetHeight,s:z.dataset.step===undefined?-1:+z.dataset.step})),K_=Math.max(0,...V.map(v=>v.s));sec._V=V;sec._y=[];sec._d=[];
   for(let k=0;k<=K_;k++){let F=V.filter(v=>v.s===k);if(!F.length&&k){sec._y.push(sec._y[k-1]);sec._d.push(sec._d[k-1]);continue}if(!K_||!F.length)F=V;const a=Math.min(...F.map(v=>v.t)),e=Math.max(...F.map(v=>v.t+v.h));
     /* ganze Folie auf einmal: in der Mitte. Beim ersten Klick bleibt die Überschrift darüber im Bild */let y=MID-(a+e)/2;const top=V[0].t+y,end=e+y;if(end>985)y-=end-985;if(!k&&V[0].t+y<84)y=84-V[0].t;y=Math.round(y);sec._y.push(y);
     /* Der Strich zeigt auf die erste Zeile von dem, worum es geht: neue Zeile, hervorgehobener Balken, Bildtext, sonst die Hauptzeile */
     const m=K_&&F!==V?F[0].z:Z_.find(z=>/hl/.test(z.className))||Z_.find(z=>/z-(L|N)/.test(z.className))||(/z-P/.test(Z_[0].className)&&Z_[1])||(Z_.length>1&&Z_[0].querySelector('.h2')&&!b.querySelector('.z-2,.z-B')?Z_[1]:Z_[0]),lh=parseFloat(getComputedStyle(m).lineHeight)||m.offsetHeight;
     sec._d.push(m.offsetTop+y+Math.min(m.offsetHeight,lh)/2)}
   MEAS.set(sec._n,sec._d)}
-const yOf=(sec,k)=>sec._y?sec._y[Math.min(k,sec._y.length-1)]:0,put=(sec,y)=>{sec._yy=y;const b=sec.querySelector('.band');if(b)b.style.transform=`translateY(${y.toFixed(2)}px)`};
+const yOf=(sec,k)=>sec._y?sec._y[Math.min(k,sec._y.length-1)]:0,put=(sec,y)=>{sec._yy=y;const b=sec.querySelector('.band');if(b)b.style.transform=`translateY(${y.toFixed(2)}px)`;/* Was oben aus dem Bild rückt, blendet weg, statt angeschnitten zu werden */if(sec._V&&sec._V.some(v=>v.s>=0))for(const v of sec._V){const e=v.z.firstElementChild,o=K.clamp((v.t+y-2)/62);if(e&&e._o!==o){e._o=o;for(const c of e.children)c.style.opacity=o>.995?'':o.toFixed(3)}}};
 const run=(sec,y,dur,o)=>{const b=sec.querySelector('.band');if(b)mvOn(b);return flow(sec,'spalte',y,dur,x=>put(sec,x[0]),{ease:RIDE,...o})};
 /* Balken und Vergleich */
 function act(el,k,now){for(const e of el.querySelectorAll('[data-w]')){const w=e.dataset.w.split(',').map(Number),W=e.offsetWidth||1,v=e.nextElementSibling,/* auf ganze Pixel, sonst rückt der Wert am Ende seines Zählwerks um einen Bruchteil */to=Math.round(w[Math.min(k,w.length-1)]*W)/W;if(e._to===to&&!now)continue;const fresh=e._to==null;e._to=to;

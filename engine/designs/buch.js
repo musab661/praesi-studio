@@ -71,8 +71,8 @@ way(){return{base:300,
 /* Gedrucktes ist schon da, wenn die Seite umgeblättert wird. Nur was mit einem Klick kommt, erscheint wie Tinte, die ins Papier zieht */
 in(e,dl,dir,first){const k=+(e.dataset.step||0);if(e.closest('.quellen')){glide(e,'in',{},{from:{o:0},duration:500,delay:dl+650,easing:EZ.in,flat:true});return}if(!k&&!first){glide(e,'in',{},{duration:0,flat:true});return}glide(e,'in',{},{from:{o:0},duration:first?900:820,delay:first?dl:Math.min(dl,260),easing:EZ.in,flat:true})},
 out(e){fade(e,false,0,320)},
-leave(st,el){flow(el,'weg',1,1900,()=>{},{from:0,done(){if(el._out)el.remove()}})},
-back(){},
+leave(st,el){/* Quellen sind kein Teil der Seite, die umgeblättert wird: Sie verblassen zuerst */for(const q of el.querySelectorAll('.quellen'))glide(q,'weg',{o:0},{duration:260,easing:EZ.out,flat:true});flow(el,'weg',1,1900,()=>{},{from:0,done(){if(el._out)el.remove()}})},
+back(st,old,el){for(const q of el.querySelectorAll('.quellen'))glide(q,'weg',{},{duration:400,easing:EZ.in,flat:true})},
 still(st,el,i,k){DESIGN.act(el,k,true);kreise(el,k,true)},step(st,el,k){DESIGN.act(el,k,reduced);kreise(el,k,reduced)}}}
 };
 function kreise(el,k,now){for(const c of el.querySelectorAll('[data-p]')){const w=c.dataset.p.split(',').map(Number),v=w[Math.min(k,w.length-1)];if(c._v===v&&!now)continue;const f=c._v==null;c._v=v;flow(c,'p',v,now?0:1100,x=>maleTorte(c,x[0]),{from:f&&!now?0:undefined,dl:f?620:0,ease:EZ.firm})}}
