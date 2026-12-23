@@ -133,28 +133,29 @@ return JSON.stringify({title:document.title,speakers:C.speakers||[],questions:C.
 # Verblasster Text (Deckkraft unter 50 %) gilt als Hintergrund, Text komplett außerhalb als nicht sichtbar.
 PROBE = r"""(()=>{const st=document.querySelector('#aud .stage');if(!st)return{err:['Publikumsansicht nicht gefunden']};
 const R0=st.getBoundingClientRect(),sc=R0.width/1920,out=[],warn=[],hint=[],SVG='http://www.w3.org/2000/svg';
-const opac=e=>{let o=1;for(let x=e;x&&x!==st;x=x.parentElement){const c=getComputedStyle(x);if(c.display==='none'||c.visibility==='hidden')return 0;o*=+c.opacity}return o};
+const opac=e=>{let o=1;for(let x=e;x&&x!==st;x=x.parentElement){const c=getComputedStyle(x);if(c.display==='none'||c.visibility==='hidden')return 0;if(c.backfaceVisibility==='hidden'){/* Rückseite einer Karte, die gerade weggedreht ist */const m=q=>new DOMMatrix(q.transform==='none'?'':q.transform),q=getComputedStyle(x.parentElement);if((q.transformStyle==='preserve-3d'?m(q).multiply(m(c)):m(c)).m33<0)return 0}o*=+c.opacity}return o};
 const ownerOf=n=>{for(let x=n.parentElement;x&&x!==st;x=x.parentElement){if(x.namespaceURI===SVG){if(x.tagName==='text')return x;continue}
   const p=getComputedStyle(x).position;if((p==='absolute'||p==='fixed')&&!x.classList.contains('w'))return x}return n.parentElement};
 const scaleOf=e=>{if(e.namespaceURI===SVG){const m=e.getScreenCTM();return m?Math.hypot(m.a,m.b)/sc:1}const w=e.offsetWidth;return w?e.getBoundingClientRect().width/w/sc:1};
 const own=new Map(),tw=document.createTreeWalker(st,NodeFilter.SHOW_TEXT);
-for(let n;(n=tw.nextNode());){const p=n.parentElement;if(!n.textContent.trim()||!p||p.closest('script,style,video,[data-fx-copy]'))continue;const o=ownerOf(n);own.has(o)?own.get(o).push(n):own.set(o,[n])}
+for(let n;(n=tw.nextNode());){const p=n.parentElement;if(!n.textContent.trim()||!p||p.closest('script,style,video,[data-fx-copy],.wand'/* ganze Pinnwand in klein */))continue;const o=ownerOf(n);own.has(o)?own.get(o).push(n):own.set(o,[n])}
 const rg=document.createRange(),items=[],mc=document.createElement('canvas').getContext('2d');
 /* Sichtbare Buchstaben statt Schrift-Box: Platz für Ober- und Unterlängen abziehen, den dieser Text nicht nutzt */
 const ink=(p,t)=>{const c=getComputedStyle(p);mc.font=`${c.fontStyle} ${c.fontWeight} ${c.fontSize} ${c.fontFamily}`;const m=mc.measureText(t);
   return m.fontBoundingBoxAscent===undefined?[0,0]:[Math.max(0,m.fontBoundingBoxAscent-m.actualBoundingBoxAscent),Math.max(0,m.fontBoundingBoxDescent-m.actualBoundingBoxDescent)]};
-own.forEach((ns,e)=>{let op=0,fs=1e9,x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;const s=scaleOf(e),k=s*sc;
+own.forEach((all,e)=>{const ns=all.filter(n=>opac(n.parentElement)>=.05)/* noch nicht gekommene Zeilen zählen nicht */;let op=0,fs=1e9,x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;const s=scaleOf(e),k=s*sc;
   const add=(r,it,ib)=>{if(r.width<.5||r.height<.5)return;x0=Math.min(x0,r.left);y0=Math.min(y0,Math.min(r.top+it,r.bottom-1));x1=Math.max(x1,r.right);y1=Math.max(y1,Math.max(r.bottom-ib,r.top+1))};
   ns.forEach(n=>{const p=n.parentElement;op=Math.max(op,opac(p));fs=Math.min(fs,parseFloat(getComputedStyle(p).fontSize)*s);const[a,d]=ink(p,n.textContent.trim());
     rg.selectNodeContents(n);const rs=[...rg.getClientRects()];rs.length?rs.forEach(r=>add(r,a*k,d*k)):add(p.getBoundingClientRect(),0,0)});
   if(op<.05||x1<x0)return;let cls='';for(let x=e;x&&x!==st;x=x.parentElement)cls+=' '+(x.getAttribute('class')||'');
   items.push({e,op,fs,t:ns.map(n=>n.textContent).join(' ').replace(/\s+/g,' ').trim(),src:/src|quelle|source/i.test(cls),x:(x0-R0.left)/sc,y:(y0-R0.top)/sc,w:(x1-x0)/sc,h:(y1-y0)/sc})});
-const vis=items.filter(b=>b.x+b.w>0&&b.y+b.h>0&&b.x<1920&&b.y<1080),main=vis.filter(b=>b.op>=.5);
+const vis=items.filter(b=>b.x+b.w>0&&b.y+b.h>0&&b.x<1920&&b.y<1080),/* Design Trennlinie: derselbe Text liegt zweimal übereinander, hell und dunkel, jede Hälfte zeigt ihren Teil. Zählt einmal */twin=(b,i,L)=>b.e.closest('.k-b')&&L.some(a=>a!==b&&a.t===b.t&&Math.abs(a.x-b.x)<1&&Math.abs(a.y-b.y)<1&&a.e.closest('.k-a')),main=vis.filter(b=>b.op>=.5).filter((b,i,L)=>!twin(b,i,L));
 const short=t=>t.length>44?t.slice(0,42)+'…':t;
 const cv=st.querySelector('canvas'),g=cv&&cv.getContext('2d');let D=null,CW=0,CH=0;if(g){try{CW=cv.width;CH=cv.height;D=g.getImageData(0,0,CW,CH).data}catch(_){}}
 const cf=CW/1920,cover=(x,y,w,h)=>{if(!D)return 0;const X0=Math.max(0,x*cf|0),Y0=Math.max(0,y*cf|0),X1=Math.min(CW,(x+w)*cf|0),Y1=Math.min(CH,(y+h)*cf|0);let n=0,m=0;
   for(let yy=Y0;yy<Y1;yy+=2)for(let xx=X0;xx<X1;xx+=2){m++;if(D[(yy*CW+xx)*4+3]>60)n++}return m?n/m:0};
-const bgCanvas=cover(0,0,1920,1080)>.5;
+/* In diesen Designs ist die gezeichnete Fläche der Untergrund des Textes, keine Grafik dahinter */
+const bgCanvas=cover(0,0,1920,1080)>.5||!!st.closest('.d-trennlinie,.d-plakat,.d-pinnwand,.d-fenster,.d-punkt,.d-comic,.d-karte,.d-buch,.d-tafel');
 /* Folientext in Lesereihenfolge; einzeln gesetzte Buchstaben (Buchstaben-Animationen) wieder zu Wörtern zusammenfügen */
 const seq=main.filter(b=>!b.src).sort((a,c)=>Math.round(a.y/40)-Math.round(c.y/40)||a.x-c.x);let txt='';
 seq.forEach((b,i)=>{const p=seq[i-1],glue=p&&p.t.length<=2&&b.t.length<=2&&Math.abs(p.y-b.y)<b.h*.5&&b.x-(p.x+p.w)<b.fs*.3;txt+=(glue?'':' ')+b.t});
@@ -163,7 +164,7 @@ main.forEach(b=>{
   if(b.x<-1||b.y<-1||b.x+b.w>1921||b.y+b.h>1081)out.push(`Text ragt aus der Folie: "${short(b.t)}"`);
   else if(b.x<72||b.x+b.w>1848||b.y<36||b.y+b.h>1044)warn.push(`Text sehr nah am Rand (manche Fernseher schneiden ab): "${short(b.t)}"`);
   if(b.fs<21.5)warn.push(`Schrift zu klein (${Math.round(b.fs)} px, mindestens 22): "${short(b.t)}"`);
-  if(!bgCanvas&&!b.e.closest('.j-fl[data-fix],.j-chip')/* Beschriftung, die in die Fläche gehört */){const f=cover(b.x,b.y,b.w,b.h);if(f>.12)warn.push(`Text liegt auf Grafik (${Math.round(f*100)} % der Textfläche): "${short(b.t)}"`)}});
+  if(!bgCanvas&&!b.e.closest('.j-fl[data-fix],.j-chip,.d-kacheln .kt,.d-kacheln .nur-text')/* Beschriftung, die in die Fläche gehört */){const f=cover(b.x,b.y,b.w,b.h);if(f>.12)warn.push(`Text liegt auf Grafik (${Math.round(f*100)} % der Textfläche): "${short(b.t)}"`)}});
 for(let i=0;i<main.length;i++)for(let j=i+1;j<main.length;j++){const a=main[i],c=main[j],ox=Math.min(a.x+a.w,c.x+c.w)-Math.max(a.x,c.x),oy=Math.min(a.y+a.h,c.y+c.h)-Math.max(a.y,c.y);
   if(ox>3&&oy>3&&!a.e.contains(c.e)&&!c.e.contains(a.e)&&!(a.t.length<=2&&c.t.length<=2))out.push(`Texte überlappen: "${short(a.t)}" und "${short(c.t)}"`)}
 if(words>30)warn.push(`Viel Text (${words} Wörter ohne Quellen). Folien ergänzen das Gesprochene.`);

@@ -10,17 +10,18 @@
 - `engine/fx2.js` + `engine/fx2.css`: 34 weitere Effekte (Text, Anmerken, Daten, Bild, Ablauf), siehe „Mehr Effekte“.
 - `engine/objects2.js`: 19 weitere Leitobjekte (Zahnräder, Rakete, Glühbirne, Atom, Münzen …), siehe „Mehr Leitobjekte“.
 - `engine/looks.css`: Bild-Behandlungen (`img-*`) und Hintergründe (`bg-*`), siehe „Looks“.
-- `engine/styles/NAME.css`: 28 komplette Design-Styles (Farben, Schriften, Hintergrund), im Deck mit `"style": "NAME"`. Übersicht: `skill/praesi-studio/references/styles.jpg`.
+- `engine/styles/NAME.css`: 28 Farbwelten (Farben, Schriften, Hintergrund) für den klassischen Aufbau, im Deck mit `"style": "NAME"`. Seit Phase 3b nicht mehr in der Galerie der App; ältere Decks laufen weiter damit. Neue Präsentationen nehmen ein Design (`docs/DESIGNS.md`).
 - `docs/KATALOG.md`: **welcher Baustein wofür**: Konzepte, Layouts, Auswahlregeln. Vor jeder neuen Präsentation lesen.
 - `engine/assets/world.js`: Ländergrenzen aller Staaten (Natural Earth 1:110 Mio., gemeinfrei). Wird nur eingebettet, wenn ein Deck `K.world(`, `"country"` oder `obj: 'globe'` benutzt.
 - `engine/formen.js`: fertige Formen für Punkte, Linie und Flächen (`FORM`), aus denen JSON-Decks ihr durchgehendes Element bauen (`docs/JSON.md`, „Punkte, Linie, Flächen“).
 - `engine/json.js` + `engine/json.css`: **JSON-Decks** (Format in `docs/JSON.md`): Folienvorlagen, die aus reinen Daten eine Präsentation bauen. **Neue Präsentationen entstehen so.**
+- `engine/design.js` + `engine/designs/`: **Designs** (`docs/DESIGNS.md`): sieben Bauweisen mit eigenem Aufbau, eigener Bewegung, eigenem Folienübergang und eigenem durchgehenden Element, im JSON-Deck mit `"design": "NAME"`.
 - `engine/decks/NAME.js` (+ optional `NAME.css`, Medien in `engine/decks/NAME/`): eine Präsentation als Code (nur noch für Sonderfälle, die JSON nicht kann). Neu: `engine/decks/NAME.json`.
 - `engine/build.py` baut alles nach `decks/`: eine HTML-Datei pro Präsentation, Schriften und Medien eingebettet, offline lauffähig.
 - `engine/motion.py` prüft jeden Übergang und Klick etwa 60-mal pro Sekunde: Überlappung von Alt und Neu, Leitobjekt über Text, Sprünge, Aufblitzen (`python engine/motion.py NAME`, Bericht in `checks/NAME/bewegung.txt`).
 - `engine/snap.py` spielt jede Bewegung mit angehaltener Uhr Bild für Bild ab (vor, zurück, schnell geklickt): harte Sprünge, Aufblitzen, abgeschnittene Buchstaben (`python engine/snap.py NAME`, Bericht in `checks/NAME/spruenge.txt`). `engine/testdeck_bewegung.py` baut dafür ein Testdeck mit einer Folie pro Effekt.
 - `engine/bogen.py` macht in Sekunden ein Blatt mit kleinen Bildern jeder Folie und jedes Klicks, auf Wunsch mit Zwischenbildern (`python engine/bogen.py NAME 2-5 300,900,1500`, Ergebnis `checks/NAME/bogen.jpg`).
-- `engine/galerie/`: Vorlagen-Galerie für den Startbildschirm der App: `galerie.json` (Kategorien, welcher Style in welche, Beispiel-Inhalt, Leitobjekt pro Style) und `previews/STYLE.jpg` (Vorschaubilder, gemacht von `engine/previews.py`). Siehe „Vorlagen-Galerie“.
+- `engine/galerie/`: Vorlagen-Galerie für den Startbildschirm der App: `galerie.json` (Kategorien, welches Design in welche, Beispiel-Deck) und `previews/NAME.jpg` (Vorschaubilder, gemacht von `engine/previews.py`). Siehe „Vorlagen-Galerie“.
 - `engine/check.py` klickt Präsentationen automatisch durch, prüft sie, macht Bilder und auf Wunsch das PDF für die Lehrkraft (nur die Folien).
 - Ältere Präsentationen mit eigenem Kern (Beispiele, nicht für neue Präsentationen): `coreX.js` (Sternbild), `coreY.js` (Roadtrip), `coreZ.js` (Schrift). Sie stehen in `build.py` unter `LEGACY`.
 
@@ -217,9 +218,8 @@ Hintergrund: `stageClass: 'bg-grid'` (mehrere mit Leerzeichen) oder als Fläche 
 Alles ist statisches CSS und kostet auf dem iPad praktisch keine Leistung.
 
 ### Design-Styles (`"style"` im `@deck`-Kopf)
-Ein Style setzt Farben (`--bg`, `--ink`, `--mute`, `--soft`, `--accent`, oft `--accent2`), Schriften und Hintergrund und lädt seine Schriften selbst. `NAME.css` des Decks kommt danach und darf alles ändern (z. B. nur `--accent`). Übersichtsbild: `skill/praesi-studio/references/styles.jpg`. Wann welcher passt: `docs/KATALOG.md`.
+Ein Style setzt Farben (`--bg`, `--ink`, `--mute`, `--soft`, `--accent`, oft `--accent2`), Schriften und Hintergrund und lädt seine Schriften selbst. `NAME.css` des Decks kommt danach und darf alles ändern (z. B. nur `--accent`). Wann welcher passt: `docs/KATALOG.md`.
 `swiss`, `editorial`, `bauhaus`, `brutalist`, `blueprint`, `chalkboard`, `newspaper`, `dossier`, `museum`, `riso`, `neon`, `botanical`, `mono`, `retro70`, `deco`, `comic`, `terminal`, `datajournal`, `zen`, `science`, `manuscript`, `sport`, `pastel`, `luxury`, `kraft`, `space`, `hud`, `reise`.
-Ein neuer Style muss auch in `engine/galerie/galerie.json` stehen (sonst bricht `build.py --player` ab), danach `python engine/previews.py STYLE` für sein Vorschaubild.
 
 ### Quellenverzeichnis (letzte Folie)
 Jede Präsentation endet mit ihren Quellen. Aus `sources` baut die Engine automatisch die letzte Folie, im Design der Präsentation: Farben aus `--ink`, `--mute`, `--soft`, `--accent`, Schriften aus `--fd`/`--fb` (darum diese Variablen in `NAME.css` immer setzen), Überschrift in der Sprache aus `lang` („Quellen“, „Sources“ …). Bei vielen Quellen entstehen zwei Spalten und mehrere Folien („Quellen 1/2“).
@@ -347,10 +347,10 @@ Aufbau im Querformat (iPad im Vollbild): links groß das Skript („Jetzt“ und
 - **Vorgabe für App-Vorschaubilder und PDF:** `Thumbnails.swift` und `PDFExport.swift` blenden alles außer `#cur` aus und ziehen `#cur` auf die volle Fläche. Darum muss `#cur` allein in seinem Behälter in `#pres>.left` liegen (keine Geschwister mit `position`, keine `::before/::after` daneben), und `#pres` wird beim Start `display:grid`. Das erste Bild und jeder `state` mit `step` über dem letzten Klick (PDF: 9999) stehen sofort im Endzustand.
 
 ## Vorlagen-Galerie (Startbildschirm der App)
-`engine/galerie/galerie.json` ordnet jeden Style Kategorien zu (`groups`: Empfohlen, Schule, Geschichte, Technik, Natur & Reise, Kreativ, Gesellschaft, Alle), sagt, welche Styles unter „Empfohlen“ stehen (`pick`), welches Leitobjekt das Beispiel zeigt (`model`, `lib:NAME` oder `earth`) und enthält einen gemeinsamen Beispiel-Inhalt (4 Folien, Platzhalter ohne echte Fakten). `build.py` prüft, dass jeder Style genau einmal vorkommt und jede Gruppe existiert.
-- `python engine/build.py --player ORDNER` schreibt zusätzlich `gallery.json` (Name, Gruppen, Look, „Passt zu“ und Farben aus dem Style-CSS), `samples/STYLE.json` (Beispiel-Deck) und `previews/STYLE.jpg` in den Player-Ordner der App.
+`engine/galerie/galerie.json` nennt jedes Design aus `engine/designs/` mit Name, Kategorien und Beispiel-Deck: `"karte": {"name": "Karte", "groups": ["Natur & Reise", "Geschichte"], "deck": "demo-karte"}`. Kategorien (`groups`): Schlicht, Schule, Geschichte, Technik, Natur & Reise, Kreativ, Gesellschaft, Alle. Die erste Kategorie eines Designs ist die wichtigste, „Alle“ kommt von selbst dazu. Reihenfolge in der Datei = Reihenfolge in der App. `build.py` bricht ab, wenn ein Design fehlt oder eine Kategorie nicht existiert. Die 28 alten Farbwelten (`engine/styles/`) stehen nicht mehr in der Galerie.
+- `python engine/build.py --player ORDNER` schreibt zusätzlich `gallery.json` (Name, Kategorien, Look, „Passt zu“ und Farben aus dem CSS des Designs), `samples/NAME.json` (Beispiel-Deck) und `previews/NAME.jpg` in den Player-Ordner der App.
 - `python engine/build.py --gallery [ORDNER]` baut alle Beispiel-Decks als HTML (Standard `checks/galerie/`), zum Ansehen am PC.
-- `python engine/previews.py [STYLE …]` macht die Vorschaubilder neu (768 × 432 JPEG, Publikumsansicht nach dem Einschweben) und setzt daraus das Übersichtsbild `skill/praesi-studio/references/styles.jpg` zusammen. Nötig nach Änderungen an einem Style oder an `galerie.json`, danach `python skill/sync.py`.
+- `python engine/previews.py [NAME …]` macht die Vorschaubilder neu (768 × 432 JPEG, Publikumsansicht nach dem Einschweben), löscht Bilder von Designs, die es nicht mehr gibt, und setzt daraus das Übersichtsbild `skill/praesi-studio/references/styles.jpg` zusammen. Nötig nach Änderungen an einem Design oder an `galerie.json`, danach `python skill/sync.py`.
 - Die App baut ein Beispiel erst beim Antippen von „Beispiel ansehen“ (mit `JSONDeckBuilder`, Zwischenspeicher `Caches/Vorlagen/`). Es landet nicht in „Meine Präsentationen“.
 
 ## Synchronisation (Reihenfolge)

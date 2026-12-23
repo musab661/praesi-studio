@@ -55,11 +55,14 @@ FONTS = {
     'deco':      ('Deco', F + 'PoiretOne-Regular.woff2', '400'),                  # Poiret One: Art déco, 1920er (dünn, nur groß verwenden)
     'western':   ('Western', F + 'Rye-Regular.woff2', '400'),                     # Rye: Wilder Westen, Americana, Zirkus
     'neon':      ('Neon', F + 'Monoton-Regular.woff2', '400'),                    # Monoton: Neonröhren, 80er, Retro (nur groß)
+    'tafel':     ('Tafel', F + 'PlaypenSans-VF.woff2', '100 800'),         # Playpen Sans: ordentliche Lehrer-Handschrift, gut lesbar, für Tafel und Schule
+    'comictext': ('ComicText', F + 'ComicNeue-Bold.woff2', '700'),        # Comic Neue: Text in Comic-Kästen und Sprechblasen (Überschriften: comic)
     'arabic':    ('Arabic', [(F + 'Amiri-Regular.woff2', '400', 'normal'), (F + 'Amiri-Bold.woff2', '700', 'normal')]),  # Amiri: klassisches arabisches Naskh (mit lateinischer Schrift), Zitate
     # --- Dezember 2026: weniger "Standard-KI-Schriften", mehr Lesbarkeit ---
     'atkinson':  ('Atkinson', F + 'AtkinsonNext-VF.woff2', '200 800', F + 'AtkinsonNext-Italic-VF.woff2'),  # Atkinson Hyperlegible Next: für Lesbarkeit gebaut (auch hinten im Raum), Fließtext
     'news':      ('News', F + 'Newsreader-VF.woff2', '200 800', F + 'Newsreader-Italic-VF.woff2'),  # Newsreader: redaktionelle Serifen mit optischen Größen (groß fein, klein robust)
     'archivo':   ('Archivo', F + 'Archivo-VF.woff2', '100 900'),          # Archivo: Grotesk mit Breiten-Achse (font-variation-settings "wdth" 62–125), schmal bis breit
+    'jost':      ('Jost', F + 'Jost-VF.woff2', '100 900'),                # Jost: geometrisch wie Futura, wirkt wie ein Filmtitel, auch klein gut lesbar
     'plexmono':  ('PlexMono', [(F + 'IBMPlexMono-Regular.woff2', '400', 'normal'), (F + 'IBMPlexMono-Medium.woff2', '500', 'normal'), (F + 'IBMPlexMono-SemiBold.woff2', '600', 'normal')]),  # IBM Plex Mono: Daten, Technik, Beschriftungen
 }
 def fontface(key):
@@ -183,6 +186,11 @@ def fetch_data(url, MIME):
     except Exception as e:
         print(f'  Hinweis: {url} ließ sich nicht laden ({e}). Die Präsentation lädt die Datei beim Abspielen (braucht Internet).')
         return None
+MIMES = {'png': 'image/png', 'webp': 'image/webp', 'gif': 'image/gif', 'svg': 'image/svg+xml', 'mp4': 'video/mp4', 'm4v': 'video/mp4', 'mov': 'video/quicktime', 'webm': 'video/webm', 'glb': 'model/gltf-binary'}
+def embed_media(spec, name):
+    """Dateien aus "media" als data:-Adressen in die Daten legen"""
+    spec['media'] = {k: f if re.match(r'data:|https?:', f) else f'data:{MIMES.get(f.rsplit(".", 1)[-1].lower(), "image/jpeg")};base64,' + base64.b64encode(open(media_file(f, name), 'rb').read()).decode()
+                     for k, f in (spec.get('media') or {}).items()}
 def json_deck(name, path):
     """JSON-Deck (Format stagelo-deck/1, docs/JSON.md) prüfen und in Deck-Quelltext für den allgemeinen Kern verwandeln."""
     try: spec = json.load(open(path, encoding='utf-8-sig'))  # utf-8-sig: auch Dateien mit BOM (Windows-Editor) lesen
@@ -201,9 +209,7 @@ def json_deck(name, path):
         if im and not re.match(r'data:|https?:', im) and im not in (spec.get('media') or {}): err.append(f'Folie {i+1}: Bild "{im}" steht nicht in "media"')
     if err: sys.exit(f'{name}.json:\n  ' + '\n  '.join(err))
     # Bilder direkt als data:-Adresse in die Daten legen (die Präsentation läuft offline und ist eine einzige Datei)
-    MIME = {'png': 'image/png', 'webp': 'image/webp', 'gif': 'image/gif', 'svg': 'image/svg+xml', 'mp4': 'video/mp4', 'm4v': 'video/mp4', 'mov': 'video/quicktime', 'webm': 'video/webm', 'glb': 'model/gltf-binary'}
-    spec['media'] = {k: f if re.match(r'data:|https?:', f) else f'data:{MIME.get(f.rsplit(".", 1)[-1].lower(), "image/jpeg")};base64,' + base64.b64encode(open(media_file(f, name), 'rb').read()).decode()
-                     for k, f in (spec.get('media') or {}).items()}
+    MIME = MIMES; embed_media(spec, name)
     # Dateien aus dem Netz ("src": "https://…/modell.glb", Bilder, Videos) einmal laden und einbetten: Die Präsentation läuft danach offline.
     # Klappt das Laden nicht, bleibt die Adresse stehen (dann lädt die Präsentation sie beim Abspielen, mit Internet).
     for k, f in list(spec['media'].items()):
@@ -235,21 +241,42 @@ def json_deck(name, path):
 # Ein JSON-Deck wird immer gleich zusammengesetzt: feste Vorlage + Style + Schriften + [Weltkarte] + die JSON-Daten.
 # Genau diese Teile bekommt auch die iPad-App (python engine/build.py --player), die damit .json-Dateien selbst in
 # Präsentationen verwandelt (app/Praesi/JSONDeckBuilder.swift macht dasselbe wie assemble() hier). Beides muss gleich bleiben.
+# Designs (engine/designs/): Aufbau, Bewegung und Folienübergang. NAME.js = Code, NAME.css = eigene Farben, Schriften und Regeln.
+# "design" im Deck wählt eins davon, "style" liefert dazu nur noch Farben (siehe docs/DESIGNS.md).
+DESIGNS = os.path.join(H, 'designs')
+def design_js(name):
+    """Code eines Designs: erst die Zutaten NAME-*.js, dann NAME.js. Eingebettet wird nur das Design, das ein Deck benutzt."""
+    return NL.join(open(os.path.join(DESIGNS, f), encoding='utf-8').read() for f in sorted(os.listdir(DESIGNS)) if f.endswith('.js') and (f[:-3] == name or f.startswith(name + '-')))
+def style_file(path):
+    c = open(path, encoding='utf-8').read(); sm = re.match(r'\s*/\*\s*@style\s*(\{.*?\})\s*\*/', c, re.S); sj = json.loads(sm.group(1)) if sm else {}
+    return {'css': c, 'fonts': sj.get('fonts', []), 'preload': sj.get('preload', [])}
+COLOR_VARS = ('bg', 'ink', 'mute', 'soft', 'accent', 'accent2', 'startbg', 'startink', 'halo', 'halo-a')
+def style_colors(css):
+    m = re.search(r':root\s*\{(.*?)\}', css, re.S); v = dict(re.findall(r'--([\w-]+)\s*:\s*([^;}]+)', m.group(1))) if m else {}
+    return ':root{' + ';'.join(f'--{k}:{v[k].strip()}' for k in COLOR_VARS if k in v) + '}'
+def deck_style(styles, spec):
+    """CSS, Schriften und Vorladen für "design" und "style". Mit Design liefert der Style nur seine Farben."""
+    st = styles.get(spec.get('style') or '', {'css': '', 'fonts': [], 'preload': []}); d = spec.get('design')
+    if not d: return st
+    ds = styles.get('design-' + d)
+    if not ds: raise ValueError(f'unbekanntes Design "{d}". Vorhanden: ' + ', '.join(sorted(k[7:] for k in styles if k.startswith('design-'))))
+    return {**ds, 'css': ds['css'] + (NL + st['colors'] if st.get('colors') else '')}
 def player_parts():
     css_head = NL.join([BASE_P, rd('fx.css'), rd('fx2.css'), rd('looks.css'), rd('json.css')])
-    core = NL.join([rd('kit.js'), '__P_WORLD__', rd('objects.js'), rd('objects2.js'), rd('fx.js'), rd('fx2.js'), rd('formen.js'), rd('json.js'), '__P_DECK__', rd('coreP.js')])
+    core = NL.join([rd('kit.js'), '__P_WORLD__', rd('objects.js'), rd('objects2.js'), rd('fx.js'), rd('fx2.js'), rd('formen.js'), rd('json.js'), rd('design.js'), '__P_DESIGN__', '__P_DECK__', rd('coreP.js')])
     tpl = shell.replace('__COMMON__', common).replace('__THEME_CSS__', css_head + NL + '__P_STYLE__').replace('__CORE__', core)
-    for t in ('__P_STYLE__', '__P_WORLD__', '__P_DECK__', '__FONTFACES__', '__LANG__', '__TITLE__', '__HEADING__'):
+    for t in ('__P_STYLE__', '__P_WORLD__', '__P_DESIGN__', '__P_DECK__', '__FONTFACES__', '__LANG__', '__TITLE__', '__HEADING__'):
         if tpl.count(t) != max(1, shell.count(t)): sys.exit(f'Vorlage: Platzhalter {t} kommt unerwartet oft vor')
     styles = {}
     for f in sorted(os.listdir(os.path.join(H, 'styles'))):
         if not f.endswith('.css'): continue
-        c = open(os.path.join(H, 'styles', f), encoding='utf-8').read(); sm = re.match(r'\s*/\*\s*@style\s*(\{.*?\})\s*\*/', c, re.S); sj = json.loads(sm.group(1)) if sm else {}
-        styles[f[:-4]] = {'css': c, 'fonts': sj.get('fonts', []), 'preload': sj.get('preload', [])}
+        s = style_file(os.path.join(H, 'styles', f)); styles[f[:-4]] = {**s, 'colors': style_colors(s['css'])}
+    for f in sorted(os.listdir(DESIGNS)):
+        if f.endswith('.css'): styles['design-' + f[:-4]] = {**style_file(os.path.join(DESIGNS, f)), 'js': design_js(f[:-4])}
     return {'template': tpl, 'styles': styles, 'fonts': {k: fontface(k) for k in FONTS}, 'world': open(os.path.join(A, 'world.js'), encoding='utf-8').read(), 'three': open(os.path.join(A, 'three.js'), encoding='utf-8').read()}
 def assemble(P, spec, data, deck_css=''):
     """data = die JSON-Daten als Text (Bilder schon als data:-Adressen). Gibt die fertige HTML-Seite zurück."""
-    st = P['styles'].get(spec.get('style') or '', {'css': '', 'fonts': [], 'preload': []})
+    st = deck_style(P['styles'], spec)
     want = list(dict.fromkeys((spec.get('fonts') or ([] if st['fonts'] else ['display', 'body'])) + st['fonts']))
     if '"pen"' in data and 'hand' not in want: want.append('hand')  # Handschrift für Anmerkungen
     bad = [f for f in want if f not in P['fonts']]
@@ -259,44 +286,33 @@ def assemble(P, spec, data, deck_css=''):
     deck = 'const DECK=(()=>{' + NL + 'const DECK=PJ.fromJSON(' + data + ');' + NL + ';return DECK})();' + (NL + 'DECK.fonts=(DECK.fonts||[]).concat(' + json.dumps(pre) + ');' if pre else '')
     obj = (spec.get('object') or {}).get('obj')
     world = obj in ('globe', 'earth') or 'K.world(' in data or '"country"' in data or '"countries"' in data
-    three = obj in ('model', 'earth')
+    # Designs zeigen 3D-Modelle auch einzeln pro Folie ("obj": {"src": …}), ohne "object" für das ganze Deck
+    three = obj in ('model', 'earth') or bool(spec.get('design') and any(s.get('src') for s in obj_states(spec)))
     title = str(spec.get('title', '')).replace('&', '&amp;').replace('<', '&lt;')
     return (P['template'].replace('__P_STYLE__', st['css'] + (NL + deck_css if deck_css else '')).replace('__P_WORLD__', (P['world'] if world else '') + (NL + P['three'] if three else ''))
             .replace('__FONTFACES__', NL.join(P['fonts'][f] for f in want)).replace('__LANG__', spec.get('lang') or 'de')
-            .replace('__TITLE__', title).replace('__HEADING__', title).replace('__P_DECK__', deck))
+            .replace('__TITLE__', title).replace('__HEADING__', title).replace('__P_DESIGN__', st.get('js', '')).replace('__P_DECK__', deck))
 # ---------- Vorlagen-Galerie (Startbildschirm der App) ----------
-# engine/galerie/galerie.json: Kategorien und pro Style Name, Kategorie, Empfohlen und die Titelfolie eines Beispiel-Decks.
-# Aussehen und "Passt zu" stehen schon in der Kommentarzeile jedes Styles, Farben in seinen Variablen: die werden hier gelesen.
+# engine/galerie/galerie.json: Kategorien und pro Design Name, Kategorien und Beispiel-Deck.
+# Aussehen und "Passt zu" stehen schon in der Kommentarzeile jedes Designs, Farben in seinen Variablen: die werden hier gelesen.
 GALDIR = os.path.join(H, 'galerie')
 def gallery():
     g = json.load(open(os.path.join(GALDIR, 'galerie.json'), encoding='utf-8'))
-    have = sorted(f[:-4] for f in os.listdir(os.path.join(H, 'styles')) if f.endswith('.css'))
-    missing, unknown = [k for k in have if k not in g['styles']], [k for k in g['styles'] if k not in have]
-    if missing or unknown: sys.exit('galerie.json: ' + (f'Styles fehlen: {", ".join(missing)}. ' if missing else '') + (f'unbekannte Styles: {", ".join(unknown)}' if unknown else ''))
-    cat, templates, samples = lib_cat()['models'], [], {}
-    for sid, s in g['styles'].items():
-        if s['group'] not in g['groups']: sys.exit(f'galerie.json: {sid}: unbekannte Kategorie "{s["group"]}"')
-        c = open(os.path.join(H, 'styles', sid + '.css'), encoding='utf-8').read()
-        line = next((x for x in re.findall(r'/\*(.*?)\*/', c, re.S) if 'Passt zu:' in x), '')
-        look, _, fits = line.partition('Passt zu:')
-        look = look.split(':', 1)[-1].strip().rstrip('. ')
+    ids = sorted(f[:-4] for f in os.listdir(DESIGNS) if f.endswith('.css'))
+    missing, unknown = [k for k in ids if k not in g['designs']], [k for k in g['designs'] if k not in ids]
+    if missing or unknown: sys.exit('galerie.json: ' + (f'Designs fehlen: {", ".join(missing)}. ' if missing else '') + (f'unbekannte Designs: {", ".join(unknown)}' if unknown else ''))
+    templates, samples = [], {}
+    for did, d in g['designs'].items():
+        bad = [x for x in d['groups'] if x not in g['groups']]
+        if bad or not d['groups']: sys.exit(f'galerie.json: {did}: unbekannte oder fehlende Kategorie {", ".join(bad)}')
+        c = open(os.path.join(DESIGNS, did + '.css'), encoding='utf-8').read()
+        look, _, fits = next(x for x in re.findall(r'/\*(.*?)\*/', c, re.S) if 'Passt zu:' in x).partition('Passt zu:')
         col = lambda k: (re.search(r'--' + k + r':\s*(#[0-9A-Fa-f]{6})', c) or [None, ''])[1]
-        templates.append({'id': sid, 'name': s['name'], 'group': s['group'], 'pick': bool(s.get('pick')), 'look': look, 'fits': fits.strip().rstrip('.'),
-                          'title': s['title'], 'bg': col('bg'), 'ink': col('ink'), 'accent': col('accent'), 'model': s.get('model', '')})
-        samples[sid] = sample_deck(sid, s, g['sample'], cat)
+        spec = json.load(open(os.path.join(H, 'decks', d['deck'] + '.json'), encoding='utf-8')); embed_media(spec, d['deck']); spec['id'] = 'beispiel-' + did
+        templates.append({'id': did, 'name': d['name'], 'groups': d['groups'], 'look': look.strip().rstrip('. '), 'fits': fits.strip().rstrip('.'),
+                          'title': spec['title'], 'bg': col('bg'), 'ink': col('ink'), 'accent': col('accent')})
+        samples[did] = spec
     return {'groups': g['groups'], 'templates': templates}, samples
-def sample_deck(sid, s, tpl, cat):
-    """Beispiel-Deck eines Styles: die gemeinsame Vorlage aus galerie.json mit Titel, Fach und Leitobjekt dieses Styles."""
-    fill = lambda v: {k: fill(x) for k, x in v.items()} if isinstance(v, dict) else [fill(x) for x in v] if isinstance(v, list) else v.replace('{title}', s['title']).replace('{tag}', s['tag']).replace('{sub}', s['sub']) if isinstance(v, str) else v
-    spec = fill(tpl); spec['title'] = s['title']; spec['style'] = sid; spec['id'] = 'beispiel-' + sid
-    m = s.get('model')
-    if m == 'earth': spec['object'] = {'obj': 'earth'}
-    elif m:
-        if m not in cat: sys.exit(f'galerie.json: {sid}: Modell "{m}" gibt es nicht in engine/library')
-        spec['object'] = {'obj': 'model', 'state': {'src': 'lib:' + m}}
-        info = cat[m]
-        spec['sources'] = spec['sources'] + [{'title': f'3D-Modell „{info["title"]}“ von {", ".join(info.get("authors") or ["Poly Haven"])}, Lizenz CC0', 'site': 'Poly Haven', 'url': info['source']}]
-    return spec
 def export_player(dest):
     """Teile des Abspielers für die App schreiben (Ordner, der ins App-Bundle kommt)."""
     P = player_parts(); import shutil
@@ -304,13 +320,15 @@ def export_player(dest):
     for sub in ('styles', 'fonts'): os.makedirs(os.path.join(dest, sub))
     w = lambda rel, t: open(os.path.join(dest, rel), 'w', encoding='utf-8', newline=NL).write(t)
     w('template.html.txt', P['template']); w('world.js.txt', P['world']); w('three.js.txt', P['three'])
-    for k, v in P['styles'].items(): w(f'styles/{k}.css.txt', v['css'])
+    for k, v in P['styles'].items():
+        w(f'styles/{k}.css.txt', v['css'])
+        if v.get('js'): w(f'styles/{k}.js.txt', v['js'])  # Code eines Designs (design-NAME)
     # Modell-Bibliothek: die App bettet "lib:NAME" selbst ein (JSONDeckBuilder.swift)
     os.makedirs(os.path.join(dest, 'library'))
     for f in sorted(os.listdir(LIBDIR)):
         if f.endswith(('.glb', '.jpg')) or f == 'library.json': shutil.copy(os.path.join(LIBDIR, f), os.path.join(dest, 'library', f))
     for k, v in P['fonts'].items(): w(f'fonts/{k}.css.txt', v)
-    w('styles.json', json.dumps({k: {'fonts': v['fonts'], 'preload': v['preload']} for k, v in P['styles'].items()}, ensure_ascii=False, indent=1))
+    w('styles.json', json.dumps({k: {'fonts': v['fonts'], 'preload': v['preload'], 'colors': v.get('colors', '')} for k, v in P['styles'].items()}, ensure_ascii=False, indent=1))
     # Vorlagen-Galerie: Liste, Beispiel-Decks (baut die App selbst, wenn man "Beispiel ansehen" tippt) und Vorschaubilder
     cat, samples = gallery()
     w('gallery.json', json.dumps(cat, ensure_ascii=False, indent=1))
@@ -343,7 +361,7 @@ def build(name, src, meta, deck_css, world, is_json=False, three=False):
     wd = [open(os.path.join(A, 'world.js'), encoding='utf-8').read()] if world else []
     # three.js (0,8 MB) nur für Präsentationen mit echtem 3D-Modell (obj: 'model')
     if three: wd = wd + [open(os.path.join(A, 'three.js'), encoding='utf-8').read()]
-    parts = [rd('kit.js')] + wd + [rd('objects.js'), rd('objects2.js'), rd('fx.js'), rd('fx2.js')] + ([rd('formen.js'), rd('json.js')] if is_json else []) + [deck, rd('coreP.js')]
+    parts = [rd('kit.js')] + wd + [rd('objects.js'), rd('objects2.js'), rd('fx.js'), rd('fx2.js')] + ([rd('formen.js'), rd('json.js'), rd('design.js')] if is_json else []) + [deck, rd('coreP.js')]
     write(name, page(meta['title'], fonts, NL.join(parts), css, meta.get('media'), name, lang))
 if only == '--gallery':
     # Beispiel-Decks der Galerie als HTML (für engine/previews.py). Ziel: checks/galerie (nicht im Repo, nicht in der App)
@@ -368,6 +386,7 @@ for path in decks:
     if path.endswith('.json'):
         spec, jcss = json_deck(name, path)
         if spec.get('style') and not os.path.exists(os.path.join(H, 'styles', spec['style'] + '.css')): sys.exit(f'{name}: unbekannter Style "{spec["style"]}". Vorhanden: {", ".join(sorted(os.path.splitext(f)[0] for f in os.listdir(os.path.join(H, "styles"))))}')
+        if spec.get('design') and not os.path.exists(os.path.join(DESIGNS, spec['design'] + '.css')): sys.exit(f'{name}: unbekanntes Design "{spec["design"]}". Vorhanden: {", ".join(sorted(f[:-4] for f in os.listdir(DESIGNS) if f.endswith(".css")))}')
         if not re.fullmatch(r'[a-z]{2}(-[A-Z]{2})?', spec.get('lang') or 'de'): sys.exit(f'{name}: "lang" muss ein Sprachcode sein, z. B. "de" oder "en"')
         PLAYER = PLAYER or player_parts()
         try: write(name, assemble(PLAYER, spec, json.dumps(spec, ensure_ascii=False), (jcss + NL + own_css).strip()))

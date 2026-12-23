@@ -1,0 +1,23 @@
+{
+ "format": "stagelo-deck/1",
+ "title": "Land und Wasser",
+ "lang": "de",
+ "design": "trennlinie",
+ "slides": [
+  {"layout": "title", "title": "Land und Wasser", "sub": "Wem gehört die Erde?", "notes": {"short": "• Kante als roter Faden", "long": "Auf dieser Bühne gibt es nur zwei Flächen. Die Kante dazwischen zeigt bei jeder Folie, wie etwas verteilt ist."}},
+  {"layout": "number", "value": "71 %", "label": "der Erdoberfläche sind Wasser", "src": "Quelle: USGS", "notes": {"short": "• 71 % Wasser", "long": "Die dunkle Fläche ist jetzt genau 71 Prozent vom Bild. So viel der Erdoberfläche ist mit Wasser bedeckt."}},
+  {"layout": "compare", "title": "Zwei Arten von Wasser", "left": {"head": "Salz", "text": "Ozeane und Meere. Man kann es weder trinken noch damit gießen."}, "right": {"head": "Süß", "text": "Eis, Grundwasser, Seen und Flüsse. Davon leben wir."}, "notes": [{"short": "• Zwei Arten", "long": "Wasser ist nicht gleich Wasser."}, {"short": "• Salzwasser", "long": "Salzwasser füllt die Meere, hilft uns aber kaum."}, {"short": "• Süßwasser", "long": "Süßwasser ist das, wovon wir leben."}]},
+  {"layout": "number", "value": ["97 %", "3 %"], "label": "vom Wasser der Erde", "src": "Quelle: USGS, gerundet", "notes": [{"short": "• 97 % salzig", "long": "Rund 97 Prozent des Wassers sind salzig."}, {"short": "• 3 % süß", "long": "Nur etwa 3 Prozent sind Süßwasser. Der Pegel fällt."}]},
+  {"layout": "question", "question": "Wo steckt das Süßwasser?", "answer": "Fast alles im Eis und im Boden", "notes": [{"short": "• Frage stellen", "long": "Was schätzt ihr?"}, {"short": "• Auflösung", "long": "Fast alles steckt im Eis und unter der Erde."}]},
+  {"layout": "chart", "title": "Eis schlägt alles", "suf": " %", "bars": [{"label": "Gletscher und Eis", "value": 68.7, "hl": true}, {"label": "Grundwasser", "value": 30.1}, {"label": "Seen, Flüsse und Rest", "value": 1.2}], "src": "Quelle: USGS", "notes": {"short": "• Die Kante wird zum Diagramm", "long": "Die Kante selbst wird jetzt zum Diagramm. Über zwei Drittel sind Eis."}},
+  {"layout": "text", "title": "Warum das zählt", "points": ["Trinken", "Essen anbauen", "Strom erzeugen", "Waren bauen"], "notes": [{"short": "• Trinken", "long": "Wir brauchen es zum Trinken."}, {"short": "• Essen", "long": "Für die Landwirtschaft."}, {"short": "• Strom", "long": "Für Kraftwerke."}, {"short": "• Waren", "long": "Und für die Industrie."}]},
+  {"layout": "quote", "quote": "Water, water, every where, nor any drop to drink.", "author": "Samuel Taylor Coleridge, 1798", "notes": {"short": "• Zitat", "long": "Coleridge beschreibt Seeleute, die mitten im Ozean verdursten."}},
+  {"layout": "cards", "title": "Drei Wege, Wasser zu sparen", "cards": [{"head": "Zuhause", "text": "Kurz duschen, Maschine voll machen"}, {"head": "Beim Essen", "text": "Weniger wegwerfen"}, {"head": "Beim Kaufen", "text": "Kleidung länger tragen"}], "notes": [{"short": "• Zuhause", "long": "Zuhause."}, {"short": "• Essen", "long": "Beim Essen."}, {"short": "• Kaufen", "long": "Beim Kaufen."}]},
+  {"layout": "text", "title": "Was bleibt", "points": ["Viel Wasser", "Wenig davon süß", "Noch weniger erreichbar"], "notes": [{"short": "• Viel", "long": "Es gibt viel Wasser."}, {"short": "• Wenig süß", "long": "Wenig davon ist süß."}, {"short": "• Kaum erreichbar", "long": "Noch weniger kommt aus dem Hahn."}]},
+  {"layout": "big", "text": "Wir leben vom kleinsten Teil.", "notes": {"short": "• Schluss", "long": "Wir leben vom kleinsten Teil."}}
+ ],
+ "sources": [
+  {"title": "How Much Water is There on Earth?", "site": "U.S. Geological Survey (USGS), Water Science School", "url": "https://www.usgs.gov/water-science-school/science/how-much-water-there-earth", "accessed": "2026-12-22"},
+  {"title": "The Rime of the Ancient Mariner (1798)", "author": "Samuel Taylor Coleridge", "site": "Lyrical Ballads"}
+ ]
+}

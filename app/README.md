@@ -138,7 +138,7 @@ Dein Partner sieht die Referentenansicht auf seinem eigenen Gerät: Skript, näc
 - `Praesi/ExternalSceneDelegate.swift`: Fenster auf dem Fernseher.
 - `Praesi/DeckWebView.swift`: WKWebView mit der Brücke aus `docs/ENGINE.md`.
 - `Praesi/DeckLibrary.swift`, `DeckListView.swift`: Startbildschirm und Übersicht (Suche, Sortieren, Löschen/Ausblenden) und Import.
-- `Praesi/TemplateGallery.swift`: „Neu erstellen“: Kategorien, Design-Kacheln, Design-Fenster, „Neue Präsentation“ (Auftrag für Claude). Liest `Player/gallery.json`, `Player/previews/STYLE.jpg` und baut Beispiele aus `Player/samples/STYLE.json` (alles von `build.py --player` aus `engine/galerie/`, siehe `docs/ENGINE.md` „Vorlagen-Galerie“).
+- `Praesi/TemplateGallery.swift`: „Neu erstellen“: Kategorien, Design-Kacheln, Design-Fenster, „Neue Präsentation“ (Auftrag für Claude). Liest `Player/gallery.json`, `Player/previews/NAME.jpg` und baut Beispiele aus `Player/samples/NAME.json` (alles von `build.py --player` aus `engine/galerie/`, siehe `docs/ENGINE.md` „Vorlagen-Galerie“).
 - `Praesi/JSONDeckBuilder.swift`: macht aus einer JSON-Präsentation die HTML-Datei, mit den Teilen aus `Praesi/Player/` (erzeugt der Workflow mit `python3 engine/build.py --player`, nicht im Repo). Muss dasselbe tun wie `assemble()` in `engine/build.py`.
 - `Praesi/Thumbnails.swift`: Vorschaubilder (unsichtbare WKWebView zeichnet die erste Folie, Cache im Ordner Caches/Vorschaubilder).
 - `Praesi/PDFExport.swift`: PDF für die Lehrkraft (unsichtbare Referentenansicht, jede Folie im Endzustand per `createPDF`, zusammengesetzt mit CoreGraphics).

@@ -425,9 +425,30 @@ function l3Hud(g,s,w,h,T,a,col,back){if(a<.01)return;const cx=s.x,cy=s.y,r=Math.
 function l3Rings(g,cx,cy,r,T,col){
   [[1,.32,1.1,3],[1.07,-.22,.7,1.6],[1.14,.14,1.6,1.2]].forEach(([k,sp,len,lw],i)=>{const a0=T*sp+i*2.1;g.lineWidth=lw;g.strokeStyle=C(col,.5-.1*i);g.beginPath();g.arc(cx,cy,r*k,a0,a0+len);g.stroke();g.beginPath();g.arc(cx,cy,r*k,a0+Math.PI,a0+Math.PI+len*.4);g.stroke()});
   g.strokeStyle=C(col,.32);g.lineWidth=1.4;g.beginPath();for(let i=0;i<72;i++){const t=i/72*TAU+T*.05,l=i%6?7:16,r1=r*1.21;g.moveTo(cx+Math.cos(t)*r1,cy+Math.sin(t)*r1);g.lineTo(cx+Math.cos(t)*(r1+l),cy+Math.sin(t)*(r1+l))}g.stroke()}
-OBJ.model={dur:1.8,turn:360,state:{x:960,y:540,w:800,h:900,rotY:0,rotX:0,spin:6,zoom:1,fx:0,fy:0,light:-35,rim:.5,exp:1,emit:1,bloom:0,bloomc:'#FFC46B',halo:0,haloc:'#ffffff',tint:'#ffffff',tintA:0,wire:0,wirec:'#8FB8F2',shadow:.5,fade:.12,look:'',lc:'',hud:1,bg:'#ffffff',src:'',a:1},
+/* Blick auf das Modell einstellen (Drehung des Modells und Kamera). Gibt die Kamera zurück */
+function m3View(E,s,src,w,h,spin,k){const cam=E.cam,V=(OBJ.model.views||{})[src]||{},rad=Math.PI/180,box=s.fitw>0;cam.aspect=w/h;
+    /* Bibliotheksmodelle haben eine gute Grundansicht (views); rotX, rotY, zoom, fx, fy im Deck gelten zusätzlich dazu */
+    E.piv.rotation.set((s.rotX+(V.rotX||0))*rad,(s.rotY+(V.rotY||0)+(spin||0))*rad,0);
+    /* fitw, fith: Das ganze Modell passt bei zoom 1 in einen Kasten dieser Größe (px), egal wie es gedreht ist. Sonst füllt es das Bild */
+    const half=box?Math.max(E.dims[1]*h/(s.fith||h*.8),Math.max(E.dims[0],E.dims[2])*h/s.fitw)*.5/(V.focus?V.zoom||1:1):Math.max(E.dims[1],E.dims[0]*h/w)*.5*1.12/(V.zoom||1);
+    const fit=half/Math.tan(cam.fov*rad/2)/Math.max(.2,s.zoom*k),tx=s.fx+(box?0:V.fx||0),ty=s.fy+(box?0:V.fy||0);
+    /* fx/fy zeigen auf einen Teil des Modells (so, wie er in der Grundansicht zu sehen ist), in Anteilen der größten Abmessung des Modells. Dreht sich das Modell, bleibt dieser Teil in der Mitte:
+       Die Kamera folgt dem Punkt, statt auf eine leere Stelle zu schauen (z. B. Gamepad mit langem Kabel). */
+    const fp=E.fp||(E.fp=new THREE.Vector3()),qr=E.qr||(E.qr=new THREE.Quaternion()),er=E.er||(E.er=new THREE.Euler());fp.set(tx,ty,0);
+    /* view.focus = [x, y, z]: genauer Punkt im Modell (z. B. das Gamepad am Ende seines Kabels), um den sich alles dreht */
+    if(V.focus){fp.set(V.focus[0]||0,V.focus[1]||0,V.focus[2]||0).applyQuaternion(E.piv.quaternion);fp.x+=s.fx;fp.y+=s.fy}
+    else if(tx||ty){er.set((V.rotX||0)*rad,(V.rotY||0)*rad,0);qr.setFromEuler(er).invert();fp.applyQuaternion(qr).applyQuaternion(E.piv.quaternion)}
+    cam.position.set(fp.x,fp.y,fp.z+fit+(box?0:E.dims[2]/2));cam.lookAt(fp.x,fp.y,fp.z);
+    /* ox, oy: Lage im Bild verschieben (Anteile von Breite und Höhe), ohne die Perspektive zu ändern */
+    if(s.ox||s.oy)cam.setViewOffset(w,h,-s.ox*w,-s.oy*h,w,h);else{if(cam.view)cam.view.enabled=false;cam.updateProjectionMatrix()}return cam}
+OBJ.model={dur:1.8,turn:360,state:{x:960,y:540,w:800,h:900,rotY:0,rotX:0,spin:6,zoom:1,fx:0,fy:0,ox:0,oy:0,fitw:0,fith:0,light:-35,rim:.5,exp:1,emit:1,bloom:0,bloomc:'#FFC46B',halo:0,haloc:'#ffffff',tint:'#ffffff',tintA:0,wire:0,wirec:'#8FB8F2',shadow:.5,fade:.12,look:'',lc:'',hud:1,bg:'#ffffff',src:'',a:1},
 ease:{rotY:'eio',rotX:'eio',zoom:'soft',wire:'eio',emit:'eio',bloom:'eio',halo:'eio'},
 init(){return{}},
+/* Für Beschriftungen am Modell. p = Punkt im Modell [x, y, z] → Lage auf der Bühne [x, y, Abstand zur Kamera]; hit = welcher Punkt des Modells liegt an dieser Stelle der Bühne (null: keiner).
+   dims = Maße des Modells (größtes Maß 1), null solange es lädt */
+dims(src){const R=m3R(),E=R&&src?m3Model(src):null;return E&&E.ok?E.dims:null},
+points(s,spin,P){const E=m3Model(s.src);if(!E.ok)return null;const cam=m3View(E,s,s.src,s.w,s.h,spin,1),v=new THREE.Vector3();E.piv.updateMatrixWorld(true);cam.updateMatrixWorld(true);return P.map(p=>{v.set(p[0],p[1],p[2]).applyMatrix4(E.piv.matrixWorld);const d=v.distanceTo(cam.position);v.project(cam);return[s.x+v.x*s.w/2,s.y-v.y*s.h/2,d]})},
+hit(s,spin,x,y){const E=m3Model(s.src);if(!E.ok)return null;const cam=m3View(E,s,s.src,s.w,s.h,spin,1);E.sc.updateMatrixWorld(true);cam.updateMatrixWorld(true);const r=M3.ray||(M3.ray=new THREE.Raycaster());r.setFromCamera(new THREE.Vector2((x-s.x)/s.w*2,(s.y-y)/s.h*2),cam);const q=r.intersectObjects(E.meshes,false)[0];if(!q)return null;const p=E.piv.worldToLocal(q.point.clone());return[p.x,p.y,p.z]},
 /* Von der Bühne aufgerufen, solange sich nichts bewegt: Zustände der nächsten Folien. true = fertig vorbereitet */
 warm(s,f){const R=m3R();if(!R||!s.src||!(s.a>0))return true;const W=Math.max(256,Math.min(1280,Math.ceil(s.w*f)));m3Grow(R,W,Math.max(64,Math.round(W*s.h/s.w)));return m3Ready(s.src+'\n'+lookOf(s),s)},
 draw(g,s,T,o){if(!begin(g,s))return;const w=s.w,h=s.h,al=cl(s.a);
@@ -444,17 +465,7 @@ draw(g,s,T,o){if(!begin(g,s))return;const w=s.w,h=s.h,al=cl(s.a);
   if(s.shadow>.01&&ra>.004){g.save();g.translate(s.x,s.y+h*.47);g.scale(w*.42,h*.05);K.glow(g,0,0,1,[0,0,0],.45*s.shadow*ra,1);g.restore()}
   if(!R||!M.ls.length)return;
   const[W,H]=m3Size(g,R,w,h),rad=Math.PI/180;R.r.toneMappingExposure=1.05*Math.max(.2,s.exp);
-  const one=(key,alpha,k)=>{const[src,lk0]=key.split('\n'),look=lk0,E=m3Model(src);if(!E.ok||alpha<.01)return;const cam=E.cam,V=(OBJ.model.views||{})[src]||{};cam.aspect=w/h;cam.updateProjectionMatrix();
-    /* Bibliotheksmodelle haben eine gute Grundansicht (views); rotX, rotY, zoom, fx, fy im Deck gelten zusätzlich dazu */
-    E.piv.rotation.set((s.rotX+(V.rotX||0))*rad,(s.rotY+(V.rotY||0)+o.spin)*rad,0);
-    const fit=Math.max(E.dims[1],E.dims[0]*h/w)*.5/Math.tan(cam.fov*rad/2)*1.12/Math.max(.2,s.zoom*(V.zoom||1)*k),tx=s.fx+(V.fx||0),ty=s.fy+(V.fy||0);
-    /* fx/fy zeigen auf einen Teil des Modells (so, wie er in der Grundansicht zu sehen ist), in Anteilen der größten Abmessung des Modells. Dreht sich das Modell, bleibt dieser Teil in der Mitte:
-       Die Kamera folgt dem Punkt, statt auf eine leere Stelle zu schauen (z. B. Gamepad mit langem Kabel). */
-    const fp=E.fp||(E.fp=new THREE.Vector3()),qr=E.qr||(E.qr=new THREE.Quaternion()),er=E.er||(E.er=new THREE.Euler());fp.set(tx,ty,0);
-    /* view.focus = [x, y, z]: genauer Punkt im Modell (z. B. das Gamepad am Ende seines Kabels), um den sich alles dreht */
-    if(V.focus){fp.set(V.focus[0]||0,V.focus[1]||0,V.focus[2]||0).applyQuaternion(E.piv.quaternion);fp.x+=s.fx;fp.y+=s.fy}
-    else if(tx||ty){er.set((V.rotX||0)*rad,(V.rotY||0)*rad,0);qr.setFromEuler(er).invert();fp.applyQuaternion(qr).applyQuaternion(E.piv.quaternion)}
-    cam.position.set(fp.x,fp.y,fp.z+fit+E.dims[2]/2);cam.lookAt(fp.x,fp.y,fp.z);
+  const one=(key,alpha,k)=>{const[src,lk0]=key.split('\n'),look=lk0,E=m3Model(src);if(!E.ok||alpha<.01)return;const cam=m3View(E,s,src,w,h,o.spin,k);
     E.key.position.set(Math.sin(s.light*rad)*3,2.5,Math.cos(s.light*rad)*3);E.rim.position.set(-Math.sin(s.light*rad)*3,1.6,-3);E.rim.intensity=2.4*cl(s.rim,0,2);
     const tc=new THREE.Color(...s.tint.map(v=>v/255)),wa=cl(s.wire),em=Math.max(0,s.emit);
     E.mats.forEach(q=>{const m=q.m;if(q.c){m.color.copy(q.c).lerp(tc,cl(s.tintA))}m.transparent=q.tr||wa>.01;m.opacity=q.op*(1-.85*wa);m.depthWrite=q.dw&&wa<.5;if(q.em)m.emissiveIntensity=q.ei*em});

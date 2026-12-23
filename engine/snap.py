@@ -72,6 +72,8 @@ S.push=async(b64,lim,fac)=>{const im=await createImageBitmap(await (await fetch(
   const M=new Uint8Array(W*H);dif(F[c-1].d,F[c].d,mask(F[c-1].no,F[c].no),M);
   if(kind==='Start'&&hint(F[c-2].d,F[c-1].d,M)>.02||kind==='Stopp'&&hint(F[c].d,F[c+1].d,M)>.02)return{e:mv};
   let x0=W,y0=H,x1=-1,y1=-1,n=0,hard=0;for(let p=0;p<W*H;p++)if(M[p]>30){const x=p%W,y=p/W|0;n++;if(M[p]>64)hard++;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}if(n<12)return{e:mv};
+  /* Kommt etwas vom Rand herein (oder geht dort hinaus), war es draußen schon in Bewegung: kein harter Start */
+  if((kind==='Start'||kind==='Stopp')&&(x0===0||y0===0||x1===W-1||y1===H-1)&&(x1-x0<W*.6))return{e:mv};
   /* Nur ein Hauch an den Kanten (Text rutscht um einen Bruchteil eines Bildpunkts)? Das sieht niemand */
   if(hard<15&&n<400&&e[c]<200)return{e:mv};
   /* Was liegt dort? Effekte, die absichtlich schlagartig wechseln, zählen nicht */

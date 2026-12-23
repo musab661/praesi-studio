@@ -49,7 +49,7 @@ const QS=(()=>{const L=Core.sources||[];if(!L.length)return[];
   /* Schriften für Kerne ohne die Variablen --fd/--fb: aus Core.fonts ("800 100px Mont") */
   const fam=f=>{const m=String(f||'').match(/(\d{3})?\s*[\d.]+px(?:\/\S+)?\s+(.+)$/);return m?[m[2].replace(/"/g,"'"),m[1]||'']:['','']},[fh,fw]=fam((Core.fonts||[])[0]),[fb]=fam((Core.fonts||[])[1]||(Core.fonts||[])[0]);
   const fv=(fh?`--q-fh:${fh};`:'')+(fw?`--q-fhw:${fw};`:'')+(fb?`--q-fb:${fb};`:''),idx=[];
-  pages.forEach((pg,k)=>{let s,i;if(!k&&at>=0){s=Core.slides[at];i=at}else{s={quellen:true,auto:true};i=k?idx[k-1]+1:Core.slides.length;Core.slides.splice(i,0,s)}
+  pages.forEach((pg,k)=>{let s,i;if(!k&&at>=0){s=Core.slides[at];i=at}else{s={quellen:true,auto:true};/* weitere Quellen-Seiten sehen aus wie die erste */const q=idx.length&&Core.slides[idx[0]];if(q&&q.st)s.st=q.st;i=k?idx[k-1]+1:Core.slides.length;Core.slides.splice(i,0,s)}
     idx.push(i);s.steps=0;s.html=(s.html||'')+`<div class="quellen" style="${fv}">${quellenHTML(pg,k,pages.length,acc1)}</div>`;if(s.notes==null)s.notes={...note,speaker:note.speaker||sp}});
   return idx})();
 /* Kerne, die keine reinen HTML-Folien zeigen können (eigene Kerne): Quellen-Folie als deckende Ebene über dem Kern */
@@ -375,6 +375,8 @@ function themeUI(){const cv=document.createElement('canvas').getContext('2d'),cs
   const lum=c=>{const f=x=>(x/=255)<=.03928?x/12.92:Math.pow((x+.055)/1.055,2.4);return .2126*f(c[0])+.7152*f(c[1])+.0722*f(c[2])};
   const con=(a,b)=>{const x=lum(a),y=lum(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
   const bg=rgb(cs.getPropertyValue('--p-bg')),ink=rgb(cs.getPropertyValue('--p-ink')),acc=rgb(cs.getPropertyValue('--p-acc')),dark=lum(bg)<.25,r=document.documentElement.style;
+  /* Designs, deren Schrift auf Papier liegt und nicht auf dem Grund (Buch): Schrift für die Bedienung passend zum Grund */
+  if(con(bg,ink)<4.5)r.setProperty('--p-ink',con(bg,[244,241,234])>con(bg,[20,22,28])?'#F4F1EA':'#14161C');
   r.setProperty('--p-on',con(acc,[0,0,0])>=con(acc,[255,255,255])?'#000':'#fff');
   r.setProperty('--p-acct',con(acc,bg)>=3?'var(--p-acc)':'var(--p-ink)');
   if(dark){r.setProperty('--p-late','#FF7B72');r.setProperty('--p-early','#5BD08F')}

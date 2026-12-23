@@ -1,0 +1,19 @@
+{
+ "format": "stagelo-deck/1",
+ "title": "Der Satz des Pythagoras",
+ "lang": "de",
+ "design": "tafel",
+ "slides": [
+  {"layout": "title", "title": "Der Satz des Pythagoras", "sub": "Mathematik, Klasse 9", "notes": {"short": "• Einstieg", "long": "Eine Formel, die fast jeder schon mal gehört hat."}},
+  {"layout": "text", "title": "Das rechtwinklige Dreieck", "points": ["Zwei Katheten: a und b", "Eine Hypotenuse: c", "c liegt gegenüber vom rechten Winkel"], "notes": [{"short": "• Katheten", "long": "Die beiden kurzen Seiten heißen Katheten."}, {"short": "• Hypotenuse", "long": "Die lange Seite heißt Hypotenuse."}, {"short": "• Lage", "long": "Sie liegt immer gegenüber vom rechten Winkel."}]},
+  {"layout": "big", "text": "a² + b² = c²", "notes": {"short": "• Die Formel", "long": "a Quadrat plus b Quadrat gleich c Quadrat."}},
+  {"layout": "text", "title": "Ein Beispiel", "points": ["a = 3 und b = 4", "9 + 16 = 25", "c = 5"], "notes": [{"short": "• Einsetzen", "long": "Wir nehmen a gleich 3 und b gleich 4."}, {"short": "• Quadrieren", "long": "9 plus 16 ist 25."}, {"short": "• Wurzel", "long": "Die Wurzel aus 25 ist 5."}]},
+  {"layout": "question", "question": "a = 6, b = 8. Wie lang ist c?", "answer": "c = 10", "notes": [{"short": "• Aufgabe", "long": "Rechnet mal selbst."}, {"short": "• Lösung", "long": "36 plus 64 ist 100. Die Wurzel ist 10."}]},
+  {"layout": "cards", "title": "Wozu man das braucht", "cards": [{"head": "Bildschirm", "text": "Die Diagonale"}, {"head": "Leiter", "text": "Reicht sie ans Fenster?"}, {"head": "Karte", "text": "Die Luftlinie"}], "notes": [{"short": "• Bildschirm", "long": "Die Zollzahl ist die Diagonale."}, {"short": "• Leiter", "long": "Man kann ausrechnen, wie hoch sie reicht."}, {"short": "• Karte", "long": "Aus zwei Strecken wird die Luftlinie."}]},
+  {"layout": "text", "title": "Älter als sein Name", "text": "Schon auf Tontafeln aus Babylon, geschrieben zwischen 1900 und 1600 v. Chr.", "src": "Quelle: MacTutor, University of St Andrews", "notes": {"short": "• Älter als Pythagoras", "long": "Babylonische Tontafeln aus der Zeit zwischen 1900 und 1600 vor Christus zeigen, dass man den Satz dort schon kannte."}},
+  {"layout": "big", "text": "Zwei Seiten kennen, die dritte ausrechnen.", "notes": {"short": "• Merksatz", "long": "Zwei Seiten kennen, die dritte ausrechnen."}}
+ ],
+ "sources": [
+  {"title": "Pythagoras’s theorem in Babylonian mathematics", "site": "MacTutor, University of St Andrews", "url": "https://mathshistory.st-andrews.ac.uk/HistTopics/Babylonian_Pythagoras/", "accessed": "2026-12-23"}
+ ]
+}

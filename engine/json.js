@@ -179,6 +179,7 @@ function titleOf(s){const v=x=>x&&typeof x==='object'?(Array.isArray(x)?x[0]:x.t
   return t?t.replace(/\[\[(.+?)\]\]/g,(m,a)=>a.split('|')[0]).replace(/\*\*|==/g,'').replace(/\s+/g,' ').trim().slice(0,120):''}
 function fromJSON(spec){if(typeof spec==='string')spec=JSON.parse(spec);
   if(!spec||!Array.isArray(spec.slides))throw new Error('JSON-Deck braucht "slides" (Liste)');
+  if(spec.design)return DESIGN.deck(spec);
   if(OBJ.clip)OBJ.clip.media=spec.media||{};if(OBJ.model){OBJ.model.media=spec.media||{};OBJ.model.views=spec.views||{}}if(OBJ.earth)OBJ.earth.media=spec.media||{};
   FLY=spec.letters?Object.assign({},spec.letters):null;LOW=spec.road?80:0;const fig=figures(spec);
   const ol=objLayer(spec),B=ol&&ol._B,slides=[];let cur=ol?Object.assign({},ol.state,{a:1}):null,lastPlace=null,prevWhere=null;
@@ -209,7 +210,8 @@ function fromJSON(spec){if(typeof spec==='string')spec=JSON.parse(spec);
     sourcesTitle:spec.sourcesTitle,sourcesNotes:spec.sourcesNotes,sourcesPerSlide:spec.sourcesPerSlide}}
 /* Nach dem Einhängen: Text, der breiter ist als sein Kasten (ein langes Wort in einer breiten Schrift), wird kleiner gesetzt.
    Die Schätzung in fit() kennt die echte Schrift nicht, das hier misst. */
-function fitText(sec){sec.querySelectorAll('.h,.t,.j-num,.j-quote').forEach(e=>{if(!e.style.width)return;for(let n=0;n<3;n++){const w=e.clientWidth,sw=e.scrollWidth;if(!w||sw<=w+2)break;
+function fitText(sec){if(typeof DESIGN!=='undefined'&&DESIGN.on){DESIGN.fit(sec);buildPens(sec);return}
+  sec.querySelectorAll('.h,.t,.j-num,.j-quote').forEach(e=>{if(!e.style.width)return;for(let n=0;n<3;n++){const w=e.clientWidth,sw=e.scrollWidth;if(!w||sw<=w+2)break;
   const fs=parseFloat(getComputedStyle(e).fontSize);e.style.fontSize=Math.floor(fs*w/sw*.98)+'px'}});
   sec.querySelectorAll('[data-bot]').forEach(e=>{if(e.offsetHeight)e.style.top=Math.round(+e.dataset.bot-e.offsetHeight)+'px'});/* Titel und Frage: Der Block sitzt in der Höhe mittig, gemessen in der echten Schrift */
   const mid=[...sec.querySelectorAll('[data-mid]')].filter(e=>e.offsetHeight);if(mid.length){const gap=40;let y=Math.max(150,Math.round(+mid[0].dataset.mid-(mid.reduce((a,e)=>a+e.offsetHeight+gap,0)-gap)/2));mid.forEach(e=>{e.style.top=y+'px';y+=e.offsetHeight+gap})}
@@ -219,7 +221,7 @@ function flowText(sec){const els=[...sec.querySelectorAll('.h,.t,.j-num,.j-quote
   const R=e=>({t:e.offsetTop,b:e.offsetTop+e.offsetHeight,l:e.offsetLeft,r:e.offsetLeft+e.offsetWidth});els.sort((a,b)=>a.offsetTop-b.offsetTop);
   for(let i=0;i<els.length;i++)for(let j=i+1;j<els.length;j++){const a=R(els[i]),b=R(els[j]);if(a.r<=b.l||b.r<=a.l||b.t<a.t)continue;
     const need=a.b+Math.round(parseFloat(getComputedStyle(els[j]).fontSize)*.3)-b.t;if(need>0)els[j].style.top=(parseFloat(els[j].style.top)+need)+'px'}}
-return{fromJSON,LAYOUTS,PLACES,fit,fitText}})();
+return{fromJSON,LAYOUTS,PLACES,fit,fitText,_:{esc,md,plain,tx,titleOf,imgSrc,unitSplit,QM,pens,buildPens,figures,objLayer,placeState}}})();
 /* jlab: Beschriftung einer Figur. data-pos = je Klick [x, y, Breite, Schriftgröße, Deckkraft, hervorgehoben] oder 0 (nicht zu sehen). Steht im Layout am Ziel, bewegt wird nur der Abstand dorthin */
 if(typeof FX!=='undefined'&&FX.types)FX.types.jlab={
 count:e=>(e._P||(e._P=JSON.parse(e.dataset.pos))).length,

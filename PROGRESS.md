@@ -5,9 +5,10 @@ Zuerst lesen, wenn du an diesem Auftrag weiterarbeitest. Immer nur **eine Phase 
 | Phase | Inhalt | Status |
 |---|---|---|
 | 1 | Animations- und Renderfehler | fertig, PR 12 gemergt (22.12.2026) |
-| 2 | Frühere Elemente zurückholen (Punkte, Linien …) | fertig, PR 13 (22.12.2026), iPad-Test von Musab offen |
-| 3 | Wirklich verschiedene Stile | offen (erst mindestens 5 Konzepte zeigen, OK abwarten) |
-| 4 | Interaktive 3D-Modelle | offen |
+| 2 | Frühere Elemente zurückholen (Punkte, Linien …) | fertig, PR 13 gemergt (22.12.2026), Rückmeldung vom iPad offen |
+| 3 | Wirklich verschiedene Stile | alle sieben gebaut (22.12.2026, Musab: „Alle 7“), PR offen, Rückmeldung vom iPad offen |
+| 3b | Galerie aufräumen: alte 28 raus, zehn neue Designs, Kategorien, „Schlicht“ | gebaut (23.12.2026), gleicher PR 14, Rückmeldung vom iPad offen |
+| 4 | Interaktive 3D-Modelle | offen, erst nach Musabs Go zu 3b |
 | 5 | Skill praesi-studio anpassen, zwei Test-Präsentationen | offen |
 
 ## Regeln für alle Phasen (von Musab)
@@ -101,3 +102,67 @@ Letzter Lauf: 0 Fehler, 2 Warnungen (teilt sich eine Fläche, wird ihr Rand im e
 **Nicht geprüft:** echtes iPad und AirPlay (Musab), die übrigen 3D-Decks und Styles nach den letzten Änderungen.
 
 **Grenzen:** Der Leuchtpunkte-Look (`star`) gilt nur fürs ganze Deck. Kleine Länder sind grob (Karte 1:110 Mio.). Punkte fliegen beim Wechsel kurz über schon sichtbaren Text.
+
+### Phase 3 (ab 22.12.2026)
+**Befund:** Alle 28 Styles setzen nur Farbe, Schrift, Hintergrund und Look (CSS-Variablen, je unter 1 KB, `hud` 2 KB). Kein einziger ändert Aufbau, Bewegung oder Folienübergang. Die Plätze stehen fest in `json.js` (`PLACES`, `FIG_PLACE`) und `json.css`. Deshalb sieht alles gleich aus.
+
+**Lösung (von Musab freigegeben: „Alle 7“):** Eine neue Ebene „Stil“ (im Deck `"design"`) legt Aufbau, Bewegung, Übergang und durchgehendes Element fest. Die 28 alten Styles bleiben als Farbwelten darunter. Skizzenblatt in Graustufen ohne Text: `/mnt/project-files/phase-3-konzepte/stilkonzepte.jpg`.
+
+| # | Stil | Aufbau | Bewegung und Übergang | Durchgehendes Element | 3D |
+|---|---|---|---|---|---|
+| 1 | Trennlinie | zwei Flächen hell und dunkel, ihre Größe ist der Wert (70 zu 30), Text gespiegelt | Kante schiebt, kippt, dreht; eine Seite drückt die andere aus dem Bild | die Kante: Grenze, Waage, Horizont | nein |
+| 2 | Schwarm | Punkte randlos, nur eine ruhige Zeile unten Mitte | kein Folienwechsel, Punkte teilen sich, verschmelzen, ordnen sich neu | dieselben Punkte von Anfang bis Ende | nein |
+| 3 | Tiefenfahrt | ein einziges hohes Bild aus Schichten, Text abwechselnd links und rechts | nur senkrecht nach unten, wird dunkler, am Ende ein Zug nach oben | Lot mit Skala (Meter, Jahre, Ebenen) | einzelne Fundstücke |
+| 4 | Vitrine | Modell riesig, oft angeschnitten, Text hängt mit Linien an seinen Teilen | Kamera fliegt ums Modell, jede Folie ein Blickwinkel | das Modell | durchgehend |
+| 5 | Plakat | ein Wort oder eine Zahl füllt den Bildschirm, angeschnitten, Rest klein in den Lücken | schwer, Übergang zoomt durch das Loch eines Buchstabens | ein Zeichen, das wächst, sich füllt, zum nächsten wird | nein |
+| 6 | Pinnwand | Fotos und Zettel schräg übereinander, Handschrift | anheften, umdrehen, einkreisen; Kamera fährt am Faden weiter | der Faden, am Ende die ganze Wand | nein |
+| 7 | Fenster | Foto oder Video in einem Ausschnitt mit wechselndem Format, Schrift wie Untertitel | langsam wie im Film, das Fenster ändert die Form | das Fenster, vom Schlitz bis Vollbild | nein |
+
+**Technik-Notiz für Stil 4:** Das 3D-Bild wird heute an einem quadratischen Bereich in der Mitte abgeschnitten, auch wenn `place` die ganze Bühne nennt. Muss dafür über die volle Bühne gehen.
+
+**Gebaut:** `engine/design.js` (Grundlage), `engine/designs/` (die sieben, je Code und CSS), Doku `docs/DESIGNS.md`. Demo-Decks mit echten Quellen: `engine/decks/demo-trennlinie`, `-schwarm`, `-tiefenfahrt`, `-vitrine`, `-plakat`, `-pinnwand`, `-fenster`. Fotos: Smithsonian Open Access (CC0), Material Poly Haven (CC0), Schriften unter freier Lizenz.
+
+**Entscheidungen**
+- Im Deck: `"design": "plakat"`, dazu optional `"style": "hud"` nur für die Farben. Ohne `design` bleibt alles wie vorher, alte Decks laufen weiter.
+- Eingebettet wird nur das Design, das ein Deck benutzt.
+- App: Galerie öffnet mit „Stile“ (die sieben, Beispiel = Demo-Deck), dahinter die alten Kategorien. Beim Erstellen wählt man Stil und auf Wunsch Farben.
+
+**Nebenbei gefundene Fehler (allgemein behoben):** Zählwerk und andere Texteffekte maßen auf gedrehten Flächen falsch und rutschten am Ende (`level` in `fx.js`); eine zweite Quellen-Seite (ab 7 Quellen) hatte in Designs keinen Zustand (`common.js`); harter Stopp beim schnellen Klicken im Plakat; Text der dunklen Seite blitzte in Balken auf (Trennlinie). Fenster klappte bei sehr schnellem Klicken schlagartig zu (`x.re` blieb vom vorigen Klick stehen). Zahlen über Balken (Pinnwand) landeten bis zu einem Pixel daneben: Platz immer auf ganzen Pixeln, bewegt wird mit `translate`.
+
+**`check.py` kennt die Designs:** gespiegelter Text der Trennlinie zählt einmal, die Rückseite einer Karte und die kleine Wand am Schluss zählen nicht. Quellenzeilen stehen jetzt über y 1044 (außer Plakat, dort geht alles bis an den Rand).
+
+**Offen für später:** Phase 5 muss dem Skill beibringen, wann er welches `design` nimmt.
+
+### Phase 3b (23.12.2026)
+**Musab dazu:** Phase 3 „gefällt mir an sich“. Aber: nur fünf neue Vorlagen sichtbar, die alten gleich aussehenden noch da, keine Kategorien bei den neuen, und es fehlt Schlichtheit („simple Präsentationen, wie im Skill von meinem Kollegen“). Phase 4 erst danach.
+
+**Befund:** Alle sieben waren da, die Wischreihe lief nur aus dem Bild.
+
+**Gebaut**
+- Galerie zeigt nur noch Designs (17), als Raster mit Anzahl pro Kategorie. Kategorien: Schlicht, Schule, Geschichte, Technik, Natur & Reise, Kreativ, Gesellschaft, Alle. Jede hat vier, ein Design darf in mehreren stehen. Farbwahl beim Erstellen ist weg.
+- Die 28 alten Farbwelten (`engine/styles/`) bleiben in der Engine, damit alte Decks laufen. In der App und im Skill stehen sie nicht mehr zur Auswahl.
+- Zehn neue Designs mit eigenem Beispiel (`engine/decks/demo-NAME.json`, echte Quellen):
+
+| Design | Kategorie | Idee |
+|---|---|---|
+| Klartext | Schlicht | nur Schrift, ein Strich hält die aktuelle Zeile immer an derselben Stelle |
+| Punkt | Schlicht | ein roter Punkt ist Schlusspunkt, Zahl, Kreisdiagramm, Bildfenster |
+| Kacheln | Schlicht, Schule, Technik | 100 Kacheln bauen sich um, Anteile sind abzählbar |
+| Gliederung | Schlicht, Schule | Kapitelliste steht immer links und wird bei jedem Kapitel groß |
+| Tafel | Schule | Kreide, Schwamm wischt in Bahnen, Gedankenkarte |
+| Buch | Geschichte | Doppelseiten, die wirklich umgeblättert werden, Lesebändchen zeigt auf die Zeile |
+| Cockpit | Technik | großes Instrument, das sich dreht und misst |
+| Karte | Natur & Reise, Geschichte | Weltkarte (Natural Earth, gemeinfrei), Kamera fliegt, rote Route, auch über den Pazifik |
+| Comic | Kreativ | jede Folie schneidet die Seite in neue Panels |
+| Chat | Gesellschaft | Verlauf mit Tipp-Punkten, Umfragen, Sprachnachrichten |
+
+**Regeln für „Schlicht“** (aus dem Skill „praesentation“ des Freundes, nur die Regeln, nicht der Code): heller Grund, eine Schrift, eine Akzentfarbe, viel freie Fläche, ein Gedanke pro Klick, Älteres tritt zurück. Kein Verlauf, kein Leuchten, keine Schattenkarten, kein 3D als Deko.
+
+**Gemeinsame Werkzeuge** in `engine/design.js`: `feder` (gedämpfte Federn), `weg` (Standard-Übergang), `act` (Balken, Fokus und Wege pro Klick), `bars`, `rect`, `lay`. Neuer Texteffekt `blend` (alte Zahl geht, neue kommt).
+
+**Geprüft (23.12.2026):** `check.py` über die zehn Beispiele (0 Fehler), `snap.py` über Testdecks mit allen Folientypen, gefundene Sprünge behoben und die betroffenen Folien nachgeprüft. Safari-Engine: Stichproben Tafel, Buch, Chat, Comic, Cockpit, Karte. Graustufen ohne Text: alle 17 unterscheidbar. Referentenansicht von zwölf Designs, altes Deck libyen (Folien 2 und 3) unverändert sauber. **Nicht geprüft:** echtes iPad.
+
+**Gelernt**
+- Kreis mit krummem Startwinkel und Strichmuster (`arc(r, a, a + 2π)` mit `setLineDash`) fehlt in Chrome in einzelnen Bildern ganz. Immer bei 0 anfangen und über `lineDashOffset` drehen.
+- Liegt die Schrift eines Designs auf Papier und nicht auf dem Grund (Buch), passte sie in der Referentenansicht nicht zum Hintergrund. `themeUI` in common.js sorgt jetzt immer für Kontrast.
+- Text nie skalieren (rutscht am Ende um Bruchteile), nur die Fläche dahinter.

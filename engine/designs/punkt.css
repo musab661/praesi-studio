@@ -1,0 +1,12 @@
+/* @style {"fonts": ["jost"], "preload": ["600 100px Jost", "400 40px Jost"]} */
+/* Weiß, ein roter Punkt: Er ist Schlusspunkt, Aufzählungszeichen, Zahl, Anteil und Bildfenster. Passt zu: kurzer Vortrag, Referat, Vorstellung, Themen mit wenigen klaren Aussagen */
+:root{--bg:#FFFFFF;--ink:#17181A;--mute:#5A5F66;--soft:#8D939A;--accent:#D90429;--leise:#D5D8DB;--startbg:#FFFFFF;--startink:#17181A;--fd:Jost;--fdw:600;--fb:Jost;--h-track:-.02em}
+.d-punkt .d-b{font-family:var(--fb),sans-serif;color:var(--ink);font-weight:500;line-height:1.2;letter-spacing:-.008em}
+.d-punkt .t{margin:0;color:inherit;font-size:1em;font-weight:inherit;line-height:inherit;letter-spacing:inherit;text-wrap:balance}
+.d-punkt .gr{font-weight:600;line-height:1.06;letter-spacing:-.028em}
+.d-punkt .hd{font-weight:600}
+.d-punkt .nb,.d-punkt .d-src,.d-punkt .d-tag{color:var(--mute);font-weight:400}
+.d-punkt .vk,.d-punkt .kk,.d-punkt .zahl{font-weight:600}.d-punkt .zahl{letter-spacing:-.03em;font-variant-numeric:tabular-nums}.d-punkt .zahl.an{color:var(--accent)}
+.d-punkt .weiss{color:#fff;font-weight:600;line-height:1.04;letter-spacing:-.03em}
+.d-punkt .pt{color:transparent;font-style:normal}
+.d-punkt .foc{position:absolute;inset:0}

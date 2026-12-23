@@ -288,13 +288,17 @@ paint(g,S,L,t,T,stat){const P=L.pal,line=L.look==='line',ax=L.at??420,ay=L.y??96
 stat(S,id,L,i){S.x=stopX(L,i);S.v=0;S.i=i;S.on=SL.map((_,j)=>j===i?1:0)}
 };
 const TYPES={dots:Dots,thread:Thread,field:Field,shapes:Shapes,object:Obj,road:Road};
+/* Ein Design (design.js) bringt seine eigene Ebene mit (L.impl, gleiche Funktionen wie oben) und seine eigene Art, Text kommen und gehen zu lassen (D.way):
+   in(e,dl,dir,first) Element erscheint, out(e) verschwindet, leave(st,el,dir) alte Folie geht und entfernt sich selbst, back(st,old,el) eine gehende Folie kommt zurück,
+   still(st,el,i,k) Standbild, step(st,el,k) Klickstand geändert (oder Folie neu), base = Wartezeit bis zum neuen Text. Was fehlt, läuft wie immer */
+const typ=L=>L.impl||TYPES[L.type],WAY=D.way||{},comeIn=(e,dl,dir,first)=>WAY.in?WAY.in(e,dl,dir,first):wordsIn(e,dl,dir);
 /* Alte Folie verlassen: Auf der Straße bleibt sie an ihrer Station stehen und fährt aus dem Bild, sonst verschwimmt sie */
 /* Eine Folie, die gerade ausblendet, kommt zurück. Haben beide Folien ein gemeinsames Element (data-id), blendet nicht die ganze Folie ein, sondern nur alles andere: Das gemeinsame
    ist ja schon voll zu sehen und würde sonst mit einem Schlag blasser */
 const back=(old,el)=>{const c=el._ch&&el._ch.sec,q=old&&c&&[...el.querySelectorAll('[data-id]')].some(n=>old.querySelector(`[data-id="${CSS.escape(n.dataset.id)}"]`));if(!q){secIn(el);morph(old,el);return}
   const from={o:c[0],x:c[1],y:c[2],s:c[3],b:c[4],r:c[5]};el._out=false;glide(el,'sec',{},{});const kept=[...morph(old,el)];
   (function walk(p){for(const e of p.children){if(kept.includes(e))continue;if(kept.some(m=>e.contains(m)))walk(e);else glide(e,'sec',{},{from,duration:560,easing:K.bez(.2,.6,.2,1)})}})(el)};
-const leave=(el,dir)=>{if(ROAD&&!reduced)el._out=true;else textOut(el,dir)};
+const leave=(st,el,dir)=>{if(WAY.leave&&!reduced){el._out=true;WAY.leave(st,el,dir)}else if(ROAD&&!reduced)el._out=true;else textOut(el,dir)};
 
 /* ---------- Text und Klick-Elemente ---------- */
 /* st-now = gerade dazugekommen, st-past = schon besprochen (Listen und Karten treten dann zurück: ein Fokuspunkt pro Klick) */
@@ -309,23 +313,23 @@ function stepVis(el,k,anim){el.querySelectorAll('[data-step],[data-until]').forE
   if(on===was)return;
   /* Kommt ein Element zurück, das gerade noch verschwindet (vis), macht es von dort aus kehrt: keine Wartezeit, keine neue Einleitung */
   const vis=opNow(e)>.03,dl=vis?0:+(e.dataset.in||250);
-  if(on){fade(e,true,dl,400);wordsIn(e,dl,0);if(!vis){FX.appear(e,dl,true);counts(e).forEach(c=>countUp(c,dl))}
+  if(on){if(WAY.in){fade(e,true,0,0);WAY.in(e,dl,0)}else{fade(e,true,dl,400);wordsIn(e,dl,0)}if(!vis){FX.appear(e,dl,true);counts(e).forEach(c=>countUp(c,dl))}
     e.querySelectorAll('.draw').forEach(d=>pen(d,1,1100,vis?undefined:0,dl+200+(+d.dataset.dl||0)))}
-  else{fade(e,false,0,420);wordsOut(e)}})}
+  else if(WAY.out)WAY.out(e);else{fade(e,false,0,420);wordsOut(e)}})}
 /* JSON-Decks: zu breite Wörter (breite Schriften) nach dem Einhängen etwas kleiner setzen */
 const fitSec=el=>{if(typeof PJ!=='undefined'&&PJ.fitText)PJ.fitText(el)};
 const rawSec=i=>{const el=document.createElement('section');el.className='slide';el.innerHTML=SL[i].html||'';return el};
-function buildSec(i,pre){const el=pre&&pre.get(i)||rawSec(i);if(pre)pre.delete(i);FX.mount(el);return el}
+function buildSec(i,pre){const el=pre&&pre.get(i)||rawSec(i);if(pre)pre.delete(i);el._n=i;FX.mount(el);return el}
 
 /* ---------- Zeichnen ---------- */
 function sizeCanvas(c){const k=c.parentElement.getBoundingClientRect().width/1920||.2,f=Math.max(.35,Math.min(2,k*(devicePixelRatio||1)));const W=Math.round(1920*f);if(c.width!==W){c.width=W;c.height=Math.round(1080*f)}return f}
 function paintAll(st,t,T,stat){const c=st._cv,f=sizeCanvas(c),g=c.getContext('2d'),cam=st._cam;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,c.width,c.height);
   for(const[id,L]of LAY){const S=st._L[id];if(!S)continue;
-    if(L.type==='field'||L.type==='road'){g.setTransform(f,0,0,f,0,0);TYPES[L.type].paint(g,S,L,t,T,stat,cam);continue}
-    g.setTransform(f*cam.z,0,0,f*cam.z,f*(960-cam.x*cam.z),f*(540-cam.y*cam.z));TYPES[L.type].paint(g,S,L,t,T,stat,cam)}}
+    if(L.type==='field'||L.type==='road'||L.impl&&L.impl.screen){g.setTransform(f,0,0,f,0,0);typ(L).paint(g,S,L,t,T,stat,cam);continue}
+    g.setTransform(f*cam.z,0,0,f*cam.z,f*(960-cam.x*cam.z),f*(540-cam.y*cam.z));typ(L).paint(g,S,L,t,T,stat,cam)}}
 
 /* Bild ohne Bewegung: für Vorschauen, Übersicht, PDF und den ersten Stand */
-function still(st,i,k){st.querySelectorAll(':scope>.slide').forEach(x=>x.remove());const el=buildSec(i,st._pre);st.appendChild(el);fitSec(el);finalText(el);stepVis(el,k,false);FX.set(el,k,false);return el}
+function still(st,i,k){st.querySelectorAll(':scope>.slide').forEach(x=>x.remove());const el=buildSec(i,st._pre);st.appendChild(el);fitSec(el);finalText(el);stepVis(el,k,false);FX.set(el,k,false);if(WAY.still)WAY.still(st,el,i,k);return el}
 
 const busyStage=st=>!reduced&&(st._tl<st._end||MO.busy()||document.getAnimations().some(a=>a.playState==='running'&&a.effect&&a.effect.getComputedTiming().endTime!==Infinity));
 /* Vorausschauen: Solange sich nichts bewegt, werden die Folien direkt daneben vorbereitet (Text und Bilder der nächsten Folie einlesen, 3D-Modelle laden).
@@ -333,6 +337,7 @@ const busyStage=st=>!reduced&&(st._tl<st._end||MO.busy()||document.getAnimations
 function ahead(st){clearTimeout(st._ah);const i=st._i,pre=st._pre||(st._pre=new Map()),near=[i+1,i+2,i-1].filter(j=>SL[j]),todo=[];
   for(const j of pre.keys())if(!near.includes(j))pre.delete(j);
   for(const j of near){if(j<i+2)todo.push(()=>{if(pre.has(j)||j===st._i)return true;const el=rawSec(j);pre.set(j,el);el.querySelectorAll('img').forEach(m=>{if(m.decode)m.decode().catch(()=>{})});return true});
+    for(const[,L]of LAY)if(L.impl&&L.impl.warm)todo.push(()=>L.impl.warm(j,st._cv.width/1920));
     for(const[id,L]of LAY)if(L.type==='object'){const o=OBJ[L.obj];if(!o||!o.warm)continue;const seen=new Set();for(let k=0;k<=(SL[j].steps||0);k++){const q=objTarget(id,L,j,k),key=q.src+'|'+q.look;if(!seen.has(key)){seen.add(key);todo.push(()=>o.warm(q,st._cv.width/1920))}}}}
   let n=0;const go=()=>{if(st._i!==i||!st.isConnected||!todo.length)return;let wait=150;if(!busyStage(st)){let ok=true;try{ok=todo[0]()}catch(e){}if(ok!==false||++n>150){todo.shift();n=0;wait=40}}st._ah=setTimeout(go,wait)};st._ah=setTimeout(go,500)}
 
@@ -341,7 +346,7 @@ return{id:D.id,fonts:D.fonts,slides:SL,video:D.video,speakers:D.speakers,questio
 init(st,live){if(D.stageClass)st.classList.add(...String(D.stageClass).split(/\s+/).filter(Boolean));const c=document.createElement('canvas');c.className='pcv';st.appendChild(c);st._cv=c;st._L={};st._cam={x:960,y:540,z:1,vx:0,vy:0,vz:0};st._i=-1;
   st._redraw=()=>{if(st._static)st._static();else if(st._i>=0)paintAll(st,st._tl,st._T,false)};addEventListener('praesi-asset',()=>{if(st.isConnected)st._redraw()});
   if(!live)return;
-  for(const[id,L]of LAY)st._L[id]=TYPES[L.type].init(st,id,L);
+  for(const[id,L]of LAY)st._L[id]=typ(L).init(st,id,L);
   /* Eigene Bühnenzeit: st._T läuft durch, st._tl zählt ab dem letzten Klick. Pro Bild höchstens 50 ms: Hängt der Browser (großes 3D-Modell, neue Bilder),
      bleibt die Bewegung kurz stehen und läuft danach weiter, statt den verpassten Teil zu überspringen */
   st._T=10;st._tl=0;st._end=0;let last=0,odd=false;
@@ -350,34 +355,34 @@ init(st,live){if(D.stageClass)st.classList.add(...String(D.stageClass).split(/\s
     const dt=Math.min(.05,Math.max(.001,(now-(last||now-16))/1000));last=now;const T=st._T+=dt,t=st._tl+=dt,s=SL[st._i],cam=st._cam,ct=st._camT;
     /* Kamera: weiche Feder zum Ziel */
     if(reduced)Object.assign(cam,{x:ct.x,y:ct.y,z:ct.z});else{const w=4.2;for(const a of['x','y','z']){const va='v'+a;cam[va]+=(w*w*(ct[a]-cam[a])-1.7*w*cam[va])*dt;cam[a]+=cam[va]*dt}}
-    for(const[id,L]of LAY)TYPES[L.type].update(st,st._L[id],id,L,s,t,T,dt);
+    for(const[id,L]of LAY)typ(L).update(st,st._L[id],id,L,s,t,T,dt);
     paintAll(st,t,T,false)};
   requestAnimationFrame(loop)},
 /* Läuft gerade noch eine Bewegung? (für die Prüfskripte) */
 busy:busyStage,
 renderStatic(st,i,k){k=k||0;const el=still(st,i,k);el.querySelectorAll('.video-slot').forEach(v=>{v.classList.add('video-ph');v.textContent='Video'});
   const cam=camOf(SL[i],k);st._cam={...cam,vx:0,vy:0,vz:0};
-  for(const[id,L]of LAY){if(!st._L[id])st._L[id]=['field','road'].includes(L.type)?TYPES[L.type].init(st,id,L):{};TYPES[L.type].stat(st._L[id],id,L,i,k)}
+  for(const[id,L]of LAY){if(!st._L[id])st._L[id]=L.impl||['field','road'].includes(L.type)?typ(L).init(st,id,L):{};typ(L).stat(st._L[id],id,L,i,k)}
   st._static=()=>paintAll(st,60,0,true);st._static()},
 /* dir 1 vor, -1 zurück, 0 Start. now = sofort im Endzustand (erstes Bild der Referentenansicht, PDF aus der App) */
 show(st,i,dir,k,now){k=k||0;const same=st._i===i,first=st._i<0,old=st._sec;st._i=i;st._tl=0;st._camT=camOf(SL[i],k);
   if(first||now)Object.assign(st._cam,st._camT,{vx:0,vy:0,vz:0});
-  ahead(st);let end=0;for(const[id,L]of LAY)end=Math.max(end,TYPES[L.type].show(st,st._L[id],id,L,i,k,dir,first,same,st._T)||0);st._end=end;
-  if(now||reduced){st._tl=60;for(const[id,L]of LAY)TYPES[L.type].update(st,st._L[id],id,L,SL[i],60,st._T,0);paintAll(st,60,st._T,false);const el=still(st,i,k);el._i=i;return st._sec=el}
-  if(same){stepVis(old,k,true);FX.set(old,k,true,dir);return old}
+  ahead(st);let end=0;for(const[id,L]of LAY)end=Math.max(end,typ(L).show(st,st._L[id],id,L,i,k,dir,first,same,st._T)||0);st._end=end;
+  if(now||reduced){st._tl=60;for(const[id,L]of LAY)typ(L).update(st,st._L[id],id,L,SL[i],60,st._T,0);paintAll(st,60,st._T,false);const el=still(st,i,k);el._i=i;return st._sec=el}
+  if(same){stepVis(old,k,true);if(WAY.step)WAY.step(st,old,k);FX.set(old,k,true,dir);return old}
   /* Schnell zurück: Die Folie blendet gerade noch aus, dann kehrt genau sie um, statt noch einmal neu zu erscheinen */
   let el=[...st.querySelectorAll(':scope>.slide')].reverse().find(x=>x._i===i&&x._out);
-  if(el){el.querySelectorAll('[data-id]').forEach(n=>{n.style.visibility=''});back(old,el);stepVis(el,k,true);FX.set(el,k,true,dir);st._sec=el;leave(old,dir);return el}
-  el=buildSec(i,st._pre);el._i=i;st.appendChild(el);fitSec(el);st._sec=el;const base=first?900:ROAD?1150:550;if(ROAD&&st._L.road)Road.sections(st,st._L.road,ROAD);
+  if(el){el.querySelectorAll('[data-id]').forEach(n=>{n.style.visibility=''});if(WAY.back){el._out=false;WAY.back(st,old,el)}else back(old,el);stepVis(el,k,true);if(WAY.step)WAY.step(st,el,k);FX.set(el,k,true,dir);st._sec=el;leave(st,old,dir);return el}
+  el=buildSec(i,st._pre);el._i=i;st.appendChild(el);fitSec(el);st._sec=el;const base=first?900:WAY.base||(ROAD?1150:550);if(ROAD&&st._L.road)Road.sections(st,st._L.road,ROAD);
   /* Elemente mit gleicher data-id wandern von der alten Folie herüber, statt neu zu erscheinen */
   const kept=morph(old,el),isKept=e=>{for(const m of kept)if(m===e||m.contains(e))return true;return false};
-  el.querySelectorAll('[data-in]:not([data-step]):not([data-until])').forEach(e=>{if(!e.parentElement.closest('[data-in]')&&!isKept(e))wordsIn(e,base+(+e.dataset.in),dir)});
-  stepVis(el,0,false);if(k>0)stepVis(el,k,false);FX.set(el,k,false);FX.appear(el,base,dir>=0&&k===0,true);
+  el.querySelectorAll('[data-in]:not([data-step]):not([data-until])').forEach(e=>{if(!e.parentElement.closest('[data-in]')&&!isKept(e))comeIn(e,base+(+e.dataset.in),dir,first)});
+  stepVis(el,0,false);if(k>0)stepVis(el,k,false);if(WAY.step)WAY.step(st,el,k);FX.set(el,k,false);FX.appear(el,base,dir>=0&&k===0,true);
   /* Klick-Elemente, die schon beim Betreten sichtbar sind (data-step="0"), blenden genauso verzögert ein wie der übrige Text, statt sofort über der alten Folie zu stehen */
   el.querySelectorAll('[data-step],[data-until]').forEach(e=>{if(!e._on||isKept(e)||e.parentElement.closest('[data-step],[data-until]'))return;const dl=base+(+(e.dataset.in||0));
-    glide(e,'in',{},{from:{o:0},duration:400,delay:dl,easing:EZ.in,flat:true});wordsIn(e,dl,dir);FX.appear(e,dl,dir>=0&&k===0)});
+    if(!WAY.in)glide(e,'in',{},{from:{o:0},duration:400,delay:dl,easing:EZ.in,flat:true});comeIn(e,dl,dir,first);FX.appear(e,dl,dir>=0&&k===0)});
   if(dir>=0)el.querySelectorAll('[data-count]').forEach(e=>{if(isKept(e))countSet(e);else if(!e.closest('[data-step],[data-until]'))countUp(e,base+(+e.dataset.in||0))});else finalText(el);
-  if(old)leave(old,dir);
+  if(old)leave(st,old,dir);
   return el}
 };
 })();

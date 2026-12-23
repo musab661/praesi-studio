@@ -20,8 +20,8 @@ Eine eigene iPad-App, mit der ich meine Präsentationen (HTML-Dateien aus `decks
 3. Nicht umgesetzt: Liste vom PC-Server laden.
 
 ## Startbildschirm (wie die Vorlagen bei PowerPoint)
-- Oben „Neu erstellen“: Kategorien-Leiste, dann eine Reihe aus der Kachel „Neue Präsentation“ und den Designs der Kategorie (Vorschaubild, Name). Darunter „Meine Präsentationen“.
-- Design antippen: Vorschau, „Passt zu“, „Mit diesem Design erstellen“, „Beispiel ansehen“ (Beispiel-Deck mit Platzhaltern, nicht in der Liste).
+- Oben „Neu erstellen“: Kategorien-Leiste mit Anzahl, dann ein Raster aus der Kachel „Neue Präsentation“ und den Designs der Kategorie (Vorschaubild, Name, „Passt zu“). Ein Design darf in mehreren Kategorien stehen. Darunter „Meine Präsentationen“.
+- Design antippen: Vorschau, „Passt zu“, „Mit diesem Design erstellen“, „Beispiel ansehen“ (kurzes echtes Deck mit Quellen, erscheint nicht in der Liste).
 - „Neue Präsentation“: Thema, Fach/Anlass, Dauer, Design, Quellen/Notizen. Heute entsteht daraus ein kopierbarer Auftrag für Claude (Skill `praesi-studio`), das Ergebnis wird als `.json` importiert. **Später** (In-App-KI) erzeugt die App an dieser Stelle selbst ein JSON-Deck aus denselben Feldern; die Felder sind dafür schon so gewählt.
 - Daten kommen aus `engine/galerie/` (siehe `docs/ENGINE.md`, „Vorlagen-Galerie“).
 

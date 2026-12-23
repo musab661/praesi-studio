@@ -34,6 +34,7 @@ Decks als Code (`NAME.js`, `ENGINE.md`) funktionieren weiter. Sie sind nur noch 
 | `slides` | ja | Folien, siehe unten. Die Quellen-Folie hängt die Engine selbst an. |
 | `sources` | ja | Quellenverzeichnis, Einträge wie in `ENGINE.md` („Quellenverzeichnis“): Web `{title, site, author, date, url, accessed, short}`, Buch `{type: "book", author, year, title, publisher}`, Studie `{type: "paper", …}`, mitgegeben `given: true` |
 | `lang` | | `de` (Standard), `en`, `fr`, `es` … |
+| `design` | | die Bauweise der Präsentation: schlicht: `klartext`, `punkt`, `kacheln`, `gliederung`; dazu `tafel`, `schwarm`, `buch`, `pinnwand`, `cockpit`, `vitrine`, `karte`, `fenster`, `tiefenfahrt`, `comic`, `plakat`, `chat`, `trennlinie` (Auswahl und eigene Felder wie `geo`, `via`, `chapter`: `DESIGNS.md`). Bestimmt Aufbau, Bewegung, Folienübergang und das durchgehende Element. Ohne `design`: klassischer Aufbau mit Leitobjekt. |
 | `style` | | einer der 28 Styles (`KATALOG.md`, Abschnitt 3). Ohne Style: Grundfarben. |
 | `colors` | | Farben überschreiben: `bg`, `ink`, `mute`, `soft`, `accent`, `accent2` (`"#hex"`) |
 | `object` | | Leitobjekt (optional): `{"obj": NAME, "state": {…Startwerte}, "ease": {…}}`. `model` = beliebiges 3D-Modell (`.glb` aus der Bibliothek `"lib:NAME"`, aus `media` oder direkt als Adresse `"https://…/x.glb"`, Abschnitt „3D-Leitobjekt“), `earth` (Erde, Abschnitt „Erde“) oder `clip` (Video). Beide 3D-Objekte gibt es in mehreren **Looks** (Abschnitt „Looks“): nicht jedes Thema will ein Foto-Objekt. **Nicht jedes Deck braucht ein 3D-Objekt:** Ohne `object` tragen Typografie, Zahlen, Diagramme, Bilder und Effekte die Präsentation. Die alten gezeichneten Objekte aus `ENGINE.md` laufen noch, sind aber nicht mehr empfohlen: Sie sehen nach Basic Shapes aus. |
@@ -282,7 +283,7 @@ Jedes Textfeld ist ein String oder ein Objekt mit Effekt:
 - `**Wort**` = Akzentfarbe, aber nur in Fließtext und Punkten. In Überschriften bleibt `**Wort**` in Textfarbe: ein einzeln eingefärbtes Wort in der Überschrift ist ein typisches Muster von KI-Vorlagen. `==Wort==` = Markierung (für `fx: "mark"`), `\n` = Zeilenumbruch.
 - `[[Energie|Wasser|Zeit]]` mitten im Satz: nur dieses Wort tauscht pro Klick (Effekt `slot`), der Rest des Satzes bleibt stehen. Beispiel: `"text": "Wir brauchen [[Energie|Wasser|Zeit]]"` = 2 Klicks.
 - `{"text": "Erst das", "fx": "type", "v": ["Erst das", "Dann das"], "mode": "strike"}`: Effekt aus `ENGINE.md` („Effekte auf der Folie“), `v` = Zustände pro Klick. Weitere Angaben als Felder: `mode`, `speed`, `len`, `suf`, `pre`, `dec`, `shape`, `at` (eigene Klicks).
-- Gute Kandidaten: `roll` (Zahl), `type` (+ `strike`), `letters`, `words`, `scramble`, `flap`, `mark`, `fill`, `stamp`. `slot` als `fx` tauscht das ganze Feld, für ein Wort im Satz `[[a|b|c]]` nehmen.
+- Gute Kandidaten: `roll` (Zahl), `blend` (Zahl wechselt ruhig, ohne Rollen), `type` (+ `strike`), `letters`, `words`, `scramble`, `flap`, `mark`, `fill`, `stamp`. `slot` als `fx` tauscht das ganze Feld, für ein Wort im Satz `[[a|b|c]]` nehmen.
 
 ## Regeln, damit es gut aussieht
 - Wenig Text: Überschriften bis etwa 8 Wörter, Punkte bis etwa 6 Wörter, höchstens 5 Punkte.

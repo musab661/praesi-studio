@@ -1,0 +1,22 @@
+{
+ "format": "stagelo-deck/1",
+ "title": "Einmal um die Welt",
+ "lang": "de",
+ "design": "karte",
+ "slides": [
+  {"layout": "title", "title": "Einmal um die Welt", "sub": "Magellans Reise 1519 bis 1522", "notes": {"short": "• Einstieg", "long": "1519 sucht Magellan einen Weg nach Westen zu den Gewürzinseln."}},
+  {"layout": "number", "value": "5", "label": "Schiffe starten 1519 in Sanlúcar", "geo": {"name": "Sanlúcar", "at": [-6.35, 36.78]}, "zoom": 4, "src": "Quelle: Ohio State University", "notes": {"short": "• Fünf Schiffe", "long": "Am 20. September 1519 fahren sie mit rund 270 Mann in Südspanien los."}},
+  {"layout": "text", "title": "Meuterei im Winter", "text": "In San Julián meutern mehrere Kapitäne gegen Magellan.", "geo": {"name": "San Julián", "at": [-67.73, -49.31]}, "via": [[-20, 8], [-33, -9], [-41, -24.5]], "zoom": 4, "src": "Quelle: National Geographic", "notes": {"short": "• Meuterei", "long": "Im Winter 1520 meutern mehrere Kapitäne gegen Magellan."}},
+  {"layout": "text", "title": "Die Durchfahrt", "points": ["Über einen Monat durch die Meerenge", "Am 28. November 1520 im Pazifik", "Noch drei Schiffe"], "geo": {"name": "Magellanstraße", "at": [-70.9, -53.6]}, "zoom": 5, "src": "Quelle: National Geographic", "notes": [{"short": "• Über einen Monat", "long": "Die Durchfahrt dauert über einen Monat."}, {"short": "• Pazifik", "long": "Am 28. November 1520 sind sie durch."}, {"short": "• Drei Schiffe", "long": "Von fünf Schiffen sind noch drei da."}]},
+  {"layout": "number", "value": "100", "label": "Tage auf dem Pazifik bis zu den Marianen", "geo": {"name": "Marianen", "at": [144.8, 13.45]}, "zoom": 2, "src": "Quelle: National Geographic", "notes": {"short": "• 100 Tage", "long": "Rund 100 Tage sehen sie fast nur Wasser. 29 Männer sterben auf dieser Strecke."}},
+  {"layout": "text", "title": "Magellan stirbt", "text": "Am 27. April 1521 fällt er im Kampf auf der Insel Mactan.", "geo": {"name": "Mactan", "at": [123.97, 10.3]}, "zoom": 5, "notes": {"short": "• Mactan", "long": "Am 27. April 1521 stirbt Magellan im Kampf."}},
+  {"layout": "text", "title": "Am Ziel", "text": "November 1521: Auf den Molukken laden sie 381 Säcke Gewürznelken.", "geo": {"name": "Tidore", "at": [127.4, 0.68]}, "zoom": 5, "src": "Quelle: National Geographic", "notes": {"short": "• Molukken", "long": "Im November 1521 erreichen sie die Gewürzinseln. Die Victoria lädt 381 Säcke Nelken."}},
+  {"layout": "text", "title": "Elcano fährt weiter", "text": "Mit nur einem Schiff geht es um das Kap der Guten Hoffnung.", "geo": {"name": "Kap der Guten Hoffnung", "at": [18.47, -34.36]}, "via": [[125.6, -7], [112, -14], [60, -36]], "zoom": 3, "src": "Quelle: Ohio State University", "notes": {"short": "• Elcano", "long": "Juan Sebastián Elcano fährt weiter nach Westen, um das Kap der Guten Hoffnung."}},
+  {"layout": "number", "value": "18", "label": "Männer kommen 1522 zurück, von rund 270", "geo": {"name": "Sanlúcar", "at": [-6.35, 36.78]}, "via": [[-8, -8], [-24, 14], [-18, 30]], "zoom": 4, "src": "Quelle: Ohio State University", "notes": {"short": "• 18 Männer", "long": "Am 6. September 1522 kommen sie zurück."}},
+  {"layout": "big", "text": "Fast drei Jahre, einmal um die ganze Erde.", "geo": "alle", "notes": {"short": "• Schluss", "long": "Fast drei Jahre, einmal um die ganze Erde."}}
+ ],
+ "sources": [
+  {"title": "Magellan’s Circumnavigation of the Earth", "site": "Origins, Ohio State University", "url": "https://origins.osu.edu/milestones/magellan-circumnavigation-earth", "accessed": "2026-12-23"},
+  {"title": "240 men started Magellan’s voyage around the world. Only 18 finished it.", "site": "National Geographic History", "url": "https://www.nationalgeographic.com/history/history-magazine/article/240-men-started-magellan-voyage-around-world-only-18-finished-it", "accessed": "2026-12-23"}
+ ]
+}

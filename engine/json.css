@@ -42,3 +42,7 @@
 /* Straße: Die Quelle rückt unter den Weg, der Hinweis auf der Quellenfolie nach oben rechts */
 .r-stage .src{top:1026px!important}
 .r-stage .q-f{left:auto;right:200px;top:190px}
+/* Textkasten der Designs (design.js): fester Platz, die Schriftgröße wird gemessen und steht am Inhalt */
+.d-b{position:absolute}.d-b>.d-i{position:absolute;left:0;right:0;margin:0}
+.d-i>*{position:static;margin:0;font-size:1em}.d-i .t{line-height:1.24}
+.d-src .t,.d-tag .t{color:var(--soft)}

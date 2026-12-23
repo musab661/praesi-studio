@@ -115,6 +115,8 @@ Der Folienaufbau darf und soll wechseln: `figure` (ganze Breite), `number` und `
 
 ## 3. Styles: welcher wann
 
+**Vorher `design` wählen** (`DESIGNS.md`): Die sieben Designs unterscheiden sich im ganzen Aufbau. Ein Style ist mit `design` nur noch die Farbwelt, ohne `design` steht er für den klassischen Aufbau.
+
 Erst Epoche und Fach, dann Stimmung. Styles verändern Farbe, Schrift, Hintergrund und das Studiolicht hinter dem Leitobjekt, nicht die Bewegung. Dunkle Styles (`museum`, `space`, `luxury`, `deco`, `neon`, `hud`) lassen 3D-Modelle am stärksten wirken, wie im Fotostudio. Jeder Style bringt einen Look für das Leitobjekt mit (Foto, Hologramm, Comic, Ton, Strich, flach; `JSON.md`, „Looks“).
 
 | Style | Charakter | erste Wahl für |

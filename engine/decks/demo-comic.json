@@ -1,0 +1,19 @@
+{
+ "format": "stagelo-deck/1",
+ "title": "Das Bärtierchen",
+ "lang": "de",
+ "design": "comic",
+ "slides": [
+  {"layout": "title", "title": "Das Bärtierchen", "sub": "Winzig, langsam, kaum kleinzukriegen", "notes": {"short": "• Einstieg", "long": "Einer der härtesten Helden der Natur ist gerade mal einen Millimeter lang."}},
+  {"layout": "number", "value": "1 mm", "label": "lang, viel größer wird keine Art", "src": "Quelle: ESA", "notes": {"short": "• 1 Millimeter", "long": "Die größte Art ist gerade mal gut einen Millimeter lang."}},
+  {"layout": "cards", "title": "Seine Superkräfte", "cards": [{"head": "Kälte", "text": "Bis −272 Grad"}, {"head": "Hitze", "text": "Bis 150 Grad"}, {"head": "Durst", "text": "10 Jahre ohne Wasser"}, {"head": "Strahlung", "text": "Extrem widerstandsfähig"}], "src": "Quelle: ESA", "notes": [{"short": "• Kälte", "long": "Minus 272 Grad, fast der absolute Nullpunkt."}, {"short": "• Hitze", "long": "Bis 150 Grad."}, {"short": "• Durst", "long": "Zehn Jahre ohne Wasser."}, {"short": "• Strahlung", "long": "Auch Strahlung hält es extrem gut aus."}]},
+  {"layout": "question", "question": "Überlebt es im Weltall?", "answer": "Ja! 2007 getestet.", "notes": [{"short": "• Frage", "long": "Was meint ihr?"}, {"short": "• Ja", "long": "2007 waren rund 3.000 Tiere mit einer Kapsel im All."}]},
+  {"layout": "number", "value": "12", "label": "Tage im All, mit rund 3.000 Tieren", "src": "Quelle: ESA, Mission Foton-M3", "notes": {"short": "• 12 Tage", "long": "So lange war die Kapsel in der Umlaufbahn."}},
+  {"layout": "quote", "quote": "The water bears are something new. Nobody knew about that capability.", "author": "René Demets, ESA", "notes": {"short": "• Zitat", "long": "René Demets von der ESA sagte, das habe vorher niemand gewusst."}},
+  {"layout": "compare", "title": "Ohne Schutz im All", "left": {"head": "Mensch", "points": ["Braucht einen Anzug", "Braucht Luft"]}, "right": {"head": "Bärtierchen", "points": ["Braucht keinen Anzug", "Trocknet aus und wartet"]}, "notes": [{"short": "• Vergleich", "long": "Und wir?"}, {"short": "• Mensch", "long": "Wir sind da deutlich empfindlicher."}, {"short": "• Bärtierchen", "long": "Dem Bärtierchen macht das nichts aus."}]},
+  {"layout": "big", "text": "Einen Umhang braucht es nicht!", "notes": {"short": "• Schluss", "long": "Einen Umhang braucht es nicht."}}
+ ],
+ "sources": [
+  {"title": "Tiny animals survive exposure to space", "site": "European Space Agency (ESA)", "url": "https://www.esa.int/Our_Activities/Human_and_Robotic_Exploration/Research/Tiny_animals_survive_exposure_to_space", "accessed": "2026-12-23"}
+ ]
+}

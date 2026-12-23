@@ -209,6 +209,12 @@ pt:(el,num,H)=>x=>{el.style.transform=`translate(${(x[0]-el._at[0]).toFixed(2)}p
   const i=Math.floor(x[2]+1e-6),f=Math.max(0,x[2]-i),t=''+mod(i,10),u=''+mod(i+1,10),v=d=>(o*K.clamp(1-d*1.12)).toFixed(3);if(a.textContent!==t)a.textContent=t;if(b.textContent!==u)b.textContent=u;
   a.style.transform=`translate(-50%,${(-f*H).toFixed(2)}px)`;a.style.opacity=v(f);b.style.transform=`translate(-50%,${((1-f)*H).toFixed(2)}px)`;b.style.opacity=v(1-f)}};
 
+/* ---------- blend: Der alte Wert blendet aus, der neue ein. Für ruhige Designs: Es steht nie eine falsche Zahl da ---------- */
+R.blend={
+mount(e){e.textContent=vals(e)[0]},
+set(e,s,an){const t=vals(e)[s];if(!an){glide(e,'bl',{},{duration:0,flat:true});e.textContent=t;return}
+  glide(e,'bl',{o:0},{duration:190,easing:E.out,flat:true,done(){e.textContent=t;glide(e,'bl',{},{duration:420,easing:EZ.in,flat:true})}})}};
+
 /* ---------- letters: Buchstaben bauen sich zum nächsten Wort um (gleiche Buchstaben wandern, neue spalten sich ab) ---------- */
 R.letters={
 mount(e){e.classList.add('fx-letters');e.textContent=vals(e)[0]},
@@ -231,14 +237,20 @@ paint(e,[x,y,l]){const r=Math.exp(l),d=+(e.dataset.dim||.62),c=e.dataset.color||
   for(let i=0;i<=8;i++){const t=i/8;G.addColorStop(t,`rgba(${c},${(d*t*t*(3-2*t)).toFixed(4)})`)}g.clearRect(0,0,480,270);g.fillStyle=G;g.fillRect(0,0,480,270)},
 set(e,s,an){flow(e,'p',this.pos(e,s),an?1300:0,x=>this.paint(e,x),{ease:E.move})}};
 
+/* Gemessen wird mit achsparallelen Rechtecken. Liegt der Text auf einem schiefen Blatt oder fährt die Kamera schräg, stimmten sie nicht, und die Buchstaben rutschten am Ende ein Stück.
+   level stellt gedrehte Eltern für die Dauer der Messung gerade (im selben Augenblick wieder zurück, zu sehen ist davon nichts) */
+const level=(e,f)=>{const L=[];for(let p=e;p&&p.nodeType===1&&!p.classList.contains('stage');p=p.parentElement){const c=getComputedStyle(p),m=/^matrix\(([^)]+)/.exec(c.transform),r=c.rotate&&c.rotate!=='none'&&c.rotate!=='0deg',b=m?Math.abs(+m[1].split(',')[1])>1e-5:c.transform.startsWith('matrix3d');
+    if(r||b){L.push([p,p.style.rotate,p.style.transform]);if(r)p.style.rotate='none';if(b)p.style.transform='none'}}
+  try{return f()}finally{L.forEach(([p,r,m])=>{p.style.rotate=r;p.style.transform=m})}};
+
 return{
-  mount(sec){all(sec).forEach(e=>{if(!e._fx){e._fx={s:0};R[e.dataset.fx].mount(e)}})},
-  set(sec,k,an,dir){all(sec).forEach(e=>{const s=stateOf(e,k);if(s===e._fx.s)return;const was=e._fx.s;e._fx.s=s;R[e.dataset.fx].set(e,s,an&&!reduced,was,dir)})},
+  mount(sec){all(sec).forEach(e=>{if(!e._fx){e._fx={s:0};level(e,()=>R[e.dataset.fx].mount(e))}})},
+  set(sec,k,an,dir){all(sec).forEach(e=>{const s=stateOf(e,k);if(s===e._fx.s)return;const was=e._fx.s;e._fx.s=s;level(e,()=>R[e.dataset.fx].set(e,s,an&&!reduced,was,dir))})},
   /* Element wird sichtbar: Einleitung (fresh = vorwärts und auf Klick 0) oder einblenden */
   appear(root,base,fresh,skipSteps){const list=root.matches&&root.matches('[data-fx]')?[root]:[];list.push(...root.querySelectorAll('[data-fx]'));
     list.forEach(e=>{const T=R[e.dataset.fx];if(!T||reduced||e.dataset.fx==='spot')return;if(skipSteps&&e.closest('[data-step],[data-until]'))return;
       const host=e.closest('[data-in]');if(!host)return;const dl=base+(host!==root?+(host.dataset.in||0):0);
-      if(fresh&&T.intro){glide(e,'fx',{},{from:{o:0},duration:450,delay:dl,easing:EZ.in});T.intro(e,dl);return}
+      if(fresh&&T.intro){glide(e,'fx',{},{from:{o:0},duration:450,delay:dl,easing:EZ.in});level(e,()=>T.intro(e,dl));return}
       glide(e,'fx',{},{from:{o:0},duration:700,delay:dl,easing:EZ.in,flat:true})})},
   types:R,fly,glyphs,widths,stagePos,whole,tally,at,paintP,ghost,shown,open,close,clear,retext,span,copy,esc,mod,E};
 })();

@@ -50,9 +50,20 @@ enum JSONDeckBuilder {
 
         let player = try Player.shared()
         let styleName = spec["style"] as? String ?? ""
-        var style = Player.Style(css: "", fonts: [], preload: [])
+        var style = Player.Style(css: "", fonts: [], preload: [], colors: "", js: "")
         if !styleName.isEmpty {
             if let s = player.style(styleName) { style = s } else { problems.append("unbekannter Style „\(styleName)“") }
+        }
+        // Design (Aufbau, Bewegung, Folienübergang): bringt eigenes CSS, eigene Schriften und Code mit, der Style liefert dann
+        // nur noch seine Farben. Wie deck_style() in build.py.
+        let designName = spec["design"] as? String ?? ""
+        if !designName.isEmpty {
+            if let d = player.style("design-" + designName) {
+                style = Player.Style(css: d.css + (style.colors.isEmpty ? "" : "\n" + style.colors),
+                                     fonts: d.fonts, preload: d.preload, colors: "", js: d.js)
+            } else {
+                problems.append("unbekannter Stil „\(designName)“ (die App kennt: \(player.designNames.joined(separator: ", ")))")
+            }
         }
 
         // Schriften: die des Decks (oder Grundschriften, wenn der Style keine hat), dann die des Styles, ohne Doppelte
@@ -118,8 +129,10 @@ enum JSONDeckBuilder {
             || deckData.contains("\"country\"") || deckData.contains("\"countries\"")
         var worldJS = ""
         if world { worldJS = try player.world() }
-        // three.js nur für echte 3D-Modelle (obj "model") und die echte Erde (obj "earth")
-        if object == "model" || object == "earth" { worldJS += "\n" + (try player.three()) }
+        // three.js nur für echte 3D-Modelle (obj "model") und die echte Erde (obj "earth").
+        // Designs zeigen Modelle auch einzeln pro Folie ("obj": {"src": …}), ohne "object" für das ganze Deck
+        let modelOnSlide = !designName.isEmpty && objectStates(spec).contains { ($0["src"] as? String)?.isEmpty == false }
+        if object == "model" || object == "earth" || modelOnSlide { worldJS += "\n" + (try player.three()) }
         let safeTitle = title.replacingOccurrences(of: "&", with: "&amp;").replacingOccurrences(of: "<", with: "&lt;")
 
         let html = player.template
@@ -129,6 +142,7 @@ enum JSONDeckBuilder {
             .replacingOccurrences(of: "__LANG__", with: lang)
             .replacingOccurrences(of: "__TITLE__", with: safeTitle)
             .replacingOccurrences(of: "__HEADING__", with: safeTitle)
+            .replacingOccurrences(of: "__P_DESIGN__", with: style.js)
             .replacingOccurrences(of: "__P_DECK__", with: deck)
         return (html, title)
     }
@@ -137,21 +151,27 @@ enum JSONDeckBuilder {
 
     /// Alle "lib:NAME"-Verweise (Startzustand und Zustände der Folien), dazu die Erd-Texturen für obj "earth". Wie lib_refs() in build.py.
     static func libraryRefs(_ spec: [String: Any], object: String?) -> Set<String> {
+        var refs = Set(objectStates(spec).compactMap { $0["src"] as? String }.filter { $0.hasPrefix("lib:") })
+        if object == "earth" { refs.formUnion(earthTextures) }
+        return refs
+    }
+
+    /// Alle Zustände des Leitobjekts (Start und Folien). Wie obj_states() in build.py.
+    static func objectStates(_ spec: [String: Any]) -> [[String: Any]] {
         var states: [[String: Any]] = []
         if let s = (spec["object"] as? [String: Any])?["state"] as? [String: Any] { states.append(s) }
         for case let slide as [String: Any] in spec["slides"] as? [Any] ?? [] {
             if let o = slide["obj"] as? [String: Any] { states.append(o) }
             if let list = slide["obj"] as? [Any] { states += list.compactMap { $0 as? [String: Any] } }
         }
-        var refs = Set(states.compactMap { $0["src"] as? String }.filter { $0.hasPrefix("lib:") })
-        if object == "earth" { refs.formUnion(earthTextures) }
-        return refs
+        return states
     }
 
     /// Die festen Teile aus dem App-Bundle (Ordner "Player"), einmal geladen
     final class Player {
-        struct Style { let css: String; let fonts: [String]; let preload: [String] }
-        private struct StyleMeta: Decodable { let fonts: [String]; let preload: [String] }
+        /// colors = nur die Farb-Variablen eines Styles (für Decks mit "design"), js = Code eines Designs
+        struct Style { let css: String; let fonts: [String]; let preload: [String]; let colors: String; let js: String }
+        private struct StyleMeta: Decodable { let fonts: [String]; let preload: [String]; let colors: String? }
 
         let template: String
         private let dir: URL
@@ -187,7 +207,17 @@ enum JSONDeckBuilder {
             guard let m = meta[name],
                   let css = try? String(contentsOf: dir.appendingPathComponent("styles/\(name).css.txt"), encoding: .utf8)
             else { return nil }
-            return Style(css: css, fonts: m.fonts, preload: m.preload)
+            var js = ""
+            if name.hasPrefix("design-") {
+                guard let code = try? String(contentsOf: dir.appendingPathComponent("styles/\(name).js.txt"), encoding: .utf8) else { return nil }
+                js = code
+            }
+            return Style(css: css, fonts: m.fonts, preload: m.preload, colors: m.colors ?? "", js: js)
+        }
+
+        /// Namen der Designs ("design-plakat" → "plakat")
+        var designNames: [String] {
+            meta.keys.filter { $0.hasPrefix("design-") }.map { String($0.dropFirst(7)) }.sorted()
         }
 
         func font(_ key: String) -> String? {
