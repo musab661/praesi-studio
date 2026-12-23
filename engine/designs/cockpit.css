@@ -1,5 +1,5 @@
 /* @style {"fonts": ["grotesk"], "preload": ["600 100px Grotesk", "400 40px Grotesk"]} */
-/* Leuchtendes Instrument auf Dunkel, das sich dreht, misst und auf den Punkt zeigt. Passt zu: Technik, Informatik, KI, Raumfahrt, Autos, Energie, Physik */
+/* Großes Instrument auf Dunkel, das sich dreht, misst und auf die aktuelle Zeile zeigt. Passt zu: Technik, Informatik, KI, Raumfahrt, Autos, Energie, Physik */
 :root{--bg:#060E16;--ink:#EAF6FA;--mute:#A3BFCA;--soft:#6D8A97;--accent:#4FD5EE;--warn:#FFB84D;--startbg:#060E16;--startink:#EAF6FA;--fd:Grotesk;--fdw:600;--fb:Grotesk;--h-track:-.03em}
 .d-cockpit .d-b{font-family:var(--fb),sans-serif;color:var(--ink);font-weight:450;line-height:1.2;letter-spacing:-.018em}
 .d-cockpit .t{margin:0;color:inherit;font-size:1em;font-weight:inherit;line-height:inherit;letter-spacing:inherit}

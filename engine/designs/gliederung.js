@@ -15,7 +15,7 @@ text(s){const P=list(s.points),rev=s.build!=='none',y=s.title?290:150;if(!P.leng
   return{h:hd(s)+(s.text?box({v:s.text,x:X0,y,w:W,h:200,max:48,min:28,k:'nb',dl:80}):'')+rows(P,s.text?y+230:y,s.text?920-y-230:940-y,{rev}),k:Math.max(rev?P.length-1:0,stepsIn(s.title,s.text,P))}},
 number(s){const q=shares(s),v=value(s),L=s.label||s.title,T=s.title&&s.title!==L;
   if(q)return{h:(T?hd(s):'')+box({v,x:X0,y:360,w:820,h:270,va:'b',max:250,min:80,k:'zahl'})+box({v:L,x:X0+4,y:660,w:760,h:240,max:52,min:28,k:'nb',dl:100})+`<div class="saeule" data-in="80"><i data-by="${q.map(p=>(p/100).toFixed(4)).join(',')}"></i></div>`,k:Math.max(q.length-1,stepsIn(v,L))};
-  return{h:(T?hd(s):'')+box({v,x:X0-6,y:270,w:W+60,h:350,va:'b',max:330,min:80,k:'zahl'})+box({v:L,x:X0,y:664,w:W-100,h:240,max:58,min:30,k:'nb',dl:120}),k:stepsIn(v,L)}},
+  return{h:(T?hd(s):'')+box({v,x:X0-6,y:270,w:W+6,h:350,va:'b',max:330,min:80,k:'zahl'})+box({v:L,x:X0,y:664,w:W-100,h:240,max:58,min:30,k:'nb',dl:120}),k:stepsIn(v,L)}},
 big:s=>({h:box({v:s.text||s.title,x:X0,y:130,w:W+20,h:800,va:'m',max:128,min:50,k:'gr'}),k:stepsIn(s.text||s.title)}),
 quote(s){const t=DESIGN.quoteHTML(s,X_.lang);return{h:box({html:`<p class="t"${t.attrs}>${t.html}</p>`,x:X0,y:150,w:W,h:580,va:'m',max:98,min:38,k:'tx kursiv'})+box({v:s.author,x:X0,y:770,w:W,h:130,max:44,min:26,k:'nb',dl:160}),k:t.steps}},
 question:s=>({h:box({v:s.question||s.title,x:X0,y:150,w:W,h:s.answer?400:760,va:s.answer?'b':'m',max:118,min:46,tag:'h2',k:'gr kursiv'})+(s.answer?box({v:s.answer,x:X0,y:610,w:W,h:320,max:72,min:32,step:1,k:'an'}):''),k:s.answer?1:0}),

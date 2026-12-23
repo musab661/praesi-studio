@@ -19,8 +19,8 @@ const TEIL={1:[{h:1,c:[1]}],2:[{h:1,c:[1.1,1]}],3:[{h:1,c:[1.2,1]},{h:1,c:[1]}],
 const b=(t,o)=>box({x:t.x,y:t.y,w:t.w,h:t.h,...o});
 /* Erzählkasten: gelber Zettel mit Rand, so groß wie sein Text */
 const kap=(v,o)=>v==null||v===''?'':box({html:el(o.tag||'p',v,'t kp'+(o.f?' '+o.f:'')),max:50,min:26,...o});
-const titelzeile=(s,i)=>s.title?{h:kap(s.title,{x:L0-6,y:22,w:1500,h:96,va:'m',max:62,min:32,tag:'h2',dl:0,k:'laut'}),y0:140}:{h:'',y0:T0};
-const src=(s,re)=>s.src||s.credit?box({k:'d-src',html:`<p class="t"><span>${plain(s.src||s.credit)}</span></p>`,x:re?1100:60,al:re?'r':'l',y:1002,w:760,h:34,max:23,min:17,dl:200}):'';
+const titelzeile=(s,i)=>s.title?{h:kap(s.title,{x:L0+18,y:22,w:1500,h:96,va:'m',max:62,min:32,tag:'h2',dl:0,k:'laut'}),y0:140}:{h:'',y0:T0};
+const src=(s,re)=>s.src||s.credit?box({k:'d-src',html:`<p class="t"><span>${plain(s.src||s.credit)}</span></p>`,x:re?1080:78,al:re?'r':'l',y:1002,w:760,h:34,max:23,min:17,dl:200}):'';
 const REIH=[['g','b','w','p','n','w'],['b','w','g','n','w','p'],['w','p','b','g','w','n']];
 const SL={
 title:(s,n,i)=>({h:b({x:130,y:s.sub?170:150,w:1660,h:s.sub?600:780},{v:s.title,al:'c',va:'m',max:n?240:280,min:80,tag:n?'h2':'h1',k:'wucht',dl:120})+kap(s.sub,{al:'c',x:260,y:800,w:1400,h:150,va:'m',max:56,min:28,dl:320}),k:stepsIn(s.title,s.sub),d:[{p:[[eck(L0,T0,1840,1000),n?'b':'g']],ra:1}]}),
@@ -48,10 +48,12 @@ custom:s=>({h:s.html||'',k:s.steps||0,d:[{p:[[eck(L0,T0,1840,1000),'w']]}]})};
 SL.figure=SL.stage=(s,n,i)=>s.text&&!s.title?SL.big(s,n):SL.text(s,n,i);
 /* ---------- Ziele ---------- */
 const mitte=q=>[(q[0]+q[2]+q[4]+q[6])/4,(q[1]+q[3]+q[5]+q[7])/4];
+/* Foto in einem Panel wechseln: Das alte blendet aus, während das neue kommt */
+const foto=(S,j,ph,now)=>{if(S.qh[j]===ph&&ph&&!now){/* zurück zum eben gezeigten */const a=S.qa[j];S.qh[j]=S.ph[j];S.qa[j]=S.pa[j];S.ph[j]=ph;S.pa[j]=a;return}if(S.ph[j]&&!now){S.qh[j]=S.ph[j];S.qa[j]=S.pa[j]}else S.qh[j]=null;S.ph[j]=ph;S.pa[j]=now?1:0};
 function aim(S,i,k,now){const q=DESIGN.stOf(i,k),f=S.f,put=(n,v,d)=>now?f.set(n,v):f.to(n,v,d),P=q.p||[];S.i=i;S.k=k;
   for(let j=0;j<NP;j++){const o=j*PF,p=P[j];if(p){const z=p[0].q,c=FARBE[p[1]],aus=!S.an[j];/* Neues Panel klappt aus seiner Mitte auf */if(aus&&!now){const[a,b]=mitte(z);for(let m=0;m<4;m++){f.set(o+m*2,a+(z[m*2]-a)*.05);f.set(o+m*2+1,b)}for(let m=0;m<3;m++)f.set(o+8+m,c[m]);f.set(o+11,p[1]==='z'?.16:1)}
-      for(let m=0;m<8;m++)put(o+m,z[m],aus&&!k?j*.05:0);for(let m=0;m<3;m++)put(o+8+m,c[m]);put(o+11,p[1]==='z'?.16:1);S.an[j]=1;const ph=p[2]||null;if(ph!==S.ph[j]){S.ph[j]=ph;S.pa[j]=now?1:0}}
-    else{if(S.an[j]){const z=Array.from({length:8},(_,m)=>f.z[o+m]),[a,b]=mitte(z);for(let m=0;m<4;m++){put(o+m*2,a+(z[m*2]-a)*.03);put(o+m*2+1,b)}}S.an[j]=0;S.ph[j]=null}}
+      for(let m=0;m<8;m++)put(o+m,z[m],aus&&!k?j*.05:0);for(let m=0;m<3;m++)put(o+8+m,c[m]);put(o+11,p[1]==='z'?.16:1);S.an[j]=1;const ph=p[2]||null;if(ph!==S.ph[j])foto(S,j,ph,now)}
+    else{if(S.an[j]){const z=Array.from({length:8},(_,m)=>f.z[o+m]),[a,b]=mitte(z);for(let m=0;m<4;m++){put(o+m*2,a+(z[m*2]-a)*.03);put(o+m*2+1,b)}}S.an[j]=0;if(S.ph[j])foto(S,j,null,now)}}
   const neu=(n,v)=>{if(f.x[n]<.02&&!now)return true};put(F.st,q.st||0,q.st?.12:0);if(q.st){f.x[F.st]<.02?(f.set(F.sx,q.sx),f.set(F.sy,q.sy)):(put(F.sx,q.sx),put(F.sy,q.sy))}
   put(F.bl,q.bl||0,q.bl?.12:0);if(q.b){const L=[...q.b,q.zx,q.zy],I=[F.b,F.b+1,F.b+2,F.b+3,F.zx,F.zy];L.forEach((v,m)=>f.x[F.bl]<.02?f.set(I[m],v):put(I[m],v))}put(F.fr,q.fr||0);put(F.ra,q.ra||0);put(F.dr,i*.35)}
 /* ---------- Zeichnen ---------- */
@@ -62,8 +64,8 @@ function malen(g,S){const x=S.f.x,I=S.C.i;g.fillStyle=K.css(S.C.bg);g.fillRect(0
   for(let j=0;j<NP;j++){const o=j*PF,Q=Array.from({length:8},(_,m)=>x[o+m]),w=Math.max(Math.abs(Q[2]-Q[0]),Math.abs(Q[4]-Q[6])),h=Math.max(Math.abs(Q[7]-Q[1]),Math.abs(Q[5]-Q[3]));if(w<6||h<6)continue;if(!S.an[j]&&w<130)continue;
     const c=[x[o+8],x[o+9],x[o+10]].map(v=>Math.max(0,Math.min(255,v)));g.save();weg(g,Q);g.fillStyle=K.css(c);g.fill();g.clip();
     const ra=K.clamp(x[F.ra]);if(!j&&ra>.004){/* Strahlen hinter dem Titel */g.fillStyle=`rgba(255,255,255,${(.34*ra).toFixed(3)})`;g.beginPath();for(let m=0;m<18;m++){const a=x[F.dr]+m/18*Math.PI*2,b=a+Math.PI/18;g.moveTo(960,540);g.lineTo(960+Math.cos(a)*1400,540+Math.sin(a)*1400);g.lineTo(960+Math.cos(b)*1400,540+Math.sin(b)*1400);g.closePath()}g.fill()}
-    const wei=c[0]>248&&c[1]>248&&c[2]>248;if(!wei&&x[o+11]>.2){g.globalAlpha=K.clamp((x[o+11]-.2)*1.4);g.drawImage(raster(),0,0);g.globalAlpha=1}
-    const src=S.ph[j]&&DESIGN.photo(S.ph[j]);if(src&&src.ok){const X0=Math.min(Q[0],Q[6]),Y0=Math.min(Q[1],Q[3]),X1=Math.max(Q[2],Q[4]),Y1=Math.max(Q[5],Q[7]);g.globalAlpha=K.clamp(S.pa[j]);g.drawImage(src.im,...DESIGN.crop(src,X1-X0,Y1-Y0),X0,Y0,X1-X0,Y1-Y0);g.globalAlpha=1}
+    const wei=c[0]+c[1]+c[2]>764;if(!wei&&x[o+11]>.2){g.globalAlpha=K.clamp((x[o+11]-.2)*1.4)*K.clamp((765-c[0]-c[1]-c[2])/90);g.drawImage(raster(),0,0);g.globalAlpha=1}
+    for(const[h,al]of[[S.qh[j],S.qa[j]],[S.ph[j],S.pa[j]]]){const src=h&&al>0&&DESIGN.photo(h);if(!src||!src.ok)continue;const X0=Math.min(Q[0],Q[6]),Y0=Math.min(Q[1],Q[3]),X1=Math.max(Q[2],Q[4]),Y1=Math.max(Q[5],Q[7]);g.globalAlpha=al>=1?1:al*al*(3-2*al);g.drawImage(src.im,...DESIGN.crop(src,X1-X0,Y1-Y0),X0,Y0,X1-X0,Y1-Y0);g.globalAlpha=1}
     const fr=K.clamp(x[F.fr]);if(!j&&fr>.004){g.globalAlpha=fr;g.font='760px Comic';g.textAlign='center';g.textBaseline='middle';g.save();g.translate(1560,590);g.rotate(.12);g.fillStyle='#fff';g.strokeStyle=K.css(I);g.lineWidth=26;g.lineJoin='round';g.strokeText('?',0,0);g.fillText('?',0,0);g.restore();g.globalAlpha=1}
     g.restore();weg(g,Q);g.strokeStyle=K.css(I,K.clamp(x[o+11]));g.lineWidth=Math.min(11,w*.12,h*.3+3);g.stroke()}
   /* Explosion */const st=K.clamp(x[F.st]*1);if(st>.01){const pts=(q,dx,dy)=>{g.beginPath();stern.forEach((r,m)=>{const a=m/36*Math.PI*2-.12,X=x[F.sx]+dx+Math.cos(a)*r*720*q,Y=x[F.sy]+dy+Math.sin(a)*r*395*q;m?g.lineTo(X,Y):g.moveTo(X,Y)});g.closePath()};g.fillStyle=K.css(I);pts(st,14,16);g.fill();g.fillStyle=K.css(FARBE.g);pts(st,0,0);g.fill();g.lineWidth=11;g.strokeStyle=K.css(I);g.stroke();g.fillStyle=K.css(FARBE.r);pts(st*.84,0,0);g.fill()}
@@ -74,9 +76,9 @@ slide(s,i,X){const lay=s.layout||(s.html?'custom':'text');if(!SL[lay])throw new 
   return{html:r.h+src(s,r.re)+(s.tag&&lay==='title'?kap(s.tag,{k:'d-tag',x:1200,al:'r',y:70,w:620,h:60,va:'m',max:30,min:20,f:'weiss',dl:0}):''),steps:r.k,st:r.d}},
 end:()=>({st:[{p:[[eck(L0,T0,1840,1000),'w']]}]}),
 layer:()=>({screen:true,
-init(){return{f:DESIGN.feder(NF,9.5),an:Array(NP).fill(0),ph:Array(NP).fill(null),pa:Array(NP).fill(0),C:{i:DESIGN.col('--ink'),bg:DESIGN.col('--papier')}}},
+init(){return{f:DESIGN.feder(NF,9.5),an:Array(NP).fill(0),ph:Array(NP).fill(null),pa:Array(NP).fill(0),qh:Array(NP).fill(null),qa:Array(NP).fill(0),C:{i:DESIGN.col('--ink'),bg:DESIGN.col('--papier')}}},
 show(st,S,id,L,i,k,dir,first){st._dir=first?0:dir;aim(S,i,k);return 1.6},
-update(st,S,id,L,s,t,T,dt){S.f.step(dt);for(let j=0;j<NP;j++)if(S.ph[j])S.pa[j]=dt?Math.min(1,S.pa[j]+dt*3.2):1},
+update(st,S,id,L,s,t,T,dt){S.f.step(dt);for(let j=0;j<NP;j++){if(S.ph[j])S.pa[j]=dt?Math.min(1,S.pa[j]+dt*3.2):1;if(S.qh[j]&&!((S.qa[j]=dt?S.qa[j]-dt*(S.ph[j]?1.6:4.5):0)>0))S.qh[j]=null}},
 paint(g,S){malen(g,S)},
 stat(S,id,L,i,k){aim(S,i,k,true)}}),
 way(){const w=DESIGN.weg({in:{},out:{d:160},leave:{d:170},base:230});return{...w,

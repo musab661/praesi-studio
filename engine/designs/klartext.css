@@ -1,5 +1,5 @@
 /* @style {"fonts": ["atkinson"], "preload": ["640 100px Atkinson", "420 40px Atkinson"]} */
-/* Nur Schrift auf Weiß: Die Zeile, über die gerade gesprochen wird, steht immer an derselben Stelle. Passt zu: jedem Thema, Referat, GFS, Verteidigung, wenn der Vortrag im Mittelpunkt steht */
+/* Nur Schrift auf Weiß: Die Zeile, über die gerade gesprochen wird, steht immer an derselben Stelle. Passt zu: Referat, GFS, Verteidigung, fast jedes Thema, wenn der Vortrag im Mittelpunkt steht */
 :root{--bg:#FFFFFF;--ink:#121416;--mute:#4B5157;--soft:#8A9197;--accent:#1F3A93;--startbg:#FFFFFF;--startink:#121416;--fd:Atkinson;--fdw:640;--fb:Atkinson;--h-track:-.018em}
 /* Was oben hinausläuft, wird vorher blass, statt an der Kante abgeschnitten zu werden */
 .d-klartext .slide{-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 76px);mask-image:linear-gradient(to bottom,transparent 0,#000 76px)}

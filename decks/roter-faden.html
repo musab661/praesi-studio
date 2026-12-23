@@ -1692,6 +1692,12 @@ pt:(el,num,H)=>x=>{el.style.transform=`translate(${(x[0]-el._at[0]).toFixed(2)}p
   const i=Math.floor(x[2]+1e-6),f=Math.max(0,x[2]-i),t=''+mod(i,10),u=''+mod(i+1,10),v=d=>(o*K.clamp(1-d*1.12)).toFixed(3);if(a.textContent!==t)a.textContent=t;if(b.textContent!==u)b.textContent=u;
   a.style.transform=`translate(-50%,${(-f*H).toFixed(2)}px)`;a.style.opacity=v(f);b.style.transform=`translate(-50%,${((1-f)*H).toFixed(2)}px)`;b.style.opacity=v(1-f)}};
 
+/* ---------- blend: Der alte Wert blendet aus, der neue ein. Für ruhige Designs: Es steht nie eine falsche Zahl da ---------- */
+R.blend={
+mount(e){e.textContent=vals(e)[0]},
+set(e,s,an){const t=vals(e)[s];if(!an){glide(e,'bl',{},{duration:0,flat:true});e.textContent=t;return}
+  glide(e,'bl',{o:0},{duration:190,easing:E.out,flat:true,done(){e.textContent=t;glide(e,'bl',{},{duration:420,easing:EZ.in,flat:true})}})}};
+
 /* ---------- letters: Buchstaben bauen sich zum nächsten Wort um (gleiche Buchstaben wandern, neue spalten sich ab) ---------- */
 R.letters={
 mount(e){e.classList.add('fx-letters');e.textContent=vals(e)[0]},
@@ -2963,6 +2969,8 @@ function themeUI(){const cv=document.createElement('canvas').getContext('2d'),cs
   const lum=c=>{const f=x=>(x/=255)<=.03928?x/12.92:Math.pow((x+.055)/1.055,2.4);return .2126*f(c[0])+.7152*f(c[1])+.0722*f(c[2])};
   const con=(a,b)=>{const x=lum(a),y=lum(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
   const bg=rgb(cs.getPropertyValue('--p-bg')),ink=rgb(cs.getPropertyValue('--p-ink')),acc=rgb(cs.getPropertyValue('--p-acc')),dark=lum(bg)<.25,r=document.documentElement.style;
+  /* Designs, deren Schrift auf Papier liegt und nicht auf dem Grund (Buch): Schrift für die Bedienung passend zum Grund */
+  if(con(bg,ink)<4.5)r.setProperty('--p-ink',con(bg,[244,241,234])>con(bg,[20,22,28])?'#F4F1EA':'#14161C');
   r.setProperty('--p-on',con(acc,[0,0,0])>=con(acc,[255,255,255])?'#000':'#fff');
   r.setProperty('--p-acct',con(acc,bg)>=3?'var(--p-acc)':'var(--p-ink)');
   if(dark){r.setProperty('--p-late','#FF7B72');r.setProperty('--p-early','#5BD08F')}

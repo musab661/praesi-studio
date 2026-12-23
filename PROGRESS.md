@@ -159,3 +159,10 @@ Letzter Lauf: 0 Fehler, 2 Warnungen (teilt sich eine Fläche, wird ihr Rand im e
 **Regeln für „Schlicht“** (aus dem Skill „praesentation“ des Freundes, nur die Regeln, nicht der Code): heller Grund, eine Schrift, eine Akzentfarbe, viel freie Fläche, ein Gedanke pro Klick, Älteres tritt zurück. Kein Verlauf, kein Leuchten, keine Schattenkarten, kein 3D als Deko.
 
 **Gemeinsame Werkzeuge** in `engine/design.js`: `feder` (gedämpfte Federn), `weg` (Standard-Übergang), `act` (Balken, Fokus und Wege pro Klick), `bars`, `rect`, `lay`. Neuer Texteffekt `blend` (alte Zahl geht, neue kommt).
+
+**Geprüft (23.12.2026):** `check.py` über die zehn Beispiele (0 Fehler), `snap.py` über Testdecks mit allen Folientypen, gefundene Sprünge behoben und die betroffenen Folien nachgeprüft. Safari-Engine: Stichproben Tafel, Buch, Chat, Comic, Cockpit, Karte. Graustufen ohne Text: alle 17 unterscheidbar. Referentenansicht von zwölf Designs, altes Deck libyen (Folien 2 und 3) unverändert sauber. **Nicht geprüft:** echtes iPad.
+
+**Gelernt**
+- Kreis mit krummem Startwinkel und Strichmuster (`arc(r, a, a + 2π)` mit `setLineDash`) fehlt in Chrome in einzelnen Bildern ganz. Immer bei 0 anfangen und über `lineDashOffset` drehen.
+- Liegt die Schrift eines Designs auf Papier und nicht auf dem Grund (Buch), passte sie in der Referentenansicht nicht zum Hintergrund. `themeUI` in common.js sorgt jetzt immer für Kontrast.
+- Text nie skalieren (rutscht am Ende um Bruchteile), nur die Fläche dahinter.

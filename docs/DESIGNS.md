@@ -43,7 +43,7 @@ Beispiele mit echten Inhalten: `engine/decks/demo-NAME.json`.
 
 **gliederung.** Kapitel kommen aus den `title`-Folien (ab der zweiten) oder aus `"chapter": "Aufbau"` an einer Folie. Zwei bis sechs Kapitel mit kurzen Namen.
 
-**kacheln.** Anteile sind genau: 9 % = 9 von 100 Kacheln. In Diagrammen steht unten, wie viel eine Kachel ist. Kurze Zahlen (bis vier Zeichen, `"6,3"`) entstehen aus Kacheln, längere stehen als Text daneben.
+**kacheln.** Anteile sind genau: 9 % = 9 von 100 Kacheln. In Diagrammen steht unten, wie viel eine Kachel ist. Kurze Zahlen (`"6,3"`, `"1.240"`) entstehen aus Kacheln, längere stehen als Text daneben.
 
 **punkt.** Zahlen stehen im roten Punkt: `value` kurz halten, die Einheit darf dazu (`"−153 °C"`).
 
