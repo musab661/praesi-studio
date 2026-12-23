@@ -1,0 +1,14 @@
+/* @style {"fonts": ["archivo"], "preload": ["660 100px Archivo", "480 40px Archivo"]} */
+/* Ein 3D-Modell zerlegt sich in seine Einzelteile, einzelne Teile kommen groß nach vorn, der Rest verschwindet. Passt zu: Technik, Geräte, Aufbau und Funktion, Physik, Biologie, Produkte. Braucht ein 3D-Modell ("object") aus mehreren Teilen */
+:root{--bg:#A9BEF3;--ink:#0E1530;--mute:#27335E;--soft:#3C4A7C;--accent:#FFFFFF;--startbg:#A9BEF3;--startink:#0E1530;--fd:Archivo;--fdw:660;--fb:Archivo;--h-track:-.03em}
+.d-einzelteile .h{line-height:1.02;font-stretch:112%;text-wrap:balance}
+.d-einzelteile .t{line-height:1.3;font-weight:480}
+.d-einzelteile .nr{color:var(--ink);font-family:var(--fd);font-weight:640;font-stretch:112%;line-height:1;letter-spacing:-.05em;white-space:nowrap}
+.d-einzelteile .kp{color:var(--ink);font-family:var(--fd);font-weight:660;font-stretch:108%;line-height:1.08;letter-spacing:-.02em;text-wrap:balance}
+.d-einzelteile .q{color:var(--ink);font-weight:560;font-stretch:106%;line-height:1.14;letter-spacing:-.02em}
+.d-einzelteile .leiste{position:absolute;height:26px;background:color-mix(in srgb,var(--ink) 18%,transparent)}
+.d-einzelteile .balken{position:absolute;background:var(--ink);transform-origin:0 50%}
+.d-einzelteile .balken.hl{background:var(--accent)}
+.d-einzelteile .foto{position:absolute;object-fit:cover;object-position:50% 42%}
+.d-einzelteile .onimg{--ink:#fff;--mute:#fff;--soft:rgba(255,255,255,.85)}
+.d-einzelteile .q-h{left:110px;top:90px;font-size:92px}

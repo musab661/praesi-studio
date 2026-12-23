@@ -303,13 +303,34 @@ function m3R(){if(M3.r!==null)return M3.r;if(typeof THREE==='undefined'){M3.r=fa
     r.outputColorSpace=THREE.SRGBColorSpace;r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=1.05;
     const pm=new THREE.PMREMGenerator(r),env=pm.fromScene(new RoomEnvironment(),.04).texture;M3.r={r,c,env,W:0,H:0}}catch(e){M3.r=false}return M3.r}
 const m3Buf=url=>{try{if(url.startsWith('data:')){const bin=atob(url.slice(url.indexOf(',')+1)),u=new Uint8Array(bin.length);for(let n=0;n<bin.length;n++)u[n]=bin.charCodeAt(n);return u.buffer}}catch(e){}return null};
+/* Modell in Einzelteile zerlegen (Design "einzelteile", OBJ.model.split = höchstens so viele). Hat das Modell mindestens fünf benannte Teile, gelten die.
+   Sonst wird es dort getrennt, wo sich seine Flächen nicht berühren (Schraube, Linse, Gehäuse …). Kleinkram kommt zum nächsten großen Teil.
+   Ergebnis: ein Group je Teil unter piv, Maße in der Einheit des Modells (größtes Maß 1) */
+function m3Split(piv,hold,max){piv.updateMatrixWorld(true);const inv=piv.matrixWorld.clone().invert(),R=[],B3=THREE.Box3,V3=THREE.Vector3,v=new V3();
+  hold.traverse(o=>{if(o.isMesh)R.push({o,n:o.parent&&o.parent.type==='Group'&&o.parent.children.length>1&&o.parent.children.every(q=>q.isMesh)&&/_\d+$/.test(o.name)?o.parent.name:o.name,M:inv.clone().multiply(o.matrixWorld)})});
+  const N=[...new Set(R.map(q=>q.n))],unit=(n,q,ix)=>{const P=q.o.geometry.attributes.position,bb=new B3(),seen=ix||Uint32Array.from({length:P.count},(_,i)=>i);for(let i=0;i<seen.length;i++)bb.expandByPoint(v.fromBufferAttribute(P,seen[i]).applyMatrix4(q.M));return{n,bb,L:[{q,ix}]}};let U=[];
+  if(N.length>4)U=N.map(n=>R.filter(q=>q.n===n).map(q=>unit(n,q,null)).reduce((a,b)=>{a.bb.union(b.bb);a.L.push(...b.L);return a}));
+  else for(const q of R){const G=q.o.geometry,P=G.attributes.position,I=G.index?G.index.array:Uint32Array.from({length:P.count},(_,i)=>i),id=new Map(),w=new Int32Array(P.count);G.computeBoundingBox();const b=G.boundingBox,z=90000/Math.max(1e-9,b.max.x-b.min.x,b.max.y-b.min.y,b.max.z-b.min.z);
+    for(let i=0;i<P.count;i++){const k=Math.round((P.getX(i)-b.min.x)*z)+131072*(Math.round((P.getY(i)-b.min.y)*z)+131072*Math.round((P.getZ(i)-b.min.z)*z));let j=id.get(k);if(j===undefined)id.set(k,j=id.size);w[i]=j}
+    const pa=Int32Array.from({length:id.size},(_,i)=>i),f=x=>{while(pa[x]!==x)x=pa[x]=pa[pa[x]];return x};for(let i=0;i<I.length;i+=3){const a=f(w[I[i]]);pa[f(w[I[i+1]])]=a;pa[f(w[I[i+2]])]=f(a)}
+    const T=new Map();for(let i=0;i<I.length;i+=3){const k=f(w[I[i]]);let l=T.get(k);if(!l)T.set(k,l=[]);l.push(I[i],I[i+1],I[i+2])}for(const l of T.values())U.push(unit(q.n,q,Uint32Array.from(l)))}
+  /* Kleinstes Teil zum nächsten legen, bis höchstens max übrig sind und keins mehr winzig ist */
+  const di=q=>q.bb.getSize(v).length(),gap=(a,b)=>{let s=0;for(const k of['x','y','z']){const d=Math.max(0,a.bb.min[k]-b.bb.max[k],b.bb.min[k]-a.bb.max[k]);s+=d*d}return Math.sqrt(s)};
+  while(U.length>1){U.sort((a,b)=>di(a)-di(b));const a=U[0];if(U.length<=max&&(N.length>4||di(a)>.1))break;let best=null,bs=1e9;for(let j=1;j<U.length;j++){const s=gap(a,U[j])+.12*di(U[j])+(U[j].n===a.n?0:.05);if(s<bs){bs=s;best=U[j]}}best.bb.union(a.bb);best.L.push(...a.L);U.shift()}
+  U.sort((a,b)=>di(b)-di(a));piv.remove(hold);
+  return U.map(u=>{const G=new THREE.Group(),c=u.bb.getCenter(new V3()),h=u.bb.getSize(new V3()).multiplyScalar(.5),by=new Map(),pt=[];G.matrixAutoUpdate=false;
+    /* Inseln desselben Netzes wieder zu einem Netz zusammenfassen */for(const l of u.L){if(!by.has(l.q))by.set(l.q,[]);by.get(l.q).push(l.ix)}
+    let n=0;for(const[q,L]of by){let g=q.o.geometry;if(L[0]){const A=new Uint32Array(L.reduce((s,a)=>s+a.length,0));let o=0;L.forEach(a=>{A.set(a,o);o+=a.length});const g2=new THREE.BufferGeometry();for(const k in g.attributes)g2.setAttribute(k,g.attributes[k]);g2.setIndex(new THREE.BufferAttribute(A,1));g=g2}
+      const m=new THREE.Mesh(g,q.o.material);m.frustumCulled=false;m.applyMatrix4(q.M);G.add(m);const P=g.attributes.position,I=g.index?g.index.array:null,t=I?I.length:P.count;for(let i=0,s=Math.max(1,Math.floor(t/260));i<t;i+=s){v.fromBufferAttribute(P,I?I[i]:i).applyMatrix4(q.M);pt.push(v.x-c.x,v.y-c.y,v.z-c.z)}n+=t/3}
+    piv.add(G);return{n:u.n,g:G,c:[c.x,c.y,c.z],h:[h.x,h.y,h.z],pt,tris:n}})}
 function m3Model(src){if(M3.m[src])return M3.m[src];const R=m3R(),E={ok:false};M3.m[src]=E;if(!R)return E;
   const url=(OBJ.model.media||{})[src]||src;
   const done=g=>{const sc=new THREE.Scene();sc.environment=R.env;sc.environmentIntensity=.85;const root=g.scene,box=new THREE.Box3().setFromObject(root),sz=box.getSize(new THREE.Vector3()),ct=box.getCenter(new THREE.Vector3()),k=1/Math.max(sz.x,sz.y,sz.z);
     root.position.sub(ct);const piv=new THREE.Group(),hold=new THREE.Group();hold.scale.setScalar(k);hold.add(root);piv.add(hold);sc.add(piv);
     /* Licht wie im Fotostudio: Hauptlicht schräg vorne, Gegenlicht von hinten für leuchtende Kanten, wenig Grundlicht */
     const key=new THREE.DirectionalLight(0xfff4e8,2.3),rim=new THREE.DirectionalLight(0xdfe8ff,0);sc.add(key,rim);sc.add(new THREE.AmbientLight(0xffffff,.12));
-    const mats=[],wires=[],meshes=[],eb=new THREE.Box3();root.traverse(o=>{if(o.isMesh)meshes.push(o)});
+    const teile=OBJ.model.split?m3Split(piv,hold,OBJ.model.split):null;
+    const mats=[],wires=[],meshes=[],eb=new THREE.Box3();piv.traverse(o=>{if(o.isMesh)meshes.push(o)});
     meshes.forEach(o=>{const ms=[].concat(o.material);ms.forEach(m=>{if(mats.find(x=>x.m===m))return;
         /* Glas mit "transmission" sähe ohne Szene dahinter schwarz aus: als klares, spiegelndes Glas darstellen */
         if(m.transmission>0){m.transmission=0;m.transparent=true;m.opacity=.2;m.depthWrite=false;m.roughness=Math.min(m.roughness??.1,.08);m.metalness=0;m.envMapIntensity=1.8;m.needsUpdate=true}
@@ -319,7 +340,7 @@ function m3Model(src){if(M3.m[src])return M3.m[src];const R=m3R(),E={ok:false};M
       const wm=new THREE.MeshBasicMaterial({wireframe:true,transparent:true,opacity:0,depthWrite:false,color:0xffffff}),w=new THREE.Mesh(o.geometry,wm);w.visible=false;o.add(w);wires.push(w)});
     /* Mitte der leuchtenden Teile (Glühfaden, Flamme) für den Lichtschein */
     const glowAt=eb.isEmpty()?null:eb.getCenter(new THREE.Vector3()).sub(ct).multiplyScalar(k),amb=sc.children.find(x=>x.isAmbientLight);
-    Object.assign(E,{ok:true,sc,piv,key,rim,amb,mats,wires,glowAt,meshes,orig:meshes.map(o=>o.material),lk:{},extras:[],dims:[sz.x*k,sz.y*k,sz.z*k],cam:new THREE.PerspectiveCamera(28,1,.01,50)});dispatchEvent(new Event('praesi-asset'))};
+    Object.assign(E,{ok:true,teile,sc,piv,key,rim,amb,mats,wires,glowAt,meshes,orig:meshes.map(o=>o.material),lk:{},extras:[],dims:[sz.x*k,sz.y*k,sz.z*k],cam:new THREE.PerspectiveCamera(28,1,.01,50)});dispatchEvent(new Event('praesi-asset'))};
   /* Eingebettete Modelle (data:) liest der Browser im Hintergrund, nur wenn er das nicht kann, Zeichen für Zeichen hier */
   try{const L=new GLTFLoader(),parse=b=>L.parse(b,'',done,e=>console.warn('Modell nicht lesbar',e));
     if(url.startsWith('data:'))fetch(url).then(r=>r.arrayBuffer()).catch(()=>m3Buf(url)).then(b=>b&&parse(b)).catch(e=>console.warn('Modell',e));else L.load(url,done,undefined,e=>console.warn('Modell nicht ladbar',e))}catch(e){console.warn('Modell',e)}return E}
@@ -425,8 +446,18 @@ function l3Hud(g,s,w,h,T,a,col,back){if(a<.01)return;const cx=s.x,cy=s.y,r=Math.
 function l3Rings(g,cx,cy,r,T,col){
   [[1,.32,1.1,3],[1.07,-.22,.7,1.6],[1.14,.14,1.6,1.2]].forEach(([k,sp,len,lw],i)=>{const a0=T*sp+i*2.1;g.lineWidth=lw;g.strokeStyle=C(col,.5-.1*i);g.beginPath();g.arc(cx,cy,r*k,a0,a0+len);g.stroke();g.beginPath();g.arc(cx,cy,r*k,a0+Math.PI,a0+Math.PI+len*.4);g.stroke()});
   g.strokeStyle=C(col,.32);g.lineWidth=1.4;g.beginPath();for(let i=0;i<72;i++){const t=i/72*TAU+T*.05,l=i%6?7:16,r1=r*1.21;g.moveTo(cx+Math.cos(t)*r1,cy+Math.sin(t)*r1);g.lineTo(cx+Math.cos(t)*(r1+l),cy+Math.sin(t)*(r1+l))}g.stroke()}
+/* Einzelteile zeichnen. s.parts[j] = {x, y, z: Mitte des Teils (Bildhöhen, 0 = Bildmitte, y nach oben), k: Größe, rx, ry, rz: Drehung in Grad, a: Deckkraft}.
+   Teile mit gleicher Deckkraft kommen in einem Durchgang aufs Bild, die blassen zuerst: So scheint kein Teil durch sich selbst hindurch. s.sil = Schlagschatten auf dem Grund {x, y, a} */
+function m3Teile(g,R,E,s,cam,W,H,al){const D=Math.PI/180,q=new THREE.Quaternion(),e=new THREE.Euler(),p=new THREE.Vector3(),k=new THREE.Vector3(),L=new Map();
+  E.teile.forEach((t,j)=>{const o=s.parts[j],a=o?Math.round(cl(o.a)*64)/64:0;t.g.visible=false;if(a<=0||!(o.k>0))return;e.set((o.rx||0)*D,(o.ry||0)*D,(o.rz||0)*D);q.setFromEuler(e);p.set(-t.c[0],-t.c[1],-t.c[2]).multiplyScalar(o.k).applyQuaternion(q);p.x+=o.x;p.y+=o.y;p.z+=o.z||0;t.g.matrix.compose(p,q,k.setScalar(o.k));t.g.matrixWorldNeedsUpdate=true;if(!L.has(a))L.set(a,[]);L.get(a).push(t)});
+  for(const a of[...L.keys()].sort((x,y)=>x-y)){const T=L.get(a);T.forEach(t=>{t.g.visible=true});try{R.r.render(E.sc,cam);
+      if(s.sil&&s.sil.a>0){/* Schatten: Umriss klein gerechnet, beim Vergrößern wird er weich */const z=14,w2=Math.ceil(W/z),h2=Math.ceil(H/z),c=E.sh||(E.sh=document.createElement('canvas'));c.width=w2;c.height=h2;const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(R.c,0,R.H-H,W,H,0,0,w2,h2);x.globalCompositeOperation='source-in';x.fillStyle=s.sil.c||'#000';x.fillRect(0,0,w2,h2);g.save();g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.globalAlpha=al*a*s.sil.a;g.drawImage(c,s.x-s.w/2+s.sil.x,s.y-s.h/2+s.sil.y,s.w,s.h);g.restore()}
+      g.globalAlpha=al*a;m3Put(g,R,W,H,s.x,s.y,s.w,s.h,0)}catch(err){}T.forEach(t=>{t.g.visible=false})}
+  E.teile.forEach(t=>{t.g.visible=true})}
 /* Blick auf das Modell einstellen (Drehung des Modells und Kamera). Gibt die Kamera zurück */
 function m3View(E,s,src,w,h,spin,k){const cam=E.cam,V=(OBJ.model.views||{})[src]||{},rad=Math.PI/180,box=s.fitw>0;cam.aspect=w/h;
+    /* Einzelteile: Die Kamera steht fest, eine Bildhöhe ist genau eine Einheit. Wo jedes Teil liegt, steht in s.parts */
+    if(s.parts&&E.teile){E.piv.rotation.set(0,0,0);cam.position.set(0,0,.5/Math.tan(cam.fov*rad/2));cam.lookAt(0,0,0);if(cam.view)cam.view.enabled=false;cam.updateProjectionMatrix();return cam}
     /* Bibliotheksmodelle haben eine gute Grundansicht (views); rotX, rotY, zoom, fx, fy im Deck gelten zusätzlich dazu */
     E.piv.rotation.set((s.rotX+(V.rotX||0))*rad,(s.rotY+(V.rotY||0)+(spin||0))*rad,0);
     /* fitw, fith: Das ganze Modell passt bei zoom 1 in einen Kasten dieser Größe (px), egal wie es gedreht ist. Sonst füllt es das Bild */
@@ -446,6 +477,7 @@ ease:{rotY:'eio',rotX:'eio',zoom:'soft',wire:'eio',emit:'eio',bloom:'eio',halo:'
 init(){return{}},
 /* Für Beschriftungen am Modell. p = Punkt im Modell [x, y, z] → Lage auf der Bühne [x, y, Abstand zur Kamera]; hit = welcher Punkt des Modells liegt an dieser Stelle der Bühne (null: keiner).
    dims = Maße des Modells (größtes Maß 1), null solange es lädt */
+teile(src){const E=m3R()&&src?m3Model(src):null;return E&&E.ok?E.teile:null},
 dims(src){const R=m3R(),E=R&&src?m3Model(src):null;return E&&E.ok?E.dims:null},
 points(s,spin,P){const E=m3Model(s.src);if(!E.ok)return null;const cam=m3View(E,s,s.src,s.w,s.h,spin,1),v=new THREE.Vector3();E.piv.updateMatrixWorld(true);cam.updateMatrixWorld(true);return P.map(p=>{v.set(p[0],p[1],p[2]).applyMatrix4(E.piv.matrixWorld);const d=v.distanceTo(cam.position);v.project(cam);return[s.x+v.x*s.w/2,s.y-v.y*s.h/2,d]})},
 hit(s,spin,x,y){const E=m3Model(s.src);if(!E.ok)return null;const cam=m3View(E,s,s.src,s.w,s.h,spin,1);E.sc.updateMatrixWorld(true);cam.updateMatrixWorld(true);const r=M3.ray||(M3.ray=new THREE.Raycaster());r.setFromCamera(new THREE.Vector2((x-s.x)/s.w*2,(s.y-y)/s.h*2),cam);const q=r.intersectObjects(E.meshes,false)[0];if(!q)return null;const p=E.piv.worldToLocal(q.point.clone());return[p.x,p.y,p.z]},
@@ -471,6 +503,7 @@ draw(g,s,T,o){if(!begin(g,s))return;const w=s.w,h=s.h,al=cl(s.a);
     E.mats.forEach(q=>{const m=q.m;if(q.c){m.color.copy(q.c).lerp(tc,cl(s.tintA))}m.transparent=q.tr||wa>.01;m.opacity=q.op*(1-.85*wa);m.depthWrite=q.dw&&wa<.5;if(q.em)m.emissiveIntensity=q.ei*em});
     E.wires.forEach(x=>{x.visible=wa>.01;x.material.opacity=.55*wa;x.material.color.setRGB(s.wirec[0]/255,s.wirec[1]/255,s.wirec[2]/255)});
     l3Use(E,look,s,o.stat?0:T);if(look==='holo'&&s.hud>.01)l3Hud(g,s,w,h,o.stat?0:T,al*alpha*cl(s.hud),lookCol(s,'holo'),true);
+    if(s.parts&&E.teile){m3Teile(g,R,E,s,cam,W,H,al*alpha);return}
     try{R.r.render(E.sc,cam);g.globalAlpha=al*alpha;m3Put(g,R,W,H,s.x,s.y,w,h,s.fade)}catch(e){}
     if(look==='holo'&&s.hud>.01)l3Hud(g,s,w,h,o.stat?0:T,al*alpha*cl(s.hud),lookCol(s,'holo'));
     /* Lichtschein um leuchtende Teile (Glühbirne an, Flamme), wie ein Blendenfleck in der Kamera */

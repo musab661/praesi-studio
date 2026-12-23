@@ -1,5 +1,5 @@
 {
- "_info": "3D-Modelle für das Leitobjekt \"model\": src \"lib:NAME\". Quelle Poly Haven (polyhaven.com), Lizenz CC0, heruntergeladen mit engine/lib.py (Powered by Poly Haven). \"view\" = gute Grundansicht; rotX, rotY, zoom, fx, fy im Deck gelten zusätzlich. Erde (obj \"earth\"): earth-*.jpg, Solar System Scope (solarsystemscope.com/textures), CC BY 4.0, nach NASA-Daten.",
+ "_info": "3D-Modelle für das Leitobjekt \"model\": src \"lib:NAME\". Quelle Poly Haven (polyhaven.com), Lizenz CC0, heruntergeladen mit engine/lib.py (Powered by Poly Haven). \"view\" = gute Grundansicht (teile = Namen der Einzelteile, folge = in welcher Reihenfolge das Design \"einzelteile\" sie zeigt); rotX, rotY, zoom, fx, fy im Deck gelten zusätzlich. Erde (obj \"earth\"): earth-*.jpg, Solar System Scope (solarsystemscope.com/textures), CC BY 4.0, nach NASA-Daten.",
  "models": {
   "apple": {
    "file": "apple.glb",
@@ -378,7 +378,30 @@
    "kb": 1259,
    "view": {
     "rotY": -28,
-    "rotX": 6
+    "rotX": 6,
+    "teile": {
+     "tisch": "rack_mount",
+     "fuss": "microscope_base",
+     "fuß": "microscope_base",
+     "tubus": "eye_piece",
+     "okular": "eye_piece",
+     "objektive": "revolver",
+     "revolver": "revolver",
+     "triebknopf": "adjustment",
+     "kondensor": "condenser",
+     "spiegel": "mirror_base",
+     "spiegelarm": "mirror_arm"
+    },
+    "folge": [
+     "tisch",
+     "tubus",
+     "revolver",
+     "triebknopf",
+     "fuss",
+     "kondensor",
+     "spiegelarm",
+     "spiegel"
+    ]
    }
   },
   "moonrock": {

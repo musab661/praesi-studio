@@ -42,7 +42,7 @@ def deck(name):
         S[7]['bars'] = [{'label': l, 'value': v, **({'hl': True} if l == 'Spanien' else {})} for l, v in (('Deutschland', [45, 30]), ('Spanien', [60, 72]), ('Polen', [20, 35]), ('Norwegen', [10, 25]))]
         S[8]['left']['geo'], S[8]['right']['geo'] = 'Berlin', 'Peking'
         for c, g in zip(S[12]['cards'], ('Lissabon', 'Kapstadt', 'Indien', 'Australien')): c['geo'] = g
-    extra = {'object': {'obj': 'model', 'state': {'src': 'lib:microscope'}}} if name == 'vitrine' else {}
+    extra = {'object': {'obj': 'model', 'state': {'src': 'lib:microscope'}}} if name in ('vitrine', 'einzelteile') else {}
     json.dump({**extra, 'format': 'stagelo-deck/1', 'title': f'Test {name}', 'lang': 'de', 'design': name, 'media': {'a': picture((.46, .1, .62, .26)), 'b': picture((.1, .18, .3, .36))}, 'slides': S,
                'sources': [{'title': f'Testquelle {i} mit einem etwas längeren Titel', 'author': 'Muster, Max', 'site': 'Beispiel', 'url': f'https://example.org/quelle-{i}', 'accessed': '2026-12-22'} for i in range(1, 12)]},
               open(os.path.join(H, 'decks', f'zz-d-{name}.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
