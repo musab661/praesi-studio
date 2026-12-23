@@ -8,7 +8,7 @@ Zuerst lesen, wenn du an diesem Auftrag weiterarbeitest. Immer nur **eine Phase 
 | 2 | Frühere Elemente zurückholen (Punkte, Linien …) | fertig, PR 13 gemergt (22.12.2026), Rückmeldung vom iPad offen |
 | 3 | Wirklich verschiedene Stile | fertig, PR 14 gemergt (23.12.2026) |
 | 3b | Galerie aufräumen: alte 28 raus, zehn neue Designs, Kategorien, „Schlicht“ | fertig, PR 14 gemergt (23.12.2026), Musab: „gefallen mir an sich, sind aber nicht endgültig“ |
-| 3c | Galerie nach Aussehen sortieren, 6 Vorlagen pro Kategorie | Runde 1 (Schlicht, Bewegte Formen): Liste vorgelegt, wartet auf Musabs OK. Runde 2 (die anderen vier) erst nach seinem Go |
+| 3c | Galerie nach Aussehen sortieren, 6 Vorlagen pro Kategorie | Runde 1 (Schlicht, Bewegte Formen, je 6): gebaut und in der Cloud geprüft, iPad-Test von Musab offen. Runde 2 (die anderen vier Kategorien) erst nach seinem Go, wieder mit Liste vorher |
 | 4 | Interaktive 3D-Modelle | offen, nach 3c, erst nach Musabs Go |
 | 5 | Skill praesi-studio anpassen, zwei Test-Präsentationen | offen |
 
@@ -176,7 +176,7 @@ Letzter Lauf: 0 Fehler, 2 Warnungen (teilt sich eine Fläche, wird ihr Rand im e
 - Liegt die Schrift eines Designs auf Papier und nicht auf dem Grund (Buch), passte sie in der Referentenansicht nicht zum Hintergrund. `themeUI` in common.js sorgt jetzt immer für Kontrast.
 - Text nie skalieren (rutscht am Ende um Bruchteile), nur die Fläche dahinter.
 
-### Phase 3c, Runde 1: Vorschlag (23.12.2026, wartet auf Musabs OK)
+### Phase 3c, Runde 1 (23.12.2026, Musabs OK zur Liste: „mach alles einfach find ich gut“)
 | Schlicht | | Unterschied zu den Geschwistern |
 |---|---|---|
 | Klartext | bleibt | professionell: Weiß/Blau, Grotesk, Zeilen rücken hoch, Strich bleibt stehen |
@@ -196,3 +196,14 @@ Letzter Lauf: 0 Fehler, 2 Warnungen (teilt sich eine Fläche, wird ihr Rand im e
 | Wellen | neu | 50 Linien über die ganze Folie, werden dick, wo Zahl, Foto oder Karte erscheint, Schwarz/Weiß mit einer Farbe |
 
 Raus: keines. Offene Risiken: Nachtlicht auf schwachem Beamer, Magazin ohne gute Fotos.
+
+**Gebaut**
+- Galerie: sechs Kategorien nach Aussehen plus „Alle“, jedes Design in genau einer (`"group"` in `engine/galerie/galerie.json`, gelesen von `TemplateGallery.swift`). 23 Designs, keins entfernt.
+- Sechs neue Designs: `tageslicht`, `magazin`, `nachtlicht`, `faden`, `tropfen`, `wellen`. Vier geänderte: `gliederung`, `punkt`, `schwarm`, `kacheln`. Je ein Beispiel mit echten Quellen (Schlaf, Venedig, Lichtverschmutzung, Seide, Wasser, Lautstärke), Fotos für Magazin von Poly Haven (CC0).
+- Neu in `engine/design.js` für alle: `mengen` (erkennt in `compare` zwei Mengen mit gleicher Einheit, damit Kacheln, Faden, Tropfen und Wellen sie im echten Verhältnis zeigen), `textRect` misst jetzt die Schrift statt des Kastens, `feder` rechnet den Start einer verzögerten Feder genau (vorher Treppen in Wellen über viele Punkte), `zeilen` mit Verzögerung (`dl`).
+
+**Gelernt**
+- Wellen, die durch viele Punkte laufen, brauchen für jeden Punkt den genauen Startzeitpunkt, nicht das nächste Bild. Sonst entstehen Treppen.
+- Figuren mit mehreren Klicks (Säulen, Ringe, Schlaufen) müssen über alle Klicks dieselbe Punktaufteilung behalten, sonst zerknüllt die Linie zwischen zwei Klicks.
+- `update` einer Ebene bekommt an fünfter Stelle die Folien-Daten, nicht den Klick. Den Klick in `show` selbst merken. Der Fehler zeigte sich nur in der Referentenansicht (alles leer), darum jede neue Vorlage dort ansehen.
+- `python engine/check.py` öffnet auch die Referentenansicht und findet so etwas. Vor der Sprungprüfung laufen lassen.

@@ -75,7 +75,7 @@ const ziel=q=>q._z||(q._z=legen(q.S(),q.G));
 const gleich=D=>{const G=D.map(d=>d.S);D.forEach(d=>{d.G=G});return D};
 /* Säule vollkritzeln: Die Zahl der Reihen bleibt über alle Klicks gleich, sie rücken nur zusammen oder auseinander */
 const kritzel=(x0,x1,y,h,m,seed)=>{const r=K.rng(seed),P=[];for(let j=0;j<=m;j++){const a=r()*7,b=(r()-.5)*4;P.push([j%2?x1-a:x0+a,y-h*j/m+(j&&j<m?b:0)])}return P};
-function aim(S,i,k,now,dir){const q=DESIGN.stOf(i,k),Z=ziel(q),same=S.i===i;S.i=i;for(let j=0;j<N;j++){S.zx[j]=Z.x[j];S.zy[j]=Z.y[j];S.zk[j]=Z.k[j];S.zw[j]=Z.w[j];S.dl[j]=now?0:(dir<0?1-j/N:j/N)*(same?.3:.5)}
+function aim(S,i,k,now,dir){const q=DESIGN.stOf(i,k),Z=ziel(q),same=S.i===i;S.i=i;S.s=k;for(let j=0;j<N;j++){S.zx[j]=Z.x[j];S.zy[j]=Z.y[j];S.zk[j]=Z.k[j];S.zw[j]=Z.w[j];S.dl[j]=now?0:(dir<0?1-j/N:j/N)*(same?.3:.5)}
   if(now){for(const[a,z]of[['x','zx'],['y','zy'],['mx','zx'],['my','zy'],['k','zk'],['w','zw']])S[a].set(S[z]);S.vx.fill(0);S.vy.fill(0)}S.t=0;S.ruhe=!!now;
   S.ph.forEach(p=>{p.to=2});if(q.ph){let p=S.ph.find(p=>p.src===q.ph&&p.q===q);if(!p){p={src:q.ph,q,R:q.R,rand:q.rand,a:0,b:0};S.ph.push(p)}p.to=1;if(now){p.a=0;p.b=1}}if(now)S.ph=S.ph.filter(p=>p.to===1);S.rw=dir<0}
 return{zahl:'blend',
@@ -85,7 +85,7 @@ end:()=>({st:[{S:()=>faden(262,[[[[120,262],[700,262]],1,9,1]],262,{v:1})}]}),
 layer:()=>({screen:true,
 init(){const o={i:-1,t:0,ph:[]};for(const a of['x','y','zx','zy','mx','my','vx','vy','k','zk','w','zw','dl'])o[a]=new Float64Array(N);return o},
 show(st,S,id,L,i,k,dir,first){st._dir=first?0:dir;if(first){/* Anfang: Der Faden schießt von links herein */aim(S,i,k,true);for(let j=0;j<N;j++){S.x[j]=S.mx[j]=L0-(N-j)*1.6;S.y[j]=S.my[j]=S.zy[0]}S.ph=[]}aim(S,i,k,false,dir);return 2.1},
-update(st,S,id,L,s,t,T,dt){if(S.i<0)return;if(!dt||reduced){if(!S.ruhe)aim(S,S.i,s,true);return}if(!S.ruhe){S.t+=dt;const n=Math.max(1,Math.ceil(dt/.009)),h=dt/n,w=9.2,g=1-Math.exp(-15*h),gk=1-Math.exp(-7*dt);let mv=0;
+update(st,S,id,L,s,t,T,dt){if(S.i<0)return;if(!dt||reduced){if(!S.ruhe)aim(S,S.i,S.s,true);return}if(!S.ruhe){S.t+=dt;const n=Math.max(1,Math.ceil(dt/.009)),h=dt/n,w=9.2,g=1-Math.exp(-15*h),gk=1-Math.exp(-7*dt);let mv=0;
   for(let z=0;z<n;z++)for(let j=0;j<N;j++){/* jeder Punkt startet genau zu seiner Zeit, nicht erst im nächsten Rechenschritt (sonst Treppen im Faden) */
     const e=Math.min(h,S.t-dt+h*(z+1)-S.dl[j]);if(e<=0)continue;const u=e===h?g:1-Math.exp(-15*e);S.mx[j]+=(S.zx[j]-S.mx[j])*u;S.my[j]+=(S.zy[j]-S.my[j])*u;S.vx[j]+=(w*w*(S.mx[j]-S.x[j])-2*.8*w*S.vx[j])*e;S.vy[j]+=(w*w*(S.my[j]-S.y[j])-2*.8*w*S.vy[j])*e;S.x[j]+=S.vx[j]*e;S.y[j]+=S.vy[j]*e}
   for(let j=0;j<N;j++)if(S.t>=S.dl[j]){S.k[j]+=(S.zk[j]-S.k[j])*gk;S.w[j]+=(S.zw[j]-S.w[j])*gk;mv=Math.max(mv,Math.abs(S.zx[j]-S.x[j]),Math.abs(S.zy[j]-S.y[j]),Math.abs(S.vx[j])*.02,Math.abs(S.zw[j]-S.w[j])*.5,Math.abs(S.zk[j]-S.k[j])*4)}else mv=9;
