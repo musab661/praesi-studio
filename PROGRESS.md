@@ -219,6 +219,8 @@ Raus: keines. Offene Risiken: Nachtlicht auf schwachem Beamer, Magazin ohne gute
 - Safari-Engine (WebKitGTK): 15 Übergänge quer durch die Vorlagen gefilmt, 4 nach Fixes wiederholt. Dabei gefunden: Text sprang bei schnellem Vor-Zurück-Vor auf volle Deckkraft, betraf alle Designs, behoben in `common.js`/`coreP.js`.
 - Graustufen-Vergleich aller Designs: Die Kategorien sind zu unterscheiden. Am ähnlichsten sind sich die Diagramme von Punkt und Tropfen (beide Kreise).
 
+- Stichprobe in alten Vorlagen wegen der Engine-Änderung: Klartext, Comic, Fenster, `libyen` ohne Fund. **Tafel** hat einen alten Fehler (auch vor dieser Runde): Klickt man sehr schnell hin und zurück (0,2 s), steht die halb gewischte Zahl mit einem Schlag wieder da. Kommt in Runde 2 dran, dort wird die Tafel ohnehin angefasst.
+
 **Nicht geprüft**
 - Echtes iPad und Fernseher: gar nichts aus dieser Runde. Offen vor allem, ob Wellen und Tropfen (viel Zeichenarbeit pro Bild) flüssig laufen.
 - Safari-Engine nur in Stichproben, nicht jede Folie.

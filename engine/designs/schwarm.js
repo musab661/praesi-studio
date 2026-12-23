@@ -135,7 +135,7 @@ mount(sec){sec.querySelectorAll('.d-b[data-ys]').forEach(e=>{if(e._y==null)e.sty
 way:()=>({base:700,
 in(e,dl,dir,first){const F=e._flow&&e._flow.spalt;if(e.classList.contains('s-shade')){glide(e,'in',{},{from:{o:0},duration:700,delay:dl,flat:true});return}open(e,1,first?1200:820,{from:F&&F.on?undefined:0,dl,ease:OPEN})},
 out(e){open(e,0,300,{ease:K.bez(.5,0,.8,.4),done(){fade(e,false,0,0)}})},
-leave(st,el){const B=texts(el).filter(e=>opNow(e)>.01);let n=B.length+1;const end=()=>{if(--n<=0&&el._out)el.remove()};B.forEach(e=>e.classList.contains('s-shade')?glide(e,'sec',{o:0},{duration:380,flat:true,done:end}):open(e,0,330,{ease:K.bez(.5,0,.8,.4),done:end}));const R=[...el.children].filter(c=>!c.matches('.d-b,.quellen,.s-shade'));R.forEach(c=>glide(c,'sec',{o:0},{duration:330,flat:true}));setTimeout(end,430)},
+leave(st,el){const B=texts(el).filter(e=>opNow(e)>.01);let n=B.length+1;const end=()=>{if(--n<=0&&el._out)el.remove()};B.forEach(e=>e.classList.contains('s-shade')?glide(e,'sec',{o:0},{duration:380,flat:true,done:end}):open(e,0,360,{ease:K.bez(.4,.1,.8,.7),done:end}));const R=[...el.children].filter(c=>!c.matches('.d-b,.quellen,.s-shade'));R.forEach(c=>glide(c,'sec',{o:0},{duration:330,flat:true}));setTimeout(end,460)},
 back(st,old,el){texts(el).forEach(e=>{if(e.classList.contains('s-shade'))glide(e,'sec',{},{duration:400,flat:true});else if((e._s??1)<1)open(e,1,600,{ease:OPEN})});[...el.children].forEach(c=>{if(!c.matches('.d-b,.quellen,.s-shade'))glide(c,'sec',{},{duration:400,flat:true})})},
 still(st,el,i,k){el._still=true;lift(el,k);el._still=false},
 step(st,el,k){lift(el,k)}})
