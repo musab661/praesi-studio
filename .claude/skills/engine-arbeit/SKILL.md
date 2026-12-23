@@ -17,8 +17,32 @@ description: Änderungen an der Präsentations-Engine (engine/*.js, shell.html, 
 
 ## Nach jeder Änderung
 1. `python engine/build.py` (baut alle Decks in `decks/`). Style oder `engine/galerie/galerie.json` geändert: zusätzlich `python engine/previews.py STYLE`.
-2. Nur die betroffenen Decks prüfen: `python engine/check.py NAME` (nicht alle, ein Deck dauert schon ~1 Min.). Bei Bewegungen zusätzlich `python engine/motion.py NAME` und `python engine/snap.py NAME`, zum schnellen Ansehen `python engine/bogen.py NAME 2-5` (ein Blatt mit kleinen Bildern) und `python engine/snap.py NAME` (harte Sprünge, abgeschnittene Buchstaben). Neuer oder geänderter Effekt: Folie in `engine/testdeck_bewegung.py`, dann `python engine/snap.py zz-qa-bewegung`.
+2. Prüfen nach dem Abschnitt „Gezielt prüfen“ unten.
 3. Viele Decks auf einmal prüfen oder lange Ausgaben durchsuchen: an einen Subagent geben, der nur „Fehler/Warnungen pro Deck“ zurückmeldet.
 4. Wenn sich `docs/DESIGN.md`, `docs/ENGINE.md`, `docs/JSON.md`, `docs/KATALOG.md` oder Engine-Dateien geändert haben: `python skill/sync.py`.
 5. Fixes immer allgemein in der Engine, nicht in einem einzelnen Deck.
 6. Ehrlich sagen: Was nicht auf dem echten iPad lief, ist ungetestet.
+
+## Gezielt prüfen
+Musab will schnelle Runden, ohne dass Fehler in `main` landen (24.12.2026). Darum zwei Stufen: wenig beim Bauen, alles Betroffene einmal vor dem Merge.
+
+**Beim Bauen** (pro geänderter Vorlage, erst wenn sie fertig aussieht):
+- `python engine/bogen.py NAME 2-5` zum Ansehen (Sekunden).
+- `python engine/check.py NAME` (~1 Min.).
+- Nur wenn sich Bewegung geändert hat: `python engine/snap.py NAME --vor` (nur vorwärts, geht schneller).
+- Nach einem Fix nur das Deck und die Prüfung wiederholen, die den Fehler gezeigt hat.
+
+**Vor dem Merge** (genau einmal, wenn am Code nichts mehr geändert wird, im Hintergrund):
+- `check.py` und das volle `snap.py` (vor, zurück, schnell) für jede neue oder geänderte Vorlage.
+- Gemeinsamer Code geändert (`common.js`, `coreP.js`, `fx*.js`, `objects*.js`, `design.js`, `json.js`, `formen.js`): zusätzlich 3 ältere Decks, die genau diesen Code benutzen.
+- Bewegung geändert: `python engine/motion.py NAME` und 2 bis 3 Übergänge in der Safari-Engine (WebKitGTK), weil Chromium die iPad-Fehler nicht zeigt.
+- Neuer oder geänderter Effekt: Folie in `engine/testdeck_bewegung.py`, dann `python engine/snap.py zz-qa-bewegung`.
+- Findet sich etwas: beheben, nur das Betroffene neu prüfen. Musab erst dann sagen, dass er mergen kann.
+
+Was unverändert und schon geprüft ist, nicht noch einmal prüfen.
+
+## Neue Vorlagen (Galerie)
+- Höchstens 3 bis 4 Vorlagen pro Runde, dann zeigen.
+- **Beispiel-Decks nur mit Platzhaltern, keine Recherche:** „Titel der Präsentation“, „Untertitel“, „Dein Name“, Lorem ipsum für Text, runde Beispielzahlen für Diagramme. Etwa 5 bis 6 Folien, die zeigen, was die Vorlage kann. Kein ausgearbeiteter Sprechtext, pro Klick ein kurzer Platzhaltersatz.
+- `sources`: ein erkennbarer Platzhalter (Titel „Beispielquelle“, `https://example.com`), sonst meldet `check.py` das fehlende Quellenverzeichnis. Nie erfundene Fakten oder Quellen, die echt wirken.
+- Das gilt nur für Vorlagen-Beispiele. Echte Präsentationen brauchen weiter echte Quellen (Skill `praesi-studio`).

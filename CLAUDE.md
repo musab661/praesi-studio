@@ -24,8 +24,16 @@ Welche Doku du liest, hängt von der Aufgabe ab, und zwar nur die nötigen Absch
 - Mach kleine, überprüfbare Schritte. Nach jedem Schritt: Was hast du gemacht, was muss ich tun, was kommt als Nächstes.
 - Sag ehrlich, was getestet ist und was nicht. Etwas, das nicht auf dem echten iPad lief, gilt als ungetestet.
 - Wenn ich etwas am PC oder iPad klicken muss: nummerierte Schritte mit genauen Namen der Menüs.
-- Engine-Änderungen: danach `python engine/build.py` ausführen und die Decks in `decks/` prüfen.
+- Engine-Änderungen: danach `python engine/build.py` ausführen und gezielt prüfen, wie in `engine-arbeit` beschrieben (beim Bauen wenig, vor dem Merge einmal alles Betroffene).
 - Keine Geheimnisse (Apple-ID, Passwörter) in Dateien oder Git speichern.
+
+## Modell und Aufwand (immer vorher sagen)
+Bevor du eine neue Aufgabe anfängst, sag in einer Zeile, welches Modell und welche Stufe reicht (Low, Medium, High, Extra, Max) und warum. Umstellen muss ich selbst. Das ist eine Einschätzung, kein Messwert. Nimm die niedrigste Stufe, die reicht:
+- **Low:** IPA holen, Text ändern, kurze Fragen (auch mit Sonnet).
+- **Medium:** normale Fixes, eine Vorlage nach vorhandenem Muster, Doku.
+- **High:** neue Vorlagen mit eigener Bewegung, Änderungen an mehreren Dateien.
+- **Extra:** Umbau am gemeinsamen Engine-Kern, Fehler, deren Ursache unklar ist.
+- **Max:** nur, wenn Extra an einem Problem gescheitert ist.
 
 ## Skills
 - Die installierten Skills stehen dir automatisch zur Verfügung. Prüf bei jeder Aufgabe kurz, welche passen, benutz sie und sag in einem Satz, welche.
