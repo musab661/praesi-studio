@@ -1,0 +1,25 @@
+/* @style {"fonts": ["atkinson"], "preload": ["640 100px Atkinson", "420 40px Atkinson"]} */
+/* Nur Schrift auf Weiß: Die Zeile, über die gerade gesprochen wird, steht immer an derselben Stelle. Passt zu: jedem Thema, Referat, GFS, Verteidigung, wenn der Vortrag im Mittelpunkt steht */
+:root{--bg:#FFFFFF;--ink:#121416;--mute:#4B5157;--soft:#8A9197;--accent:#1F3A93;--startbg:#FFFFFF;--startink:#121416;--fd:Atkinson;--fdw:640;--fb:Atkinson;--h-track:-.018em}
+/* Was oben hinausläuft, wird vorher blass, statt an der Kante abgeschnitten zu werden */
+.d-klartext .slide{-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 76px);mask-image:linear-gradient(to bottom,transparent 0,#000 76px)}
+.d-klartext .band{position:absolute;left:210px;width:1500px;top:0;font-family:var(--fb),sans-serif;color:var(--ink);font-weight:560;line-height:1.2;letter-spacing:-.012em}
+.d-klartext .band>.z{position:relative;margin:0 0 .46em}
+.d-klartext .band>.z>div{position:relative}
+.d-klartext .z>div>*{margin:0;font-size:1em;font-weight:inherit;line-height:inherit;letter-spacing:inherit}
+.d-klartext .z .h2{color:var(--accent)}
+.d-klartext .z-L{font-size:1.78em;line-height:1.04;font-weight:680;letter-spacing:-.032em;text-wrap:balance}
+.d-klartext .z-S{color:var(--mute)}
+.d-klartext .z-N{font-size:3.3em;line-height:1;font-weight:680;letter-spacing:-.05em;margin-bottom:.1em;white-space:nowrap}
+.d-klartext .z .sub{color:var(--mute);font-weight:440}
+.d-klartext .bal{height:22px!important;background:color-mix(in srgb,var(--ink) 9%,transparent);border-radius:11px;overflow:hidden}
+.d-klartext .bal i,.d-klartext .z-B i{display:block;height:100%;width:100%;background:var(--accent);transform-origin:0 0;border-radius:inherit}
+.d-klartext .z-B>div{display:grid;grid-template-columns:var(--lw,400px) 1fr;column-gap:40px;align-items:center}
+.d-klartext .z-B .bk{position:relative;height:.86em}
+.d-klartext .z-B i{position:absolute;left:0;top:0;border-radius:6px;background:color-mix(in srgb,var(--ink) 26%,var(--bg))}
+.d-klartext .z-B.hl i{background:var(--accent)}
+.d-klartext .z-B .v{position:absolute;left:0;top:-.17em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.d-klartext .z-2>div{display:grid;grid-template-columns:1fr 1fr;column-gap:90px}
+.d-klartext .z-2 .sp>*{margin:0 0 .4em;font-size:1em}.d-klartext .z-2 .sp h3{color:var(--accent);font-weight:640}.d-klartext .z-2 .sp p{font-weight:440}
+.d-klartext .z-P>div{height:100%}.d-klartext .z-P img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 42%}
+.d-klartext .q-h{left:210px;top:96px;font-size:84px}.d-klartext .q-col{left:210px!important;top:290px}.d-klartext .q-col+.q-col{left:1010px!important}.d-klartext .q-f{left:210px}

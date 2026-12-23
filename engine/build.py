@@ -55,6 +55,8 @@ FONTS = {
     'deco':      ('Deco', F + 'PoiretOne-Regular.woff2', '400'),                  # Poiret One: Art déco, 1920er (dünn, nur groß verwenden)
     'western':   ('Western', F + 'Rye-Regular.woff2', '400'),                     # Rye: Wilder Westen, Americana, Zirkus
     'neon':      ('Neon', F + 'Monoton-Regular.woff2', '400'),                    # Monoton: Neonröhren, 80er, Retro (nur groß)
+    'tafel':     ('Tafel', F + 'PlaypenSans-VF.woff2', '100 800'),         # Playpen Sans: ordentliche Lehrer-Handschrift, gut lesbar, für Tafel und Schule
+    'comictext': ('ComicText', F + 'ComicNeue-Bold.woff2', '700'),        # Comic Neue: Text in Comic-Kästen und Sprechblasen (Überschriften: comic)
     'arabic':    ('Arabic', [(F + 'Amiri-Regular.woff2', '400', 'normal'), (F + 'Amiri-Bold.woff2', '700', 'normal')]),  # Amiri: klassisches arabisches Naskh (mit lateinischer Schrift), Zitate
     # --- Dezember 2026: weniger "Standard-KI-Schriften", mehr Lesbarkeit ---
     'atkinson':  ('Atkinson', F + 'AtkinsonNext-VF.woff2', '200 800', F + 'AtkinsonNext-Italic-VF.woff2'),  # Atkinson Hyperlegible Next: für Lesbarkeit gebaut (auch hinten im Raum), Fließtext

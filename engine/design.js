@@ -9,6 +9,7 @@
      end(X,spec)            → {st} für die Quellen-Folie
      layer(X)               → {init,show,update,paint,stat,screen}: die eigene Ebene (Zeichenfläche hinter dem Text), wie die Ebenen in coreP.js
      way(X)                 → {in,out,leave,back,still,base}: wie Text kommt und geht (siehe coreP.js)
+     zahl                   → Effekt für Zahlen mit mehreren Ständen: 'roll' (Standard, Zählwerk) oder 'blend' (ruhig)
      mount(sec,X)           → nach dem Einhängen einer Folie, wenn die Schriftgrößen stehen
    Bewegung wie überall nur über flow/glide (common.js). */
 const DESIGN=(()=>{
@@ -40,7 +41,7 @@ const num=v=>{const t=plain(typeof v==='object'&&v?(v.text??(v.v||[])[0]):v),m=S
 const shares=s=>{if(s.kind==='ring'||s.kind==='waffle'||s.kind==='meter')return list(s.value).map(Number).map(v=>v/(s.max||100)*100);const v=s.value,L=typeof v==='object'&&v&&v.v?v.v:list(v&&v.text!=null?v.text:v);
   if(!L.length||!L.every(q=>/%|Prozent|percent/i.test(String(q))))return null;const n=L.map(num);return n.every(q=>q!=null&&q>=0&&q<=100)?n:null};
 /* Zahl als Text mit Zählwerk, wenn es mehrere Werte gibt */
-const value=s=>{const v=s.value,suf=s.suf!=null?s.suf:s.kind?' %':'';if(Array.isArray(v)||typeof v==='number'){const f=q=>typeof q==='number'?FORM.num(q,{dec:s.dec??((String(q).split('.')[1]||'').length)})+suf:String(q),L=list(v).map(f);return L.length>1?{text:L[0],fx:'roll',v:L}:L[0]}return v};
+const value=s=>{const v=s.value,suf=s.suf!=null?s.suf:s.kind?' %':'';if(Array.isArray(v)||typeof v==='number'){const f=q=>typeof q==='number'?FORM.num(q,{dec:s.dec??((String(q).split('.')[1]||'').length)})+suf:String(q),L=list(v).map(f);return L.length>1?{text:L[0],fx:CUR&&CUR.zahl||'roll',v:L}:L[0]}return v};
 /* ---------- Fotos für die Zeichenfläche ----------
    photo(src) → {ok, im, ar}: lädt einmal, danach zeichnet sich alles neu. crop(q,b,h,fy) → Ausschnitt, der b × h füllt (fy = welcher Teil der Höhe bei hohen Bildern) */
 const PH=new Map(),photo=(src,cb)=>{let q=PH.get(src);if(!q){q={ok:false,im:new Image(),ar:1.5,cb:[]};PH.set(src,q);q.im.onload=()=>{q.ok=true;q.ar=q.im.naturalWidth/q.im.naturalHeight;q.cb.forEach(f=>f(q));dispatchEvent(new Event('praesi-asset'))};q.im.src=src}if(cb&&!q.ok)q.cb.push(cb);return q};
@@ -53,6 +54,47 @@ const ARS=new Map(),aspect=src=>{if(ARS.has(src))return ARS.get(src);let r=null;
   ARS.set(src,r);return r};
 /* Farbe zum Lesen auf einem Grund: die von beiden mit mehr Abstand */
 const lum=c=>{const f=v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)};return .2126*f(c[0])+.7152*f(c[1])+.0722*f(c[2])},contrast=(a,b)=>{const x=lum(a)+.05,y=lum(b)+.05;return x>y?x/y:y/x},onto=(bg,...C)=>C.sort((a,b)=>contrast(b,bg)-contrast(a,bg))[0];
+/* ---------- Federn für viele Werte ----------
+   S=feder(n,w): S.x laufen ihren Zielen nach, immer mit dem Schwung, den sie gerade haben. So darf man jederzeit neue Ziele setzen (schnelles Klicken), ohne dass etwas springt.
+   S.to(i,wert,wartezeit s) neues Ziel, S.set(i,wert) sofort, S.step(dt) ein Bild weiter (dt 0 = alles sofort am Ziel). w = Tempo (6 ruhig, 12 flott).
+   Das Ziel selbst wandert weich zum neuen Wert, deshalb geht jede Bewegung sanft los. */
+const feder=(n,w=8)=>{const x=new Float64Array(n),v=new Float64Array(n),z=new Float64Array(n),m=new Float64Array(n),q=new Float64Array(n);
+  return{x,v,z,n,w,set(i,a){x[i]=z[i]=m[i]=a;v[i]=q[i]=0},to(i,a,dl){if(z[i]!==a){z[i]=a;q[i]=dl||0}},
+    step(dt){if(!dt||reduced){for(let i=0;i<n;i++){x[i]=m[i]=z[i];v[i]=q[i]=0}return}const e=Math.exp(-w*dt),g=1-Math.exp(-w*2.2*dt);for(let i=0;i<n;i++){if(q[i]>0){q[i]-=dt;if(q[i]>0){const d=x[i]-m[i],c=v[i]+w*d;x[i]=m[i]+(d+c*dt)*e;v[i]=(v[i]-w*c*dt)*e;continue}}
+      m[i]+=(z[i]-m[i])*g;const d=x[i]-m[i],c=v[i]+w*d;x[i]=m[i]+(d+c*dt)*e;v[i]=(v[i]-w*c*dt)*e}}}};
+/* ---------- Text kommt und geht: fertige Wege für ruhige Designs ----------
+   weg({in:{x,y,o,d,ease}, out:{…}, leave:{…}, base}): Versatz und Dauer (ms) beim Erscheinen, beim Verschwinden eines Klick-Elements und wenn die ganze Folie geht. Rückwärts läuft der Versatz andersherum. ease = Name aus EZ (common.js) */
+const weg=o=>{const I={x:0,y:26,o:0,d:620,ease:'in',...o.in},O={x:0,y:0,o:0,d:360,ease:'out',...o.out},L={x:0,y:0,o:0,d:420,ease:'out',...o.leave};
+  return{base:o.base??420,in(e,dl,dir){const f=dir<0?-1:1;glide(e,'in',{},{from:{o:I.o,x:I.x*f,y:I.y*f},duration:I.d,delay:dl,easing:EZ[I.ease]})},
+    out(e){fade(e,false,0,O.d);if(O.x||O.y)glide(e,'in',{x:O.x,y:O.y},{duration:O.d,easing:EZ[O.ease]})},
+    leave(st,el,dir){const f=dir<0?-1:1;glide(el,'sec',{o:L.o,x:L.x*f,y:L.y*f},{duration:L.d,easing:EZ[L.ease],done(){if(el._out)el.remove()}})},
+    back(st,old,el){glide(el,'sec',{},{duration:L.d*1.3,easing:EZ.in})}}};
+/* Zustand der eigenen Ebene auf der Bühne, zu der ein Element gehört */
+const lay=e=>{const s=e.closest('.stage');return s&&s._L&&s._L.design};
+/* Was sich auf der Folie mit den Klicks ändert, für alle Designs gleich. act(sec,k,now), k = Klick, now = sofort:
+     data-bx / data-by="Anteil,Anteil,…"  Balken wächst nach rechts / nach oben (0 bis 1 je Klick), data-bd = Wartezeit beim ersten Mal
+     data-ty="px,px,…"                    fährt auf und ab (z. B. der Wert über einer Säule)
+     data-foc="1|2"                       Seite eines Vergleichs: tritt zurück, solange die andere dran ist (data-foc-o = Deckkraft)
+     data-now="k"                         ist nur bei Klick k hervorgehoben: --an läuft von 0 bis 1
+   Ziele liegen auf ganzen Pixeln, sonst rücken Kanten und Zahlen am Ende um einen Bruchteil. */
+const act=(sec,k,now)=>{const at=(e,a)=>{const w=e.getAttribute(a).split(',').map(Number);return w[Math.min(k,w.length-1)]},each=(a,ch,f)=>{for(const e of sec.querySelectorAll(`[${a}]`)){const v=f(e);const key='_'+ch;if(e[key]===v&&!now)continue;const fresh=e[key]==null;e[key]=v;go[ch](e,v,fresh&&!now)}},
+  go={bx:(e,v,f)=>flow(e,'bx',v,now?0:1000,x=>{e.style.transform=`scaleX(${Math.max(0,x[0]).toFixed(5)})`},{from:f?0:undefined,dl:f?+(e.dataset.bd||420):0,ease:EZ.firm}),
+    by:(e,v,f)=>flow(e,'by',v,now?0:1000,x=>{e.style.transform=`scaleY(${Math.max(0,x[0]).toFixed(5)})`},{from:f?0:undefined,dl:f?+(e.dataset.bd||420):0,ease:EZ.firm}),
+    ty:(e,v,f)=>flow(e,'ty',v,now?0:1000,x=>{e.style.transform=`translateY(${x[0].toFixed(2)}px)`},{from:f&&e.dataset.ty0?+e.dataset.ty0:undefined,dl:f?+(e.dataset.bd||420):0,ease:EZ.firm}),
+    foc:(e,v)=>glide(e,'fokus',{o:v},{duration:now?0:600,easing:EZ.in,flat:true}),
+    an:(e,v)=>flow(e,'an',v,now?0:520,x=>e.style.setProperty('--an',K.clamp(x[0]).toFixed(4)),{ease:EZ.in})};
+  each('data-bx','bx',e=>{const W=e.offsetWidth||1;return Math.round(at(e,'data-bx')*W)/W});each('data-by','by',e=>{const H=e.offsetHeight||1;return Math.round(at(e,'data-by')*H)/H});each('data-ty','ty',e=>Math.round(at(e,'data-ty')));
+  each('data-foc','foc',e=>k&&k!==+e.dataset.foc?+(e.dataset.focO||.25):1);each('data-now','an',e=>+e.dataset.now===k?1:0)};
+/* Lage eines Elements oder Textbereichs in Bühnen-Pixeln */
+const rect=(sec,e)=>{const s=(sec.closest('.stage')||sec).getBoundingClientRect(),k=s.width/1920||1,r=e.getBoundingClientRect();return{x:(r.left-s.left)/k,y:(r.top-s.top)/k,w:r.width/k,h:r.height/k}};
+/* Zahl schön schreiben (Diagrammwerte): Nachkommastellen wie in den Daten */
+const digits=V=>Math.max(0,...V.flat().map(q=>(String(q).split('.')[1]||'').length)),fmtV=(s,V)=>{const d=s.dec??digits(V);return v=>(s.pre||'')+FORM.num(v,{dec:d})+(s.suf||'')};
+/* Balken eines Diagramms lesen: V = Werte je Balken und Klick, K = Zahl der Zustände, max, text(i) = Textfeld mit Zählwerk */
+const bars=(s,n=8)=>{const B=list(s.bars).slice(0,n),V=B.map(b=>list(b.value).map(Number)),f=fmtV(s,V);return{B,V,n:B.length||1,K:Math.max(1,...V.map(v=>v.length)),max:s.max||Math.max(1e-9,...V.flat()),at:(i,k)=>V[i][Math.min(k,V[i].length-1)],text(i){const L=V[i].map(f);return L.length>1?{text:L[0],fx:CUR&&CUR.zahl||'roll',v:L}:L[0]}}};
+/* Zitat mit den Anführungszeichen der Sprache */
+const quoted=(s,lang)=>{const Q=PJ._.QM[String(lang||'de').slice(0,2)]||PJ._.QM.de,t=tx(s.quote||s.text);return/^["„“«]/.test(t.text)?t:{...t,text:t.text,q:Q}},quoteHTML=(s,lang)=>{const t=quoted(s,lang);return{attrs:t.attrs,steps:t.steps,html:(t.q?t.q[0]:'')+md(t.text)+(t.q?t.q[1]:'')}};
+/* ein Textfeld als HTML */
+const el=(tag,v,cls='',at='')=>{const t=tx(v);return t?`<${tag}${cls?` class="${cls}"`:''}${t.attrs}${at}>${md(t.text)}</${tag}>`:''};
 /* ---------- Deck ---------- */
 function add(name,def){REG[name]=def}
 function deck(spec){const def=REG[spec.design];if(!def)throw new Error(`Unbekanntes Design "${spec.design}". Vorhanden: ${Object.keys(REG).join(', ')}`);
@@ -67,4 +109,4 @@ function deck(spec){const def=REG[spec.design];if(!def)throw new Error(`Unbekann
     layers,way:def.way?def.way(X):{},slides,duration:spec.duration||0,speakers:spec.speakers,questions:spec.questions,sourceLevel:spec.sourceLevel,sources,sourcesTitle:spec.sourcesTitle,sourcesNotes:spec.sourcesNotes,sourcesPerSlide:spec.sourcesPerSlide}}
 /* Zustand der eigenen Ebene auf Folie i nach k Klicks */
 const stOf=(i,k)=>{const L=Core.slides[i]&&Core.slides[i].st||[{}];return L[Math.min(k,L.length-1)]||{}};
-const D_={add,deck,plain,md,box,reset,stepsIn,fit,col,num,shares,value,list,stOf,photo,crop,aspect,lum,contrast,onto,on:false,names:()=>Object.keys(REG)};return D_})();
+const D_={add,deck,plain,md,box,reset,stepsIn,fit,col,num,shares,value,list,stOf,photo,crop,aspect,lum,contrast,onto,feder,weg,lay,rect,bars,fmtV,quoteHTML,el,act,on:false,names:()=>Object.keys(REG)};return D_})();

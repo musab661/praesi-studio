@@ -1,0 +1,33 @@
+/* @style {"fonts": ["garamond"], "preload": ["500 60px Garamond", "italic 500 60px Garamond", "700 60px Garamond"]} */
+/* Aufgeschlagenes Buch mit echten Doppelseiten, die umgeblättert werden, und einem Lesebändchen. Passt zu: Geschichte, Literatur, Buchvorstellung, Religion, Biografie, Philosophie */
+:root{--bg:#26302E;--tisch:#26302E;--deckel:#5C1F25;--papier:#F3EDDD;--ink:#2B221B;--mute:#65564A;--soft:#9A8B7A;--accent:#8C2830;--gold:#E3C07C;--startbg:#26302E;--startink:#F3EDDD;--fd:Garamond;--fdw:600;--fb:Garamond;--h-track:-.015em}
+.d-buch .slide{z-index:auto}
+.d-buch .pg{position:absolute;top:50px;width:850px;height:980px;overflow:hidden;background:var(--papier);backface-visibility:hidden}
+.d-buch .pg.l{left:110px;transform-origin:100% 50%;border-radius:4px 0 0 4px}.d-buch .pg.r{left:960px;transform-origin:0 50%;border-radius:0 4px 4px 0}
+.d-buch .pg>*{position:absolute;margin:0}
+.d-buch .falz{top:0;bottom:0;width:190px;pointer-events:none;z-index:5}
+.d-buch .l .falz{right:0;background:linear-gradient(to left,rgba(48,30,14,.36),rgba(48,30,14,.2) 12%,rgba(48,30,14,.1) 32%,rgba(48,30,14,.035) 62%,rgba(48,30,14,0))}
+.d-buch .r .falz{left:0;background:linear-gradient(to right,rgba(48,30,14,.3),rgba(48,30,14,.15) 12%,rgba(48,30,14,.07) 32%,rgba(48,30,14,.025) 62%,rgba(48,30,14,0))}
+.d-buch .sch{inset:0;background:#1a120b;opacity:0;pointer-events:none;z-index:6}
+.d-buch .nr{bottom:30px;font:500 25px Garamond,serif;color:var(--mute);font-feature-settings:"onum"}.d-buch .l .nr{left:82px}.d-buch .r .nr{right:78px}
+.d-buch .d-b{font-family:var(--fb),serif;color:var(--ink);font-weight:500;line-height:1.24}
+.d-buch .t{margin:0;color:inherit;font-size:1em;font-weight:inherit;line-height:inherit;letter-spacing:inherit}
+.d-buch .gr{font-weight:650;line-height:1.06;letter-spacing:-.016em;text-wrap:balance}
+.d-buch .rot,.d-buch .zahl{color:var(--accent)}
+.d-buch .zahl{font-weight:600;line-height:1;letter-spacing:-.03em;font-feature-settings:"lnum"}.d-buch .zahl.dunkel{color:var(--ink);font-weight:500;letter-spacing:0}
+.d-buch .kursiv{font-style:italic;font-weight:500;line-height:1.16}
+.d-buch .nb,.d-buch .d-src,.d-buch .kol{color:var(--mute)}.d-buch .kol{font-style:italic}
+.d-buch .ini .t::first-letter{float:left;font-size:3.05em;line-height:.76;padding:.07em .07em 0 0;font-weight:600;color:var(--accent)}
+.d-buch .deckel{background:var(--deckel)}.d-buch .deckel .d-b{color:var(--gold)}.d-buch .deckel::before{content:'';position:absolute;inset:44px 44px 44px 60px;border:3px solid var(--gold);opacity:.8}
+.d-buch .deckel .falz{width:46px;background:linear-gradient(to right,rgba(0,0,0,.35),rgba(0,0,0,.12) 60%,rgba(0,0,0,.3) 92%,rgba(0,0,0,0))}
+.d-buch .farbe{background:var(--accent)}.d-buch .farbe .d-b{color:#FBF3E2}
+.d-buch .zier{left:345px;top:470px;width:160px;height:3px;background:var(--accent);opacity:.75}
+.d-buch .foc,.d-buch .art,.d-buch .art>div{position:absolute;inset:0}
+.d-buch .lauf{left:82px;width:690px;border-bottom:2px solid color-mix(in srgb,var(--ink) 40%,var(--papier))}.d-buch .lauf i{position:absolute;inset:0;transform-origin:0 0;background:repeating-linear-gradient(115deg,var(--ink) 0 3px,transparent 3px 11px)}
+.d-buch .lauf.hl i{background:var(--accent)}
+.d-buch .torte{left:135px;top:200px;width:580px;height:580px}.d-buch .torte canvas{width:100%;height:100%}
+.d-buch .bild img{max-width:none}.d-buch .voll{left:0;top:0;width:850px;height:980px;object-fit:cover;object-position:50% 42%}.d-buch .dopp{left:0;top:0;width:1700px;height:980px;object-fit:cover;object-position:50% 42%}
+.d-buch .zettel{left:75px;bottom:60px;width:700px;height:176px;background:var(--papier)}
+.d-buch .frei{position:absolute;inset:0;z-index:4900}
+.d-buch .baendchen{position:absolute;inset:0;width:1920px;height:1080px;z-index:4800;pointer-events:none;overflow:visible}.d-buch .bb{fill:#A32B35}.d-buch .bs{fill:rgba(40,20,8,.26);transform:translate(4px,5px)}
+.d-buch .quellen{--q-ink:var(--ink)}.d-buch .quellen{z-index:4700}.d-buch .q-h{left:192px;top:140px;font-size:92px}.d-buch .q-col{left:192px!important;width:690px!important}.d-buch .q-col+.q-col{left:1042px!important}.d-buch .q-f{left:192px;top:962px}

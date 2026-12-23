@@ -209,6 +209,12 @@ pt:(el,num,H)=>x=>{el.style.transform=`translate(${(x[0]-el._at[0]).toFixed(2)}p
   const i=Math.floor(x[2]+1e-6),f=Math.max(0,x[2]-i),t=''+mod(i,10),u=''+mod(i+1,10),v=d=>(o*K.clamp(1-d*1.12)).toFixed(3);if(a.textContent!==t)a.textContent=t;if(b.textContent!==u)b.textContent=u;
   a.style.transform=`translate(-50%,${(-f*H).toFixed(2)}px)`;a.style.opacity=v(f);b.style.transform=`translate(-50%,${((1-f)*H).toFixed(2)}px)`;b.style.opacity=v(1-f)}};
 
+/* ---------- blend: Der alte Wert blendet aus, der neue ein. Für ruhige Designs: Es steht nie eine falsche Zahl da ---------- */
+R.blend={
+mount(e){e.textContent=vals(e)[0]},
+set(e,s,an){const t=vals(e)[s];if(!an){glide(e,'bl',{},{duration:0,flat:true});e.textContent=t;return}
+  glide(e,'bl',{o:0},{duration:190,easing:E.out,flat:true,done(){e.textContent=t;glide(e,'bl',{},{duration:420,easing:EZ.in,flat:true})}})}};
+
 /* ---------- letters: Buchstaben bauen sich zum nächsten Wort um (gleiche Buchstaben wandern, neue spalten sich ab) ---------- */
 R.letters={
 mount(e){e.classList.add('fx-letters');e.textContent=vals(e)[0]},

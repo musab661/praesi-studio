@@ -1,0 +1,14 @@
+/* @style {"fonts": ["tafel"], "preload": ["500 100px Tafel", "700 100px Tafel"]} */
+/* Grüne Schultafel: angeschrieben mit Kreide, gewischt mit dem Schwamm, cards werden zur Gedankenkarte. Passt zu: Schule, Unterricht, Mathe, Physik, Biologie, Sprachen, Erklärungen Schritt für Schritt */
+:root{--bg:#244339;--ink:#FAF8F0;--mute:#DDE3D8;--soft:#A3B5A9;--accent:#FFDF87;--blau:#A9D3E8;--startbg:#244339;--startink:#F3F0E4;--fd:Tafel;--fdw:650;--fb:Tafel;--h-track:-.01em}
+.d-tafel .slide::after{content:'';position:absolute;inset:0;z-index:3;background-image:var(--korn);background-size:256px 256px;pointer-events:none}
+.d-tafel .d-b{font-family:var(--fb),cursive;color:var(--ink);font-weight:480;line-height:1.28;letter-spacing:-.022em}
+.d-tafel .t{margin:0;color:inherit;font-size:1em;font-weight:inherit;line-height:inherit;letter-spacing:inherit}
+.d-tafel .gr{font-weight:650;line-height:1.12;text-wrap:balance}
+.d-tafel .hd{font-weight:650}
+.d-tafel .nb,.d-tafel .d-src,.d-tafel .d-tag{color:var(--mute)}
+.d-tafel .gelb,.d-tafel .zahl{color:var(--accent);font-weight:620}
+.d-tafel .zahl{line-height:1.05;letter-spacing:-.05em}
+.d-tafel .foc,.d-tafel .ast,.d-tafel .ast>div,.d-tafel .wert{position:absolute;inset:0}
+.d-tafel .foto{position:absolute;z-index:4;overflow:hidden}.d-tafel .foto img{display:block;width:100%;height:100%;object-fit:cover}
+.d-tafel .slide:has(.quellen)::after{opacity:.3}

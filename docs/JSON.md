@@ -283,7 +283,7 @@ Jedes Textfeld ist ein String oder ein Objekt mit Effekt:
 - `**Wort**` = Akzentfarbe, aber nur in Fließtext und Punkten. In Überschriften bleibt `**Wort**` in Textfarbe: ein einzeln eingefärbtes Wort in der Überschrift ist ein typisches Muster von KI-Vorlagen. `==Wort==` = Markierung (für `fx: "mark"`), `\n` = Zeilenumbruch.
 - `[[Energie|Wasser|Zeit]]` mitten im Satz: nur dieses Wort tauscht pro Klick (Effekt `slot`), der Rest des Satzes bleibt stehen. Beispiel: `"text": "Wir brauchen [[Energie|Wasser|Zeit]]"` = 2 Klicks.
 - `{"text": "Erst das", "fx": "type", "v": ["Erst das", "Dann das"], "mode": "strike"}`: Effekt aus `ENGINE.md` („Effekte auf der Folie“), `v` = Zustände pro Klick. Weitere Angaben als Felder: `mode`, `speed`, `len`, `suf`, `pre`, `dec`, `shape`, `at` (eigene Klicks).
-- Gute Kandidaten: `roll` (Zahl), `type` (+ `strike`), `letters`, `words`, `scramble`, `flap`, `mark`, `fill`, `stamp`. `slot` als `fx` tauscht das ganze Feld, für ein Wort im Satz `[[a|b|c]]` nehmen.
+- Gute Kandidaten: `roll` (Zahl), `blend` (Zahl wechselt ruhig, ohne Rollen), `type` (+ `strike`), `letters`, `words`, `scramble`, `flap`, `mark`, `fill`, `stamp`. `slot` als `fx` tauscht das ganze Feld, für ein Wort im Satz `[[a|b|c]]` nehmen.
 
 ## Regeln, damit es gut aussieht
 - Wenig Text: Überschriften bis etwa 8 Wörter, Punkte bis etwa 6 Wörter, höchstens 5 Punkte.
