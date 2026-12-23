@@ -94,9 +94,10 @@ const G={
   '?':()=>[...arc(50,48,38,38,Math.PI*1.1,Math.PI*2.25,24),[52,92],[50,118],...arc(50,148,7,7,-Math.PI/2,Math.PI*1.5,12)],
   '%':()=>[...arc(26,32,18,24,Math.PI/2,Math.PI*2.5,20),[88,6],[12,155],...arc(74,128,18,24,-Math.PI/2,Math.PI*1.5,20)],
   '.':()=>arc(50,148,7,7,Math.PI/2,Math.PI*2.5,12),
+  ',':()=>[...arc(50,146,7,7,Math.PI/2,Math.PI*2.5,12),[58,156],[46,184]],
   '-':()=>[[14,90],[86,90]],
   '+':()=>[[10,90],[90,90],[50,90],[50,50],[50,130]]};
-const ADV={'1':86,'.':60,'-':104};
+const ADV={'1':86,'.':60,',':60,'-':104};
 /* Zeichenkette in einem Zug: liefert eine Liste von Pfaden (ein Pfad je Zeichen), links oben x,y, Maßstab s */
 function glyphs(txt,x,y,s=1){const out=[];let gx=x;[...txt].forEach(ch=>{if(ch===' '){gx+=70*s;return}const f=G[ch];if(f)out.push(f().map(([a,b])=>[gx+a*s,y+b*s]));gx+=(ADV[ch]||118)*s});return out}
 const glyphWidth=(txt,s=1)=>[...txt].reduce((w,ch)=>w+(ch===' '?70:ADV[ch]||118)*s,0)-18*s;
