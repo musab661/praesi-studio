@@ -1,6 +1,7 @@
 /* ===== Design "punkt": ein Punkt trägt alles =====
    Weiß, alles auf der Mittelachse, und genau ein roter Punkt. Er ist der Schlusspunkt des Titels, springt als Aufzählungszeichen vor den aktuellen Satz, wächst zur Zahl,
    füllt sich als Anteil, wird zum runden Fenster für ein Foto und hält die Antwort. Braucht eine Folie mehrere Punkte (Vergleich in Kreisen, Stationen), teilt er sich, danach laufen sie wieder zusammen.
+   Bei Aufzählungen steht immer nur ein Satz da. Ist er gesagt, bleibt von ihm ein kleiner grauer Punkt in der Reihe darunter.
    Kein Folienwechsel im üblichen Sinn: Der Text macht Platz, der Punkt wandert weiter. */
 DESIGN.add('punkt',(()=>{
 const {box,list,shares,value,stepsIn,plain,el}=DESIGN,KID=8,N=11+KID*4,PI2=Math.PI*2;let X_={};
@@ -9,11 +10,13 @@ const MEAS=new Map();
 const c=o=>box({al:'c',x:260,w:1400,...o});
 /* Text, dessen Schlusspunkt der rote Punkt ist (das echte Zeichen steht unsichtbar an seiner Stelle) */
 const dot=(tag,v)=>{const h=el(tag,v,'t'),p=plain(v)||'';return/data-fx/.test(h)||/[!?…:]["“”»]?\s*$/.test(p)?h:h.replace(/\.?\s*<\/(\w+)>$/,'<i class="pt">.</i></$1>')};
+/* Immer nur ein Satz: Der nächste löst ihn ab, der gesagte bleibt als kleiner Punkt in der Reihe */
+const REIHE=870,eins=(P,y,h)=>P.map((p,i)=>c({html:dot('p',p),y,h,va:'m',max:116,min:40,g:'satz',k:'tx',step:i||null,until:i<P.length-1?i+1:null,dl:i?160:260,attrs:` data-dot="${i}"`})).join(''),reihe=(n,i)=>({at:'pt',i,kids:Array.from({length:i},(_,j)=>({x:Math.round(960+(j-(n-2)/2)*52),y:REIHE,r:11}))});
 const rows=(P,rev,y0,h,o)=>{const n=P.length,H=Math.min(o.row||168,h/n),y=y0+(h-H*n)/2;return P.map((p,i)=>c({v:p,y:Math.round(y+i*H),h:Math.round(H-18),va:'m',max:o.max||80,min:28,g:'zeile',k:'zl',step:rev?i:null,past:rev&&i<n-1?.24:null,dl:rev?i?0:240:160+i*80,attrs:` data-dot="${i}"`})).join('')};
 const SL={
 title:(s,n)=>({h:c({html:dot(n?'h2':'h1',s.title),y:250,h:s.sub?370:520,va:s.sub?'b':'m',max:n?150:176,min:60,k:'gr'})+c({v:s.sub,y:676,h:170,x:360,w:1200,max:50,min:28,k:'nb',dl:260}),k:stepsIn(s.title,s.sub),d:[{at:'pt'}]}),
 text(s){const P=list(s.points),rev=s.build!=='none',has=!!s.text;if(!P.length)return{h:(s.title?c({v:s.title,y:210,h:150,va:'b',max:60,min:30,k:'hd'}):'')+c({html:dot('p',s.text),y:s.title?400:250,h:s.title?430:560,va:s.title?'t':'m',max:s.title?72:92,min:34,k:'tx',dl:120}),k:stepsIn(s.title,s.text),d:[{at:'pt'}]};
-  return{h:c({v:s.title,y:120,h:150,va:'m',max:54,min:30,k:'hd'})+(has?c({v:s.text,y:280,h:200,max:46,min:26,k:'nb',dl:100}):'')+rows(P,rev,has?490:300,has?460:620,{}),k:Math.max(rev?P.length-1:0,stepsIn(s.title,s.text,P)),d:rev?P.map((_,i)=>({at:'row',i})):[{at:'row',i:0,all:1}]}},
+  return{h:c({v:s.title,y:120,h:150,va:'m',max:54,min:30,k:'hd'})+(has?c({v:s.text,y:280,h:200,max:46,min:26,k:'nb',dl:100}):'')+(rev?eins(P,has?470:290,has?340:500):rows(P,rev,has?490:300,has?460:620,{})),k:Math.max(rev?P.length-1:0,stepsIn(s.title,s.text,P)),d:rev?P.map((_,i)=>reihe(P.length,i)):[{at:'row',i:0,all:1}]}},
 number(s){const q=shares(s),v=value(s),L=s.label||(s.kind?s.title:null)||s.title,T=s.title&&s.title!==L?c({v:s.title,y:96,h:96,va:'m',max:46,min:26,k:'nb'}):'';
   if(q)return{h:T+c({v,y:690,h:170,va:'m',max:150,min:60,k:'zahl',dl:260})+c({v:L,y:866,h:120,x:360,w:1200,max:46,min:26,k:'nb',dl:340}),k:Math.max(q.length-1,stepsIn(v,L)),d:q.map(p=>({x:960,y:430,r:238,sw:p/100,tr:1}))};
   return{h:T+box({v,al:'c',x:690,y:300,w:540,h:300,va:'m',max:210,min:60,k:'weiss',dl:300})+c({v:L,y:820,h:150,x:360,w:1200,max:50,min:28,k:'nb',dl:360}),k:stepsIn(v,L),d:[{x:960,y:450,r:320}]}},
@@ -41,7 +44,7 @@ function aim(S,i,k,now){const q=posOf(i,k),f=S.f,put=now?(j,v)=>f.set(j,v):(j,v,
   const L=q.ln;if(L){if(f.x[7]<.02&&!now){f.set(8,L[0]);f.set(9,L[1]);f.set(10,L[2])}else{put(8,L[0]);put(9,L[1]);put(10,L[2])}}put(7,L?1:0);
   /* Wer gerade nicht gebraucht wird, liegt unter dem Punkt */for(let j=0;j<KID;j++){const c=q.kids&&q.kids[j],o=11+j*4;put(o,c?c.x:x);put(o+1,c?c.y:y);put(o+2,c?c.r:r*.86);put(o+3,c?1:0)}}
 function measure(sec){const i=sec._n,D=X_.D[i];if(!D)return;const M=D.map(d=>{if(!d.at)return{};
-    if(d.at==='pt'){const e=sec.querySelector('.pt');if(!e){const b=[...sec.querySelectorAll('.d-b')].map(b=>b._r).filter(Boolean),q=b[b.length-1];return{x:960,y:q?Math.min(1000,Math.max(...b.map(r=>r.y+r.h))+74):900,r:16}}
+    if(d.at==='pt'){const W=d.i==null?sec:sec.querySelector(`[data-dot="${d.i}"]`),e=W&&W.querySelector('.pt');if(!e){const b=(d.i==null?[...sec.querySelectorAll('.d-b')]:[W]).map(b=>b._r).filter(Boolean),q=b[b.length-1];return{x:960,y:q?Math.min(1000,Math.max(...b.map(r=>r.y+r.h))+74):900,r:16}}
       const cs=getComputedStyle(e),fs=parseFloat(cs.fontSize),g=measure.g||(measure.g=document.createElement('canvas').getContext('2d')),R=DESIGN.rect(sec,e);g.font=`${cs.fontWeight} ${fs}px ${cs.fontFamily}`;const m=g.measureText('.'),r=fs*.092,base=R.y+(R.h-(m.fontBoundingBoxAscent+m.fontBoundingBoxDescent))/2+m.fontBoundingBoxAscent;return{x:R.x+Math.max(0,-m.actualBoundingBoxLeft)+r+fs*.02,y:base-r+fs*.004,r}}
     const b=sec.querySelector(`[data-dot="${d.i}"]`);if(!b)return{};const p=b.querySelector('.t'),r=document.createRange();r.selectNodeContents(p);const q=[...r.getClientRects()].filter(a=>a.width>1),s=(sec.closest('.stage')||sec).getBoundingClientRect(),z=s.width/1920||1;if(!q.length)return{};const top=Math.min(...q.map(a=>a.top)),fl=q.filter(a=>a.top<top+a.height*.5),lx=Math.min(...q.map(a=>a.left));
     return{x:(lx-s.left)/z-52,y:((fl[0].top+fl[0].bottom)/2-s.top)/z+2,r:15}});

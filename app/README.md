@@ -79,7 +79,7 @@ Eine Datei mit gleichem Namen ersetzt die alte Version.
 ### Startbildschirm
 
 Ganz oben steht **Neu erstellen**, darunter **Meine Präsentationen**.
-- **Kategorien** (Empfohlen, Schule, Geschichte, Technik, Natur & Reise, Kreativ, Gesellschaft, Alle): antippen, die Reihe darunter zeigt die passenden Designs. Die App merkt sich die Kategorie.
+- **Kategorien** nach Aussehen (Schlicht, Bewegte Formen, Papier & Handgemacht, Kamera & Raum, Laut & Plakativ, Digital, Alle): antippen, das Raster darunter zeigt die Designs. Wozu ein Design passt, steht unter seinem Namen. Die App merkt sich die Kategorie.
 - **Neue Präsentation** (erste Kachel): Thema, Fach oder Anlass, Dauer, Design und deine Quellen oder Notizen eintragen → **Auftrag für Claude kopieren** → **Claude öffnen** → einfügen. Claude baut mit dem Skill „praesi-studio“ eine `.json`-Datei. Die holst du mit **Fertige .json-Datei importieren** in die App. Später, wenn die KI eingebaut ist, erstellt die App die Präsentation an dieser Stelle selbst.
 - **Design antippen**: großes Vorschaubild, wozu es passt, und zwei Knöpfe. **Mit diesem Design erstellen** öffnet „Neue Präsentation“ mit diesem Design. **Beispiel ansehen** öffnet eine kurze Beispiel-Präsentation (Platzhalter statt echter Fakten, landet nicht in deiner Liste). Dort oben rechts auf den Zettel-Knopf tippen, dann siehst du die Referentenansicht.
 - Beim Suchen oder Auswählen ist „Neu erstellen“ ausgeblendet.

@@ -95,6 +95,17 @@ const bars=(s,n=8)=>{const B=list(s.bars).slice(0,n),V=B.map(b=>list(b.value).ma
 const quoted=(s,lang)=>{const Q=PJ._.QM[String(lang||'de').slice(0,2)]||PJ._.QM.de,t=tx(s.quote||s.text);return/^["„“«]/.test(t.text)?t:{...t,text:t.text,q:Q}},quoteHTML=(s,lang)=>{const t=quoted(s,lang);return{attrs:t.attrs,steps:t.steps,html:(t.q?t.q[0]:'')+md(t.text)+(t.q?t.q[1]:'')}};
 /* ein Textfeld als HTML */
 const el=(tag,v,cls='',at='')=>{const t=tx(v);return t?`<${tag}${cls?` class="${cls}"`:''}${t.attrs}${at}>${md(t.text)}</${tag}>`:''};
+/* ---------- Bausteine, die mehrere Designs gleich brauchen ----------
+   bau(SL,o)            → slide() eines Designs aus seinen Folienvorlagen SL = {title, text, …} → {h: HTML, k: Klicks, d: Zustände der eigenen Ebene}. o.src / o.tag = Platz (box) für Quelle und Schildchen
+   zeilen(P,o)          → Punkte untereinander: o = {x,w,y,h,row,max,min,rev,past,al,k}. rev = eine pro Klick, Gesagtes tritt auf past zurück
+   spalte(c,i,o)        → eine Seite eines Vergleichs {head,text,points}: o = {x,w,y (Kopf unten), al, k (Klasse Kopf)}, i = 1 links, 2 rechts (data-foc) */
+const bau=(SL,o={})=>{SL.figure=SL.stage=s=>s.text&&!s.title?SL.big(s):SL.text(s);SL.custom=SL.custom||(s=>({h:s.html||'',k:s.steps||0}));
+  return(s,i,X)=>{const lay=s.layout||(s.html?'custom':'text');if(!SL[lay])throw new Error(`Folie ${i+1}: unbekannte Vorlage "${lay}"`);X.n=X.n||{};const n=X.n[lay]=(X.n[lay]??-1)+1,r=SL[lay](s,n,i),q=typeof o.src==='function'?o.src(s,r):o.src,src=s.src||s.credit;
+    return{html:r.h+(src&&q?box({k:'d-src',h:36,va:'m',max:25,min:18,dl:300,v:src,...q,...r.src}):'')+(s.tag&&o.tag?box({k:'d-tag',h:36,max:25,min:18,dl:0,v:s.tag,...o.tag}):''),steps:r.k||0,st:r.d||[{}]}}};
+const zeilen=(P,o)=>{const n=P.length,H=Math.min(o.row||150,o.h/n),y=o.y+(o.va==='m'?(o.h-H*n)/2:0);return P.map((p,i)=>box({v:p,x:o.x,w:o.w,y:Math.round(y+i*H),h:Math.round(H-(o.gap??18)),va:o.zva||'t',al:o.al,max:o.max||64,min:o.min||26,g:'zeile',k:o.k||'zl',step:o.rev?i:null,past:o.rev&&i<n-1?(o.past??.3):null,dl:o.rev?i?0:180:140+i*80,attrs:` data-z="${i}"`})).join('')};
+const spalte=(c,i,o)=>{c=c||{};const P=list(c.points),h=P.length?Math.min(o.row||104,(o.ph||400)/P.length):0,y=o.y,t=c.text?o.th||150:0;return`<div class="foc" data-foc="${i}"${o.foc!=null?` data-foc-o="${o.foc}"`:''}>`+box({v:c.head,x:o.x,y:y-150,w:o.w,h:130,va:'b',al:o.al,max:o.max||80,min:32,g:'vk',k:o.k||'vk'})+(c.text?box({v:c.text,x:o.x,y:y+16,w:o.w,h:P.length?t-20:o.ph||400,al:o.al,max:P.length?48:o.tmax||56,min:26,g:'vt',k:'nb'}):'')+P.map((p,j)=>box({v:p,x:o.x,y:Math.round(y+16+t+j*h),w:o.w,h:Math.round(h-14),al:o.al,max:o.pmax||52,min:26,g:'vp',k:'vp'})).join('')+'</div>'};
+/* Lage des Textes in einem Kasten (nicht die ganze Kastenbreite), in Bühnen-Pixeln */
+const textRect=(sec,b)=>{const r=document.createRange();r.selectNodeContents(b.firstElementChild||b);const Q=[...r.getClientRects()].filter(a=>a.width>1);if(!Q.length)return null;const s=(sec.closest('.stage')||sec).getBoundingClientRect(),z=s.width/1920||1,x=Math.min(...Q.map(a=>a.left)),y=Math.min(...Q.map(a=>a.top));return{x:(x-s.left)/z,y:(y-s.top)/z,w:(Math.max(...Q.map(a=>a.right))-x)/z,h:(Math.max(...Q.map(a=>a.bottom))-y)/z}};
 /* ---------- Deck ---------- */
 function add(name,def){REG[name]=def}
 function deck(spec){const def=REG[spec.design];if(!def)throw new Error(`Unbekanntes Design "${spec.design}". Vorhanden: ${Object.keys(REG).join(', ')}`);
@@ -109,4 +120,4 @@ function deck(spec){const def=REG[spec.design];if(!def)throw new Error(`Unbekann
     layers,way:def.way?def.way(X):{},slides,duration:spec.duration||0,speakers:spec.speakers,questions:spec.questions,sourceLevel:spec.sourceLevel,sources,sourcesTitle:spec.sourcesTitle,sourcesNotes:spec.sourcesNotes,sourcesPerSlide:spec.sourcesPerSlide}}
 /* Zustand der eigenen Ebene auf Folie i nach k Klicks */
 const stOf=(i,k)=>{const L=Core.slides[i]&&Core.slides[i].st||[{}];return L[Math.min(k,L.length-1)]||{}};
-const D_={add,deck,plain,md,box,reset,stepsIn,fit,col,num,shares,value,list,stOf,photo,crop,aspect,lum,contrast,onto,feder,weg,lay,rect,bars,fmtV,quoteHTML,el,act,on:false,names:()=>Object.keys(REG)};return D_})();
+const D_={add,deck,plain,md,box,reset,stepsIn,fit,col,num,shares,value,list,stOf,photo,crop,aspect,lum,contrast,onto,feder,weg,lay,rect,textRect,bars,fmtV,quoteHTML,el,act,bau,zeilen,spalte,on:false,names:()=>Object.keys(REG)};return D_})();

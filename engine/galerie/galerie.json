@@ -1,23 +1,23 @@
 {
- "_info": "Vorlagen-Galerie im Startbildschirm der App. designs = jedes Design aus engine/designs/ mit Name, Kategorien (groups, die erste ist die wichtigste; 'Alle' kommt von selbst dazu) und seinem Beispiel (deck aus engine/decks/). Reihenfolge hier = Reihenfolge in der App. Aussehen und 'Passt zu' kommen aus der Kommentarzeile von engine/designs/NAME.css. Vorschaubilder: python engine/previews.py. Die 28 alten Farbwelten (engine/styles/) stehen seit Phase 3b nicht mehr in der Galerie, alte Decks laufen weiter damit.",
- "groups": ["Schlicht", "Schule", "Geschichte", "Technik", "Natur & Reise", "Kreativ", "Gesellschaft", "Alle"],
- "designs": {
-  "klartext": {"name": "Klartext", "groups": ["Schlicht", "Gesellschaft"], "deck": "demo-klartext"},
-  "punkt": {"name": "Punkt", "groups": ["Schlicht"], "deck": "demo-punkt"},
-  "kacheln": {"name": "Kacheln", "groups": ["Schlicht", "Schule", "Technik"], "deck": "demo-kacheln"},
-  "gliederung": {"name": "Gliederung", "groups": ["Schlicht", "Schule"], "deck": "demo-gliederung"},
-  "tafel": {"name": "Tafel", "groups": ["Schule"], "deck": "demo-tafel"},
-  "schwarm": {"name": "Schwarm", "groups": ["Schule", "Technik", "Kreativ"], "deck": "demo-schwarm"},
-  "buch": {"name": "Buch", "groups": ["Geschichte"], "deck": "demo-buch"},
-  "pinnwand": {"name": "Pinnwand", "groups": ["Geschichte", "Kreativ"], "deck": "demo-pinnwand"},
-  "cockpit": {"name": "Cockpit", "groups": ["Technik"], "deck": "demo-cockpit"},
-  "vitrine": {"name": "Vitrine", "groups": ["Technik", "Natur & Reise"], "deck": "demo-vitrine"},
-  "karte": {"name": "Karte", "groups": ["Natur & Reise", "Geschichte"], "deck": "demo-karte"},
-  "fenster": {"name": "Fenster", "groups": ["Natur & Reise", "Geschichte"], "deck": "demo-fenster"},
-  "tiefenfahrt": {"name": "Tiefenfahrt", "groups": ["Natur & Reise"], "deck": "demo-tiefenfahrt"},
-  "comic": {"name": "Comic", "groups": ["Kreativ"], "deck": "demo-comic"},
-  "plakat": {"name": "Plakat", "groups": ["Kreativ", "Gesellschaft"], "deck": "demo-plakat"},
-  "chat": {"name": "Chat", "groups": ["Gesellschaft"], "deck": "demo-chat"},
-  "trennlinie": {"name": "Trennlinie", "groups": ["Gesellschaft"], "deck": "demo-trennlinie"}
- }
+  "_info": "Vorlagen-Galerie im Startbildschirm der App. Die Kategorien sind nach Aussehen sortiert, nicht nach Thema. designs = Designs aus engine/designs/ mit Name, genau einer Kategorie (group) und seinem Beispiel (deck aus engine/decks/). Reihenfolge hier = Reihenfolge in der App. Aussehen und 'Passt zu' kommen aus der Kommentarzeile von engine/designs/NAME.css. Vorschaubilder: python engine/previews.py. Ein Design, das hier fehlt, ist aus der Galerie genommen, läuft in alten Decks aber weiter. Genauso die 28 alten Farbwelten (engine/styles/).",
+  "groups": ["Schlicht", "Bewegte Formen", "Papier & Handgemacht", "Kamera & Raum", "Laut & Plakativ", "Digital", "Alle"],
+  "designs": {
+    "klartext": {"name": "Klartext", "group": "Schlicht", "deck": "demo-klartext"},
+    "gliederung": {"name": "Gliederung", "group": "Schlicht", "deck": "demo-gliederung"},
+    "punkt": {"name": "Punkt", "group": "Schlicht", "deck": "demo-punkt"},
+    "schwarm": {"name": "Schwarm", "group": "Bewegte Formen", "deck": "demo-schwarm"},
+    "kacheln": {"name": "Kacheln", "group": "Bewegte Formen", "deck": "demo-kacheln"},
+    "trennlinie": {"name": "Trennlinie", "group": "Bewegte Formen", "deck": "demo-trennlinie"},
+    "tafel": {"name": "Tafel", "group": "Papier & Handgemacht", "deck": "demo-tafel"},
+    "buch": {"name": "Buch", "group": "Papier & Handgemacht", "deck": "demo-buch"},
+    "pinnwand": {"name": "Pinnwand", "group": "Papier & Handgemacht", "deck": "demo-pinnwand"},
+    "fenster": {"name": "Fenster", "group": "Kamera & Raum", "deck": "demo-fenster"},
+    "karte": {"name": "Karte", "group": "Kamera & Raum", "deck": "demo-karte"},
+    "tiefenfahrt": {"name": "Tiefenfahrt", "group": "Kamera & Raum", "deck": "demo-tiefenfahrt"},
+    "vitrine": {"name": "Vitrine", "group": "Kamera & Raum", "deck": "demo-vitrine"},
+    "plakat": {"name": "Plakat", "group": "Laut & Plakativ", "deck": "demo-plakat"},
+    "comic": {"name": "Comic", "group": "Laut & Plakativ", "deck": "demo-comic"},
+    "cockpit": {"name": "Cockpit", "group": "Digital", "deck": "demo-cockpit"},
+    "chat": {"name": "Chat", "group": "Digital", "deck": "demo-chat"}
+  }
 }
