@@ -1,17 +1,14 @@
 import SwiftUI
 import UIKit
 
-/// Eine Vorlage in der Galerie des Startbildschirms: einer der sieben Stile ("design" der Engine, eigene Bauweise)
-/// oder eine Farbwelt ("style" der Engine, klassischer Aufbau; ihre Farben passen auch zu jedem der sieben Stile).
+/// Eine Vorlage in der Galerie des Startbildschirms: ein "design" der Engine mit eigener Bauweise.
 /// Kommt aus Player/gallery.json (erzeugt von `python3 engine/build.py --player` aus engine/galerie/galerie.json).
 struct DesignTemplate: Identifiable, Hashable, Decodable {
     let id: String
     let name: String
-    let group: String
-    let pick: Bool
-    /// "design" = einer der sieben Stile, sonst Farbwelt
-    let kind: String?
-    /// Wie es aussieht (aus der Kommentarzeile des Styles)
+    /// Kategorien, in denen es steht (die erste ist die wichtigste)
+    let groups: [String]
+    /// Wie es aussieht (aus der Kommentarzeile des Designs)
     let look: String
     /// "Passt zu: …"
     let fits: String
@@ -20,8 +17,6 @@ struct DesignTemplate: Identifiable, Hashable, Decodable {
     let bg: String
     let ink: String
     let accent: String
-
-    var isDesign: Bool { kind == "design" }
 }
 
 /// Galerie: Kategorien, Vorlagen, Vorschaubilder, Beispiel-Decks und der Prompt für Claude.
@@ -32,7 +27,6 @@ enum TemplateGallery {
         let templates: [DesignTemplate]
     }
 
-    static let recommended = "Stile"
     static let all = "Alle"
 
     private static let player = Bundle.main.url(forResource: "Player", withExtension: nil)
@@ -48,11 +42,7 @@ enum TemplateGallery {
     static var templates: [DesignTemplate] { catalog?.templates ?? [] }
 
     static func templates(in group: String) -> [DesignTemplate] {
-        switch group {
-        case recommended: return templates.filter(\.pick)
-        case all: return templates
-        default: return templates.filter { $0.group == group }
-        }
+        group == all ? templates : templates.filter { $0.groups.contains(group) }
     }
 
     /// Titelfolie des Beispiel-Decks (Player/previews/NAME.jpg, erzeugt mit engine/previews.py)
@@ -80,24 +70,16 @@ enum TemplateGallery {
                     lastOpened: nil, modified: now, size: built.html.utf8.count)
     }
 
-    /// Farbwelten, die man mit einem der sieben Stile kombinieren kann
-    static var palettes: [DesignTemplate] { templates.filter { !$0.isDesign } }
-
     /// Auftrag für Claude (Skill praesi-studio). Später ersetzt die App das durch eigenes Erstellen.
-    static func prompt(topic: String, subject: String, minutes: Int, template: DesignTemplate?, palette: DesignTemplate?, notes: String) -> String {
+    static func prompt(topic: String, subject: String, minutes: Int, template: DesignTemplate?, notes: String) -> String {
         var lines = ["Erstelle mit dem Skill „praesi-studio“ eine Präsentation als JSON-Datei (Format stagelo-deck/1) für meine App."]
         lines.append("Thema: \(topic)")
         if !subject.isEmpty { lines.append("Fach oder Anlass: \(subject)") }
         if minutes > 0 { lines.append("Dauer: \(minutes) Minuten") }
         if let template {
-            if template.isDesign {
-                lines.append("Stil: \"design\": \"\(template.id)\" (\(template.name)).")
-                if let palette { lines.append("Farben: \"style\": \"\(palette.id)\" (\(palette.name)).") }
-            } else {
-                lines.append("Stil: klassischer Aufbau mit \"style\": \"\(template.id)\" (\(template.name)).")
-            }
+            lines.append("Design: \"design\": \"\(template.id)\" (\(template.name)).")
         } else {
-            lines.append("Stil: Such selbst den aus, der zum Thema passt (\"design\").")
+            lines.append("Design: Such selbst das aus, das zum Thema passt (\"design\").")
         }
         if !notes.isEmpty {
             lines.append("Meine Quellen und Notizen (nutze sie, recherchiere nur, was fehlt):\n\(notes)")
@@ -125,7 +107,7 @@ struct CreateSection: View {
     let onNew: (DesignTemplate?) -> Void
     let onTemplate: (DesignTemplate) -> Void
 
-    @AppStorage("templateGroup") private var group = TemplateGallery.recommended
+    @AppStorage("templateGroup") private var group = ""
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -135,42 +117,47 @@ struct CreateSection: View {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
                     ForEach(TemplateGallery.groups, id: \.self) { name in
+                        let active = shownGroup == name
+                        let count = TemplateGallery.templates(in: name).count
                         Button { group = name } label: {
-                            Text(name)
-                                .font(.subheadline.weight(.semibold))
-                                .padding(.horizontal, 16)
-                                .padding(.vertical, 9)
-                                .foregroundStyle(group == name ? Color.white : Color.primary)
-                                .background(Capsule().fill(group == name ? Color.accentColor : Color(.secondarySystemFill)))
+                            HStack(spacing: 7) {
+                                Text(name)
+                                    .font(.subheadline.weight(.semibold))
+                                Text("\(count)")
+                                    .font(.footnote.weight(.medium).monospacedDigit())
+                                    .opacity(0.65)
+                            }
+                            .padding(.horizontal, 16)
+                            .padding(.vertical, 9)
+                            .foregroundStyle(active ? Color.white : Color.primary)
+                            .background(Capsule().fill(active ? Color.accentColor : Color(.secondarySystemFill)))
                         }
                         .buttonStyle(.plain)
-                        .accessibilityAddTraits(group == name ? [.isSelected] : [])
+                        .accessibilityLabel("\(name), \(count) Vorlagen")
+                        .accessibilityAddTraits(active ? [.isSelected] : [])
                     }
                 }
                 .padding(.horizontal, 20)
             }
-            ScrollView(.horizontal, showsIndicators: false) {
-                LazyHStack(alignment: .top, spacing: 18) {
-                    Button { onNew(nil) } label: { NewTile() }
+            // Raster statt Wischreihe: Alle Vorlagen der Kategorie sind auf einen Blick da
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 200, maximum: 300), spacing: 18, alignment: .top)], alignment: .leading, spacing: 20) {
+                Button { onNew(nil) } label: { NewTile() }
+                    .buttonStyle(.plain)
+                ForEach(TemplateGallery.templates(in: shownGroup)) { template in
+                    Button { onTemplate(template) } label: { TemplateTile(template: template) }
                         .buttonStyle(.plain)
-                    ForEach(TemplateGallery.templates(in: shownGroup)) { template in
-                        Button { onTemplate(template) } label: { TemplateTile(template: template) }
-                            .buttonStyle(.plain)
-                    }
                 }
-                .padding(.horizontal, 20)
-                .padding(.bottom, 4)
             }
+            .padding(.horizontal, 20)
+            .padding(.bottom, 4)
         }
     }
 
-    /// Gemerkte Kategorie, die es nicht mehr gibt: Stile
+    /// Noch keine gemerkte Kategorie, oder eine, die es nicht mehr gibt: die erste
     private var shownGroup: String {
-        TemplateGallery.groups.contains(group) ? group : TemplateGallery.recommended
+        TemplateGallery.groups.contains(group) ? group : TemplateGallery.groups.first ?? TemplateGallery.all
     }
 }
-
-private let tileWidth: CGFloat = 224
 
 /// Erste Kachel: neue Präsentation (heute über Claude, später direkt in der App)
 private struct NewTile: View {
@@ -198,7 +185,6 @@ private struct NewTile: View {
             }
             .padding(.horizontal, 2)
         }
-        .frame(width: tileWidth)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }
@@ -222,7 +208,6 @@ private struct TemplateTile: View {
             }
             .padding(.horizontal, 2)
         }
-        .frame(width: tileWidth)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
         .accessibilityHint("Zeigt das Design")
@@ -278,12 +263,7 @@ struct TemplateSheet: View {
                     VStack(alignment: .leading, spacing: 6) {
                         Text(template.name)
                             .font(.largeTitle.bold())
-                        Text(template.group)
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
-                    }
-                    if !template.isDesign {
-                        Text("Klassischer Aufbau. Die Farben kannst du auch mit jedem der sieben Stile kombinieren.")
+                        Text(template.groups.joined(separator: ", "))
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
                     }
@@ -314,7 +294,7 @@ struct TemplateSheet: View {
                         .buttonStyle(.bordered)
                         .controlSize(.large)
                     }
-                    Text((template.isDesign ? "Das Beispiel ist ein kurzes, echtes Deck mit Quellen." : "Das Beispiel zeigt das Design mit Platzhaltern statt echter Fakten.") + " Tippe dort oben rechts auf den Zettel-Knopf, um die Referentenansicht auszuprobieren.")
+                    Text("Das Beispiel ist ein kurzes, echtes Deck mit Quellen. Tippe dort oben rechts auf den Zettel-Knopf, um die Referentenansicht auszuprobieren.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }
@@ -349,7 +329,6 @@ struct NewDeckSheet: View {
     @State private var subject = ""
     @State private var minutes = 10
     @State private var styleID: String
-    @State private var paletteID = ""
     @State private var notes = ""
     @State private var copied = false
 
@@ -359,7 +338,6 @@ struct NewDeckSheet: View {
     }
 
     private var template: DesignTemplate? { TemplateGallery.templates.first { $0.id == styleID } }
-    private var palette: DesignTemplate? { TemplateGallery.palettes.first { $0.id == paletteID } }
     private var cleanTopic: String { topic.trimmingCharacters(in: .whitespacesAndNewlines) }
 
     var body: some View {
@@ -377,19 +355,13 @@ struct NewDeckSheet: View {
                         Text("Offen").tag(0)
                         ForEach([3, 5, 10, 15, 20, 30], id: \.self) { Text("\($0) Minuten").tag($0) }
                     }
-                    Picker("Stil", selection: $styleID) {
+                    Picker("Design", selection: $styleID) {
                         Text("Passend zum Thema").tag("")
-                        Section("Stile") {
-                            ForEach(TemplateGallery.templates.filter(\.isDesign)) { Text($0.name).tag($0.id) }
-                        }
-                        Section("Klassischer Aufbau") {
-                            ForEach(TemplateGallery.palettes) { Text($0.name).tag($0.id) }
-                        }
-                    }
-                    if template?.isDesign == true {
-                        Picker("Farben", selection: $paletteID) {
-                            Text("Farben des Stils").tag("")
-                            ForEach(TemplateGallery.palettes) { Text($0.name).tag($0.id) }
+                        // Unter seiner wichtigsten Kategorie steht jedes Design genau einmal
+                        ForEach(TemplateGallery.groups.filter { $0 != TemplateGallery.all }, id: \.self) { group in
+                            Section(group) {
+                                ForEach(TemplateGallery.templates.filter { $0.groups.first == group }) { Text($0.name).tag($0.id) }
+                            }
                         }
                     }
                     if let template {
@@ -411,7 +383,7 @@ struct NewDeckSheet: View {
                 Section {
                     Button {
                         UIPasteboard.general.string = TemplateGallery.prompt(topic: cleanTopic, subject: subject.trimmingCharacters(in: .whitespacesAndNewlines),
-                                                                             minutes: minutes, template: template, palette: palette,
+                                                                             minutes: minutes, template: template,
                                                                              notes: notes.trimmingCharacters(in: .whitespacesAndNewlines))
                         copied = true
                     } label: {
@@ -448,7 +420,6 @@ struct NewDeckSheet: View {
             .onChange(of: subject) { copied = false }
             .onChange(of: minutes) { copied = false }
             .onChange(of: styleID) { copied = false }
-            .onChange(of: paletteID) { copied = false }
             .onChange(of: notes) { copied = false }
         }
     }

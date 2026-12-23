@@ -293,50 +293,26 @@ def assemble(P, spec, data, deck_css=''):
             .replace('__FONTFACES__', NL.join(P['fonts'][f] for f in want)).replace('__LANG__', spec.get('lang') or 'de')
             .replace('__TITLE__', title).replace('__HEADING__', title).replace('__P_DESIGN__', st.get('js', '')).replace('__P_DECK__', deck))
 # ---------- Vorlagen-Galerie (Startbildschirm der App) ----------
-# engine/galerie/galerie.json: Kategorien und pro Style Name, Kategorie, Empfohlen und die Titelfolie eines Beispiel-Decks.
-# Aussehen und "Passt zu" stehen schon in der Kommentarzeile jedes Styles, Farben in seinen Variablen: die werden hier gelesen.
+# engine/galerie/galerie.json: Kategorien und pro Design Name, Kategorien und Beispiel-Deck.
+# Aussehen und "Passt zu" stehen schon in der Kommentarzeile jedes Designs, Farben in seinen Variablen: die werden hier gelesen.
 GALDIR = os.path.join(H, 'galerie')
 def gallery():
     g = json.load(open(os.path.join(GALDIR, 'galerie.json'), encoding='utf-8'))
-    have = sorted(f[:-4] for f in os.listdir(os.path.join(H, 'styles')) if f.endswith('.css'))
-    missing, unknown = [k for k in have if k not in g['styles']], [k for k in g['styles'] if k not in have]
-    if missing or unknown: sys.exit('galerie.json: ' + (f'Styles fehlen: {", ".join(missing)}. ' if missing else '') + (f'unbekannte Styles: {", ".join(unknown)}' if unknown else ''))
-    cat, templates, samples = lib_cat()['models'], [], {}
-    for sid, s in g['styles'].items():
-        if s['group'] not in g['groups']: sys.exit(f'galerie.json: {sid}: unbekannte Kategorie "{s["group"]}"')
-        c = open(os.path.join(H, 'styles', sid + '.css'), encoding='utf-8').read()
-        line = next((x for x in re.findall(r'/\*(.*?)\*/', c, re.S) if 'Passt zu:' in x), '')
-        look, _, fits = line.partition('Passt zu:')
-        look = look.split(':', 1)[-1].strip().rstrip('. ')
-        col = lambda k: (re.search(r'--' + k + r':\s*(#[0-9A-Fa-f]{6})', c) or [None, ''])[1]
-        templates.append({'id': sid, 'name': s['name'], 'group': s['group'], 'pick': False, 'kind': 'style', 'look': look, 'fits': fits.strip().rstrip('.'),
-                          'title': s['title'], 'bg': col('bg'), 'ink': col('ink'), 'accent': col('accent'), 'model': s.get('model', '')})
-        samples[sid] = sample_deck(sid, s, g['sample'], cat)
-    # Die sieben Stile (engine/designs/) stehen vorn. Ihr Beispiel ist ein echtes kurzes Deck aus engine/decks/
-    ids = [f[:-4] for f in os.listdir(DESIGNS) if f.endswith('.css')]
-    if sorted(ids) != sorted(g['designs']): sys.exit('galerie.json: "designs" muss genau die Designs aus engine/designs nennen: ' + ', '.join(sorted(ids)))
-    top = []
+    ids = sorted(f[:-4] for f in os.listdir(DESIGNS) if f.endswith('.css'))
+    missing, unknown = [k for k in ids if k not in g['designs']], [k for k in g['designs'] if k not in ids]
+    if missing or unknown: sys.exit('galerie.json: ' + (f'Designs fehlen: {", ".join(missing)}. ' if missing else '') + (f'unbekannte Designs: {", ".join(unknown)}' if unknown else ''))
+    templates, samples = [], {}
     for did, d in g['designs'].items():
+        bad = [x for x in d['groups'] if x not in g['groups']]
+        if bad or not d['groups']: sys.exit(f'galerie.json: {did}: unbekannte oder fehlende Kategorie {", ".join(bad)}')
         c = open(os.path.join(DESIGNS, did + '.css'), encoding='utf-8').read()
         look, _, fits = next(x for x in re.findall(r'/\*(.*?)\*/', c, re.S) if 'Passt zu:' in x).partition('Passt zu:')
         col = lambda k: (re.search(r'--' + k + r':\s*(#[0-9A-Fa-f]{6})', c) or [None, ''])[1]
         spec = json.load(open(os.path.join(H, 'decks', d['deck'] + '.json'), encoding='utf-8')); embed_media(spec, d['deck']); spec['id'] = 'beispiel-' + did
-        top.append({'id': did, 'name': d['name'], 'group': g['groups'][0], 'pick': True, 'kind': 'design', 'look': look.strip().rstrip('. '), 'fits': fits.strip().rstrip('.'),
-                    'title': spec['title'], 'bg': col('bg'), 'ink': col('ink'), 'accent': col('accent'), 'model': ''})
+        templates.append({'id': did, 'name': d['name'], 'groups': d['groups'], 'look': look.strip().rstrip('. '), 'fits': fits.strip().rstrip('.'),
+                          'title': spec['title'], 'bg': col('bg'), 'ink': col('ink'), 'accent': col('accent')})
         samples[did] = spec
-    return {'groups': g['groups'], 'templates': top + templates}, samples
-def sample_deck(sid, s, tpl, cat):
-    """Beispiel-Deck eines Styles: die gemeinsame Vorlage aus galerie.json mit Titel, Fach und Leitobjekt dieses Styles."""
-    fill = lambda v: {k: fill(x) for k, x in v.items()} if isinstance(v, dict) else [fill(x) for x in v] if isinstance(v, list) else v.replace('{title}', s['title']).replace('{tag}', s['tag']).replace('{sub}', s['sub']) if isinstance(v, str) else v
-    spec = fill(tpl); spec['title'] = s['title']; spec['style'] = sid; spec['id'] = 'beispiel-' + sid
-    m = s.get('model')
-    if m == 'earth': spec['object'] = {'obj': 'earth'}
-    elif m:
-        if m not in cat: sys.exit(f'galerie.json: {sid}: Modell "{m}" gibt es nicht in engine/library')
-        spec['object'] = {'obj': 'model', 'state': {'src': 'lib:' + m}}
-        info = cat[m]
-        spec['sources'] = spec['sources'] + [{'title': f'3D-Modell „{info["title"]}“ von {", ".join(info.get("authors") or ["Poly Haven"])}, Lizenz CC0', 'site': 'Poly Haven', 'url': info['source']}]
-    return spec
+    return {'groups': g['groups'], 'templates': templates}, samples
 def export_player(dest):
     """Teile des Abspielers für die App schreiben (Ordner, der ins App-Bundle kommt)."""
     P = player_parts(); import shutil

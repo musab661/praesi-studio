@@ -1,72 +1,23 @@
 {
- "_info": "Vorlagen-Galerie im Startbildschirm der App. designs = die sieben Stile (engine/designs/, eigene Bauweise, stehen vorn, Beispiel = Deck aus engine/decks). styles = die Farbwelten mit klassischem Aufbau: Name, Kategorie (group) und der Inhalt der Titelfolie seines Beispiel-Decks (ohne echte Fakten). Aussehen und 'Passt zu' kommen aus der Kommentarzeile des Styles (engine/styles/NAME.css). Vorschaubilder: python engine/previews.py",
- "groups": ["Stile", "Schule", "Geschichte", "Technik", "Natur & Reise", "Kreativ", "Gesellschaft", "Alle"],
+ "_info": "Vorlagen-Galerie im Startbildschirm der App. designs = jedes Design aus engine/designs/ mit Name, Kategorien (groups, die erste ist die wichtigste; 'Alle' kommt von selbst dazu) und seinem Beispiel (deck aus engine/decks/). Reihenfolge hier = Reihenfolge in der App. Aussehen und 'Passt zu' kommen aus der Kommentarzeile von engine/designs/NAME.css. Vorschaubilder: python engine/previews.py. Die 28 alten Farbwelten (engine/styles/) stehen seit Phase 3b nicht mehr in der Galerie, alte Decks laufen weiter damit.",
+ "groups": ["Schlicht", "Schule", "Geschichte", "Technik", "Natur & Reise", "Kreativ", "Gesellschaft", "Alle"],
  "designs": {
-  "fenster": {"name": "Fenster", "deck": "demo-fenster"},
-  "plakat": {"name": "Plakat", "deck": "demo-plakat"},
-  "pinnwand": {"name": "Pinnwand", "deck": "demo-pinnwand"},
-  "tiefenfahrt": {"name": "Tiefenfahrt", "deck": "demo-tiefenfahrt"},
-  "trennlinie": {"name": "Trennlinie", "deck": "demo-trennlinie"},
-  "schwarm": {"name": "Schwarm", "deck": "demo-schwarm"},
-  "vitrine": {"name": "Vitrine", "deck": "demo-vitrine"}
- },
- "styles": {
-  "swiss":       {"name": "Schweizer Stil", "group": "Schule",       "tag": "Gemeinschaftskunde", "title": "Wie funktioniert die EU?", "sub": "Referat, Klasse 10"},
-  "science":     {"name": "Fachzeitschrift", "group": "Schule",      "tag": "Biologie", "title": "Die Zelle", "sub": "Referat, Klasse 9", "model": "microscope"},
-  "chalkboard":  {"name": "Kreidetafel", "group": "Schule",          "tag": "Mathematik", "title": "Der Satz des Pythagoras", "sub": "Referat, Klasse 9"},
-  "mono":        {"name": "Minimal Mono", "group": "Schule",         "tag": "Informatik", "title": "Wie denkt ein Computer?", "sub": "Referat, Klasse 10"},
-  "pastel":      {"name": "Pastell", "group": "Schule",              "tag": "Biologie", "title": "Gesunde Ernährung", "sub": "Referat, Klasse 6", "model": "apple"},
-  "museum":      {"name": "Museum", "group": "Geschichte",           "tag": "Geschichte", "title": "Die Antike", "sub": "Referat, Klasse 6", "model": "vase"},
-  "manuscript":  {"name": "Mittelalter", "group": "Geschichte",      "tag": "Geschichte", "title": "Das Mittelalter", "sub": "Referat, Klasse 7", "model": "statue"},
-  "dossier":     {"name": "Akte", "group": "Geschichte",             "tag": "Geschichte", "title": "Der Kalte Krieg", "sub": "Referat, Klasse 10"},
-  "deco":        {"name": "Art déco", "group": "Geschichte",         "tag": "Geschichte", "title": "Die Goldenen Zwanziger", "sub": "Referat, Klasse 10", "model": "camera"},
-  "newspaper":   {"name": "Zeitung", "group": "Geschichte",          "tag": "Gemeinschaftskunde", "title": "Pressefreiheit", "sub": "Referat, Klasse 10"},
-  "hud":         {"name": "HUD", "group": "Technik",                 "tag": "Informatik", "title": "Künstliche Intelligenz", "sub": "Referat, Klasse 11", "model": "circuit"},
-  "space":       {"name": "Weltraum", "group": "Technik",            "tag": "Physik", "title": "Unser Sonnensystem", "sub": "Referat, Klasse 8", "model": "earth"},
-  "terminal":    {"name": "Terminal", "group": "Technik",            "tag": "Informatik", "title": "Cybersicherheit", "sub": "Referat, Klasse 11", "model": "laptop"},
-  "blueprint":   {"name": "Blaupause", "group": "Technik",           "tag": "Physik", "title": "Wie funktioniert eine Glühbirne?", "sub": "Referat, Klasse 9", "model": "bulb"},
-  "neon":        {"name": "Neon-Nacht", "group": "Technik",          "tag": "Informatik", "title": "Die Geschichte der Videospiele", "sub": "Referat, Klasse 9", "model": "gamepad"},
-  "reise":       {"name": "Reise", "group": "Natur & Reise",         "tag": "Erdkunde", "title": "Eine Reise durch Afrika", "sub": "Referat, Klasse 8", "model": "elephant"},
-  "botanical":   {"name": "Botanisch", "group": "Natur & Reise",     "tag": "Biologie", "title": "Photosynthese", "sub": "Referat, Klasse 7", "model": "plant"},
-  "zen":         {"name": "Zen", "group": "Natur & Reise",           "tag": "Ethik", "title": "Achtsamkeit", "sub": "Referat, Klasse 10", "model": "shell"},
-  "comic":       {"name": "Pop-Art", "group": "Kreativ",             "tag": "Deutsch", "title": "Comics und Graphic Novels", "sub": "Referat, Klasse 8"},
-  "riso":        {"name": "Risografie", "group": "Kreativ",          "tag": "Musik", "title": "Jugendkultur und Musik", "sub": "Referat, Klasse 9", "model": "ukulele"},
-  "bauhaus":     {"name": "Bauhaus", "group": "Kreativ",             "tag": "Kunst", "title": "Das Bauhaus", "sub": "Referat, Klasse 10"},
-  "kraft":       {"name": "Pappe und Marker", "group": "Kreativ",    "tag": "Projektwoche", "title": "Upcycling", "sub": "Ideen für unsere Schule", "model": "bottle"},
-  "retro70":     {"name": "70er", "group": "Kreativ",                "tag": "Geschichte", "title": "Die 70er Jahre", "sub": "Referat, Klasse 10", "model": "tv"},
-  "editorial":   {"name": "Magazin", "group": "Gesellschaft",        "tag": "Deutsch", "title": "Lesen im digitalen Zeitalter", "sub": "Referat, Klasse 11", "model": "books"},
-  "datajournal": {"name": "Datenjournal", "group": "Gesellschaft",   "tag": "Gemeinschaftskunde", "title": "Wie wählt Deutschland?", "sub": "Referat, Klasse 10"},
-  "luxury":      {"name": "Dunkler Luxus", "group": "Gesellschaft",  "tag": "Wirtschaft", "title": "Luxus und Marken", "sub": "Referat, Klasse 12", "model": "watch"},
-  "brutalist":   {"name": "Beton", "group": "Gesellschaft",          "tag": "Gemeinschaftskunde", "title": "Wem gehört das Internet?", "sub": "Referat, Klasse 11"},
-  "sport":       {"name": "Sport", "group": "Gesellschaft",          "tag": "Sport", "title": "Olympische Spiele", "sub": "Referat, Klasse 9"}
- },
- "sample": {
-  "format": "stagelo-deck/1",
-  "lang": "de",
-  "duration": 2,
-  "concept": "Beispiel-Deck für die Vorlagen-Galerie: zeigt das Design und die Referentenansicht. Alle Inhalte sind Platzhalter, keine echten Fakten.",
-  "questions": [
-   {"q": "Woher kommen die Zahlen?", "a": "In einer echten Präsentation aus den Quellen auf der letzten Folie. Hier sind es Platzhalter."},
-   {"q": "Wie lang sollte ein Referat sein?", "a": "So lang, wie die Lehrkraft vorgibt. Die Uhr oben in der Referentenansicht zeigt, ob du im Plan bist."}
-  ],
-  "slides": [
-   {"layout": "title", "tag": "{tag}", "title": "{title}", "sub": "{sub}",
-    "notes": {"short": "• Begrüßen\n• Thema nennen", "long": "! Kurz warten, bis es ruhig ist\nHallo zusammen, heute geht es um {title}.\n~ Dieser Satz ist kürzbar. Er verschwindet, wenn du hinter dem Plan bist.\nIch zeige euch zuerst einen Überblick und dann die wichtigsten Punkte."}},
-   {"layout": "number", "value": {"text": "42 %", "fx": "roll"}, "label": "Platz für eine Zahl, die hängen bleibt", "src": "Quelle: Beispiel",
-    "questions": [{"q": "Ist die Zahl echt?", "a": "Nein, das ist ein Platzhalter. In deiner Präsentation steht hier eine Zahl mit Quelle."}],
-    "notes": {"short": "• Zahl wirken lassen", "long": "Hier steht später eine echte Zahl mit Quelle. Sag sie einmal laut und lass sie kurz wirken.\n@2"}},
-   {"layout": "text", "title": "Drei Regeln für gute Folien", "points": ["Ein Gedanke pro Klick", "Kurze Sätze, große Schrift", "Den Rest sagst du"], "build": "reveal",
-    "notes": [
-     {"short": "• Ein Gedanke pro Klick", "long": "Erste Regel: ein Gedanke pro Klick. So hört die Klasse dir zu, statt vorauszulesen."},
-     {"short": "• Kurz und groß", "long": "Zweite Regel: kurze Sätze und große Schrift, damit man es auch hinten lesen kann."},
-     {"short": "• Rest sagst du", "long": "Dritte Regel: Alles andere sagst du, nicht die Folie.\n+ Dieser Zusatz erscheint nur, wenn du Zeit übrig hast."}
-    ]},
-   {"layout": "question", "question": "Was meint ihr dazu?", "answer": "Antworten sammeln",
-    "notes": [
-     {"short": "• Frage stellen", "long": "!! Pause machen und die Klasse anschauen\nWas meint ihr dazu? Ich bin gespannt auf eure Antworten."},
-     {"short": "• Antworten sammeln", "long": "Danke für eure Ideen. Damit bin ich am Ende."}
-    ]}
-  ],
-  "sources": [{"title": "Beispieltext ohne echte Fakten", "site": "Stagelo", "short": "Beispiel"}]
+  "klartext": {"name": "Klartext", "groups": ["Schlicht", "Gesellschaft"], "deck": "demo-klartext"},
+  "punkt": {"name": "Punkt", "groups": ["Schlicht"], "deck": "demo-punkt"},
+  "kacheln": {"name": "Kacheln", "groups": ["Schlicht", "Schule", "Technik"], "deck": "demo-kacheln"},
+  "gliederung": {"name": "Gliederung", "groups": ["Schlicht", "Schule"], "deck": "demo-gliederung"},
+  "tafel": {"name": "Tafel", "groups": ["Schule"], "deck": "demo-tafel"},
+  "schwarm": {"name": "Schwarm", "groups": ["Schule", "Technik", "Kreativ"], "deck": "demo-schwarm"},
+  "buch": {"name": "Buch", "groups": ["Geschichte"], "deck": "demo-buch"},
+  "pinnwand": {"name": "Pinnwand", "groups": ["Geschichte", "Kreativ"], "deck": "demo-pinnwand"},
+  "cockpit": {"name": "Cockpit", "groups": ["Technik"], "deck": "demo-cockpit"},
+  "vitrine": {"name": "Vitrine", "groups": ["Technik", "Natur & Reise"], "deck": "demo-vitrine"},
+  "karte": {"name": "Karte", "groups": ["Natur & Reise", "Geschichte"], "deck": "demo-karte"},
+  "fenster": {"name": "Fenster", "groups": ["Natur & Reise", "Geschichte"], "deck": "demo-fenster"},
+  "tiefenfahrt": {"name": "Tiefenfahrt", "groups": ["Natur & Reise"], "deck": "demo-tiefenfahrt"},
+  "comic": {"name": "Comic", "groups": ["Kreativ"], "deck": "demo-comic"},
+  "plakat": {"name": "Plakat", "groups": ["Kreativ", "Gesellschaft"], "deck": "demo-plakat"},
+  "chat": {"name": "Chat", "groups": ["Gesellschaft"], "deck": "demo-chat"},
+  "trennlinie": {"name": "Trennlinie", "groups": ["Gesellschaft"], "deck": "demo-trennlinie"}
  }
 }

@@ -17,6 +17,7 @@
 .d-chat .av~.tip{left:1.5em}.d-chat .re .av~.tip{left:auto;right:1.5em}
 .d-chat .verlauf .nm{display:block;font-size:.62em;font-weight:750;margin-bottom:.08em}.d-chat .re .nm{color:#C9D8FF!important}
 .d-chat .m-V{gap:46px!important;align-items:stretch!important}.d-chat .m-V .bl{flex:1;max-width:none;padding:.5em .7em .55em}.d-chat .verlauf .m-V .bl>*{margin:0 0 .34em}.d-chat .verlauf .m-V .vk{font-weight:760;font-size:1.14em}
+.d-chat .verlauf .m-V .gross{font-size:2.1em;font-weight:780;line-height:1.05;letter-spacing:-.045em}
 .d-chat .verlauf .m-U .bl{width:1380px;padding:.6em .7em .66em}.d-chat .verlauf .ut{font-weight:760;margin:0 0 .5em;line-height:1.14}
 .d-chat .verlauf .uz{display:grid;grid-template-columns:.86em 1fr auto;column-gap:.36em;align-items:center;margin:0 0 .4em}.d-chat .verlauf .uz:last-child{margin:0}
 .d-chat .ha{box-sizing:border-box;width:.78em;height:.78em;border-radius:50%;border:4px solid var(--soft);position:relative}.d-chat .hl .ha{border-color:var(--accent);background:var(--accent)}.d-chat .hl .ha::after{content:'';position:absolute;left:32%;top:14%;width:24%;height:48%;border:solid #fff;border-width:0 5px 5px 0;transform:rotate(42deg)}

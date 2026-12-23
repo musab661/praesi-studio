@@ -1,0 +1,21 @@
+{
+ "format": "stagelo-deck/1",
+ "title": "Das Grundgesetz",
+ "lang": "de",
+ "design": "klartext",
+ "slides": [
+  {"layout": "title", "title": "Das Grundgesetz", "sub": "Die Regeln, an die sich alle halten müssen", "notes": {"short": "• Einstieg", "long": "Das Grundgesetz ist die Verfassung von Deutschland. Alle anderen Gesetze müssen dazu passen."}},
+  {"layout": "question", "question": "Womit fängt es an?", "answer": "Mit der Würde des Menschen", "notes": [{"short": "• Frage", "long": "Womit würdet ihr so ein Gesetz anfangen?"}, {"short": "• Artikel 1", "long": "Es beginnt mit dem Menschen, noch vor dem Staat."}]},
+  {"layout": "quote", "quote": "Die Würde des Menschen ist unantastbar.", "author": "Artikel 1, Absatz 1", "notes": {"short": "• Zitat", "long": "So steht es im ersten Satz."}},
+  {"layout": "text", "title": "Wer hat es geschrieben?", "points": ["65 Mitglieder, gewählt von den Landtagen", "Darunter vier Frauen", "Verkündet am 23. Mai 1949"], "src": "Quelle: Deutscher Bundestag", "notes": [{"short": "• 65 Mitglieder", "long": "Geschrieben hat es der Parlamentarische Rat."}, {"short": "• Vier Frauen", "long": "Unter den 65 waren nur vier Frauen."}, {"short": "• Verkündet", "long": "Am 23. Mai 1949 wurde es verkündet."}]},
+  {"layout": "chart", "title": "Die Abstimmung am 8. Mai 1949", "bars": [{"label": "Ja", "value": 53, "hl": true}, {"label": "Nein", "value": 12}], "src": "Quelle: Deutscher Bundestag", "notes": {"short": "• 53 zu 12", "long": "Am 8. Mai 1949 stimmte der Rat ab: 53 dafür, 12 dagegen."}},
+  {"layout": "compare", "title": "Darf man es ändern?", "left": {"head": "Ja", "points": ["Mit zwei Dritteln im Bundestag", "und zwei Dritteln im Bundesrat"]}, "right": {"head": "Nein", "points": ["Die Würde des Menschen", "Demokratie und Rechtsstaat"]}, "src": "Quelle: Art. 79 GG", "notes": [{"short": "• Darf man es ändern?", "long": "Ja, aber nicht alles."}, {"short": "• Zwei Drittel", "long": "Für eine Änderung braucht es zwei Drittel im Bundestag und zwei Drittel im Bundesrat."}, {"short": "• Ewigkeitsklausel", "long": "Die Grundsätze aus Artikel 1 und 20 bleiben. Das regelt Artikel 79."}]},
+  {"layout": "number", "value": "203", "label": "Artikel hat es heute, 1949 waren es 146", "src": "Quelle: Deutscher Bundestag", "notes": {"short": "• 203 Artikel", "long": "Aus 146 Artikeln sind bis heute 203 geworden."}},
+  {"layout": "big", "text": "An Artikel 1 kommt niemand vorbei.", "notes": {"short": "• Schluss", "long": "An Artikel 1 kommt niemand vorbei."}}
+ ],
+ "sources": [
+  {"title": "75 Jahre Grundgesetz (Aktueller Begriff)", "site": "Deutscher Bundestag, Wissenschaftliche Dienste", "url": "https://www.bundestag.de/resource/blob/1003990/ec8e23619aa02c91f35a587c089785f0/75-Jahre-Grundgesetz-Aktueller-Begriff.pdf", "accessed": "2026-12-23"},
+  {"title": "Kalenderblatt: 75 Jahre Grundgesetz", "site": "Deutscher Bundestag", "url": "https://www.bundestag.de/dokumente/textarchiv/2024/kw20-kalenderblatt-75jahre-grundgesetz-641776", "accessed": "2026-12-23"},
+  {"title": "Grundgesetz, Artikel 1 und 79", "site": "Bundesministerium der Justiz", "url": "https://www.gesetze-im-internet.de/gg/art_79.html", "accessed": "2026-12-23"}
+ ]
+}

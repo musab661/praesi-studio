@@ -1,0 +1,18 @@
+{
+ "format": "stagelo-deck/1",
+ "title": "Concorde",
+ "lang": "de",
+ "design": "cockpit",
+ "slides": [
+  {"layout": "title", "title": "Concorde", "sub": "Schneller als der Schall über den Atlantik", "notes": {"short": "• Einstieg", "long": "Ein Linienflugzeug, das schneller war als der Schall."}},
+  {"layout": "number", "value": "2.160 km/h", "label": "im Reiseflug, doppelt so schnell wie der Schall", "src": "Quelle: British Airways", "notes": {"short": "• 2.160 km/h", "long": "Das war die normale Reisegeschwindigkeit, Mach 2."}},
+  {"layout": "chart", "title": "Vom Start zum Reiseflug", "suf": " km/h", "bars": [{"label": "Abheben", "value": 400}, {"label": "Reiseflug", "value": 2160, "hl": true}], "src": "Quelle: British Airways", "notes": {"short": "• Tempo", "long": "Beim Abheben waren es 400, im Reiseflug 2.160 Kilometer pro Stunde."}},
+  {"layout": "cards", "title": "Was sie besonders machte", "cards": [{"head": "Hitze", "text": "Im Flug 15 bis 25 cm länger"}, {"head": "Verbrauch", "text": "25.629 Liter pro Stunde"}, {"head": "Flotte", "text": "Sieben bei British Airways"}], "src": "Quelle: British Airways", "notes": [{"short": "• Hitze", "long": "Im Flug wurde sie so heiß, dass sie ein Stück länger wurde."}, {"short": "• Verbrauch", "long": "Über 25.000 Liter pro Stunde."}, {"short": "• Flotte", "long": "British Airways hatte nur sieben Stück."}]},
+  {"layout": "question", "question": "New York nach London: Wie schnell war der Rekord?", "answer": "2 Stunden, 52 Minuten, 59 Sekunden", "notes": [{"short": "• Frage", "long": "Was schätzt ihr?"}, {"short": "• Rekord", "long": "2 Stunden, 52 Minuten und 59 Sekunden, am 7. Februar 1996."}]},
+  {"layout": "text", "title": "27 Jahre im Dienst", "points": ["1976: Erster Linienflug nach Bahrain", "1996: Rekord über den Atlantik", "2003: Letzter Flug aus New York"], "src": "Quelle: British Airways", "notes": [{"short": "• 1976", "long": "Der erste Linienflug ging von London nach Bahrain."}, {"short": "• 1996", "long": "Der Rekord über den Atlantik."}, {"short": "• 2003", "long": "Der letzte Passagierflug, von New York nach London."}]},
+  {"layout": "big", "text": "Knapp 50.000 Flüge, dann war Schluss.", "notes": {"short": "• Schluss", "long": "Knapp 50.000 Flüge, dann war Schluss."}}
+ ],
+ "sources": [
+  {"title": "Celebrating Concorde", "site": "British Airways", "url": "https://www.britishairways.com/en-gb/information/about-ba/history-and-heritage/celebrating-concorde", "accessed": "2026-12-23"}
+ ]
+}

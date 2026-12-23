@@ -1,0 +1,21 @@
+{
+ "format": "stagelo-deck/1",
+ "title": "Die Brüder Grimm",
+ "lang": "de",
+ "design": "buch",
+ "slides": [
+  {"layout": "title", "title": "Die Brüder Grimm", "sub": "Zwei Sammler und ihre Märchen", "notes": {"short": "• Einstieg", "long": "Fast jeder kennt ihre Märchen. Aber wer waren die beiden?"}},
+  {"layout": "text", "title": "Jacob und Wilhelm", "points": ["Beide studieren Jura in Marburg", "Jacob wird Bibliothekar", "Wilhelm wird Sekretär"], "src": "Quelle: Goethe-Institut", "notes": [{"short": "• Jura", "long": "Beide haben in Marburg Jura studiert."}, {"short": "• Jacob", "long": "Jacob arbeitete in Kassel als Bibliothekar."}, {"short": "• Wilhelm", "long": "Wilhelm arbeitete dort als Sekretär."}]},
+  {"layout": "number", "value": "1812", "label": "erscheint der erste Band der Kinder- und Hausmärchen", "src": "Quelle: Goethe-Institut", "notes": {"short": "• 1812", "long": "In diesem Jahr kam der erste Band heraus."}},
+  {"layout": "quote", "quote": "In den alten Zeiten, wo das Wünschen noch geholfen hat …", "author": "Der Froschkönig, Ausgabe von 1857", "notes": {"short": "• Der erste Satz", "long": "So beginnt der Froschkönig."}},
+  {"layout": "question", "question": "Haben sie sich das alles ausgedacht?", "answer": "Nein. Über 50 Menschen lieferten ihnen Märchen.", "notes": [{"short": "• Frage", "long": "Haben sie sich die Märchen ausgedacht?"}, {"short": "• Antwort", "long": "Nein. Über 50 Menschen haben sie ihnen geliefert, vor allem aus Hessen und Westfalen. Dazu kamen alte Bücher."}]},
+  {"layout": "number", "value": "160", "label": "Sprachen und Dialekte, mindestens, in denen man sie lesen kann", "src": "Quelle: Goethe-Institut", "notes": {"short": "• Über 160", "long": "In so viele Sprachen und Dialekte wurden die Märchen übersetzt."}},
+  {"layout": "text", "title": "Ihre eigenen Bücher", "text": "Die Exemplare der Brüder liegen in Kassel. Seit 2005 sind sie Weltdokumentenerbe der UNESCO.", "src": "Quelle: GRIMMWELT Kassel", "notes": {"short": "• UNESCO", "long": "Seit 2005 gehören ihre eigenen Exemplare zum Weltdokumentenerbe."}},
+  {"layout": "big", "text": "Und wenn sie nicht gestorben sind …", "notes": {"short": "• Schluss", "long": "Und wenn sie nicht gestorben sind …"}}
+ ],
+ "sources": [
+  {"title": "Märchen der Gebrüder Grimm", "site": "Goethe-Institut", "url": "https://www.goethe.de/lrn/prj/mlg/mad/gri/de8832539.htm", "accessed": "2026-12-23"},
+  {"title": "Der Froschkönig oder der eiserne Heinrich (1857)", "author": "Jacob und Wilhelm Grimm", "site": "Wikisource", "url": "https://de.wikisource.org/wiki/Der_Froschk%C3%B6nig_oder_der_eiserne_Heinrich_(1857)", "accessed": "2026-12-23"},
+  {"title": "20 Jahre UNESCO-Weltdokumentenerbe (Pressemitteilung)", "site": "GRIMMWELT Kassel", "url": "https://www.grimmwelt.de/files/downloads/Presse/2025/GRIMMWELT_Kassel_Pressemitteilung_20_Jahre_UNESCO_Welterbe.pdf", "accessed": "2026-12-23"}
+ ]
+}

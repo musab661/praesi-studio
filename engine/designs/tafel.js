@@ -51,7 +51,7 @@ SL.figure=SL.stage=s=>s.text&&!s.title?SL.big(s):SL.text(s);
 const rest=p=>{const b=Math.min(BAHN,Math.floor(p)),f=p-b,h=1080/BAHN,y=b*h,Y=y+h;if(b>=BAHN)return null;const x=(b%2?1-f:f)*1980-30,s=34;/* schräge Kante */return b%2?[[-40,y],[x+s,y],[x-s,Y],[1960,Y],[1960,1090],[-40,1090]]:[[x+s,y],[1960,y],[1960,1090],[-40,1090],[-40,Y],[x-s,Y]]};
 const clip=P=>P?`polygon(${P.map(([a,b])=>`${a.toFixed(1)}px ${b.toFixed(1)}px`).join(',')})`:'polygon(0 0,0 0,0 0)';
 /* Text wird angeschrieben: fertige Zeilen und die laufende Zeile bis zur Kreide */
-const zeilen=(n,p,w,lh,y0)=>{const i=Math.min(n-1,Math.floor(p)),f=p>=n?1:p-i,o=60,x=-o+(w+o*2)*f,a=y0-lh*.35,y=y0+i*lh-(i?lh*.02:lh*.35),Y=y0+(i+1)*lh+(i===n-1?lh*.4:-lh*.02);return i?[[-o,a],[w+o,a],[w+o,y],[x,y],[x,Y],[-o,Y]]:[[-o,a],[x,a],[x,Y],[-o,Y]]};
+const zeilen=(n,p,w,lh,y0,l,re)=>{const i=Math.min(n-1,Math.floor(p)),f=p>=n?1:p-i,o=60,x=l-24+(re-l+48)*f,a=y0-lh*.35,y=y0+i*lh-(i?lh*.02:lh*.35),Y=y0+(i+1)*lh+(i===n-1?lh*.4:-lh*.02);return i?[[-o,a],[w+o,a],[w+o,y],[x,y],[x,Y],[-o,Y]]:[[-o,a],[x,a],[x,Y],[-o,Y]]};
 /* ---------- Tafelgrund: Spuren vom letzten Wischen, dreimal verschieden ---------- */
 let BG=null,KORN=null;const grund=C=>BG||(BG=[0,1,2].map(m=>{const c=document.createElement('canvas');c.width=480;c.height=270;const g=c.getContext('2d'),r=rnd(31+m*17);g.fillStyle=K.css(C);g.fillRect(0,0,480,270);
   /* breite, fast unsichtbare Schlieren: viele dünne Bögen übereinander */for(let b=0;b<BAHN;b++)for(let j=0;j<70;j++){const y=(b+r())*270/BAHN,x=r()*480,l=60+r()*260,d=r()*10-5;g.strokeStyle=r()<.72?`rgba(255,255,255,${(.006+r()*.014).toFixed(4)})`:`rgba(0,0,0,${(.01+r()*.03).toFixed(4)})`;g.lineWidth=2+r()*9;g.beginPath();g.moveTo(x-l/2,y);g.quadraticCurveTo(x,y+d,x+l/2,y+d*.4);g.stroke()}return c}));
@@ -78,21 +78,23 @@ slide(s,i,X){const lay=s.layout||(s.html?'custom':'text');if(!SL[lay])throw new 
 end:()=>({st:[{ende:1}]}),
 mount(sec){if(sec.classList.contains('quellen'))return;formen(sec);const S=DESIGN.lay(sec);if(S&&S.i===sec._n&&S.cur.i===sec._n&&!S.cur.L.length){S.cur=neu(S.i);ziel(S.cur,S.k)}},
 layer:()=>({screen:true,
-init(st){const c=DESIGN.col('--bg');st.style.setProperty('--korn',korn(c));return{f:DESIGN.feder(1,6),cur:{i:-1,L:[],f:DESIGN.feder(1)},alt:[],bg:0,b0:0,naß:[]}},
+init(st){const c=DESIGN.col('--bg');const k=document.createElement('div');k.className='korn';k.style.backgroundImage=korn(c);st.appendChild(k);return{f:DESIGN.feder(1,6),cur:{i:-1,L:[],f:DESIGN.feder(1)},alt:[],bg:0,b0:0,naß:[]}},
 show(st,S,id,L,i,k,dir,first){st._dir=first?0:dir;const n=i+(DESIGN.stOf(i,k).ende?0:1);S.f.to(0,n);if(first)S.f.set(0,Math.max(0,n-1)),S.f.to(0,n,.6);
-  if(S.cur.i!==i){if(!first&&S.cur.i>=0){S.alt.push({...S.cur,p:0});S.b0=S.bg}S.bg=i%3;S.cur=neu(i)}S.i=i;S.k=k;ziel(S.cur,k);return 2.6},
-update(st,S,id,L,s,t,T,dt){S.f.step(dt);S.cur.f.step(dt);S.alt.forEach(q=>{q.f.step(dt);q.p=dt?q.p+dt/WISCH*BAHN:99});S.alt=S.alt.filter(q=>q.p<BAHN+5.5)},
-paint(g,S){const C=S.C||(S.C=[DESIGN.col('--ink'),DESIGN.col('--accent'),DESIGN.col('--blau')]),B=grund(DESIGN.col('--bg'));g.imageSmoothingEnabled=true;g.drawImage(B[S.bg],0,0,1920,1080);malen(g,S.cur,C);
-  for(const q of S.alt){const P=rest(Math.min(BAHN,q.p));if(P){/* noch nicht gewischt: alte Tafel samt Zeichnung */g.save();g.beginPath();P.forEach(([a,b],j)=>j?g.lineTo(a,b):g.moveTo(a,b));g.closePath();g.clip();g.drawImage(B[S.b0],0,0,1920,1080);malen(g,q,C);g.restore()}
+  if(S.cur.i!==i){/* Zurück auf eine Folie, die noch gewischt wird: ihre Zeichnung kommt mit zurück */const da=S.alt.find(q=>q.i===i&&!(q.p>=BAHN)&&!q.weg);S.alt=S.alt.filter(q=>q!==da);if(!first&&S.cur.i>=0){S.cur.p=S.cur.p||0;S.cur.b=S.bg;S.alt.push(S.cur)}S.bg=i%3;S.cur=da||neu(i)}S.i=i;S.k=k;ziel(S.cur,k);return 2.6},
+update(st,S,id,L,s,t,T,dt){S.f.step(dt);S.cur.f.step(dt);const c=S.cur;c.p=c.el?c.el._w||0:0;S.alt.forEach(q=>{q.f.step(dt);if(q.weg)q.a=dt?(q.a??1)-dt/.24:0;else q.p=!dt?99:q.el&&q.el._w<BAHN?q.el._w||0:Math.max(q.p,q.el?BAHN:0)+dt/WISCH*BAHN});S.alt=S.alt.filter(q=>q.weg?q.a>0:q.p<BAHN+5.5)},
+paint(g,S){const C=S.C||(S.C=[DESIGN.col('--ink'),DESIGN.col('--accent'),DESIGN.col('--blau')]),B=grund(DESIGN.col('--bg'));g.imageSmoothingEnabled=true;g.drawImage(B[S.bg],0,0,1920,1080);const teil=(p,f)=>{const P=rest(Math.min(BAHN,p));if(!P)return;g.save();g.beginPath();P.forEach(([a,b],j)=>j?g.lineTo(a,b):g.moveTo(a,b));g.closePath();g.clip();f();g.restore()};S.cur.p>0?teil(S.cur.p,()=>malen(g,S.cur,C)):malen(g,S.cur,C);
+  for(const q of S.alt){if(q.weg){g.save();g.globalAlpha=K.clamp(q.a);malen(g,q,C);g.restore();continue}/* noch nicht gewischt: alte Tafel samt Zeichnung */teil(q.p,()=>{g.drawImage(B[q.b],0,0,1920,1080);malen(g,q,C)});
     /* nasse Bahnen: gerade gewischt am dunkelsten, trocknen von vorn nach hinten */const h=1080/BAHN;for(let b=0;b<BAHN;b++){const f=q.p-b;if(f<=0)continue;const G=g.createLinearGradient(b%2?1920:0,0,b%2?0:1920,0),e=Math.min(1,f);for(let j=0;j<=6;j++){const u=j/6;G.addColorStop(u,u>e?'rgba(0,0,0,0)':`rgba(4,14,10,${(.34*Math.exp(-(f-u)*.62)).toFixed(3)})`);if(u<e&&u+1/6>e&&e<1)G.addColorStop(Math.min(1,e+.001),'rgba(0,0,0,0)')}g.fillStyle=G;g.fillRect(0,b*h,1920,h+.5)}}
   liste(g,Math.max(0,S.f.x[0]),Core.slides.length-1,C[0])},
 stat(S,id,L,i,k){S.alt=[];S.bg=i%3;S.i=i;S.k=k;S.cur=neu(i);ziel(S.cur,k,true);S.f.set(0,i+(DESIGN.stOf(i,k).ende?0:1))}}),
 way(){return{base:760,
 in(e,dl,dir,first){const n=e.classList.contains('d-b')&&e.firstElementChild,q=n&&(n.querySelector('.t')||n);if(!q||!n.offsetHeight){glide(e,'in',{},{from:{o:0},duration:e.classList.contains('foto')?700:420,delay:dl,easing:EZ.in,flat:true});return}
-  /* So schnell, wie man eine Zeile anschreibt, bei viel Text zügiger */const lh=parseFloat(getComputedStyle(q).lineHeight)||n.offsetHeight,N=Math.max(1,Math.round(n.offsetHeight/lh)),w=e.clientWidth,r=e._r,lw=n.scrollWidth,du=Math.min(1500,Math.max(420,N*Math.min(760,240+w*.34)));
-  glide(e,'in',{},{from:{o:0},duration:60,delay:dl,flat:true});flow(e,'schreib',N,du,x=>{e.style.clipPath=x[0]>=N-.002?'':clip(zeilen(N,Math.max(0,x[0]),w,lh,n.offsetTop))},{from:0,dl,ease:K.bez(.3,.1,.45,1)})},
+  /* So schnell, wie man eine Zeile anschreibt, bei viel Text zügiger */const lh=parseFloat(getComputedStyle(q).lineHeight)||n.offsetHeight,N=Math.max(1,Math.round(n.offsetHeight/lh)),w=e.clientWidth,R=document.createRange();R.selectNodeContents(q);/* nur so weit, wie wirklich Text steht */const a=e.getBoundingClientRect(),b=R.getBoundingClientRect(),z=(a.width/e.offsetWidth)||1,li=Math.max(0,(b.left-a.left)/z),re=Math.min(w,(b.right-a.left)/z),du=Math.min(1700,Math.max(420,N*Math.min(860,260+(re-li)*.46)));
+  glide(e,'in',{},{from:{o:0},duration:60,delay:dl,flat:true});flow(e,'schreib',N,du,x=>{e.style.clipPath=x[0]>=N-.002?'':clip(zeilen(N,Math.max(0,x[0]),w,lh,n.offsetTop,li,re))},{from:0,dl,ease:K.bez(.3,.1,.45,1)})},
 out(e){fade(e,false,0,260)},
-leave(st,el){const t=flow(el,'wisch',BAHN,WISCH*1000,x=>{el.style.clipPath=clip(rest(x[0]))},{from:0,ease:x=>x,done(){if(el._out)el.remove()}})},
-back(st,old,el){flow(el,'wisch',0,0,()=>{el.style.clipPath=''})},
-still(st,el,i,k){DESIGN.act(el,k,true)},step(st,el,k){DESIGN.act(el,k,reduced)}}}
+/* Wer ganz schnell weiterklickt, wartet nicht auf den Schwamm: Was gerade erst angeschrieben wird, blendet weg. Eine halb gewischte Folie, zu der man zurückgeht, kommt Bahn für Bahn wieder */
+leave(st,el){const S=DESIGN.lay(el),q=S&&S.alt.find(q=>q.i===el._n),w=el._w||0,weg=()=>{if(el._out)el.remove()};if(q)q.el=el;if(!w&&performance.now()-(el._seit||0)<WISCH*1000+200){if(q)q.weg=1;glide(el,'sec',{o:0},{duration:240,easing:EZ.out,flat:true,done:weg});return}
+  flow(el,'wisch',BAHN,WISCH*1000*(1-w/BAHN*.7),x=>{el._w=x[0];el.style.clipPath=x[0]>0?clip(rest(x[0])):''},{from:w,ease:w?EZ.out:K.bez(.3,.04,.62,.96),done:weg})},
+back(st,old,el){const w=el._w||0,S=DESIGN.lay(el);if(S&&S.cur.i===el._n)S.cur.el=el;flow(el,'wisch',0,w?420:0,x=>{el._w=x[0];el.style.clipPath=x[0]>.002?clip(rest(x[0])):''},{from:w,ease:EZ.soft});glide(el,'sec',{},{duration:300,easing:EZ.in,flat:true})},
+still(st,el,i,k){DESIGN.act(el,k,true)},step(st,el,k){if(el._seit==null)el._seit=performance.now();DESIGN.act(el,k,reduced)}}}
 }})());

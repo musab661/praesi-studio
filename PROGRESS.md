@@ -7,7 +7,8 @@ Zuerst lesen, wenn du an diesem Auftrag weiterarbeitest. Immer nur **eine Phase 
 | 1 | Animations- und Renderfehler | fertig, PR 12 gemergt (22.12.2026) |
 | 2 | Frühere Elemente zurückholen (Punkte, Linien …) | fertig, PR 13 gemergt (22.12.2026), Rückmeldung vom iPad offen |
 | 3 | Wirklich verschiedene Stile | alle sieben gebaut (22.12.2026, Musab: „Alle 7“), PR offen, Rückmeldung vom iPad offen |
-| 4 | Interaktive 3D-Modelle | offen |
+| 3b | Galerie aufräumen: alte 28 raus, zehn neue Designs, Kategorien, „Schlicht“ | gebaut (23.12.2026), gleicher PR 14, Rückmeldung vom iPad offen |
+| 4 | Interaktive 3D-Modelle | offen, erst nach Musabs Go zu 3b |
 | 5 | Skill praesi-studio anpassen, zwei Test-Präsentationen | offen |
 
 ## Regeln für alle Phasen (von Musab)
@@ -131,3 +132,30 @@ Letzter Lauf: 0 Fehler, 2 Warnungen (teilt sich eine Fläche, wird ihr Rand im e
 **`check.py` kennt die Designs:** gespiegelter Text der Trennlinie zählt einmal, die Rückseite einer Karte und die kleine Wand am Schluss zählen nicht. Quellenzeilen stehen jetzt über y 1044 (außer Plakat, dort geht alles bis an den Rand).
 
 **Offen für später:** Phase 5 muss dem Skill beibringen, wann er welches `design` nimmt.
+
+### Phase 3b (23.12.2026)
+**Musab dazu:** Phase 3 „gefällt mir an sich“. Aber: nur fünf neue Vorlagen sichtbar, die alten gleich aussehenden noch da, keine Kategorien bei den neuen, und es fehlt Schlichtheit („simple Präsentationen, wie im Skill von meinem Kollegen“). Phase 4 erst danach.
+
+**Befund:** Alle sieben waren da, die Wischreihe lief nur aus dem Bild.
+
+**Gebaut**
+- Galerie zeigt nur noch Designs (17), als Raster mit Anzahl pro Kategorie. Kategorien: Schlicht, Schule, Geschichte, Technik, Natur & Reise, Kreativ, Gesellschaft, Alle. Jede hat vier, ein Design darf in mehreren stehen. Farbwahl beim Erstellen ist weg.
+- Die 28 alten Farbwelten (`engine/styles/`) bleiben in der Engine, damit alte Decks laufen. In der App und im Skill stehen sie nicht mehr zur Auswahl.
+- Zehn neue Designs mit eigenem Beispiel (`engine/decks/demo-NAME.json`, echte Quellen):
+
+| Design | Kategorie | Idee |
+|---|---|---|
+| Klartext | Schlicht | nur Schrift, ein Strich hält die aktuelle Zeile immer an derselben Stelle |
+| Punkt | Schlicht | ein roter Punkt ist Schlusspunkt, Zahl, Kreisdiagramm, Bildfenster |
+| Kacheln | Schlicht, Schule, Technik | 100 Kacheln bauen sich um, Anteile sind abzählbar |
+| Gliederung | Schlicht, Schule | Kapitelliste steht immer links und wird bei jedem Kapitel groß |
+| Tafel | Schule | Kreide, Schwamm wischt in Bahnen, Gedankenkarte |
+| Buch | Geschichte | Doppelseiten, die wirklich umgeblättert werden, Lesebändchen zeigt auf die Zeile |
+| Cockpit | Technik | großes Instrument, das sich dreht und misst |
+| Karte | Natur & Reise, Geschichte | Weltkarte (Natural Earth, gemeinfrei), Kamera fliegt, rote Route, auch über den Pazifik |
+| Comic | Kreativ | jede Folie schneidet die Seite in neue Panels |
+| Chat | Gesellschaft | Verlauf mit Tipp-Punkten, Umfragen, Sprachnachrichten |
+
+**Regeln für „Schlicht“** (aus dem Skill „praesentation“ des Freundes, nur die Regeln, nicht der Code): heller Grund, eine Schrift, eine Akzentfarbe, viel freie Fläche, ein Gedanke pro Klick, Älteres tritt zurück. Kein Verlauf, kein Leuchten, keine Schattenkarten, kein 3D als Deko.
+
+**Gemeinsame Werkzeuge** in `engine/design.js`: `feder` (gedämpfte Federn), `weg` (Standard-Übergang), `act` (Balken, Fokus und Wege pro Klick), `bars`, `rect`, `lay`. Neuer Texteffekt `blend` (alte Zahl geht, neue kommt).
