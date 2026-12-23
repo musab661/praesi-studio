@@ -212,3 +212,14 @@ Raus: keines. Offene Risiken: Nachtlicht auf schwachem Beamer, Magazin ohne gute
 - Nicht gebrauchte Tropfen, Punkte oder Balken behalten ihre Farbe, bis sie ganz weg sind, und verschwinden hinter etwas, nicht im Freien.
 - Kommt ein Klick-Element zurück, während es noch verschwindet, darf die Eingangsbewegung nicht von vorn beginnen. Dafür gibt es `kehrt()` in `common.js` (gilt für alle Designs).
 - Jedes Wort mit eigener Deckkraft braucht in Safari Luft (`outline:.35em solid transparent`), sonst sind Unterlängen und Anführungszeichen abgeschnitten.
+
+**Geprüft (Cloud)**
+- `check.py` auf den zehn neuen oder geänderten Beispiel-Decks: 0 Fehler, 0 Warnungen. Referentenansicht der sechs neuen angesehen.
+- `snap.py` (vor, zurück, schnell) auf einem Prüf-Deck mit 20 Folien je Vorlage: Alle zehn neuen oder geänderten Vorlagen ohne Fund, nach mehreren behobenen Rucklern (Tageslicht, Magazin, Nachtlicht, Tropfen, Wellen, Punkt). Im Prüfskript selbst ein Fehlalarm behoben (große Flächen, die gleichmäßig überblenden).
+- Safari-Engine (WebKitGTK): 15 Übergänge quer durch die Vorlagen gefilmt, 4 nach Fixes wiederholt. Dabei gefunden: Text sprang bei schnellem Vor-Zurück-Vor auf volle Deckkraft, betraf alle Designs, behoben in `common.js`/`coreP.js`.
+- Graustufen-Vergleich aller Designs: Die Kategorien sind zu unterscheiden. Am ähnlichsten sind sich die Diagramme von Punkt und Tropfen (beide Kreise).
+
+**Nicht geprüft**
+- Echtes iPad und Fernseher: gar nichts aus dieser Runde. Offen vor allem, ob Wellen und Tropfen (viel Zeichenarbeit pro Bild) flüssig laufen.
+- Safari-Engine nur in Stichproben, nicht jede Folie.
+- Nachtlicht auf einem schwachen Beamer.
