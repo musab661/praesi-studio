@@ -1,0 +1,22 @@
+{
+ "format": "stagelo-deck/1",
+ "title": "Ein Faden aus Seide",
+ "lang": "de",
+ "design": "faden",
+ "slides": [
+  {"layout": "title", "title": "Ein Faden aus Seide", "sub": "Vom Kokon bis zum Stoff", "notes": {"short": "• Einstieg", "long": "Seide beginnt mit einer Raupe und einem einzigen Faden."}},
+  {"layout": "number", "value": "1.500 m", "label": "lang kann der Faden aus einem Kokon sein", "src": "Quelle: FAO", "notes": {"short": "• 600 bis 1.500 Meter", "long": "Eine Seidenraupe spinnt ihren Kokon aus einem einzigen Faden. Er ist 600 bis 1.500 Meter lang."}},
+  {"layout": "compare", "title": "So lang ist das", "left": {"head": "Eiffelturm", "text": "330 Meter"}, "right": {"head": "Ein Seidenfaden", "text": "1.500 Meter"}, "src": "Quelle: FAO, toureiffel.paris", "notes": [{"short": "• Vergleich", "long": "Wie viel ist das eigentlich?"}, {"short": "• Eiffelturm 330 m", "long": "Der Eiffelturm ist 330 Meter hoch."}, {"short": "• Mehr als 4 Türme", "long": "Der längste Faden aus einem Kokon reicht also mehr als viermal bis zur Spitze."}]},
+  {"layout": "number", "value": "80 %", "label": "des Fadens lassen sich abwickeln", "src": "Quelle: FAO", "notes": {"short": "• 80 Prozent", "long": "Etwa 80 Prozent davon kann man abwickeln. Der Rest ist Abfall."}},
+  {"layout": "question", "question": "Wie dick ist so ein Faden?", "answer": "15 bis 20 Tausendstel Millimeter", "src": "Quelle: FAO", "notes": [{"short": "• Schätzen lassen", "long": "Was schätzt ihr?"}, {"short": "• 15 bis 20 Mikrometer", "long": "15 bis 20 Mikrometer, also Tausendstel Millimeter. Deshalb werden beim Abwickeln mehrere Fäden zusammengelegt."}]},
+  {"layout": "cards", "title": "Wie das Geheimnis nach Europa kam", "cards": [{"head": "China", "text": "Dort entsteht die Seide, 5.500 Kilometer entfernt"}, {"head": "Der Trick", "text": "Mönche verstecken Raupen im Bambusstock"}, {"head": "Byzanz", "text": "Um 552 beginnt hier die eigene Zucht"}], "src": "Quelle: EBSCO Research Starters", "notes": [{"short": "• China", "long": "Lange kam alle Seide aus China, über 5.500 Kilometer entfernt."}, {"short": "• Bambusstock", "long": "Der Überlieferung nach haben Mönche Raupen oder Eier in Bambusstöcken herausgeschmuggelt."}, {"short": "• Um 552", "long": "Je nach Forscher war das um 552 oder erst 563. Sicher ist das genaue Jahr nicht."}]},
+  {"layout": "chart", "title": "Rohseide aus Indien in Tausend Tonnen", "bars": [{"label": "2018", "value": 31.9}, {"label": "2019", "value": 35.5}, {"label": "2020", "value": 35.8}, {"label": "2021", "value": 33.8}, {"label": "2022", "value": 34.9}, {"label": "2023", "value": 36.6}, {"label": "2024", "value": 38.9, "hl": true}], "src": "Quelle: Textilministerium Indien (Jahre bis März)", "notes": {"short": "• Es wird mehr", "long": "Seide ist nicht von gestern: Indien stellt heute fast 39.000 Tonnen Rohseide im Jahr her. 2018 waren es knapp 32.000."}},
+  {"layout": "big", "text": "Ein Stück Seide ist kilometerlang.", "notes": {"short": "• Schluss", "long": "Wenn ihr das nächste Mal ein Seidentuch in der Hand habt: Darin stecken Kilometer."}}
+ ],
+ "sources": [
+  {"title": "Silk reeling and testing manual, Chapter 2", "site": "FAO", "url": "https://www.fao.org/4/x2099e/x2099e03.htm", "accessed": "2026-12-23"},
+  {"title": "From 300 to 330 meters: the story of the Tower’s height (2022)", "site": "toureiffel.paris", "url": "https://www.toureiffel.paris/en/news/history-and-culture/300-330-meters-story-towers-height", "accessed": "2026-12-23"},
+  {"title": "Silk Worms Are Smuggled to the Byzantine Empire (2022)", "author": "Patrick Norman Hunt", "site": "EBSCO Research Starters", "url": "https://www.ebsco.com/research-starters/history/silk-worms-are-smuggled-byzantine-empire", "accessed": "2026-12-23"},
+  {"title": "Sericulture Statistics of India, Table 1", "site": "Ministry of Textiles, Indien", "url": "https://texmin.nic.in/sites/default/files/Table-1%20Sericulture%20Statistics%20of%20India-A%20Glance.pdf", "accessed": "2026-12-23"}
+ ]
+}

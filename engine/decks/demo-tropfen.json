@@ -1,0 +1,22 @@
+{
+ "format": "stagelo-deck/1",
+ "title": "Wie viel Wasser hat die Erde?",
+ "lang": "de",
+ "design": "tropfen",
+ "slides": [
+  {"layout": "title", "title": "Wie viel Wasser hat die Erde?", "sub": "Und wie viel davon können wir trinken?", "notes": {"short": "• Einstieg", "long": "Von oben sieht die Erde aus, als hätten wir unendlich viel Wasser."}},
+  {"layout": "number", "value": "96,5 %", "label": "davon sind salziges Meerwasser", "src": "Quelle: USGS", "notes": {"short": "• 96,5 Prozent im Meer", "long": "96,5 Prozent des Wassers auf der Erde stecken in den Ozeanen."}},
+  {"layout": "chart", "kind": "bars", "title": "Wo unser Süßwasser steckt", "suf": " %", "bars": [{"label": "Eis und Gletscher", "value": 68.7}, {"label": "Grundwasser", "value": 30.1}, {"label": "Flüsse, Seen und mehr", "value": 1.2, "hl": true}], "src": "Quelle: USGS", "notes": {"short": "• Das meiste ist gefroren", "long": "Nur 2,5 Prozent des Wassers sind Süßwasser. Davon sind fast 69 Prozent Eis, 30 Prozent liegen im Boden. An der Oberfläche bleibt gut 1 Prozent."}},
+  {"layout": "compare", "title": "So viel Wasser verbraucht jeder von uns am Tag", "left": {"head": "Aus dem Hahn", "text": "126 Liter"}, "right": {"head": "In allem, was wir kaufen", "text": "7.200 Liter"}, "src": "Quelle: Umweltbundesamt", "notes": [{"short": "• Zwei Zahlen", "long": "Wie viel Wasser braucht jeder von uns in Deutschland am Tag?"}, {"short": "• 126 Liter", "long": "126 Liter kommen aus dem Hahn: Duschen, Toilette, Waschen."}, {"short": "• 7.200 Liter", "long": "Rechnet man mit, was in Essen, Kleidung und Geräten steckt, sind es 7.200 Liter."}]},
+  {"layout": "number", "value": "36 %", "label": "unseres Trinkwassers brauchen wir für die Körperpflege", "src": "Quelle: Umweltbundesamt", "notes": {"short": "• 36 Prozent Körperpflege", "long": "Der größte Teil im Haushalt läuft durch Dusche und Waschbecken. Essen und Trinken sind nur 4 Prozent."}},
+  {"layout": "cards", "title": "So viel Wasser steckt in dir", "cards": [{"head": "83 %", "text": "Lunge"}, {"head": "73 %", "text": "Gehirn und Herz"}, {"head": "31 %", "text": "Knochen"}], "src": "Quelle: USGS, nach Mitchell u. a. 1945", "notes": [{"short": "• Lunge 83", "long": "Auch wir selbst bestehen zum großen Teil aus Wasser. Die Lunge zu 83 Prozent."}, {"short": "• Gehirn, Herz 73", "long": "Gehirn und Herz zu 73 Prozent."}, {"short": "• Knochen 31", "long": "Sogar Knochen zu 31 Prozent."}]},
+  {"layout": "question", "question": "Was spart am meisten Wasser?", "answer": "Weniger neu kaufen", "notes": [{"short": "• Diskussion", "long": "Wo können wir am meisten sparen? Denkt an die zwei Zahlen von vorhin."}, {"short": "• Meine Folgerung", "long": "Der große Teil steckt in den Dingen. Wer länger benutzt und weniger neu kauft, spart mehr als beim Zähneputzen. Das ist meine Folgerung aus den Zahlen."}]},
+  {"layout": "big", "text": "Von allem Wasser sind nur 2,5 % Süßwasser.", "src": "Quelle: USGS", "notes": {"short": "• Schluss", "long": "Und davon ist das meiste Eis. Unser Trinkwasser ist also ein kleiner Tropfen."}}
+ ],
+ "sources": [
+  {"title": "Where is Earth’s Water? (2018)", "site": "USGS Water Science School", "url": "https://www.usgs.gov/water-science-school/science/where-earths-water", "accessed": "2026-12-23"},
+  {"title": "How Much Water is There on Earth? (2019)", "site": "USGS Water Science School", "url": "https://www.usgs.gov/water-science-school/science/how-much-water-there-earth", "accessed": "2026-12-23"},
+  {"title": "Wassernutzung privater Haushalte (2024)", "site": "Umweltbundesamt", "url": "https://www.umweltbundesamt.de/daten/private-haushalte-konsum/wohnen/wassernutzung-privater-haushalte", "accessed": "2026-12-23"},
+  {"title": "The Water in You: Water and the Human Body (2019)", "site": "USGS Water Science School", "url": "https://www.usgs.gov/special-topics/water-science-school/science/water-you-water-and-human-body", "accessed": "2026-12-23"}
+ ]
+}

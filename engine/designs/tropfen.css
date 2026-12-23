@@ -6,6 +6,7 @@
 .d-tropfen .gr{font-weight:800;line-height:1.04;letter-spacing:-.04em;text-wrap:balance}
 .d-tropfen .hd,.d-tropfen .vk{font-weight:800;line-height:1.08;letter-spacing:-.032em;text-wrap:balance}
 .d-tropfen .zl{font-weight:700;line-height:1.14;letter-spacing:-.024em}
+.d-tropfen .zahl .t{white-space:nowrap}
 .d-tropfen .zahl{font-weight:800;letter-spacing:-.055em;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
 .d-tropfen .nb{font-weight:600}.d-tropfen .d-src,.d-tropfen .d-tag{color:var(--mute);font-weight:600}
 .d-tropfen .foc{position:absolute;inset:0}

@@ -1,0 +1,23 @@
+{
+ "format": "stagelo-deck/1",
+ "title": "Wer wohnt noch in Venedig?",
+ "lang": "de",
+ "design": "magazin",
+ "media": {"KANAL": "kanal.jpg", "BRUECKE": "bruecke.jpg", "LAGUNE": "lagune.jpg"},
+ "slides": [
+  {"layout": "title", "img": "KANAL", "title": "Wer wohnt noch in Venedig?", "sub": "Eine Stadt verliert ihre Bewohner", "notes": {"short": "• Einstieg", "long": "Fast jeder kennt Venedig. Aber wer lebt eigentlich noch dort?"}},
+  {"layout": "text", "img": "BRUECKE", "title": "Eine Stadt aus Inseln", "points": ["118 Inseln", "400 Brücken", "177 Kanäle"], "src": "Quelle: Stadt Nürnberg, Partnerstadt Venedig", "notes": [{"short": "• 118 Inseln", "long": "Venedig steht auf 118 Inseln."}, {"short": "• 400 Brücken", "long": "400 Brücken verbinden sie."}, {"short": "• 177 Kanäle", "long": "Und 177 Kanäle laufen dazwischen durch."}]},
+  {"layout": "chart", "title": "Bewohner der Altstadt in Tausend", "bars": [{"label": "2005", "value": 62}, {"label": "2015", "value": 56}, {"label": "2020", "value": 52}, {"label": "2025", "value": 48, "hl": true}], "src": "Quelle: Il Post 2025 (gerundet)", "notes": {"short": "• Von 62.000 auf 48.000", "long": "2005 lebten noch über 62.000 Menschen in der Altstadt. Im August 2025 waren es 47.995."}},
+  {"layout": "number", "value": "15 bis 30", "label": "Millionen Menschen besuchen Venedig pro Jahr", "src": "Quelle: Planet Wissen", "notes": {"short": "• 15 bis 30 Millionen", "long": "Je nach Zählung kommen 15 bis 30 Millionen Besucher im Jahr. Nur gut 2,5 Millionen davon bleiben über Nacht."}},
+  {"layout": "image", "img": "LAGUNE", "fit": "full", "title": "Das Wasser steigt", "text": "Blick über die Lagune", "credit": "Foto: Greg Zaal, Poly Haven (CC0)", "notes": {"short": "• Bild wirken lassen", "long": "Und dann ist da noch das Wasser rund um die Stadt."}},
+  {"layout": "compare", "title": "Hochwasser über 110 Zentimeter", "left": {"head": "1870 bis 1949", "text": "30-mal in 80 Jahren"}, "right": {"head": "2010 bis 2019", "text": "76-mal in 9 Jahren"}, "src": "Quelle: Il Post 2019, Daten der Stadt Venedig", "notes": [{"short": "• Früher und heute", "long": "Ab 110 Zentimetern steht ein Teil der Stadt unter Wasser. Wie oft passiert das?"}, {"short": "• 30-mal in 80 Jahren", "long": "Von 1870 bis 1949 genau 30-mal."}, {"short": "• 76-mal in 9 Jahren", "long": "In den neun Jahren bis November 2019 schon 76-mal."}]},
+  {"layout": "big", "text": "Auf jeden Bewohner kommen mehr als 300 Besucher.", "notes": {"short": "• 15 Mio. durch 48.000", "long": "Selbst bei 15 Millionen Besuchern sind das über 300 auf jeden Menschen, der in der Altstadt lebt."}}
+ ],
+ "sources": [
+  {"title": "Gli abitanti del centro storico di Venezia continuano a diminuire (2025)", "site": "Il Post", "url": "https://www.ilpost.it/2025/09/08/venezia-residenti-centro-storico-meno-48mila/", "accessed": "2026-12-23"},
+  {"title": "Quanto è frequente l’acqua alta a Venezia (2019)", "site": "Il Post", "url": "https://www.ilpost.it/2019/11/14/acqua-alta-venezia-frequenza-storia/", "accessed": "2026-12-23"},
+  {"title": "Metropolen: Venedig", "author": "Josefine Fehr", "site": "Planet Wissen", "url": "https://www.planet-wissen.de/kultur/metropolen/venedig_perle_der_adria/index.html", "accessed": "2026-12-23"},
+  {"title": "Venedig, die Stadt", "site": "Stadt Nürnberg", "url": "https://www.nuernberg.de/internet/international/venedig_stadt.html", "accessed": "2026-12-23"},
+  {"title": "Fotos: San Giuseppe Bridge und Venice Sunset (CC0)", "author": "Greg Zaal", "site": "Poly Haven", "url": "https://polyhaven.com/a/venice_sunset", "accessed": "2026-12-23"}
+ ]
+}
