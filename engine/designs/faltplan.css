@@ -1,7 +1,7 @@
 /* @style {"fonts": ["archivo"], "preload": ["700 100px Archivo", "500 40px Archivo"]} */
 /* Ein gefaltetes Blatt in Gelb und Weiß, jeder Klick klappt ein Feld auf, schmale Schrift. Passt zu: Stadt, Reise, Verkehr, Anleitungen, Ablauf, Projektvorstellung, Erdkunde, Wirtschaft */
 :root{--bg:#B9C4CE;--tisch:#B9C4CE;--w:#FFFFFF;--g:#FFD21F;--s:#171A1F;--ink:#171A1F;--mute:#3A4048;--soft:#69717B;--accent:#8A6A00;--startbg:#B9C4CE;--startink:#171A1F;--fd:Archivo;--fdw:700;--fb:Archivo;--h-track:-.01em}
-.d-faltplan .fp{position:absolute;overflow:hidden;visibility:hidden;background:var(--w);transform-origin:0 0}
+.d-faltplan .fp{position:absolute;visibility:hidden;background:var(--w);transform-origin:0 0}
 .d-faltplan .fp.g{background:var(--g);--mute:#3A3414}.d-faltplan .fp.s{background:var(--s);--ink:#FFFFFF;--mute:#E4E8EC}
 .d-faltplan .fp>*{position:absolute;margin:0}
 .d-faltplan .sch{inset:0;background:#10161e;opacity:0;pointer-events:none;z-index:6}

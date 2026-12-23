@@ -1,4 +1,4 @@
-# Designs: 23 Bauweisen für eine Präsentation
+# Designs: 27 Bauweisen für eine Präsentation
 
 Ein **Design** bestimmt, wie eine Präsentation gebaut ist: wo Text steht, was sich bewegt, wie eine Folie zur nächsten wird und welches Element sich durch alles zieht. Ein **Style** (`KATALOG.md`, Abschnitt 3) ändert nur Farben und Schrift beim klassischen Aufbau. Die Galerie der App zeigt nur noch Designs.
 
@@ -33,17 +33,21 @@ Die Kategorien sind dieselben wie in der Galerie der App und nach Aussehen sorti
 | Bewegte Formen | `wellen` | fünfzig Linien über die ganze Folie | schwingen, werden dick und wieder dünn | die Linien öffnen sich um den nächsten Text | Musik, Schall, Physik, Kunst, Meer, Energie | gut: Zahlen, 1 kontrastreiches Foto |
 | Papier & Handgemacht | `tafel` | Kreide auf der Schultafel, Strichliste pro Folie | wird angeschrieben | ein Schwamm wischt in vier Bahnen | Unterricht, Mathe, Physik, Schritt für Schritt | nichts |
 | Papier & Handgemacht | `buch` | ein Buch mit Lesebändchen | schwer, wie Papier | echte Seiten werden umgeblättert | Geschichte, Literatur, Biografie, Religion | nichts (gut: Bilder) |
-| Papier & Handgemacht | `pinnwand` | der rote Faden von Nadel zu Nadel | von Hand: anpinnen, umdrehen, einkreisen | Kamera fährt über die Wand | Kriminalfälle, Biografien, Geschichte, Projekte, Zusammenhänge | gut: 2–4 Fotos |
+| Papier & Handgemacht | `pinnwand` | eine Korkwand, der rote Faden von Nadel zu Nadel | von Hand: anpinnen, umdrehen, einkreisen | Kamera fährt über die Wand | Kriminalfälle, Biografien, Geschichte, Projekte, Zusammenhänge | gut: 2–4 Fotos |
+| Papier & Handgemacht | `papierschnitt` | Bögen aus buntem Papier mit ausgeschnittenen Löchern | Löcher gehen weich auf und zu | der Bogen wird aufgeschnitten, darunter liegt der nächste | Umwelt, Kinder und Erziehung, Kunst, Märchen, Gesundheit, Vorstellung | kurze Texte |
+| Papier & Handgemacht | `aquarell` | nasse Farbe auf weißem Papier, jede Folie ihr eigener Fleck | läuft aus und trocknet am Rand | alte Farbe wird ausgewaschen, neue läuft hinein | Natur, Wasser, Kunst, Reise, Biologie, Klima, Literatur | gut: 1–3 Fotos |
+| Papier & Handgemacht | `faltplan` | ein großes gefaltetes Blatt in Gelb und Weiß | Felder klappen an ihrer Kante auf | alles faltet sich zusammen, das Blatt wird umgedreht | Stadt, Verkehr, Anleitungen, Ablauf in Schritten, Projekte, Erdkunde | nichts |
 | Kamera & Raum | `fenster` | ein Bildausschnitt, der sein Format wechselt | langsam wie im Film | Fenster schließt sich zum Spalt und öffnet sich neu | Orte, Reisen, Natur, Geschichte mit Fotos, Reportage | mindestens 4 gute Fotos oder Videos |
 | Kamera & Raum | `karte` | eine echte Weltkarte mit roter Route | Kameraflug von Ort zu Ort | Blätter schieben sich vom Rand auf die Karte | Erdkunde, Reisen, Migration, Entdecker, Handel | Orte (`geo`) |
 | Kamera & Raum | `tiefenfahrt` | ein Lot, an dem es nach unten geht | gleitende Fahrt | es gibt keine Folien, nur ein hohes Bild | Meer, Erde, Bergbau, Archäologie, Geschichte rückwärts, Psyche | eine Reihenfolge von oben nach unten |
 | Kamera & Raum | `vitrine` | ein 3D-Modell auf dem Drehteller | Kameraflug | Kamera fliegt zur nächsten Ansicht | Geräte, Anatomie, Kunstwerke, Erfindungen, Funde | ein passendes Modell |
+| Kamera & Raum | `einzelteile` | ein 3D-Modell, das sich in seine Teile zerlegt | Teile schweben auseinander und setzen sich wieder zusammen | ein Teil kommt groß nach vorn, der Rest verschwindet | Technik, Geräte, Aufbau und Funktion, Physik, Produkte | ein 3D-Modell aus mehreren Teilen |
 | Laut & Plakativ | `plakat` | ein riesiges Wort oder eine Zahl | wuchtig, Buchstaben werden breit und schmal | Fahrt durch den Buchstaben | Thesen, Rekorde, Popkultur, Sport, kurze Vorträge | sehr wenig Text |
 | Laut & Plakativ | `comic` | die Comicseite mit schrägen Panels | laut, schnell, federnd | die Seite schneidet sich neu zu | Medien, Kunst, lustige Themen, jüngeres Publikum | kurze Texte |
 | Digital | `cockpit` | ein großes Instrument | dreht sich, rastet ein, misst | die Skala dreht zum nächsten Wert | Technik, Informatik, Raumfahrt, Autos, Physik | gut: Messwerte |
 | Digital | `chat` | ein Chatverlauf, der nach oben läuft | Tipp-Punkte, dann springt die Blase auf | der Verlauf läuft einfach weiter | Social Media, Jugend, Meinungen, Interviews | Fragen und Antworten |
 
-Beispiele mit echten Inhalten: `engine/decks/demo-NAME.json`.
+Beispiele: `engine/decks/demo-NAME.json`. Die neueren (`papierschnitt`, `aquarell`, `faltplan`, `einzelteile`) haben nur Platzhalter-Text: nie als Inhalt übernehmen.
 
 ## Was jedes Design zusätzlich versteht
 
@@ -93,7 +97,19 @@ Beispiele mit echten Inhalten: `engine/decks/demo-NAME.json`.
 
 **vitrine.** Am Deck `"object": {"obj": "model", "state": {"src": "lib:microscope"}}`. Punkte und Karten zeigen auf ein Teil: `{"text": "Okular", "at": [0.4, 0.1]}` (0, 0 = links oben am Modell in der Grundansicht). Eigene Ansicht pro Folie: `"obj": {"rotY": 90, "zoom": 2, "fx": 0, "fy": 0.3}`.
 
+**einzelteile.** Am Deck `"object": {"obj": "model", "state": {"src": "lib:microscope"}}`.
+- `"part"` an Punkt, Karte, Seite (`left`/`right`) oder Folie bestimmt, welches Teil zu sehen ist: `{"text": "Hier schaut man hinein", "part": "tubus"}`. Entweder ein Name oder eine Nummer (1 = größtes Teil). Ohne `part` kommt das nächste Teil dran.
+- Namen hat bisher nur `lib:microscope`: `tubus`, `tisch`, `revolver`, `triebknopf`, `fuss`, `kondensor`, `spiegel`, `spiegelarm`. Für andere Modelle Nummern nehmen, sie nach dem ersten Bau ansehen (`bogen.py`) oder am Deck benennen: `"object": {…, "names": {"griff": 3}}`.
+- Gut zerlegen lassen sich `microscope`, `multimeter`, `camera`, `compass`, `oillamp`, `gamepad` und `bulb`. `watch`, `laptop` und `circuit` gehen, haben aber viele winzige Teile. `"parts": 6` am `object` begrenzt die Zahl der Teile (Standard 8), kleine werden dann zusammengelegt.
+- Die Teile sind die Teile des 3D-Modells, kein technischer Plan. Behauptungen über den Aufbau immer mit einer Quelle prüfen.
+
 **plakat.** Überschriften so kurz wie möglich (ein bis drei Wörter), der Rest gehört in `sub`, `text` oder den Sprechtext. Ein Anteil füllt das Zeichen bis zu seiner Höhe.
+
+**papierschnitt.** Jede Folie hat von selbst eine andere Papierfarbe (Blau, Orange, Weiß, Hellblau, Gelb der Reihe nach), der Text passt sich an. Säulen, Karten, Ringe und Fotos sind Ausschnitte. Höchstens sechs Karten, `chart` höchstens acht Säulen.
+
+**aquarell.** Fotos bekommen einen Rand wie ausgelaufene Farbe, darum nichts Wichtiges an den Bildrand. `title` und `big` stehen weiß auf dunkler Farbe und wirken stark: `big` höchstens zweimal. Ein Diagramm hat höchstens sieben Balken.
+
+**faltplan.** Jeder Punkt und jede Karte ist ein eigenes Feld, das aufklappt. Gut für Schritte in fester Reihenfolge. `question` mit `answer` klappt die Antwort auf. Höchstens acht Punkte, sechs Karten.
 
 **pinnwand.** Fotos mit `credit`. `question` mit `answer` ist eine Karte, die umgedreht wird. Zum Schluss sieht man die ganze Wand.
 

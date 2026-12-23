@@ -15,7 +15,7 @@
 - `engine/assets/world.js`: Ländergrenzen aller Staaten (Natural Earth 1:110 Mio., gemeinfrei). Wird nur eingebettet, wenn ein Deck `K.world(`, `"country"` oder `obj: 'globe'` benutzt.
 - `engine/formen.js`: fertige Formen für Punkte, Linie und Flächen (`FORM`), aus denen JSON-Decks ihr durchgehendes Element bauen (`docs/JSON.md`, „Punkte, Linie, Flächen“).
 - `engine/json.js` + `engine/json.css`: **JSON-Decks** (Format in `docs/JSON.md`): Folienvorlagen, die aus reinen Daten eine Präsentation bauen. **Neue Präsentationen entstehen so.**
-- `engine/design.js` + `engine/designs/`: **Designs** (`docs/DESIGNS.md`): sieben Bauweisen mit eigenem Aufbau, eigener Bewegung, eigenem Folienübergang und eigenem durchgehenden Element, im JSON-Deck mit `"design": "NAME"`.
+- `engine/design.js` + `engine/designs/`: **Designs** (`docs/DESIGNS.md`): 27 Bauweisen mit eigenem Aufbau, eigener Bewegung, eigenem Folienübergang und eigenem durchgehenden Element, im JSON-Deck mit `"design": "NAME"`.
 - `engine/decks/NAME.js` (+ optional `NAME.css`, Medien in `engine/decks/NAME/`): eine Präsentation als Code (nur noch für Sonderfälle, die JSON nicht kann). Neu: `engine/decks/NAME.json`.
 - `engine/build.py` baut alles nach `decks/`: eine HTML-Datei pro Präsentation, Schriften und Medien eingebettet, offline lauffähig.
 - `engine/motion.py` prüft jeden Übergang und Klick etwa 60-mal pro Sekunde: Überlappung von Alt und Neu, Leitobjekt über Text, Sprünge, Aufblitzen (`python engine/motion.py NAME`, Bericht in `checks/NAME/bewegung.txt`).
@@ -183,6 +183,9 @@ Gleiche Regeln wie oben: Zustände in `data-v` (mit `|`) oder als Kinder, ein Kl
 - **`signal`** laufende Kurve: `data-kind="ecg|sine|noise"`, `data-v="62|140,1.2|0"` (pro Minute, optional Ausschlag; 0 = Nulllinie). Läuft dauerhaft (nur sichtbar, nie bei „Bewegung reduzieren“). Farbe `--signal`.
 - **`route`** Weg zeichnet sich mit wanderndem Punkt: `<svg data-fx="route" data-v="0|.45|1" viewBox="0 0 1920 1080" style="left:0;top:0;width:1920px;height:1080px"><path d="…"/></svg>`. Farbe `--route`.
 - **`fan`** Kartenstapel: Kinder mit fester Breite und Höhe, `data-v="stack|fan|row"`.
+
+### 3D-Modelle in Teile zerlegen (`objects2.js`)
+Setzt ein Design in `setup` `OBJ.model.split = 8` (höchstens so viele Teile), wird das Modell beim Laden zerlegt: Hat die Datei mindestens fünf benannte Teile, sind das die Teile. Sonst trennt die Engine dort, wo sich Flächen nicht berühren, und legt Kleinkram zum nächsten größeren Teil. `OBJ.model.teile(src)` liefert die Liste (größtes zuerst: `n` Name, `c` Mitte, `h` halbe Größe, `pt` Stichprobe der Oberfläche), `null` solange geladen wird. Gezeichnet wird mit `parts: [{x, y, z, k, rx, ry, rz, a}]` im Zustand (eine Bildhöhe = 1, `k` = Größe, `a` = Deckkraft), dazu optional `sil: {x, y, a, c}` als weicher Schatten. Namen und Reihenfolge für das Design `einzelteile` stehen in `library.json` unter `view.teile` und `view.folge`. Ohne `split` ändert sich für andere Decks nichts.
 
 ### Mehr Leitobjekte (aus `objects2.js`)
 Wie die fertigen Objekte: `{type: 'object', obj: 'NAME', state: {…}, park: {a: 0}}`. Listen (`stacks`, `shells`) auf allen Folien gleich lang lassen. Die Objekte zeichnen keinen Text, Zahlen und Namen kommen als HTML daneben. Beispiele: `engine/decks/leitobjekte2.js`.
