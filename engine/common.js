@@ -124,7 +124,9 @@ for(const k in SPR)document.documentElement.style.setProperty('--spr-'+k,SPR[k])
 const EZ={soft:K.bez(.45,1.08,.15,1),bouncy:K.bez(.34,1.56,.36,1),firm:K.bez(.34,.52,.14,1),in:K.bez(.2,0,.3,1),out:K.bez(.4,0,.6,1),pen:K.bez(.65,0,.35,1)};
 /* flow(e,'name',ziel,dauer,paint,{from,dl,ease,add,done}): Zahl oder Zahlenliste zum Ziel gleiten lassen, paint(werte,anteil) zeichnet.
    from = Startwert (nur, wenn es bewusst neu losgehen soll), dl = Wartezeit in ms (entfällt, wenn schon etwas in Bewegung ist), add(p) = Bogen obendrauf (0 an beiden Enden). dauer 0 = sofort */
-const flow=(e,key,to,dur,paint,o)=>{o=o||{};to=[].concat(to);const F=e._flow||(e._flow={});let s=F[key];
+/* kehrt(e, fn): Alles, was fn an e startet, geht vom sichtbaren Stand weiter. from zählt dann nicht (Klick zurück und wieder vor, während e noch verschwindet) */
+let UM=null;const kehrt=(e,fn)=>{UM=e;try{fn()}finally{UM=null}};
+const flow=(e,key,to,dur,paint,o)=>{o=o||{};if(UM&&o.from!==undefined&&UM.contains(e))o={...o,from:undefined};to=[].concat(to);const F=e._flow||(e._flow={});let s=F[key];
   if(!s||s.x.length!==to.length)s=F[key]={x:[].concat(o.from??to).slice(),v:to.map(()=>0),n:0};else if(o.from!==undefined){s.x=[].concat(o.from).slice();s.v.fill(0)}
   const n=++s.n;if(!dur||reduced){s.x=to.slice();s.v.fill(0);s.on=false;paint(s.x,1);o.done&&o.done();return s}
   const a=s.x.slice(),v=s.v.slice(),mv=v.some(q=>Math.abs(q)>1e-6),t0=MO.now()+(mv?0:o.dl||0),E=o.ease||K.eio;s.on=true;paint(s.x,0);

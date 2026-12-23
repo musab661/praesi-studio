@@ -155,7 +155,7 @@ const cv=st.querySelector('canvas'),g=cv&&cv.getContext('2d');let D=null,CW=0,CH
 const cf=CW/1920,cover=(x,y,w,h)=>{if(!D)return 0;const X0=Math.max(0,x*cf|0),Y0=Math.max(0,y*cf|0),X1=Math.min(CW,(x+w)*cf|0),Y1=Math.min(CH,(y+h)*cf|0);let n=0,m=0;
   for(let yy=Y0;yy<Y1;yy+=2)for(let xx=X0;xx<X1;xx+=2){m++;if(D[(yy*CW+xx)*4+3]>60)n++}return m?n/m:0};
 /* In diesen Designs ist die gezeichnete Fläche der Untergrund des Textes, keine Grafik dahinter */
-const bgCanvas=cover(0,0,1920,1080)>.5||!!st.closest('.d-trennlinie,.d-plakat,.d-pinnwand,.d-fenster,.d-punkt,.d-comic,.d-karte,.d-buch,.d-tafel');
+const bgCanvas=cover(0,0,1920,1080)>.5||!!st.closest('.d-trennlinie,.d-plakat,.d-pinnwand,.d-fenster,.d-punkt,.d-comic,.d-karte,.d-buch,.d-tafel,.d-tageslicht,.d-magazin,.d-tropfen,.d-wellen');
 /* Folientext in Lesereihenfolge; einzeln gesetzte Buchstaben (Buchstaben-Animationen) wieder zu Wörtern zusammenfügen */
 const seq=main.filter(b=>!b.src).sort((a,c)=>Math.round(a.y/40)-Math.round(c.y/40)||a.x-c.x);let txt='';
 seq.forEach((b,i)=>{const p=seq[i-1],glue=p&&p.t.length<=2&&b.t.length<=2&&Math.abs(p.y-b.y)<b.h*.5&&b.x-(p.x+p.w)<b.fs*.3;txt+=(glue?'':' ')+b.t});
@@ -164,7 +164,7 @@ main.forEach(b=>{
   if(b.x<-1||b.y<-1||b.x+b.w>1921||b.y+b.h>1081)out.push(`Text ragt aus der Folie: "${short(b.t)}"`);
   else if(b.x<72||b.x+b.w>1848||b.y<36||b.y+b.h>1044)warn.push(`Text sehr nah am Rand (manche Fernseher schneiden ab): "${short(b.t)}"`);
   if(b.fs<21.5)warn.push(`Schrift zu klein (${Math.round(b.fs)} px, mindestens 22): "${short(b.t)}"`);
-  if(!bgCanvas&&!b.e.closest('.j-fl[data-fix],.j-chip,.d-kacheln .kt,.d-kacheln .nur-text')/* Beschriftung, die in die Fläche gehört */){const f=cover(b.x,b.y,b.w,b.h);if(f>.12)warn.push(`Text liegt auf Grafik (${Math.round(f*100)} % der Textfläche): "${short(b.t)}"`)}});
+  if(!bgCanvas&&!b.e.closest('.j-fl[data-fix],.j-chip,.d-kacheln .kt,.nur-text')/* Beschriftung, die in die Fläche gehört */){const f=cover(b.x,b.y,b.w,b.h);if(f>.12)warn.push(`Text liegt auf Grafik (${Math.round(f*100)} % der Textfläche): "${short(b.t)}"`)}});
 for(let i=0;i<main.length;i++)for(let j=i+1;j<main.length;j++){const a=main[i],c=main[j],ox=Math.min(a.x+a.w,c.x+c.w)-Math.max(a.x,c.x),oy=Math.min(a.y+a.h,c.y+c.h)-Math.max(a.y,c.y);
   if(ox>3&&oy>3&&!a.e.contains(c.e)&&!c.e.contains(a.e)&&!(a.t.length<=2&&c.t.length<=2))out.push(`Texte überlappen: "${short(a.t)}" und "${short(c.t)}"`)}
 if(words>30)warn.push(`Viel Text (${words} Wörter ohne Quellen). Folien ergänzen das Gesprochene.`);

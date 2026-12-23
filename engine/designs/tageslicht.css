@@ -1,0 +1,15 @@
+/* @style {"fonts": ["rounded"], "preload": ["800 100px Rounded", "600 40px Rounded"]} */
+/* Weiche Farben, runde Schrift: Eine große Sonne zieht vom Morgen bis zum Abend über den ganzen Vortrag. Passt zu: Vorstellung, Gesundheit, Psychologie, Umwelt, Religion und Ethik, Grundschule, persönliche Themen */
+:root{--bg:#FFE4D2;--ink:#2A2145;--mute:#564B70;--soft:#8D83A3;--accent:#B93A68;--startbg:#FFE4D2;--startink:#2A2145;--fd:Rounded;--fdw:800;--fb:Rounded;--h-track:-.02em;
+/* Himmel, Sonne, hinterer und vorderer Hügel: morgens (0), vormittags (1), mittags (2), abends (3) */
+--h0:#FFE4D2;--s0:#FF9F78;--a0:#F9CFB9;--v0:#F4B8A1;--h1:#FCF1CB;--s1:#FFB95E;--a1:#EFE3AC;--v1:#DDD394;--h2:#D6EEF6;--s2:#FFD04E;--a2:#BCE3DB;--v2:#9DD3C1;--h3:#E1D5EF;--s3:#F27C97;--a3:#CDBCE4;--v3:#B9A4D9}
+.d-tageslicht .d-b{font-family:var(--fb),sans-serif;color:var(--ink);font-weight:640;line-height:1.2;letter-spacing:-.012em}
+.d-tageslicht .t{margin:0;color:inherit;font-size:1em;font-weight:inherit;line-height:inherit;letter-spacing:inherit;text-wrap:balance}
+.d-tageslicht .gr,.d-tageslicht .zahl{font-weight:860;line-height:1.04;letter-spacing:-.032em}
+.d-tageslicht .zahl{line-height:1;font-variant-numeric:tabular-nums}
+.d-tageslicht .hd,.d-tageslicht .vk{font-weight:820;letter-spacing:-.022em}
+.d-tageslicht .nb,.d-tageslicht .vp{font-weight:560}.d-tageslicht .nb{color:var(--mute)}
+.d-tageslicht .d-src,.d-tageslicht .d-tag{font-weight:560;letter-spacing:0}
+.d-tageslicht .auf{color:var(--ink)}
+.d-tageslicht .foc{position:absolute;inset:0}
+.d-tageslicht .q-h{left:150px}.d-tageslicht .q-f{color:var(--ink)}

@@ -6,8 +6,8 @@ import UIKit
 struct DesignTemplate: Identifiable, Hashable, Decodable {
     let id: String
     let name: String
-    /// Kategorien, in denen es steht (die erste ist die wichtigste)
-    let groups: [String]
+    /// Kategorie nach Aussehen (jedes Design steht in genau einer, dazu in „Alle“)
+    let group: String
     /// Wie es aussieht (aus der Kommentarzeile des Designs)
     let look: String
     /// "Passt zu: …"
@@ -42,7 +42,7 @@ enum TemplateGallery {
     static var templates: [DesignTemplate] { catalog?.templates ?? [] }
 
     static func templates(in group: String) -> [DesignTemplate] {
-        group == all ? templates : templates.filter { $0.groups.contains(group) }
+        group == all ? templates : templates.filter { $0.group == group }
     }
 
     /// Titelfolie des Beispiel-Decks (Player/previews/NAME.jpg, erzeugt mit engine/previews.py)
@@ -263,7 +263,7 @@ struct TemplateSheet: View {
                     VStack(alignment: .leading, spacing: 6) {
                         Text(template.name)
                             .font(.largeTitle.bold())
-                        Text(template.groups.joined(separator: ", "))
+                        Text(template.group)
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
                     }
@@ -357,10 +357,9 @@ struct NewDeckSheet: View {
                     }
                     Picker("Design", selection: $styleID) {
                         Text("Passend zum Thema").tag("")
-                        // Unter seiner wichtigsten Kategorie steht jedes Design genau einmal
                         ForEach(TemplateGallery.groups.filter { $0 != TemplateGallery.all }, id: \.self) { group in
                             Section(group) {
-                                ForEach(TemplateGallery.templates.filter { $0.groups.first == group }) { Text($0.name).tag($0.id) }
+                                ForEach(TemplateGallery.templates(in: group)) { Text($0.name).tag($0.id) }
                             }
                         }
                     }

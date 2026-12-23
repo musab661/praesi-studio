@@ -612,9 +612,10 @@ const G={
   '?':()=>[...arc(50,48,38,38,Math.PI*1.1,Math.PI*2.25,24),[52,92],[50,118],...arc(50,148,7,7,-Math.PI/2,Math.PI*1.5,12)],
   '%':()=>[...arc(26,32,18,24,Math.PI/2,Math.PI*2.5,20),[88,6],[12,155],...arc(74,128,18,24,-Math.PI/2,Math.PI*1.5,20)],
   '.':()=>arc(50,148,7,7,Math.PI/2,Math.PI*2.5,12),
+  ',':()=>[...arc(50,146,7,7,Math.PI/2,Math.PI*2.5,12),[58,156],[46,184]],
   '-':()=>[[14,90],[86,90]],
   '+':()=>[[10,90],[90,90],[50,90],[50,50],[50,130]]};
-const ADV={'1':86,'.':60,'-':104};
+const ADV={'1':86,'.':60,',':60,'-':104};
 /* Zeichenkette in einem Zug: liefert eine Liste von Pfaden (ein Pfad je Zeichen), links oben x,y, Maßstab s */
 function glyphs(txt,x,y,s=1){const out=[];let gx=x;[...txt].forEach(ch=>{if(ch===' '){gx+=70*s;return}const f=G[ch];if(f)out.push(f().map(([a,b])=>[gx+a*s,y+b*s]));gx+=(ADV[ch]||118)*s});return out}
 const glyphWidth=(txt,s=1)=>[...txt].reduce((w,ch)=>w+(ch===' '?70:ADV[ch]||118)*s,0)-18*s;
@@ -6974,8 +6975,8 @@ const lum=c=>{const f=v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.05
    Das Ziel selbst wandert weich zum neuen Wert, deshalb geht jede Bewegung sanft los. */
 const feder=(n,w=8)=>{const x=new Float64Array(n),v=new Float64Array(n),z=new Float64Array(n),m=new Float64Array(n),q=new Float64Array(n);
   return{x,v,z,n,w,set(i,a){x[i]=z[i]=m[i]=a;v[i]=q[i]=0},to(i,a,dl){if(z[i]!==a){z[i]=a;q[i]=dl||0}},
-    step(dt){if(!dt||reduced){for(let i=0;i<n;i++){x[i]=m[i]=z[i];v[i]=q[i]=0}return}const e=Math.exp(-w*dt),g=1-Math.exp(-w*2.2*dt);for(let i=0;i<n;i++){if(q[i]>0){q[i]-=dt;if(q[i]>0){const d=x[i]-m[i],c=v[i]+w*d;x[i]=m[i]+(d+c*dt)*e;v[i]=(v[i]-w*c*dt)*e;continue}}
-      m[i]+=(z[i]-m[i])*g;const d=x[i]-m[i],c=v[i]+w*d;x[i]=m[i]+(d+c*dt)*e;v[i]=(v[i]-w*c*dt)*e}}}};
+    step(dt){if(!dt||reduced){for(let i=0;i<n;i++){x[i]=m[i]=z[i];v[i]=q[i]=0}return}const e=Math.exp(-w*dt),g=1-Math.exp(-w*2.2*dt);for(let i=0;i<n;i++){let G=g;if(q[i]>0){q[i]-=dt;/* Wartezeit endet mitten im Bild: Das Ziel bekommt nur den Rest der Zeit, sonst starten Nachbarn in Stufen */if(q[i]<0)G=1-Math.exp(w*2.2*q[i]);if(q[i]>0){const d=x[i]-m[i],c=v[i]+w*d;x[i]=m[i]+(d+c*dt)*e;v[i]=(v[i]-w*c*dt)*e;continue}}
+      m[i]+=(z[i]-m[i])*G;const d=x[i]-m[i],c=v[i]+w*d;x[i]=m[i]+(d+c*dt)*e;v[i]=(v[i]-w*c*dt)*e}}}};
 /* ---------- Text kommt und geht: fertige Wege für ruhige Designs ----------
    weg({in:{x,y,o,d,ease}, out:{…}, leave:{…}, base}): Versatz und Dauer (ms) beim Erscheinen, beim Verschwinden eines Klick-Elements und wenn die ganze Folie geht. Rückwärts läuft der Versatz andersherum. ease = Name aus EZ (common.js) */
 const weg=o=>{const I={x:0,y:26,o:0,d:620,ease:'in',...o.in},O={x:0,y:0,o:0,d:360,ease:'out',...o.out},L={x:0,y:0,o:0,d:420,ease:'out',...o.leave};
@@ -7009,6 +7010,19 @@ const bars=(s,n=8)=>{const B=list(s.bars).slice(0,n),V=B.map(b=>list(b.value).ma
 const quoted=(s,lang)=>{const Q=PJ._.QM[String(lang||'de').slice(0,2)]||PJ._.QM.de,t=tx(s.quote||s.text);return/^["„“«]/.test(t.text)?t:{...t,text:t.text,q:Q}},quoteHTML=(s,lang)=>{const t=quoted(s,lang);return{attrs:t.attrs,steps:t.steps,html:(t.q?t.q[0]:'')+md(t.text)+(t.q?t.q[1]:'')}};
 /* ein Textfeld als HTML */
 const el=(tag,v,cls='',at='')=>{const t=tx(v);return t?`<${tag}${cls?` class="${cls}"`:''}${t.attrs}${at}>${md(t.text)}</${tag}>`:''};
+/* ---------- Bausteine, die mehrere Designs gleich brauchen ----------
+   bau(SL,o)            → slide() eines Designs aus seinen Folienvorlagen SL = {title, text, …} → {h: HTML, k: Klicks, d: Zustände der eigenen Ebene}. o.src / o.tag = Platz (box) für Quelle und Schildchen
+   zeilen(P,o)          → Punkte untereinander: o = {x,w,y,h,row,max,min,rev,past,al,k}. rev = eine pro Klick, Gesagtes tritt auf past zurück
+   spalte(c,i,o)        → eine Seite eines Vergleichs {head,text,points}: o = {x,w,y (Kopf unten), al, k (Klasse Kopf)}, i = 1 links, 2 rechts (data-foc) */
+const bau=(SL,o={})=>{SL.figure=SL.stage=s=>s.text&&!s.title?SL.big(s):SL.text(s);SL.custom=SL.custom||(s=>({h:s.html||'',k:s.steps||0}));
+  return(s,i,X)=>{const lay=s.layout||(s.html?'custom':'text');if(!SL[lay])throw new Error(`Folie ${i+1}: unbekannte Vorlage "${lay}"`);X.n=X.n||{};const n=X.n[lay]=(X.n[lay]??-1)+1,r=SL[lay](s,n,i),q=typeof o.src==='function'?o.src(s,r):o.src,src=s.src||s.credit;
+    return{html:r.h+(src&&q?box({k:'d-src',h:36,va:'m',max:25,min:18,dl:300,v:src,...q,...r.src}):'')+(s.tag&&o.tag?box({k:'d-tag',h:36,max:25,min:18,dl:0,v:s.tag,...o.tag}):''),steps:r.k||0,st:r.d||[{}]}}};
+const zeilen=(P,o)=>{const n=P.length,H=Math.min(o.row||150,o.h/n),y=o.y+(o.va==='m'?(o.h-H*n)/2:0);return P.map((p,i)=>box({v:p,x:o.x,w:o.w,y:Math.round(y+i*H),h:Math.round(H-(o.gap??18)),va:o.zva||'t',al:o.al,max:o.max||64,min:o.min||26,g:'zeile',k:o.k||'zl',step:o.rev?i:null,past:o.rev&&i<n-1?(o.past??.3):null,dl:o.rev?i?o.dl||0:180:140+i*80,attrs:` data-z="${i}"`})).join('')};
+const spalte=(c,i,o)=>{c=c||{};const P=list(c.points),h=P.length?Math.min(o.row||104,(o.ph||400)/P.length):0,y=o.y,t=c.text?o.th||150:0;return`<div class="foc" data-foc="${i}"${o.foc!=null?` data-foc-o="${o.foc}"`:''}>`+box({v:c.head,x:o.x,y:y-150,w:o.w,h:130,va:'b',al:o.al,max:o.max||80,min:32,g:'vk',k:o.k||'vk'})+(c.text?box({v:c.text,x:o.x,y:y+16,w:o.w,h:P.length?t-20:o.ph||400,al:o.al,max:P.length?48:o.tmax||56,min:26,g:'vt',k:'nb'}):'')+P.map((p,j)=>box({v:p,x:o.x,y:Math.round(y+16+t+j*h),w:o.w,h:Math.round(h-14),al:o.al,max:o.pmax||52,min:26,g:'vp',k:'vp'})).join('')+'</div>'};
+/* Mengen eines Vergleichs in derselben Einheit: aus "value" oder aus der Zahl am Anfang von "text". {a, b, e: Einheit} oder null */
+const mengen=(s,lang)=>{const en=String(lang||'de').startsWith('en'),R=[s.left,s.right].map(c=>{c=c||{};if(list(c.points).length)return null;const m=/^(?:ca\.|rund|etwa|über|fast|knapp|about)?\s*(\d[\d.,]*)\s*(.*)$/i.exec((plain(c.text)||'').trim()),z=m&&Number(en?m[1].replace(/,/g,''):m[1].replace(/\./g,'').replace(',','.'));return c.value!=null&&isFinite(c.value)?{v:+c.value,e:m?m[2]:''}:m&&z>0&&m[2]?{v:z,e:m[2]}:null});return R[0]&&R[1]&&R[0].v>0&&R[1].v>0&&R[0].e===R[1].e?{a:R[0].v,b:R[1].v,e:R[0].e}:null};
+/* Lage des Textes in einem Kasten (nicht die ganze Kastenbreite), in Bühnen-Pixeln */
+const textRect=(sec,b)=>{const r=document.createRange(),W=document.createTreeWalker(b,NodeFilter.SHOW_TEXT),Q=[];while(W.nextNode()){r.selectNodeContents(W.currentNode);for(const a of r.getClientRects())if(a.width>1)Q.push(a)}if(!Q.length)return null;const s=(sec.closest('.stage')||sec).getBoundingClientRect(),z=s.width/1920||1,x=Math.min(...Q.map(a=>a.left)),y=Math.min(...Q.map(a=>a.top));return{x:(x-s.left)/z,y:(y-s.top)/z,w:(Math.max(...Q.map(a=>a.right))-x)/z,h:(Math.max(...Q.map(a=>a.bottom))-y)/z}};
 /* ---------- Deck ---------- */
 function add(name,def){REG[name]=def}
 function deck(spec){const def=REG[spec.design];if(!def)throw new Error(`Unbekanntes Design "${spec.design}". Vorhanden: ${Object.keys(REG).join(', ')}`);
@@ -7023,7 +7037,7 @@ function deck(spec){const def=REG[spec.design];if(!def)throw new Error(`Unbekann
     layers,way:def.way?def.way(X):{},slides,duration:spec.duration||0,speakers:spec.speakers,questions:spec.questions,sourceLevel:spec.sourceLevel,sources,sourcesTitle:spec.sourcesTitle,sourcesNotes:spec.sourcesNotes,sourcesPerSlide:spec.sourcesPerSlide}}
 /* Zustand der eigenen Ebene auf Folie i nach k Klicks */
 const stOf=(i,k)=>{const L=Core.slides[i]&&Core.slides[i].st||[{}];return L[Math.min(k,L.length-1)]||{}};
-const D_={add,deck,plain,md,box,reset,stepsIn,fit,col,num,shares,value,list,stOf,photo,crop,aspect,lum,contrast,onto,feder,weg,lay,rect,bars,fmtV,quoteHTML,el,act,on:false,names:()=>Object.keys(REG)};return D_})();
+const D_={add,deck,plain,md,box,reset,stepsIn,fit,col,num,shares,value,list,stOf,photo,crop,aspect,lum,contrast,onto,feder,weg,lay,rect,textRect,bars,fmtV,quoteHTML,el,act,bau,zeilen,spalte,mengen,on:false,names:()=>Object.keys(REG)};return D_})();
 
 
 const DECK=(()=>{
@@ -7345,7 +7359,7 @@ function stepVis(el,k,anim){el.querySelectorAll('[data-step],[data-until]').forE
   if(on===was)return;
   /* Kommt ein Element zurück, das gerade noch verschwindet (vis), macht es von dort aus kehrt: keine Wartezeit, keine neue Einleitung */
   const vis=opNow(e)>.03,dl=vis?0:+(e.dataset.in||250);
-  if(on){if(WAY.in){fade(e,true,0,0);WAY.in(e,dl,0)}else{fade(e,true,dl,400);wordsIn(e,dl,0)}if(!vis){FX.appear(e,dl,true);counts(e).forEach(c=>countUp(c,dl))}
+  if(on){if(WAY.in){/* auch wenn es kaum noch zu sehen ist, aber sein Einblenden noch läuft */if(vis||gliding(e,'in')){fade(e,true,0,240);kehrt(e,()=>WAY.in(e,0,0))}else{fade(e,true,0,0);WAY.in(e,dl,0)}}else{fade(e,true,dl,400);wordsIn(e,dl,0)}if(!vis){FX.appear(e,dl,true);counts(e).forEach(c=>countUp(c,dl))}
     e.querySelectorAll('.draw').forEach(d=>pen(d,1,1100,vis?undefined:0,dl+200+(+d.dataset.dl||0)))}
   else if(WAY.out)WAY.out(e);else{fade(e,false,0,420);wordsOut(e)}})}
 /* JSON-Decks: zu breite Wörter (breite Schriften) nach dem Einhängen etwas kleiner setzen */
@@ -7545,7 +7559,9 @@ for(const k in SPR)document.documentElement.style.setProperty('--spr-'+k,SPR[k])
 const EZ={soft:K.bez(.45,1.08,.15,1),bouncy:K.bez(.34,1.56,.36,1),firm:K.bez(.34,.52,.14,1),in:K.bez(.2,0,.3,1),out:K.bez(.4,0,.6,1),pen:K.bez(.65,0,.35,1)};
 /* flow(e,'name',ziel,dauer,paint,{from,dl,ease,add,done}): Zahl oder Zahlenliste zum Ziel gleiten lassen, paint(werte,anteil) zeichnet.
    from = Startwert (nur, wenn es bewusst neu losgehen soll), dl = Wartezeit in ms (entfällt, wenn schon etwas in Bewegung ist), add(p) = Bogen obendrauf (0 an beiden Enden). dauer 0 = sofort */
-const flow=(e,key,to,dur,paint,o)=>{o=o||{};to=[].concat(to);const F=e._flow||(e._flow={});let s=F[key];
+/* kehrt(e, fn): Alles, was fn an e startet, geht vom sichtbaren Stand weiter. from zählt dann nicht (Klick zurück und wieder vor, während e noch verschwindet) */
+let UM=null;const kehrt=(e,fn)=>{UM=e;try{fn()}finally{UM=null}};
+const flow=(e,key,to,dur,paint,o)=>{o=o||{};if(UM&&o.from!==undefined&&UM.contains(e))o={...o,from:undefined};to=[].concat(to);const F=e._flow||(e._flow={});let s=F[key];
   if(!s||s.x.length!==to.length)s=F[key]={x:[].concat(o.from??to).slice(),v:to.map(()=>0),n:0};else if(o.from!==undefined){s.x=[].concat(o.from).slice();s.v.fill(0)}
   const n=++s.n;if(!dur||reduced){s.x=to.slice();s.v.fill(0);s.on=false;paint(s.x,1);o.done&&o.done();return s}
   const a=s.x.slice(),v=s.v.slice(),mv=v.some(q=>Math.abs(q)>1e-6),t0=MO.now()+(mv?0:o.dl||0),E=o.ease||K.eio;s.on=true;paint(s.x,0);

@@ -1,0 +1,19 @@
+{
+ "format": "stagelo-deck/1",
+ "title": "Wie viel Schlaf brauchst du?",
+ "lang": "de",
+ "design": "tageslicht",
+ "slides": [
+  {"layout": "title", "title": "Wie viel Schlaf brauchst du?", "sub": "Und wie viel bekommst du?", "notes": {"short": "• Einstieg", "long": "Wer von euch hat heute Nacht acht Stunden geschlafen?"}},
+  {"layout": "question", "question": "Wie viele Stunden sollten 13- bis 18-Jährige schlafen?", "answer": "8 bis 10 Stunden", "src": "Quelle: American Academy of Sleep Medicine 2016", "notes": [{"short": "• Schätzen lassen", "long": "Schätzt kurz: Wie viele Stunden wären für uns gut?"}, {"short": "• 8 bis 10 Stunden", "long": "Fachleute für Schlafmedizin empfehlen 8 bis 10 Stunden in 24 Stunden, und zwar regelmäßig."}]},
+  {"layout": "chart", "title": "So viel schlafen wir wirklich", "suf": " h", "bars": [{"label": "11 Jahre", "value": 8.8}, {"label": "13 Jahre", "value": 8.0}, {"label": "15 Jahre", "value": 7.4, "hl": true}], "src": "Quelle: Präventionsradar 2022/2023, IFT-Nord", "notes": {"short": "• Mit jedem Jahr weniger", "long": "Eine große Befragung an Schulen zeigt: 11-Jährige schlafen im Schnitt 8 Stunden 48 Minuten, 13-Jährige 8 Stunden, 15-Jährige nur noch 7 Stunden 24 Minuten."}},
+  {"layout": "big", "text": "Mit 15 fehlt jede Nacht mehr als eine halbe Stunde.", "notes": {"short": "• Rechnung: 8 h minus 7 h 24", "long": "Selbst zur untersten Empfehlung von 8 Stunden fehlen im Schnitt 36 Minuten. Jede Nacht."}},
+  {"layout": "text", "title": "Zu wenig Schlaf hat Folgen", "points": ["Aufpassen und Lernen fallen schwerer", "Es passieren mehr Unfälle", "Das Risiko für Depressionen steigt"], "src": "Quelle: American Academy of Sleep Medicine 2016", "notes": [{"short": "• Aufmerksamkeit, Lernen", "long": "Wer regelmäßig zu wenig schläft, hat öfter Probleme mit Aufmerksamkeit, Verhalten und Lernen."}, {"short": "• Unfälle", "long": "Auch das Risiko für Unfälle und Verletzungen steigt."}, {"short": "• Depressionen", "long": "Und das Risiko für Depressionen. Die Studie zeigt einen Zusammenhang, keinen Beweis für die Ursache."}]},
+  {"layout": "number", "value": "62 %", "label": "sagen trotzdem: Ich schlafe gut oder sehr gut", "src": "Quelle: Präventionsradar 2022/2023, IFT-Nord", "notes": {"short": "• 62 Prozent zufrieden", "long": "In derselben Befragung sagen 62 Prozent, dass ihr Schlaf gut oder sehr gut ist."}},
+  {"layout": "compare", "title": "Heute Nacht, wenn du um 7 Uhr aufstehst", "left": {"head": "Mindestens", "text": "23 Uhr schlafen"}, "right": {"head": "Besser", "text": "22 Uhr schlafen"}, "notes": [{"short": "• Rechenbeispiel", "long": "Rechnen wir das für einen normalen Schultag aus."}, {"short": "• 8 Stunden: 23 Uhr", "long": "Für 8 Stunden musst du um 23 Uhr schlafen. Schlafen, nicht erst ins Bett gehen."}, {"short": "• 9 Stunden: 22 Uhr", "long": "Für 9 Stunden um 22 Uhr."}]}
+ ],
+ "sources": [
+  {"title": "Recommended Amount of Sleep for Pediatric Populations (2016)", "author": "Paruthi u. a., American Academy of Sleep Medicine", "site": "Journal of Clinical Sleep Medicine", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4877308", "accessed": "2026-12-23"},
+  {"title": "Präventionsradar 2022/2023, Ergebnisbericht", "author": "Hansen, Neumann, Hanewinkel", "site": "IFT-Nord", "url": "https://www.presseportal.de/download/document/64c233c9270000fd2c18b0f1-ergebnisbericht-2022-2023.pdf", "accessed": "2026-12-23"}
+ ]
+}

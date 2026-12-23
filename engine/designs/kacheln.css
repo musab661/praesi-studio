@@ -1,6 +1,6 @@
 /* @style {"fonts": ["rounded"], "preload": ["800 100px Rounded", "600 40px Rounded"]} */
 /* Hundert Kacheln, die sich zu Wand, Ziffern, Säulen, Prozentfeld und Foto umbauen. Passt zu: Statistik, Umfrage, Wirtschaft, Erdkunde, Mathe, alles mit Zahlen */
-:root{--bg:#EEF1EC;--ink:#14292B;--mute:#4C6163;--soft:#879896;--accent:#1D5C63;--leise:#CFD8D3;--startbg:#1D5C63;--startink:#FFFFFF;--fd:Rounded;--fdw:800;--fb:Rounded;--h-track:-.02em}
+:root{--bg:#E2D8F7;--ink:#1F0F40;--mute:#56427F;--soft:#7C69A6;--accent:#4B239E;--leise:#C6B6EA;--startbg:#4B239E;--startink:#FFFFFF;--fd:Rounded;--fdw:800;--fb:Rounded;--h-track:-.02em}
 .d-kacheln .d-b{font-family:var(--fb),sans-serif;color:var(--ink);font-weight:700;line-height:1.2;letter-spacing:-.012em}
 .d-kacheln .t{margin:0;color:inherit;font-size:1em;font-weight:inherit;line-height:inherit;letter-spacing:inherit}
 .d-kacheln .gr{font-weight:800;line-height:1.04;letter-spacing:-.03em;text-wrap:balance}
@@ -9,8 +9,8 @@
 .d-kacheln .tx{line-height:1.26}
 .d-kacheln .zahl{font-weight:800;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums}
 .d-kacheln .an{color:var(--accent);font-weight:800}
-.d-kacheln .hell,.d-kacheln .hell.lt{color:#fff}.d-kacheln .hell.lt{color:#D5E4E2}
+.d-kacheln .hell,.d-kacheln .hell.lt{color:#fff}.d-kacheln .hell.lt{color:#DED2FA}
 .d-kacheln .foc,.d-kacheln .kt,.d-kacheln .wert{position:absolute;inset:0}
-.d-kacheln .kt .d-b{color:color-mix(in srgb,#fff var(--h,0%),var(--ink))}.d-kacheln .kt .kx{font-weight:600}
+.d-kacheln [data-kt] .d-b{color:color-mix(in srgb,#fff var(--h,0%),var(--ink))}.d-kacheln [data-kt] .kx{font-weight:600}
 .d-kacheln .plate{position:absolute;inset:0}.d-kacheln .plate::before{content:'';position:absolute;left:0;top:730px;width:1300px;height:280px;border-radius:0 30px 30px 0;background:var(--bg)}
 .d-kacheln .nur-text{position:absolute;left:120px;top:320px;font-size:60px;color:transparent}

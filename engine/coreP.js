@@ -313,7 +313,7 @@ function stepVis(el,k,anim){el.querySelectorAll('[data-step],[data-until]').forE
   if(on===was)return;
   /* Kommt ein Element zurück, das gerade noch verschwindet (vis), macht es von dort aus kehrt: keine Wartezeit, keine neue Einleitung */
   const vis=opNow(e)>.03,dl=vis?0:+(e.dataset.in||250);
-  if(on){if(WAY.in){fade(e,true,0,0);WAY.in(e,dl,0)}else{fade(e,true,dl,400);wordsIn(e,dl,0)}if(!vis){FX.appear(e,dl,true);counts(e).forEach(c=>countUp(c,dl))}
+  if(on){if(WAY.in){/* auch wenn es kaum noch zu sehen ist, aber sein Einblenden noch läuft */if(vis||gliding(e,'in')){fade(e,true,0,240);kehrt(e,()=>WAY.in(e,0,0))}else{fade(e,true,0,0);WAY.in(e,dl,0)}}else{fade(e,true,dl,400);wordsIn(e,dl,0)}if(!vis){FX.appear(e,dl,true);counts(e).forEach(c=>countUp(c,dl))}
     e.querySelectorAll('.draw').forEach(d=>pen(d,1,1100,vis?undefined:0,dl+200+(+d.dataset.dl||0)))}
   else if(WAY.out)WAY.out(e);else{fade(e,false,0,420);wordsOut(e)}})}
 /* JSON-Decks: zu breite Wörter (breite Schriften) nach dem Einhängen etwas kleiner setzen */

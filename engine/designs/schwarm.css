@@ -3,6 +3,7 @@
 :root{--bg:#1B36C4;--ink:#FFFFFF;--mute:#C9D3FF;--soft:#8C9DF0;--accent:#FFD23F;--startbg:#1B36C4;--startink:#FFFFFF;--fd:Wide;--fdw:800;--fb:Manrope;--h-track:-.02em}
 .d-schwarm .t,.d-schwarm .h{line-height:1.18;text-wrap:balance}
 .d-schwarm .ln{font-weight:650;color:var(--ink)}
+.d-schwarm .gr{line-height:1.12;letter-spacing:-.015em;text-wrap:wrap}
 .d-schwarm .up{color:var(--mute);font-weight:550;line-height:1.25}
 .d-schwarm .vl{font-family:var(--fd);font-weight:800;color:var(--accent);line-height:1;letter-spacing:-.03em;white-space:nowrap}
 .d-schwarm .vl.w{color:var(--ink)}

@@ -6,9 +6,10 @@ Zuerst lesen, wenn du an diesem Auftrag weiterarbeitest. Immer nur **eine Phase 
 |---|---|---|
 | 1 | Animations- und Renderfehler | fertig, PR 12 gemergt (22.12.2026) |
 | 2 | Frühere Elemente zurückholen (Punkte, Linien …) | fertig, PR 13 gemergt (22.12.2026), Rückmeldung vom iPad offen |
-| 3 | Wirklich verschiedene Stile | alle sieben gebaut (22.12.2026, Musab: „Alle 7“), PR offen, Rückmeldung vom iPad offen |
-| 3b | Galerie aufräumen: alte 28 raus, zehn neue Designs, Kategorien, „Schlicht“ | gebaut (23.12.2026), gleicher PR 14, Rückmeldung vom iPad offen |
-| 4 | Interaktive 3D-Modelle | offen, erst nach Musabs Go zu 3b |
+| 3 | Wirklich verschiedene Stile | fertig, PR 14 gemergt (23.12.2026) |
+| 3b | Galerie aufräumen: alte 28 raus, zehn neue Designs, Kategorien, „Schlicht“ | fertig, PR 14 gemergt (23.12.2026), Musab: „gefallen mir an sich, sind aber nicht endgültig“ |
+| 3c | Galerie nach Aussehen sortieren, 6 Vorlagen pro Kategorie | Runde 1 (Schlicht, Bewegte Formen, je 6): gebaut und in der Cloud geprüft, iPad-Test von Musab offen. Runde 2 (die anderen vier Kategorien) erst nach seinem Go, wieder mit Liste vorher |
+| 4 | Interaktive 3D-Modelle | offen, nach 3c, erst nach Musabs Go |
 | 5 | Skill praesi-studio anpassen, zwei Test-Präsentationen | offen |
 
 ## Regeln für alle Phasen (von Musab)
@@ -37,6 +38,14 @@ Ziel: Stile, die sich grundlegend unterscheiden in Layout/Komposition, Bewegungs
 - Auch innerhalb einer Präsentation wechselt der Folienaufbau.
 - Test: In Graustufen und ohne Text müssen die Stile trotzdem klar unterscheidbar sein.
 - Zuerst mindestens 5 Stilkonzepte (je 3 Zeilen) zeigen und auf das OK warten. Dann einzeln bauen, je mit kurzem Demo-Deck.
+
+### Phase 3c: Galerie nach Aussehen (23.12.2026)
+- Kategorien nach Aussehen, jede Vorlage in genau einer, dazu „Alle“: Schlicht, Bewegte Formen, Papier & Handgemacht (Tafel, Buch, Pinnwand), Kamera & Raum (Fenster, Karte, Tiefenfahrt, Vitrine), Laut & Plakativ (Plakat, Comic), Digital (Cockpit, Chat). Startvorschlag, darf verbessert werden. „Passt zu“ bleibt bei jeder Vorlage stehen.
+- Ziel 6 pro Kategorie. Vorhandene Designs dürfen geändert, verschoben, entfernt oder ersetzt werden, aber nur, wenn die Kategorie dadurch besser wird. Entfernte verschwinden aus Galerie und Skill, bleiben in der Engine.
+- Vorlagen einer Kategorie sind Geschwister. Mindestens 3 von 5 Punkten sind anders: Aufbau, durchgehendes Element, Bewegung/Übergang, Schrift, Farbstimmung. Nur Element oder nur Farbe tauschen reicht nicht. Der Graustufen-Test gilt nur noch zwischen den Kategorien.
+- Gemeinsamen Code wiederverwenden (`engine/design.js`, `engine/formen.js`), keine Dateien kopieren.
+- Runde 1: Kategorien umstellen, Schlicht und Bewegte Formen auf 6. Erst Liste zeigen, auf OK warten, bauen, stoppen (iPad-Test). Runde 2 nach seinem Go: die anderen vier, wieder mit Liste vorher. Weitere 3D-Vorlagen erst nach Phase 4.
+- Fertig, wenn: Beispiel-Deck mit echten Quellen und Vorschaubild je neuer oder geänderter Vorlage, check.py und snap.py ohne Fehler, Stichproben in der Safari-Engine, DESIGNS.md und Skill aktuell (ZIP anhängen), App-Build grün, IPA in builds\<datum>. Ehrlich sagen, was nicht getestet ist.
 
 ### Phase 4: Interaktive 3D-Modelle
 Klickgesteuert und weich animiert, auch rückwärts: Modell in Teile zerlegen (Explosionsansicht) und zusammensetzen, Kamerazoom auf ein bestimmtes Teil, Teil hervorheben (Rest abdimmen), Beschriftung am Teil, Drehen, Schnittansicht. Modelle brauchen dafür benannte Einzelteile. Saubere Beleuchtung und Schattierung ohne Kanten oder Flackern.
@@ -166,3 +175,53 @@ Letzter Lauf: 0 Fehler, 2 Warnungen (teilt sich eine Fläche, wird ihr Rand im e
 - Kreis mit krummem Startwinkel und Strichmuster (`arc(r, a, a + 2π)` mit `setLineDash`) fehlt in Chrome in einzelnen Bildern ganz. Immer bei 0 anfangen und über `lineDashOffset` drehen.
 - Liegt die Schrift eines Designs auf Papier und nicht auf dem Grund (Buch), passte sie in der Referentenansicht nicht zum Hintergrund. `themeUI` in common.js sorgt jetzt immer für Kontrast.
 - Text nie skalieren (rutscht am Ende um Bruchteile), nur die Fläche dahinter.
+
+### Phase 3c, Runde 1 (23.12.2026, Musabs OK zur Liste: „mach alles einfach find ich gut“)
+| Schlicht | | Unterschied zu den Geschwistern |
+|---|---|---|
+| Klartext | bleibt | professionell: Weiß/Blau, Grotesk, Zeilen rücken hoch, Strich bleibt stehen |
+| Gliederung | geändert | Kapitel als Gerüst, Serifen, Weiß/Grün. Kapitelnamen und Text größer, Titel zeigt gleich die Kapitel statt der grünen Fläche |
+| Punkt | kommt aus „Bewegte Formen“, geändert | extrem reduziert: immer nur ein Satz, gesagte Zeilen schrumpfen zu kleinen Punkten |
+| Tageslicht | neu | weich: runde Schrift, Pastell, große Sonne wandert über den Vortrag vom Morgen zum Abend, Säulen wachsen vom Horizont |
+| Magazin | neu | edel: Playfair groß, viel Weiß, eine schmale Bild- oder Farbspalte wechselt Breite und Platz wie ein Vorhang |
+| Nachtlicht | neu | dunkles Pflaume, ein großer Textblock, nichts bewegt sich, nur die gesprochenen Worte werden hell |
+
+| Bewegte Formen | | Unterschied zu den Geschwistern |
+|---|---|---|
+| Schwarm | leicht geändert | Punkte auf Blau. Text nicht mehr immer mittig unten, Schwarm steht auch mal links oder rechts |
+| Kacheln | geändert | Vierecke. Vergleich zeigt echte Mengen (2 gegen 380 sah gleich aus), eigene Farben (Flieder/Violett), weil es neben Trennlinie zu ähnlich wirkt |
+| Trennlinie | bleibt | zwei Flächen, eine Kante |
+| Faden | neu | eine Linie ohne Ende, biegt sich zu Kurve, Zahl, Waage, Ring (LINE aus `engine/formen.js`), Gelb/Tintenblau |
+| Tropfen | neu | Kreise teilen sich und verschmelzen, Text steht in den Tropfen, Gesamtfläche bleibt gleich, Koralle/Weiß |
+| Wellen | neu | 50 Linien über die ganze Folie, werden dick, wo Zahl, Foto oder Karte erscheint, Schwarz/Weiß mit einer Farbe |
+
+Raus: keines. Offene Risiken: Nachtlicht auf schwachem Beamer, Magazin ohne gute Fotos.
+
+**Gebaut**
+- Galerie: sechs Kategorien nach Aussehen plus „Alle“, jedes Design in genau einer (`"group"` in `engine/galerie/galerie.json`, gelesen von `TemplateGallery.swift`). 23 Designs, keins entfernt.
+- Sechs neue Designs: `tageslicht`, `magazin`, `nachtlicht`, `faden`, `tropfen`, `wellen`. Vier geänderte: `gliederung`, `punkt`, `schwarm`, `kacheln`. Je ein Beispiel mit echten Quellen (Schlaf, Venedig, Lichtverschmutzung, Seide, Wasser, Lautstärke), Fotos für Magazin von Poly Haven (CC0).
+- Neu in `engine/design.js` für alle: `mengen` (erkennt in `compare` zwei Mengen mit gleicher Einheit, damit Kacheln, Faden, Tropfen und Wellen sie im echten Verhältnis zeigen), `textRect` misst jetzt die Schrift statt des Kastens, `feder` rechnet den Start einer verzögerten Feder genau (vorher Treppen in Wellen über viele Punkte), `zeilen` mit Verzögerung (`dl`).
+
+**Gelernt**
+- Wellen, die durch viele Punkte laufen, brauchen für jeden Punkt den genauen Startzeitpunkt, nicht das nächste Bild. Sonst entstehen Treppen.
+- Figuren mit mehreren Klicks (Säulen, Ringe, Schlaufen) müssen über alle Klicks dieselbe Punktaufteilung behalten, sonst zerknüllt die Linie zwischen zwei Klicks.
+- `update` einer Ebene bekommt an fünfter Stelle die Folien-Daten, nicht den Klick. Den Klick in `show` selbst merken. Der Fehler zeigte sich nur in der Referentenansicht (alles leer), darum jede neue Vorlage dort ansehen.
+- `python engine/check.py` öffnet auch die Referentenansicht und findet so etwas. Vor der Sprungprüfung laufen lassen.
+- Federn und Kurven dürfen am Ende nicht lange kriechen: Die letzten Pixel rasten sonst einzeln ein, das sieht wie ein Nachruckeln aus. Für Vorhänge und Einblendungen `K.bez(.22,.5,.66,1)`.
+- Eine Welle, die mit vollem Hub startet, ruckt im ersten Bild. Den Hub mit einer Feder anstoßen (`wellen.js`, `S.w`).
+- Nicht gebrauchte Tropfen, Punkte oder Balken behalten ihre Farbe, bis sie ganz weg sind, und verschwinden hinter etwas, nicht im Freien.
+- Kommt ein Klick-Element zurück, während es noch verschwindet, darf die Eingangsbewegung nicht von vorn beginnen. Dafür gibt es `kehrt()` in `common.js` (gilt für alle Designs).
+- Jedes Wort mit eigener Deckkraft braucht in Safari Luft (`outline:.35em solid transparent`), sonst sind Unterlängen und Anführungszeichen abgeschnitten.
+
+**Geprüft (Cloud)**
+- `check.py` auf den zehn neuen oder geänderten Beispiel-Decks: 0 Fehler, 0 Warnungen. Referentenansicht der sechs neuen angesehen.
+- `snap.py` (vor, zurück, schnell) auf einem Prüf-Deck mit 20 Folien je Vorlage: Alle zehn neuen oder geänderten Vorlagen ohne Fund, nach mehreren behobenen Rucklern (Tageslicht, Magazin, Nachtlicht, Tropfen, Wellen, Punkt). Im Prüfskript selbst ein Fehlalarm behoben (große Flächen, die gleichmäßig überblenden).
+- Safari-Engine (WebKitGTK): 15 Übergänge quer durch die Vorlagen gefilmt, 4 nach Fixes wiederholt. Dabei gefunden: Text sprang bei schnellem Vor-Zurück-Vor auf volle Deckkraft, betraf alle Designs, behoben in `common.js`/`coreP.js`.
+- Graustufen-Vergleich aller Designs: Die Kategorien sind zu unterscheiden. Am ähnlichsten sind sich die Diagramme von Punkt und Tropfen (beide Kreise).
+
+- Stichprobe in alten Vorlagen wegen der Engine-Änderung: Klartext, Comic, Fenster, `libyen` ohne Fund. **Tafel** hat einen alten Fehler (auch vor dieser Runde): Klickt man sehr schnell hin und zurück (0,2 s), steht die halb gewischte Zahl mit einem Schlag wieder da. Kommt in Runde 2 dran, dort wird die Tafel ohnehin angefasst.
+
+**Nicht geprüft**
+- Echtes iPad und Fernseher: gar nichts aus dieser Runde. Offen vor allem, ob Wellen und Tropfen (viel Zeichenarbeit pro Bild) flüssig laufen.
+- Safari-Engine nur in Stichproben, nicht jede Folie.
+- Nachtlicht auf einem schwachen Beamer.

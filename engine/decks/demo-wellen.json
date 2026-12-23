@@ -1,0 +1,20 @@
+{
+ "format": "stagelo-deck/1",
+ "title": "Wie laut ist zu laut?",
+ "lang": "de",
+ "design": "wellen",
+ "slides": [
+  {"layout": "title", "title": "Wie laut ist zu laut?", "sub": "Was Lautstärke mit deinen Ohren macht", "notes": {"short": "• Einstieg", "long": "Hand hoch: Wer hört auf dem Schulweg Musik mit Kopfhörern?"}},
+  {"layout": "chart", "title": "Wie laut ist das?", "suf": " dB", "bars": [{"label": "Flüstern", "value": 30}, {"label": "Gespräch", "value": 60}, {"label": "Motorrad", "value": 95}, {"label": "Sirene", "value": 120, "hl": true}], "src": "Quelle: WHO 2026", "notes": {"short": "• Beispiele in Dezibel", "long": "Leises Flüstern hat etwa 30 Dezibel, ein Gespräch 60, ein Motorrad 95 und eine Sirene direkt neben dir 120."}},
+  {"layout": "compare", "title": "So lange ist es pro Woche sicher", "left": {"head": "80 Dezibel", "text": "40 Stunden"}, "right": {"head": "90 Dezibel", "text": "4 Stunden"}, "src": "Quelle: WHO 2026", "notes": [{"short": "• Zeit zählt mit", "long": "Ob etwas schadet, hängt auch davon ab, wie lange man es hört."}, {"short": "• 80 dB: 40 h", "long": "80 Dezibel sind 40 Stunden pro Woche in Ordnung."}, {"short": "• 90 dB: 4 h", "long": "Bei 90 Dezibel sind es nur noch 4 Stunden."}]},
+  {"layout": "question", "question": "Und wie lange bei 100 Dezibel?", "answer": "20 Minuten pro Woche", "src": "Quelle: WHO 2026", "notes": [{"short": "• Raten lassen", "long": "100 Dezibel, so laut ist ein Haartrockner am Ohr. Wie lange ist das pro Woche sicher?"}, {"short": "• 20 Minuten", "long": "Nur 20 Minuten, in der ganzen Woche."}]},
+  {"layout": "number", "value": "1 Milliarde", "label": "junge Menschen riskieren einen bleibenden Hörschaden", "src": "Quelle: WHO 2026", "notes": {"short": "• Über 1 Milliarde", "long": "Laut WHO riskieren über eine Milliarde junge Erwachsene durch zu lautes Hören einen Schaden, der vermeidbar wäre."}},
+  {"layout": "number", "value": "60 %", "label": "der vollen Lautstärke sind die Grenze für Kopfhörer", "src": "Quelle: WHO 2026", "notes": {"short": "• Höchstens 60 Prozent", "long": "Die WHO empfiehlt: Höchstens 60 Prozent der vollen Lautstärke einstellen."}},
+  {"layout": "text", "title": "Was deine Ohren schützt", "points": ["Kopfhörer, die Lärm abhalten", "Abstand zu den Boxen", "Ohrstöpsel beim Konzert", "Pausen ohne Musik"], "src": "Quelle: WHO 2026", "notes": [{"short": "• Gute Kopfhörer", "long": "Wenn der Kopfhörer Lärm abhält, muss man nicht lauter drehen."}, {"short": "• Abstand", "long": "Auf Partys nicht direkt neben die Box stellen."}, {"short": "• Ohrstöpsel", "long": "Ohrstöpsel helfen beim Konzert."}, {"short": "• Pausen", "long": "Und den Ohren immer wieder eine Pause geben."}]},
+  {"layout": "big", "text": "10 Dezibel mehr, und die sichere Zeit ist nur noch ein Zehntel.", "src": "Quelle: WHO 2026", "notes": {"short": "• Schluss: 40 h zu 4 h", "long": "Von 80 auf 90 Dezibel fällt die sichere Zeit von 40 auf 4 Stunden."}}
+ ],
+ "sources": [
+  {"title": "Deafness and hearing loss: Safe listening (2026)", "site": "WHO", "url": "https://who.int/news-room/questions-and-answers/item/deafness-and-hearing-loss-safe-listening", "accessed": "2026-12-23"},
+  {"title": "Deafness and hearing loss, Fact sheet (2026)", "site": "WHO", "url": "https://www.who.int/News-Room/Fact-Sheets/Detail/Deafness-and-Hearing-Loss", "accessed": "2026-12-23"}
+ ]
+}

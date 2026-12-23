@@ -1,0 +1,13 @@
+/* @style {"fonts": ["bricolage"], "preload": ["800 100px Bricolage", "560 40px Bricolage"]} */
+/* Fünfzig Linien über die ganze Folie, die dick werden, wo Zahl, Balken oder Foto erscheint, und um den Text herumfließen. Passt zu: Musik, Schall, Physik, Kunst, Meer, Energie, Daten */
+:root{--bg:#FFFFFF;--ink:#000000;--mute:#3D3D3D;--soft:#6B6B6B;--accent:#00A95A;--startbg:#FFFFFF;--startink:#000000;--fd:Bricolage;--fdw:800;--fb:Bricolage;--h-track:-.035em}
+.d-wellen .d-b{font-family:Bricolage,sans-serif;color:var(--ink);font-weight:560;line-height:1.26;letter-spacing:-.018em}
+.d-wellen .t{margin:0;color:inherit;font-size:1em;font-weight:inherit;line-height:inherit;letter-spacing:inherit;font-family:inherit}
+.d-wellen .gr,.d-wellen .hd,.d-wellen .vk{font-weight:800;line-height:1;letter-spacing:-.045em;text-wrap:balance}
+.d-wellen .zahl .t{white-space:nowrap}
+.d-wellen .zahl{font-weight:800;letter-spacing:-.045em;line-height:1;white-space:nowrap}
+.d-wellen .zl{font-weight:700;line-height:1.16;letter-spacing:-.026em}
+.d-wellen .nb,.d-wellen .d-src,.d-wellen .d-tag{color:var(--mute)}
+.d-wellen .weiss{color:#fff}
+.d-wellen .foc{position:absolute;inset:0}
+.d-wellen .nur-text{position:absolute;left:110px;top:300px;font-size:60px;color:transparent}

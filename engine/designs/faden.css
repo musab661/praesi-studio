@@ -1,0 +1,12 @@
+/* @style {"fonts": ["slab"], "preload": ["700 100px Slab", "500 40px Slab"]} */
+/* Ein einziger Faden läuft durch alle Folien und biegt sich zu Zahl, Ring, Säulen, Waage und Rahmen. Passt zu: Geschichte mit rotem Faden, Biografie, Zeitverlauf, Zusammenhänge, Deutsch, Politik */
+:root{--bg:#FFCE36;--ink:#17205C;--mute:#454A6E;--soft:#7A6A3C;--accent:#17205C;--schwach:#E09F00;--startbg:#FFCE36;--startink:#17205C;--fd:Slab;--fdw:700;--fb:Slab;--h-track:-.025em}
+.d-faden .d-b{font-family:Slab,serif;color:var(--ink);font-weight:500;line-height:1.26;letter-spacing:-.012em}
+.d-faden .t{margin:0;color:inherit;font-size:1em;font-weight:inherit;line-height:inherit;letter-spacing:inherit;font-family:inherit}
+.d-faden .gr{font-weight:700;line-height:1.05;letter-spacing:-.032em;text-wrap:balance}
+.d-faden .hd,.d-faden .vk{font-weight:700;line-height:1.1;letter-spacing:-.022em}
+.d-faden .zl{font-weight:600;line-height:1.14}
+.d-faden .zahl{font-weight:700;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.d-faden .nb,.d-faden .d-src,.d-faden .d-tag{color:var(--mute)}
+.d-faden .foc{position:absolute;inset:0}
+.d-faden .nur-text{position:absolute;left:130px;top:320px;font-size:60px;color:transparent}

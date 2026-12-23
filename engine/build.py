@@ -293,23 +293,24 @@ def assemble(P, spec, data, deck_css=''):
             .replace('__FONTFACES__', NL.join(P['fonts'][f] for f in want)).replace('__LANG__', spec.get('lang') or 'de')
             .replace('__TITLE__', title).replace('__HEADING__', title).replace('__P_DESIGN__', st.get('js', '')).replace('__P_DECK__', deck))
 # ---------- Vorlagen-Galerie (Startbildschirm der App) ----------
-# engine/galerie/galerie.json: Kategorien und pro Design Name, Kategorien und Beispiel-Deck.
+# engine/galerie/galerie.json: Kategorien und pro Design Name, seine eine Kategorie und Beispiel-Deck. Designs, die dort fehlen, sind aus der Galerie genommen.
 # Aussehen und "Passt zu" stehen schon in der Kommentarzeile jedes Designs, Farben in seinen Variablen: die werden hier gelesen.
 GALDIR = os.path.join(H, 'galerie')
 def gallery():
     g = json.load(open(os.path.join(GALDIR, 'galerie.json'), encoding='utf-8'))
     ids = sorted(f[:-4] for f in os.listdir(DESIGNS) if f.endswith('.css'))
-    missing, unknown = [k for k in ids if k not in g['designs']], [k for k in g['designs'] if k not in ids]
-    if missing or unknown: sys.exit('galerie.json: ' + (f'Designs fehlen: {", ".join(missing)}. ' if missing else '') + (f'unbekannte Designs: {", ".join(unknown)}' if unknown else ''))
+    unknown = [k for k in g['designs'] if k not in ids]
+    if unknown: sys.exit(f'galerie.json: unbekannte Designs: {", ".join(unknown)}')
+    missing = [k for k in ids if k not in g['designs']]
+    if missing: print(f'Hinweis: nicht in der Galerie: {", ".join(missing)}')
     templates, samples = [], {}
     for did, d in g['designs'].items():
-        bad = [x for x in d['groups'] if x not in g['groups']]
-        if bad or not d['groups']: sys.exit(f'galerie.json: {did}: unbekannte oder fehlende Kategorie {", ".join(bad)}')
+        if d.get('group') not in g['groups'][:-1]: sys.exit(f'galerie.json: {did}: unbekannte oder fehlende Kategorie {d.get("group")}')
         c = open(os.path.join(DESIGNS, did + '.css'), encoding='utf-8').read()
         look, _, fits = next(x for x in re.findall(r'/\*(.*?)\*/', c, re.S) if 'Passt zu:' in x).partition('Passt zu:')
         col = lambda k: (re.search(r'--' + k + r':\s*(#[0-9A-Fa-f]{6})', c) or [None, ''])[1]
         spec = json.load(open(os.path.join(H, 'decks', d['deck'] + '.json'), encoding='utf-8')); embed_media(spec, d['deck']); spec['id'] = 'beispiel-' + did
-        templates.append({'id': did, 'name': d['name'], 'groups': d['groups'], 'look': look.strip().rstrip('. '), 'fits': fits.strip().rstrip('.'),
+        templates.append({'id': did, 'name': d['name'], 'group': d['group'], 'look': look.strip().rstrip('. '), 'fits': fits.strip().rstrip('.'),
                           'title': spec['title'], 'bg': col('bg'), 'ink': col('ink'), 'accent': col('accent')})
         samples[did] = spec
     return {'groups': g['groups'], 'templates': templates}, samples
