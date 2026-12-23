@@ -41,7 +41,8 @@ def overview(b):
 def main():
     subprocess.run([sys.executable, os.path.join(H, 'build.py'), '--gallery', SRC], check=True)
     os.makedirs(OUT, exist_ok=True)
-    names = sys.argv[1:] or list(json.load(open(os.path.join(H, 'galerie', 'galerie.json'), encoding='utf-8'))['designs'])
+    designs = json.load(open(os.path.join(H, 'galerie', 'galerie.json'), encoding='utf-8'))['designs']
+    names = sys.argv[1:] or list(designs)
     b = Browser()
     b.size(1280, 720)
     try:
@@ -53,6 +54,8 @@ def main():
             b.errors.clear()
             b.go(url_of(page) + '#publikum')
             b.settle(4.5, 8)
+            for _ in range(designs.get(n, {}).get('klicks', 0)):  # zeigt die Titelfolie nicht, was das Design ausmacht: so viele Klicks weiter
+                b.js("document.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}))"); b.settle(2.5, 6)
             b.js("(()=>{const f=document.getElementById('fs');if(f)f.style.display='none'})()")
             b.wait(0.3)
             shot = b.call('Page.captureScreenshot', {'format': 'jpeg', 'quality': 80,
