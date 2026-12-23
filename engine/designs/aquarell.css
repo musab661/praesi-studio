@@ -1,0 +1,10 @@
+/* @style {"fonts": ["news"], "preload": ["500 100px News", "italic 400 60px News", "400 40px News"]} */
+/* Weißes Papier, in das nasse Farbe läuft, Fotos erscheinen im Farbfleck, feine Serifenschrift. Passt zu: Natur, Wasser, Kunst, Reise, Biologie, Klima, Literatur, ruhige Themen */
+:root{--bg:#FDFCFA;--ink:#14283A;--mute:#3E5566;--soft:#6B808F;--accent:#1D6D8C;--startbg:#FDFCFA;--startink:#14283A;--fd:News;--fdw:480;--fb:News;--h-track:-.02em}
+.d-aquarell .hell,.d-aquarell .foc{position:absolute;inset:0}.d-aquarell .hell{--ink:#FFFFFF;--mute:#F2FAFC}
+.d-aquarell .d-b{font-family:var(--fb),serif;color:var(--ink);font-weight:430;line-height:1.24;letter-spacing:-.006em}
+.d-aquarell .t{margin:0;color:inherit;font-size:1em;font-weight:inherit;line-height:inherit;letter-spacing:inherit;text-wrap:balance}
+.d-aquarell .gr,.d-aquarell .vk{font-weight:470;line-height:1.04;letter-spacing:-.024em}
+.d-aquarell .za{line-height:1;font-variant-numeric:lining-nums tabular-nums}
+.d-aquarell .ku{font-style:italic;font-weight:400;line-height:1.14;letter-spacing:-.014em}
+.d-aquarell .nb,.d-aquarell .d-src,.d-aquarell .d-tag{color:var(--mute)}
