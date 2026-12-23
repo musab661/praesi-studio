@@ -36,29 +36,29 @@ image(s,n){const src=PJ._.imgSrc(s.img,X_),t=s.title||s.text,re=n%2,f={ph:src,sl
    Federn 0–3 Kanten links, oben, rechts, unten, 4–5 Foto A/B, 6–7 Rahmen der vollen Säule (Anteil) links/Breite, 8 Rahmen da, 9 Spalte da, dann je Säule x, Breite, Höhe, hervorgehoben */
 function aim(S,i,k,now,dir){const q=DESIGN.stOf(i,k),f=S.f,put=(j,v,d)=>now?f.set(j,v):f.to(j,v,d);S.i=i;S.k=k;const B=q.bars;
   if(q.r){const r=q.r,m=(r[0]+r[2])/2,a=(f.z[0]+f.z[2])/2;/* Vorhang: Die Kante in Fahrtrichtung geht voraus */if(!now&&f.x[9]<.02){f.set(0,r[0]);f.set(2,r[2]);f.set(1,1080);f.set(3,1080)}const vor=m>=a?[.16,0]:[0,.16];put(0,r[0],vor[0]);put(2,r[2],vor[1]);put(1,r[1]);put(3,r[3])}put(9,q.r?1:0);
-  if(q.ph){S.ph[q.sl]=q.ph;S.top=q.sl;S.pz=q.r}put(4,q.ph&&q.sl===0?1:0);put(5,q.ph&&q.sl===1?1:0);
+  if(q.ph){S.ph[q.sl]=q.ph;S.top=q.sl;S.pz[q.sl]=DESIGN.stOf(i,0).r||q.r}put(4,q.ph&&q.sl===0?1:0);put(5,q.ph&&q.sl===1?1:0);
   if(q.lx){if(!now&&f.x[8]<.02){f.set(6,q.lx[0]);f.set(7,q.lx[1])}put(6,q.lx[0]);put(7,q.lx[1])}put(8,q.leer?1:0);
-  for(let j=0;j<NB;j++){const b=B&&B[j],o=B0+j*4;if(b){/* Die Spalte teilt sich: Jede Säule beginnt als ihr Streifen */if(!now&&f.x[o+2]<2){const l=f.x[0],w=f.x[2]-f.x[0],n=B.length;f.set(o,f.x[9]>.5?l+w*j/n:b.x);f.set(o+1,f.x[9]>.5?w/n:b.w);f.set(o+2,f.x[9]>.5?f.x[3]-f.x[1]:0)}put(o,b.x);put(o+1,b.w);put(o+3,b.on);put(o+2,b.h)}else{if(!now&&q.r&&f.z[o+2]>0){const n=S.nb||1;put(o,q.r[0]+(q.r[2]-q.r[0])*j/n);put(o+1,(q.r[2]-q.r[0])/n);put(o+3,1);S.weg=1}put(o+2,0)}}
+  for(let j=0;j<NB;j++){const b=B&&B[j],o=B0+j*4;if(b){/* Die Spalte teilt sich: Jede Säule beginnt als ihr Streifen */if(!now&&f.x[o+2]<2){const l=f.x[0],w=f.x[2]-f.x[0],n=B.length;f.set(o,f.x[9]>.5?l+w*j/n:b.x);f.set(o+1,f.x[9]>.5?w/n:b.w);f.set(o+2,f.x[9]>.5?f.x[3]-f.x[1]:0);f.set(o+3,f.x[9]>.5?1:b.on)}put(o,b.x);put(o+1,b.w);put(o+3,b.on);put(o+2,b.h)}else{if(!now&&q.r&&f.z[o+2]>0){const n=S.nb||1;put(o,q.r[0]+(q.r[2]-q.r[0])*j/n);put(o+1,(q.r[2]-q.r[0])/n);put(o+3,1);S.weg=1}put(o+2,0)}}
   if(B)S.nb=B.length}
 return{zahl:'blend',
 setup(spec){X_={...spec,ph:0};return{}},
 slide:DESIGN.bau(SL,{src:(s,r)=>{const q=r.d[0].r,l=q&&q[0]<700&&q[2]<1200;return{x:l?Math.max(130,Math.round(q[2])+(q[2]>1?60:0)):130,w:l?900:q&&q[0]>100?Math.min(1000,Math.max(300,q[0]-170)):900,y:1006,al:'l'}},tag:{x:134,y:44,w:900}}),
 end:()=>({st:[sp(1850,70)]}),
 layer:()=>({screen:true,
-init(){return{f:DESIGN.feder(N,5.4),ph:[null,null],top:0}},
+init(){return{f:DESIGN.feder(N,5.4),ph:[null,null],pz:[null,null],top:0}},
 show(st,S,id,L,i,k,dir,first){st._dir=first?0:dir;aim(S,i,k,first);if(first){const f=S.f;f.set(0,f.z[2]);aim(S,i,k)}return 1.9},
 update(st,S,id,L,s,t,T,dt){S.f.step(dt)},
 paint(g,S){const x=S.f.x,C=S.C||(S.C={b:DESIGN.col('--bg'),s:DESIGN.col('--spalte'),i:DESIGN.col('--ink')});g.fillStyle=K.css(C.b);g.fillRect(0,0,1920,1080);
   const le=K.clamp(x[8]);if(le>.004){g.fillStyle=K.css(C.i,.06*le);g.fillRect(x[6],0,x[7],1080)}
   const da=K.clamp(x[9]),X=x[0],Y=x[1],W=x[2]-X,H=x[3]-Y;
   if(da>.004&&W>.3&&H>.3){g.save();g.globalAlpha=da;g.fillStyle=K.css(C.s);g.beginPath();g.rect(X,Y,W,H);g.clip();g.fillRect(X,Y,W,H);
-    for(const j of S.top?[0,1]:[1,0]){const a=K.clamp(x[4+j]*1.1),src=S.ph[j];if(a<.004||!src)continue;const q=DESIGN.photo(src);if(!q.ok)continue;/* Das Foto liegt still in seinem fertigen Rahmen, der Vorhang gibt es frei */const z=S.pz||[X,Y,x[2],x[3]],zw=z[2]-z[0],zh=z[3]-z[1],bw=Math.max(zw,W),bh=Math.max(zh,H),[sx,sy,sw,sh]=DESIGN.crop(q,bw,bh);g.globalAlpha=a*da;g.drawImage(q.im,sx,sy,sw,sh,W>zw?X:Math.min(z[0],X)===X?X:z[0],Y,bw,bh)}
+    for(const j of S.top?[0,1]:[1,0]){const a=K.clamp(x[4+j]*1.1),src=S.ph[j];if(a<.004||!src)continue;const q=DESIGN.photo(src);if(!q.ok)continue;/* Das Foto liegt still in seinem fertigen Rahmen, der Vorhang gibt es frei. Außerhalb davon bleibt er Farbe */const z=S.pz[j],zw=z[2]-z[0],zh=z[3]-z[1],[sx,sy,sw,sh]=DESIGN.crop(q,zw,zh);g.globalAlpha=a*da;g.drawImage(q.im,sx,sy,sw,sh,z[0],z[1],zw,zh)}
     g.restore()}
   for(let j=0;j<NB;j++){const o=B0+j*4,h=x[o+2];if(h<.6)continue;const u=K.clamp(x[o+3]);g.fillStyle=K.css(C.s.map((v,m)=>{const g_=C.b[m]*.88;return g_+(v-g_)*u}));g.fillRect(x[o],930-h+(h>930?h-930:0),x[o+1],h)}},
 stat(S,id,L,i,k){aim(S,i,k,true)}}),
-way(){const schieb=(e,von,bis,d,o)=>{/* Text schiebt sich hinter einer Kante hervor */flow(e,'schieb',bis,d,x=>{const u=x[0],n=e.firstElementChild;e.style.clipPath=u>.0005?`inset(-12% -8% ${(u*112-12).toFixed(2)}% -8%)`:'';if(n)n.style.transform=u>.0005?`translateY(${(u*46).toFixed(2)}px)`:''},{from:von,...o})};
+way(){/* kommt zügig an: Ein langer, langsamer Auslauf würde auf den letzten Pixeln in Stufen rücken */const ENDE=K.bez(.22,.5,.66,1),schieb=(e,von,bis,d,o)=>{/* Text schiebt sich hinter einer Kante hervor */flow(e,'schieb',bis,d,x=>{const u=x[0],n=e.firstElementChild;e.style.clipPath=u>.0005?`inset(-12% -8% ${(u*112-12).toFixed(2)}% -8%)`:'';if(n)n.style.transform=u>.0005?`translateY(${(u*46).toFixed(2)}px)`:''},{from:von,...o})};
   return{base:520,
-in(e,dl,dir,first){if(!e.classList.contains('d-b')){glide(e,'in',{},{from:{o:0},duration:600,delay:dl,easing:EZ.in,flat:true});return}glide(e,'in',{},{from:{o:0},duration:460,delay:dl,easing:EZ.in,flat:true});schieb(e,1,0,first?1200:1000,{dl,ease:EZ.in})},
+in(e,dl,dir,first){if(!e.classList.contains('d-b')){glide(e,'in',{},{from:{o:0},duration:600,delay:dl,easing:EZ.in,flat:true});return}glide(e,'in',{},{from:{o:0},duration:460,delay:dl,easing:EZ.in,flat:true});schieb(e,1,0,first?1000:820,{dl,ease:ENDE})},
 out(e){fade(e,false,0,300)},
 leave(st,el){glide(el,'sec',{o:0},{duration:340,easing:EZ.out,flat:true,done(){if(el._out)el.remove()}})},
 back(st,old,el){glide(el,'sec',{},{duration:460,easing:EZ.in,flat:true})},

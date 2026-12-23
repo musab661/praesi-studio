@@ -52,5 +52,5 @@ in(e,dl){glide(e,'in',{},{from:{o:0},duration:600,delay:dl,easing:EZ.in,flat:tru
 leave(st,el){glide(el,'sec',{o:0},{duration:420,easing:EZ.in,flat:true,done(){if(el._out)el.remove()}})},
 back(st,old,el){glide(el,'sec',{},{duration:520,easing:EZ.in,flat:true})},
 still(st,el,i,k){licht(el,k,true);DESIGN.act(el,k,true)},
-step(st,el,k){const fresh=!el._an;el._an=true;licht(el,k,reduced,fresh);DESIGN.act(el,k,true)}}}
+step(st,el,k){const fresh=!el._an;el._an=true;licht(el,k,reduced,fresh);DESIGN.act(el,k,reduced||fresh)}}}
 }})());

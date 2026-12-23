@@ -74,10 +74,13 @@ layer:()=>({screen:true,
 init(){const S={i:-1,k:0,pa:0,pt:0,ruhe:true};for(const a of['x','m','v','z'])S[a]=new Float64Array(M*F);S.kleb=new Float64Array(M);S.da=new Uint8Array(M);return S},
 show(st,S,id,L,i,k,dir,first){st._dir=first?0:dir;S.fest=false;if(first){/* Anfang: Ein Tropfen fällt herein und breitet sich aus */for(let j=0;j<M;j++){const o=j*F;[960,-160,120,120,60,0].forEach((v,m)=>{S.x[o+m]=S.m[o+m]=v;S.v[o+m]=0})}}aim(S,i,k);return 1.7},
 update(st,S,id,L,s,t,T,dt){if(S.i<0)return;if(!dt||reduced){if(!S.ruhe)aim(S,S.i,S.k,true);S.alt=null;if(S.ph)S.pa=1;return}step(S,dt)},
-paint(g,S){const C=S.C||(S.C=[[255,255,255],DESIGN.col('--blass')]),rr=j=>{const[x,y,w,h,r]=form(S,j);if(w<.5||h<.5)return false;g.beginPath();g.roundRect(x-w/2,y-h/2,w,h,r);return true};g.fillStyle='#fff';
-  let kl=0;for(let j=0;j<M;j++)kl=Math.max(kl,S.kleb[j]);if(kl>.5){g.save();kontur(g,S);g.fill();g.clip()}else for(let j=0;j<M;j++)if(S.da[j]&&rr(j))g.fill();
-  /* blasse Tropfen: In Bewegung reicht die Farbe bis an den Rand der gemeinsamen Form */
-  for(let j=0;j<M;j++){const c=K.clamp(S.x[j*F+5]);if(c<.004||!S.da[j])continue;const[x,y,w,h,r]=form(S,j),e=S.kleb[j]*.35;if(w<.5||h<.5)continue;g.fillStyle=K.css(C[0].map((v,m)=>v+(C[1][m]-v)*c));g.beginPath();g.roundRect(x-w/2-e,y-h/2-e,w+2*e,h+2*e,r+e);g.fill()}if(kl>.5)g.restore();
+paint(g,S){const C=S.C||(S.C=[[255,255,255],DESIGN.col('--blass')]),bahn=(j,e=0)=>{const[x,y,w,h,r]=form(S,j);if(w<.5||h<.5)return false;g.beginPath();g.roundRect(x-w/2-e,y-h/2-e,w+2*e,h+2*e,r+e);return true},rr=j=>bahn(j),
+    blass=j=>K.clamp(S.x[j*F+5]),farbe=c=>K.css(C[0].map((v,m)=>v+(C[1][m]-v)*c)),/* auch die unbenutzten: Sie behalten ihre Farbe, bis sie im letzten Tropfen verschwunden sind */alle=[...S.da.keys()],hell=alle.filter(j=>blass(j)<.004),matt=alle.filter(j=>blass(j)>=.004);
+  let kl=0;for(let j=0;j<M;j++)kl=Math.max(kl,S.kleb[j]);
+  /* In Bewegung: die gemeinsame, zähe Form. Blasse Tropfen färben darin bis an den Rand */
+  if(kl>.1){g.save();kontur(g,S);g.fillStyle='#fff';g.fill();g.clip();for(const j of matt)if(bahn(j,S.kleb[j]*.35)){g.fillStyle=farbe(blass(j));g.fill()}g.restore()}
+  /* Darüber immer die genauen Formen. So ändert sich am Rand nichts mehr, wenn die zähe Form am Ende wegfällt */
+  for(const j of[...hell,...matt])if(rr(j)){g.fillStyle=farbe(blass(j)<.004?0:blass(j));g.fill()}
   for(const p of[S.alt,S.ph&&{src:S.ph,a:S.pa}]){if(!p||p.a<=.004)continue;const q=DESIGN.photo(p.src);if(!q.ok)continue;const a=K.clamp(p.a),[x,y,w,h]=form(S,0);if(!rr(0))continue;g.save();g.globalAlpha=a*a*(3-2*a);g.clip();const o=p===S.alt?[w,h]:[Math.max(w,S.z[2]),Math.max(h,S.z[3])];g.drawImage(q.im,...DESIGN.crop(q,...o),x-o[0]/2,y-o[1]/2,...o);g.restore();/* Tropfen vor dem Foto (Schild) */for(let j=1;j<M;j++)if(S.da[j]&&p!==S.alt&&rr(j)){g.fillStyle='#fff';g.fill()}}},
 stat(S,id,L,i,k){S.fest=true;aim(S,i,k,true)}}),
 way(){return{base:460,

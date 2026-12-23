@@ -38,7 +38,7 @@ function aim(S,i,k,now){const q=DESIGN.stOf(i,k),f=S.f,put=(j,v,d)=>now?f.set(j,
   put(7,q.ring!=null?1:0);if(q.ring!=null){if(!now&&f.z[7]===1&&f.x[7]<.02)f.set(8,0);put(8,q.ring,k?0:.35)}
   if(q.ph){S.ph[q.sl]=q.ph;S.top=q.sl;/* Kommt das Foto neu, wächst sein Rahmen aus dem Horizont */if(!now&&f.x[9]<.02&&f.x[10]<.02){f.set(11,q.pr[0]);f.set(12,q.bo?q.h:q.pr[1]);f.set(13,q.pr[2]);f.set(14,q.bo?20:q.pr[3]);f.set(15,q.bo)}q.pr.forEach((v,j)=>put(11+j,v));put(15,q.bo)}
   put(9,q.ph&&q.sl===0?1:0);put(10,q.ph&&q.sl===1?1:0);
-  for(let j=0;j<NB;j++){const b=q.bars&&q.bars[j],o=B0+j*4;if(b){if(!now&&f.x[o+2]<2){f.set(o,b.x);f.set(o+1,b.w)}put(o,b.x);put(o+1,b.w);put(o+3,b.on)}put(o+2,b?b.h:0,b&&!k?.3+j*.06:0)}}
+  for(let j=0;j<NB;j++){const b=q.bars&&q.bars[j],o=B0+j*4;if(b){if(!now&&f.x[o+2]<2){f.set(o,b.x);f.set(o+1,b.w)}put(o,b.x);put(o+1,b.w);put(o+3,b.on)}/* ohne Säule bis hinter den vorderen Hügel, sonst bleibt im Tal eine Kante stehen */put(o+2,b?b.h:-70,b&&!k?.3+j*.06:0)}}
 const huegel=(g,y,a,ph)=>{g.beginPath();g.moveTo(0,1080);for(let x=0;x<=1920;x+=32)g.lineTo(x,y+a*Math.sin(x/1920*4.1+ph)+a*.4*Math.sin(x/1920*9.7+ph*1.7));g.lineTo(1920,1080);g.closePath();g.fill()};
 const bogen=(g,x,y,w,h,b)=>{const r=Math.min(w/2,h)*b;g.beginPath();g.moveTo(x,y+h);g.lineTo(x,y+r);if(r>.5)g.ellipse(x+w/2,y+r,w/2,r,0,Math.PI,PI2);else{g.lineTo(x,y);g.lineTo(x+w,y)}g.lineTo(x+w,y+h);g.closePath()};
 return{zahl:'blend',
@@ -55,7 +55,7 @@ paint(g,S){const x=S.f.x,C=S.C||(S.C=['h','s','a','v'].map(c=>[0,1,2,3].map(j=>D
   /* Anteil: Bogen um die Sonne */const ra=K.clamp(x[7]);if(ra>.004){g.lineCap='round';g.lineWidth=26;const R=x[2]+44;g.strokeStyle=K.css(I,.12*ra);g.beginPath();g.arc(x[0],x[1],R,0,PI2);g.stroke();const w=K.clamp(x[8]);if(w>.002){g.strokeStyle=K.css(I,ra);g.beginPath();g.arc(x[0],x[1],R,-Math.PI/2,-Math.PI/2+PI2*Math.min(.9999,w));g.stroke()}}
   for(const j of S.top?[0,1]:[1,0]){const a=K.clamp(x[9+j]*1.15),src=S.ph[j];if(a<.004||!src)continue;const q=DESIGN.photo(src);if(!q.ok)continue;const[X,Y,W,H]=[x[11],x[12],x[13],Math.max(1,x[14])];g.save();bogen(g,X,Y,W,H+60,K.clamp(x[15]));g.clip();g.globalAlpha=a;const T=S.f.z,/* Ausschnitt für den fertigen Rahmen, damit sich im Bild nichts verzerrt */[sx,sy,sw,sh]=DESIGN.crop(q,T[13],T[14]);g.drawImage(q.im,sx,sy,sw,sh,X+(W-T[13])/2,Y,T[13],T[14]);g.restore()}
   g.fillStyle=K.css(mix(C[2]));huegel(g,hy-30-am*.5,am,x[5]*1.4+2.2);
-  /* Säulen stehen zwischen den Hügeln */const A=mix(C[1]),V=mix(C[3]);for(let j=0;j<NB;j++){const o=B0+j*4,h=x[o+2];if(h<1)continue;const u=K.clamp(x[o+3]),w=x[o+1],r=Math.min(w/2,h,46),c=V.map(v=>v*.7);g.fillStyle=K.css(c.map((v,m)=>v+(I[m]-v)*u));g.beginPath();g.roundRect(x[o],hy-h,w,h+80,[r,r,0,0]);g.fill()}
+  /* Säulen stehen zwischen den Hügeln */const A=mix(C[1]),V=mix(C[3]);for(let j=0;j<NB;j++){const o=B0+j*4,h=x[o+2],w=x[o+1];if(h<-68||w<1)continue;const u=K.clamp(x[o+3]),r=Math.min(w/2,Math.max(0,h),46),c=V.map(v=>v*.7);g.fillStyle=K.css(c.map((v,m)=>v+(I[m]-v)*u));g.beginPath();g.roundRect(x[o],hy-h,w,h+90,[r,r,0,0]);g.fill()}
   g.fillStyle=K.css(V);huegel(g,hy,am,x[5])},
 stat(S,id,L,i,k){aim(S,i,k,true)}}),
 way(){return{...DESIGN.weg({in:{y:44,d:980},out:{d:380},leave:{y:34,d:460},base:420}),
