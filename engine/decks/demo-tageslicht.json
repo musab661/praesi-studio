@@ -13,7 +13,7 @@
   {"layout": "compare", "title": "Heute Nacht, wenn du um 7 Uhr aufstehst", "left": {"head": "Mindestens", "text": "23 Uhr schlafen"}, "right": {"head": "Besser", "text": "22 Uhr schlafen"}, "notes": [{"short": "• Rechenbeispiel", "long": "Rechnen wir das für einen normalen Schultag aus."}, {"short": "• 8 Stunden: 23 Uhr", "long": "Für 8 Stunden musst du um 23 Uhr schlafen. Schlafen, nicht erst ins Bett gehen."}, {"short": "• 9 Stunden: 22 Uhr", "long": "Für 9 Stunden um 22 Uhr."}]}
  ],
  "sources": [
-  {"title": "Recommended Amount of Sleep for Pediatric Populations (2016)", "author": "Paruthi u. a.", "site": "Journal of Clinical Sleep Medicine", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4877308", "accessed": "2026-12-23"},
+  {"title": "Recommended Amount of Sleep for Pediatric Populations (2016)", "author": "Paruthi u. a., American Academy of Sleep Medicine", "site": "Journal of Clinical Sleep Medicine", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4877308", "accessed": "2026-12-23"},
   {"title": "Präventionsradar 2022/2023, Ergebnisbericht", "author": "Hansen, Neumann, Hanewinkel", "site": "IFT-Nord", "url": "https://www.presseportal.de/download/document/64c233c9270000fd2c18b0f1-ergebnisbericht-2022-2023.pdf", "accessed": "2026-12-23"}
  ]
 }

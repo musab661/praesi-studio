@@ -85,7 +85,7 @@ end:()=>({st:[{S:()=>faden(262,[[[[120,262],[700,262]],1,9,1]],262,{v:1})}]}),
 layer:()=>({screen:true,
 init(){const o={i:-1,t:0,ph:[]};for(const a of['x','y','zx','zy','mx','my','vx','vy','k','zk','w','zw','dl'])o[a]=new Float64Array(N);return o},
 show(st,S,id,L,i,k,dir,first){st._dir=first?0:dir;if(first){/* Anfang: Der Faden schießt von links herein */aim(S,i,k,true);for(let j=0;j<N;j++){S.x[j]=S.mx[j]=L0-(N-j)*1.6;S.y[j]=S.my[j]=S.zy[0]}S.ph=[]}aim(S,i,k,false,dir);return 2.1},
-update(st,S,id,L,s,t,T,dt){if(!dt||reduced){if(!S.ruhe)aim(S,S.i,s,true);return}if(!S.ruhe){S.t+=dt;const n=Math.max(1,Math.ceil(dt/.009)),h=dt/n,w=9.2,g=1-Math.exp(-15*h),gk=1-Math.exp(-7*dt);let mv=0;
+update(st,S,id,L,s,t,T,dt){if(S.i<0)return;if(!dt||reduced){if(!S.ruhe)aim(S,S.i,s,true);return}if(!S.ruhe){S.t+=dt;const n=Math.max(1,Math.ceil(dt/.009)),h=dt/n,w=9.2,g=1-Math.exp(-15*h),gk=1-Math.exp(-7*dt);let mv=0;
   for(let z=0;z<n;z++)for(let j=0;j<N;j++){/* jeder Punkt startet genau zu seiner Zeit, nicht erst im nächsten Rechenschritt (sonst Treppen im Faden) */
     const e=Math.min(h,S.t-dt+h*(z+1)-S.dl[j]);if(e<=0)continue;const u=e===h?g:1-Math.exp(-15*e);S.mx[j]+=(S.zx[j]-S.mx[j])*u;S.my[j]+=(S.zy[j]-S.my[j])*u;S.vx[j]+=(w*w*(S.mx[j]-S.x[j])-2*.8*w*S.vx[j])*e;S.vy[j]+=(w*w*(S.my[j]-S.y[j])-2*.8*w*S.vy[j])*e;S.x[j]+=S.vx[j]*e;S.y[j]+=S.vy[j]*e}
   for(let j=0;j<N;j++)if(S.t>=S.dl[j]){S.k[j]+=(S.zk[j]-S.k[j])*gk;S.w[j]+=(S.zw[j]-S.w[j])*gk;mv=Math.max(mv,Math.abs(S.zx[j]-S.x[j]),Math.abs(S.zy[j]-S.y[j]),Math.abs(S.vx[j])*.02,Math.abs(S.zw[j]-S.w[j])*.5,Math.abs(S.zk[j]-S.k[j])*4)}else mv=9;

@@ -66,14 +66,14 @@ function kontur(g,S){const L=[];for(let j=0;j<M;j++)L.push([form(S,j),S.kleb[j]]
   g.beginPath();while(nx.size){const s=nx.keys().next().value;let e=s;const R=[];do{R.push(P(e));const q=nx.get(e);nx.delete(e);e=q}while(e!==undefined&&e!==s&&nx.has(e));const n=R.length;if(n<3)continue;/* Punkte weich verbinden */const m=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2];g.moveTo(...m(R[n-1],R[0]));for(let j=0;j<n;j++)g.quadraticCurveTo(...R[j],...m(R[j],R[(j+1)%n]));g.closePath()}}
 return{zahl:'blend',
 setup(spec){X_={...spec,b:0};MESS.clear();return{}},
-slide:DESIGN.bau(SL,{src:{x:130,y:1022,w:1300},tag:{x:130,y:30,w:900}}),
+slide:DESIGN.bau(SL,{src:{x:130,y:1006,w:1300},tag:{x:130,y:30,w:900}}),
 end:()=>({st:[{T:[pl(960,540,1840,1020,110)]}]}),
 /* Tropfen um eine Zeile: so breit wie ihr Text */
 mount(sec){if(sec.classList.contains('quellen'))return;const E=sec.querySelectorAll('[data-an]');if(!E.length)return;const m={};E.forEach(e=>{const r=DESIGN.textRect(sec,e);if(r)m[`[data-an="${e.dataset.an}"]`]=r.w});MESS.set(sec._n,m);const S=DESIGN.lay(sec);if(S&&S.i===sec._n)aim(S,S.i,S.k,S.ruhe&&S.fest)},
 layer:()=>({screen:true,
 init(){const S={i:-1,k:0,pa:0,pt:0,ruhe:true};for(const a of['x','m','v','z'])S[a]=new Float64Array(M*F);S.kleb=new Float64Array(M);S.da=new Uint8Array(M);return S},
 show(st,S,id,L,i,k,dir,first){st._dir=first?0:dir;S.fest=false;if(first){/* Anfang: Ein Tropfen fällt herein und breitet sich aus */for(let j=0;j<M;j++){const o=j*F;[960,-160,120,120,60,0].forEach((v,m)=>{S.x[o+m]=S.m[o+m]=v;S.v[o+m]=0})}}aim(S,i,k);return 1.7},
-update(st,S,id,L,s,t,T,dt){if(!dt||reduced){if(!S.ruhe)aim(S,S.i,S.k,true);S.alt=null;if(S.ph)S.pa=1;return}step(S,dt)},
+update(st,S,id,L,s,t,T,dt){if(S.i<0)return;if(!dt||reduced){if(!S.ruhe)aim(S,S.i,S.k,true);S.alt=null;if(S.ph)S.pa=1;return}step(S,dt)},
 paint(g,S){const C=S.C||(S.C=[[255,255,255],DESIGN.col('--blass')]),rr=j=>{const[x,y,w,h,r]=form(S,j);if(w<.5||h<.5)return false;g.beginPath();g.roundRect(x-w/2,y-h/2,w,h,r);return true};g.fillStyle='#fff';
   let kl=0;for(let j=0;j<M;j++)kl=Math.max(kl,S.kleb[j]);if(kl>.5){g.save();kontur(g,S);g.fill();g.clip()}else for(let j=0;j<M;j++)if(S.da[j]&&rr(j))g.fill();
   /* blasse Tropfen: In Bewegung reicht die Farbe bis an den Rand der gemeinsamen Form */

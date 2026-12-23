@@ -1,4 +1,4 @@
-# Designs: 17 Bauweisen für eine Präsentation
+# Designs: 23 Bauweisen für eine Präsentation
 
 Ein **Design** bestimmt, wie eine Präsentation gebaut ist: wo Text steht, was sich bewegt, wie eine Folie zur nächsten wird und welches Element sich durch alles zieht. Ein **Style** (`KATALOG.md`, Abschnitt 3) ändert nur Farben und Schrift beim klassischen Aufbau. Die Galerie der App zeigt nur noch Designs.
 
@@ -15,37 +15,59 @@ Ein **Design** bestimmt, wie eine Präsentation gebaut ist: wo Text steht, was s
 
 Nicht immer dasselbe nehmen. Erst das Thema ansehen (gibt es Orte, einen Gegenstand, viele Zahlen, zwei Seiten, Kapitel?), dann das Design wählen. Wenn der Vortrag selbst wirken soll oder unklar ist, was passt: eins aus „Schlicht“.
 
-| `design` | Element, das sich durchzieht | Bewegung | Übergang | Passt zu | Braucht | Kategorie |
+Die Kategorien sind dieselben wie in der Galerie der App und nach Aussehen sortiert, nicht nach Thema. Designs einer Kategorie sind Geschwister: gleiche Grundidee, aber eigener Aufbau, eigene Schrift und eigene Bewegung.
+
+| Kategorie | `design` | Element, das sich durchzieht | Bewegung | Übergang | Passt zu | Braucht |
 |---|---|---|---|---|---|---|
-| `klartext` | ein kurzer Strich, der auf die aktuelle Zeile zeigt | ruhig, Zeilen rücken nach oben | die Spalte schiebt weiter, der Strich bleibt stehen | jedes Thema, Referat, Verteidigung | nichts | Schlicht, Gesellschaft |
-| `punkt` | ein roter Punkt | hüpft, wächst, teilt sich | der Punkt springt an seine neue Aufgabe | wenige klare Aussagen, kurzer Vortrag | kurze Texte | Schlicht |
-| `kacheln` | 100 Kacheln | bauen sich um | jede Kachel wandert an ihren neuen Platz | Statistik, Umfragen, Wirtschaft, Mathe | Zahlen (Anteile, Balken) | Schlicht, Schule, Technik |
-| `gliederung` | die Kapitelliste links mit grüner Marke | ruhig wie beim Lesen | bei jedem Kapitel wird die Liste groß | GFS, Facharbeit, längeres Referat | mindestens zwei Kapitel | Schlicht, Schule |
-| `tafel` | Kreide auf der Schultafel, Strichliste pro Folie | wird angeschrieben | ein Schwamm wischt in vier Bahnen | Unterricht, Mathe, Physik, Schritt für Schritt | nichts | Schule |
-| `schwarm` | immer dieselben 1500 Punkte | organisch, fließend | Punkte fliegen und werden zum nächsten Bild | Menschen, Mengen, Statistik, Zellen, Netzwerke | nichts (gut: Zahlen, 1–2 Fotos) | Schule, Technik, Kreativ |
-| `buch` | ein Buch mit Lesebändchen | schwer, wie Papier | echte Seiten werden umgeblättert | Geschichte, Literatur, Biografie, Religion | nichts (gut: Bilder) | Geschichte |
-| `pinnwand` | der rote Faden von Nadel zu Nadel | von Hand: anpinnen, umdrehen, einkreisen | Kamera fährt über die Wand | Kriminalfälle, Biografien, Geschichte, Projekte, Zusammenhänge | gut: 2–4 Fotos | Geschichte, Kreativ |
-| `cockpit` | ein großes Instrument | dreht sich, rastet ein, misst | die Skala dreht zum nächsten Wert | Technik, Informatik, Raumfahrt, Autos, Physik | gut: Messwerte | Technik |
-| `vitrine` | ein 3D-Modell auf dem Drehteller | Kameraflug | Kamera fliegt zur nächsten Ansicht | Geräte, Anatomie, Kunstwerke, Erfindungen, Funde | ein passendes Modell | Technik, Natur & Reise |
-| `karte` | eine echte Weltkarte mit roter Route | Kameraflug von Ort zu Ort | Blätter schieben sich vom Rand auf die Karte | Erdkunde, Reisen, Migration, Entdecker, Handel | Orte (`geo`) | Natur & Reise, Geschichte |
-| `fenster` | ein Bildausschnitt, der sein Format wechselt | langsam wie im Film | Fenster schließt sich zum Spalt und öffnet sich neu | Orte, Reisen, Natur, Geschichte mit Fotos, Reportage | mindestens 4 gute Fotos oder Videos | Natur & Reise, Geschichte |
-| `tiefenfahrt` | ein Lot, an dem es nach unten geht | gleitende Fahrt | es gibt keine Folien, nur ein hohes Bild | Meer, Erde, Bergbau, Archäologie, Geschichte rückwärts, Psyche | eine Reihenfolge von oben nach unten | Natur & Reise |
-| `comic` | die Comicseite mit schrägen Panels | laut, schnell, federnd | die Seite schneidet sich neu zu | Medien, Kunst, lustige Themen, jüngeres Publikum | kurze Texte | Kreativ |
-| `plakat` | ein riesiges Wort oder eine Zahl | wuchtig, Buchstaben werden breit und schmal | Fahrt durch den Buchstaben | Thesen, Rekorde, Popkultur, Sport, kurze Vorträge | sehr wenig Text | Kreativ, Gesellschaft |
-| `chat` | ein Chatverlauf, der nach oben läuft | Tipp-Punkte, dann springt die Blase auf | der Verlauf läuft einfach weiter | Social Media, Jugend, Meinungen, Interviews | Fragen und Antworten | Gesellschaft |
-| `trennlinie` | die Kante zwischen zwei Flächen | schnell, hart, präzise | Kante kippt und dreht sich, Text verschwindet dahinter | Pro und Contra, vorher/nachher, Debatten, Anteile | nichts | Gesellschaft |
+| Schlicht | `klartext` | ein kurzer Strich, der auf die aktuelle Zeile zeigt | ruhig, Zeilen rücken nach oben | die Spalte schiebt weiter, der Strich bleibt stehen | jedes Thema, Referat, Verteidigung | nichts |
+| Schlicht | `gliederung` | die Kapitelliste links mit grüner Marke | ruhig wie beim Lesen | bei jedem Kapitel wird die Liste groß | GFS, Facharbeit, längeres Referat | mindestens zwei Kapitel |
+| Schlicht | `punkt` | ein roter Punkt, sonst fast nichts: ein Satz in der Mitte | der Punkt wächst, teilt sich, wird Schlusspunkt | Gesagtes schrumpft zu kleinen Punkten | kurzer Vortrag, wenige klare Aussagen | sehr kurze Texte |
+| Schlicht | `tageslicht` | eine Sonne, die vom Morgen bis zum Abend wandert | weich und langsam | Himmel und Hügel ändern ihre Farbe, die Sonne zieht weiter | Gesundheit, Psychologie, Umwelt, Ethik, Vorstellung, jüngeres Publikum | nichts |
+| Schlicht | `magazin` | eine Spalte aus Foto oder Farbe über die volle Höhe | wie ein Vorhang: eine Kante fährt vor, die andere folgt | die Spalte wechselt Breite und Platz | Kunst, Mode, Film, Architektur, Literatur, Porträts | gut: 2–4 schöne Fotos |
+| Schlicht | `nachtlicht` | ein Textblock im Dunkeln, das Wort ist die Hauptsache | nichts bewegt sich, Worte werden hell | der Text geht aus und der nächste geht an | Gedicht, Rede, ernste Themen, Musik, Astronomie | dunkler Raum oder starker Beamer |
+| Bewegte Formen | `schwarm` | immer dieselben 1500 Punkte, mal in der Mitte, mal neben dem Text | organisch, fließend | Punkte fliegen und werden zum nächsten Bild | Menschen, Mengen, Statistik, Zellen, Netzwerke | nichts (gut: Zahlen, 1–2 Fotos) |
+| Bewegte Formen | `kacheln` | 100 Kacheln | bauen sich um | jede Kachel wandert an ihren neuen Platz | Statistik, Umfragen, Wirtschaft, Mathe | Zahlen (Anteile, Balken, Mengen) |
+| Bewegte Formen | `trennlinie` | die Kante zwischen zwei Flächen | schnell, hart, präzise | Kante kippt und dreht sich, Text verschwindet dahinter | Pro und Contra, vorher/nachher, Debatten, Anteile | nichts |
+| Bewegte Formen | `faden` | ein einziger Faden ohne Ende | fließt wie mit dem Stift gezogen | derselbe Faden biegt sich zur nächsten Form | Zeitverlauf, Biografie, Zusammenhänge, Geschichte mit rotem Faden | nichts (gut: Zahlen über Jahre) |
+| Bewegte Formen | `tropfen` | weiße Tropfen, in denen der Text steht | teilen sich, verschmelzen, federn nach | Tropfen fließen zur nächsten Aufteilung | Biologie, Wasser, Ernährung, Gesundheit, Anteile | kurze Texte |
+| Bewegte Formen | `wellen` | fünfzig Linien über die ganze Folie | schwingen, werden dick und wieder dünn | die Linien öffnen sich um den nächsten Text | Musik, Schall, Physik, Kunst, Meer, Energie | gut: Zahlen, 1 kontrastreiches Foto |
+| Papier & Handgemacht | `tafel` | Kreide auf der Schultafel, Strichliste pro Folie | wird angeschrieben | ein Schwamm wischt in vier Bahnen | Unterricht, Mathe, Physik, Schritt für Schritt | nichts |
+| Papier & Handgemacht | `buch` | ein Buch mit Lesebändchen | schwer, wie Papier | echte Seiten werden umgeblättert | Geschichte, Literatur, Biografie, Religion | nichts (gut: Bilder) |
+| Papier & Handgemacht | `pinnwand` | der rote Faden von Nadel zu Nadel | von Hand: anpinnen, umdrehen, einkreisen | Kamera fährt über die Wand | Kriminalfälle, Biografien, Geschichte, Projekte, Zusammenhänge | gut: 2–4 Fotos |
+| Kamera & Raum | `fenster` | ein Bildausschnitt, der sein Format wechselt | langsam wie im Film | Fenster schließt sich zum Spalt und öffnet sich neu | Orte, Reisen, Natur, Geschichte mit Fotos, Reportage | mindestens 4 gute Fotos oder Videos |
+| Kamera & Raum | `karte` | eine echte Weltkarte mit roter Route | Kameraflug von Ort zu Ort | Blätter schieben sich vom Rand auf die Karte | Erdkunde, Reisen, Migration, Entdecker, Handel | Orte (`geo`) |
+| Kamera & Raum | `tiefenfahrt` | ein Lot, an dem es nach unten geht | gleitende Fahrt | es gibt keine Folien, nur ein hohes Bild | Meer, Erde, Bergbau, Archäologie, Geschichte rückwärts, Psyche | eine Reihenfolge von oben nach unten |
+| Kamera & Raum | `vitrine` | ein 3D-Modell auf dem Drehteller | Kameraflug | Kamera fliegt zur nächsten Ansicht | Geräte, Anatomie, Kunstwerke, Erfindungen, Funde | ein passendes Modell |
+| Laut & Plakativ | `plakat` | ein riesiges Wort oder eine Zahl | wuchtig, Buchstaben werden breit und schmal | Fahrt durch den Buchstaben | Thesen, Rekorde, Popkultur, Sport, kurze Vorträge | sehr wenig Text |
+| Laut & Plakativ | `comic` | die Comicseite mit schrägen Panels | laut, schnell, federnd | die Seite schneidet sich neu zu | Medien, Kunst, lustige Themen, jüngeres Publikum | kurze Texte |
+| Digital | `cockpit` | ein großes Instrument | dreht sich, rastet ein, misst | die Skala dreht zum nächsten Wert | Technik, Informatik, Raumfahrt, Autos, Physik | gut: Messwerte |
+| Digital | `chat` | ein Chatverlauf, der nach oben läuft | Tipp-Punkte, dann springt die Blase auf | der Verlauf läuft einfach weiter | Social Media, Jugend, Meinungen, Interviews | Fragen und Antworten |
 
 Beispiele mit echten Inhalten: `engine/decks/demo-NAME.json`.
 
 ## Was jedes Design zusätzlich versteht
 
-**Die vier schlichten (klartext, punkt, kacheln, gliederung).** Regeln: heller Grund, eine Schrift, eine Akzentfarbe, viel freie Fläche, ein Gedanke pro Klick, Älteres tritt zurück. Darum hier keine eigenen Farben, keine Effekte (`fx`) und höchstens ein Bild pro Folie.
+**Die sechs aus „Schlicht“.** Regeln: viel freie Fläche, eine Schrift (magazin zwei), eine Akzentfarbe, ein Gedanke pro Klick, Älteres tritt zurück. Darum hier keine eigenen Farben, keine Effekte (`fx`) und höchstens ein Bild pro Folie.
 
 **gliederung.** Kapitel kommen aus den `title`-Folien (ab der zweiten) oder aus `"chapter": "Aufbau"` an einer Folie. Zwei bis sechs Kapitel mit kurzen Namen.
 
+**punkt.** Pro Klick steht nur ein Satz da, darum Punkte und Karten sehr kurz halten. Zahlen stehen im roten Punkt: `value` kurz, die Einheit darf dazu (`"−153 °C"`).
+
+**tageslicht.** Der Tag läuft von selbst über alle Folien. Mindestens fünf Folien, sonst springt er zu schnell vom Morgen zum Abend.
+
+**magazin.** `"img"` geht auch auf `title`, `text` und `number`: Dann zeigt die Spalte das Foto statt der Farbe. Hochkant-Fotos passen am besten.
+
+**nachtlicht.** Alles steht von Anfang an schwach da und wird beim Klicken hell. Wer etwas noch nicht zeigen will, nimmt `question` mit `answer`. Auf schwachen Beamern in hellen Räumen ein helles Design nehmen.
+
+**Echte Mengen im Vergleich (kacheln, faden, tropfen, wellen).** Steht in `compare` links und rechts am Anfang von `text` eine Zahl mit derselben Einheit (`"2 Millionen Tonnen"` und `"380 Millionen Tonnen"`), zeigt das Design die Mengen im echten Verhältnis: Kacheln, Waage, Kreisflächen, Balken. Sonst geht auch `"value": 380` an der Seite. Bei verschiedenen Einheiten bleibt es ein Vergleich mit Text.
+
 **kacheln.** Anteile sind genau: 9 % = 9 von 100 Kacheln. In Diagrammen steht unten, wie viel eine Kachel ist. Kurze Zahlen (`"6,3"`, `"1.240"`) entstehen aus Kacheln, längere stehen als Text daneben.
 
-**punkt.** Zahlen stehen im roten Punkt: `value` kurz halten, die Einheit darf dazu (`"−153 °C"`).
+**faden.** Zahlen werden vom Faden geschrieben (Ziffern, Komma, Punkt; die Einheit steht daneben). Ein Diagramm mit mindestens drei Balken, die alle Jahreszahlen heißen, wird zur Kurve, sonst zu Säulen. `cards` sind Schlaufen am Faden, gut für eine Reihenfolge.
+
+**tropfen.** Anteile und Diagramme sind Kreisflächen: doppelter Wert = doppelte Fläche. Sehr kleine Werte bekommen ihre Zahl daneben.
+
+**wellen.** Ein Anteil ist die Zahl der dicken Linien (eine Linie = 2 %). `big` macht die Folie schwarz, darum höchstens zweimal pro Vortrag. Fotos mit klaren Hell-Dunkel-Flächen wählen.
 
 **tafel.** `cards` werden zur Gedankenkarte: Titel in der Mitte, höchstens acht Äste.
 

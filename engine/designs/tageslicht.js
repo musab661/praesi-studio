@@ -27,7 +27,7 @@ cards(s){const C=list(s.cards).slice(0,6).map(c=>typeof c==='string'?{head:c}:c)
   return{h:kopf(s,{x:230,w:1460,al:'c'},{y:56,h:90,max:52,va:'m'})+C.map((c,i)=>box({v:c.head,al:'c',x:x(i)+18,y:430,w:Math.round(W-36),h:120,va:'b',max:62,min:28,g:'kk',k:'vk',step:all?null:i,past:!all&&i<n-1?.34:null,dl:all?120+i*70:i?180:260})+box({v:c.text,al:'c',x:x(i)+24,y:572,w:Math.round(W-48),h:280,max:44,min:26,g:'kt',k:'nb auf',step:all?null:i,past:!all&&i<n-1?.34:null,dl:all?180+i*70:i?240:320})).join(''),k:all?0:n-1,d:(all?[0]:C).map((_,i)=>({x:all?960:Math.round(x(i)+W/2),y:290,r:all?150:120,h:930}))}},
 chart(s,n,i){if(['ring','waffle','meter'].includes(s.kind)&&shares(s))return SL.number(s,n,i);const Q=DESIGN.bars(s,NB),m=Q.n,H=850,top=310,W=Math.min(330,1600/m),b=Math.round(Math.min(170,W*.62)),x0=960-W*m/2,cx=j=>Math.round(x0+W*(j+.5)),hy=v=>Math.round(Math.max(14,(H-top)*Math.max(0,v)/Q.max));
   return{h:kopf(s,{x:230,w:1460,al:'c'},{y:64,h:110,max:64,va:'m'})+Q.B.map((q,j)=>box({v:Q.text(j),al:'c',x:Math.round(cx(j)-W/2),y:H-96,w:Math.round(W),h:84,va:'b',max:62,min:28,g:'cw',k:'zahl',dl:300+j*60,attrs:` data-ty="${Q.V[j].map(v=>-hy(v)).join(',')}" data-ty0="0"`})+box({v:q.label,al:'c',x:Math.round(cx(j)-W/2+6),y:H+22,w:Math.round(W-12),h:96,max:44,min:24,g:'cl',k:'nb auf',dl:340+j*60})).join(''),k:Q.K-1,
-    d:Array.from({length:Q.K},(_,k)=>({...bahn(i,170),x:Math.round(420+tag(i)*1080),y:330,h:H,am:0,bars:Q.B.map((q,j)=>({x:cx(j)-b/2,w:b,h:hy(Q.at(j,k)),on:q.hl||!Q.B.some(z=>z.hl)?1:0}))})),src:{y:1016}}},
+    d:Array.from({length:Q.K},(_,k)=>({...bahn(i,170),x:Math.round(420+tag(i)*1080),y:330,h:H,am:0,bars:Q.B.map((q,j)=>({x:cx(j)-b/2,w:b,h:hy(Q.at(j,k)),on:q.hl||!Q.B.some(z=>z.hl)?1:0}))})),src:{y:1006}}},
 image(s,n,i){const src=PJ._.imgSrc(s.img,X_),t=s.title||s.text,F=feld(i),full=s.fit==='full',p=X_.ph=(X_.ph||0)+1,q={ph:src,sl:p%2};DESIGN.photo(src);
   if(full)return{h:box({v:s.title,x:130,w:1660,y:s.text?838:858,h:96,va:'m',max:76,min:34,k:'hd'})+box({v:s.text,x:130,w:1660,y:934,h:70,va:'m',max:46,min:26,k:'nb auf',dl:120}),k:stepsIn(s.title,s.text),d:[{...bahn(i,150),y:1300,h:t?812:1000,am:t?14:0,...q,pr:[0,0,1920,t?880:1080],bo:0}]};
   if(!t)return{h:'',k:0,d:[{...bahn(i,300),h:960,...q,pr:[460,90,1000,900],bo:1}]};
@@ -43,7 +43,7 @@ const huegel=(g,y,a,ph)=>{g.beginPath();g.moveTo(0,1080);for(let x=0;x<=1920;x+=
 const bogen=(g,x,y,w,h,b)=>{const r=Math.min(w/2,h)*b;g.beginPath();g.moveTo(x,y+h);g.lineTo(x,y+r);if(r>.5)g.ellipse(x+w/2,y+r,w/2,r,0,Math.PI,PI2);else{g.lineTo(x,y);g.lineTo(x+w,y)}g.lineTo(x+w,y+h);g.closePath()};
 return{zahl:'blend',
 setup(spec){X_={...spec,n:spec.slides.length,ph:0};return{}},
-slide:DESIGN.bau(SL,{src:(s)=>({x:130,w:1660,y:1012,al:'l'}),tag:{x:130,y:44,w:900}}),
+slide:DESIGN.bau(SL,{src:(s)=>({x:130,w:1660,y:1004,al:'l'}),tag:{x:130,y:44,w:900}}),
 end:()=>({st:[{x:1660,y:1010,r:210,h:1000,tag:1,am:14}]}),
 layer:()=>({screen:true,
 init(){return{f:DESIGN.feder(N,3.6),ph:[null,null],top:0}},
