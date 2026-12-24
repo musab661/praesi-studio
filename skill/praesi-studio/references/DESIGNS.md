@@ -1,4 +1,4 @@
-# Designs: 31 Bauweisen für eine Präsentation
+# Designs: 35 Bauweisen für eine Präsentation
 
 Ein **Design** bestimmt, wie eine Präsentation gebaut ist: wo Text steht, was sich bewegt, wie eine Folie zur nächsten wird und welches Element sich durch alles zieht. Ein **Style** (`KATALOG.md`, Abschnitt 3) ändert nur Farben und Schrift beim klassischen Aufbau. Die Galerie der App zeigt nur noch Designs.
 
@@ -50,6 +50,10 @@ Die Kategorien sind dieselben wie in der Galerie der App und nach Aussehen sorti
 | Laut & Plakativ | `schwerkraft` | schwere Klötze auf einem Boden | fallen, schlagen auf, der Boden bebt | der Stapel fällt durch, der nächste kommt von oben | Physik, Bauen, Wirtschaft, Argumente aufbauen, Sport | kurze Texte |
 | Digital | `cockpit` | ein großes Instrument | dreht sich, rastet ein, misst | die Skala dreht zum nächsten Wert | Technik, Informatik, Raumfahrt, Autos, Physik | gut: Messwerte |
 | Digital | `chat` | ein Chatverlauf, der nach oben läuft | Tipp-Punkte, dann springt die Blase auf | der Verlauf läuft einfach weiter | Social Media, Jugend, Meinungen, Interviews | Fragen und Antworten |
+| Digital | `editor` | eine Code-Datei mit Zeilennummern und Übersicht am Rand | eine Schreibmarke tippt jeden Text | alter Text wird markiert und gelöscht, der neue an seine Stelle getippt | Programmieren, Informatik, KI, Sprache, Logik | kurze Texte |
+| Digital | `desktop` | ein alter Computer mit Leiste und Mauszeiger | Fenster gehen auf, der Zeiger hakt ab | das Fenster schrumpft in seine Taste, das nächste geht aus einer neuen auf | Computergeschichte, Internet, Datenschutz, Neunziger, Büro | gut: 1–3 Fotos |
+| Digital | `pixel` | eine Pixelfigur, die durch ein Level läuft | rennt, springt, sammelt ein | die Welt rollt weiter, der Text rollt mit | Spiele, Informatik, Motivation, Schritte und Etappen | kurze Texte |
+| Digital | `anzeigetafel` | eine Klapptafel wie am Bahnhof | jeder Buchstabe blättert auf seinen Platz | alle Klappen werden leer und blättern neu | Reisen, Verkehr, Zeitgeschichte, Europa, Ablauf | sehr wenig Text |
 
 Beispiele: `engine/decks/demo-NAME.json`. Alle haben nur Platzhalter-Text: Aufbau abschauen, Text und Zahlen nie übernehmen. Englische Fassung: `engine/galerie/en.json`.
 
@@ -100,6 +104,14 @@ Beispiele: `engine/decks/demo-NAME.json`. Alle haben nur Platzhalter-Text: Aufba
 **schwerkraft.** Punkte stapeln sich von unten nach oben: Der erste ist das Fundament, der letzte liegt oben. Die Antwort auf eine `question` landet auf der Frage. Ein Anteil sind 100 Würfel.
 
 **chat.** Links schreibt die Gruppe (Überschriften, Fragen), rechts antwortet, wer vorträgt. `cards` mit `head` und `text` sind Nachrichten verschiedener Leute, `quote` ist eine Sprachnachricht, Anteile und Balken sind Umfragen. Nur echte Zitate echten Namen zuordnen.
+
+**editor.** `compare` sieht aus wie zwei Fassungen einer Datei, links Minus, rechts Plus. Passt gut zu vorher und nachher. Überschriften stehen hinter `//`, Punkte in Anführungszeichen: selbst keine dazuschreiben.
+
+**desktop.** Überschriften stehen in der Kopfzeile des Fensters, darum kurz halten. In der Leiste unten stehen die letzten sieben Folien. Bei `image` steht der Bildnachweis (`credit`) in der Kopfzeile. `cards` sind einzelne Fenster, 2 bis 4 wirken am besten.
+
+**pixel.** Punkte sind Fundstücke, die die Figur einsammelt (gut: 2 bis 5). Karten stecken in Kisten, ein Anteil ist ein Energiebalken, Säulen sind Kistenstapel. Beim `quote` spricht eine Figur: Das wirkt verspielt, also nicht für ernste Zitate nehmen.
+
+**anzeigetafel.** Alles steht in Großbuchstaben auf Klappen. Nur kurze Texte: Überschriften bis etwa 40 Zeichen, Punkte bis etwa 45. `cards` stehen untereinander wie Abfahrten, links das Stichwort (kurz, z. B. eine Uhrzeit oder Jahreszahl), rechts der Text. `fx` wirkt hier nicht.
 
 **trennlinie.** Ein Anteil teilt die Fläche: `"value": "71 %"` = 71 % des Bildschirms. Mehrere Werte (`["20 %", "45 %"]`) schieben die Kante pro Klick.
 

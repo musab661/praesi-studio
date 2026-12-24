@@ -4,7 +4,7 @@
    Feld (Modul) = {x, y, cw, ch: Größe einer Klappe, n: Klappen pro Reihe, T: [Zeichen], S: [Art je Zeichen]}. Arten: w weiß, y gelb, g grau, b schwarz auf Gelb, F volle gelbe Klappe, W volle helle Klappe, D dunkle Klappe, p Teil eines Fotos (Zeichen = Nummer).
    Ein Klick ändert nur Zeichen oder Art, die Klappen bleiben, wo sie sind. */
 DESIGN.add('anzeigetafel',(()=>{
-const {box,list,shares,value,stepsIn,plain}=DESIGN,KO=132/* Höhe des Schildes */,X0=60,BW=1800,GAP=5;let X_={};
+const {box,list,shares,value,stepsIn,plain}=DESIGN,KO=136/* Höhe des Schildes */,X0=60,BW=1800,GAP=5;let X_={};
 const gr=v=>(plain(v)||'').replace(/\s+/g,' ').trim().toLocaleUpperCase(X_.lang||'de');
 /* ---------- Text auf Klappen verteilen ---------- */
 const brich=(t,n)=>{const L=[];let c='';for(let w of t.split(' ')){if(!w)continue;if(w.length>n)return null;if(c&&(c+' '+w).length>n){L.push(c);c=w}else c=c?c+' '+w:w}if(c)L.push(c);return L};
@@ -18,21 +18,21 @@ const leer=M=>({...M,T:M.T.map(()=>' ')}),art=(M,a)=>({...M,S:M.S.map(()=>a)});
 const voll=(t,y,h,max,a='w',o={})=>{const p=passt([t],o.w||BW,h,max,o.min),m=Math.max(p.L[0].length,Math.floor(h/p.ch)),d=(h-m*p.ch)/2;return modul(p,(o.x??X0)+((o.w||BW)-p.n*p.cw)/2,Math.round(y+d),p.L[0],m,a,{ab:o.oben?0:Math.floor((m-p.L[0].length)/2)})};
 const zeile=(t,y,h,a,o={})=>{const p=passt([t],o.w||BW,h,o.max||h,o.min,o.z||1);return modul(p,(o.x??X0)+(o.al==='r'?(o.w||BW)-p.n*p.cw:0),Math.round(y+(h-p.ch*p.L[0].length)/2),p.L[0],p.L[0].length,a)};
 const lesen=(...v)=>{const t=v.flat().map(q=>plain(q&&q.v?q.v[q.v.length-1]:q)).filter(Boolean).join('. ');return t?`<p class="nur-text" data-in="0">${t}</p>`:''};
-const kopf=v=>`<div class="ks">${box({v,x:X0+10,w:1560,y:14,h:KO-28,va:'m',max:80,min:34,tag:'h2',k:'kt',dl:0})}</div>`,oben=s=>kopf(s.title||X_.title);
-const Y0=KO+24,HH=1010-Y0;
+const kopf=v=>`<div class="ks">${box({v,x:X0+14,w:1560,y:22,h:KO-40,va:'m',max:80,min:34,tag:'h2',k:'kt',dl:0})}</div>`,oben=s=>kopf(s.title||X_.title);
+const Y0=KO+24,HH=996-Y0;
 /* Balken aus schmalen Klappen, links nach rechts (Spalte für Spalte) */
 const leiste=(x,y,w,h,n,r,p,a)=>{const cw=Math.floor(w/n),ch=Math.floor(h/r),T=[],S=[],an=Math.round(p*n*r);for(let q=0;q<r;q++)for(let c=0;c<n;c++){T.push(' ');S.push(c*r+q<an?a:'D')}return{x,y,cw,ch,n,T,S,fein:1}};
 const SL={
-title(s,n){const u=s.sub?150:0,M=[voll(gr(s.title),Y0,HH-u,n?250:270)];if(u)M.push(zeile(gr(s.sub),1010-u+14,u-14,'y',{max:92}));return{h:kopf(s.tag||(n?X_.title:' '))+lesen(s.title,s.sub),k:0,d:[{M}],tag:1}},
+title(s,n){const u=s.sub?150:0,M=[voll(gr(s.title),Y0,HH-u,n?250:270)];if(u)M.push(zeile(gr(s.sub),996-u+14,u-14,'y',{max:92}));return{h:kopf(s.tag||(n?X_.title:' '))+lesen(s.title,s.sub),k:0,d:[{M}],tag:1}},
 text(s){const P=list(s.points),rev=s.build!=='none',m=P.length;if(!m){if(!s.title||!s.text)return SL.big({...s,title:null,text:s.text||s.title});return{h:oben(s)+lesen(s.text),d:[{M:[voll(gr(s.text),Y0,HH,150)]}]}}
   const th=s.text?230:0,H=(HH-th)/m,G=Math.min(H-14,190),p=passt(P.map(gr),BW-210,G,150,34,2),R=Math.max(...p.L.map(l=>l.length)),pn={...p,n:1,cw:Math.round(p.ch*.72)},M0=s.text?[voll(gr(s.text),Y0,th-26,80,'w',{oben:1})]:[];
   const Z=P.map((_,j)=>{const y=Math.round(Y0+th+j*H+(H-R*p.ch)/2);return[modul(pn,X0,y,[String(j+1)],1,'b'),modul(p,X0+BW-p.n*p.cw,y,p.L[j],R,'w')]});
   return{h:oben(s)+lesen(s.text,P),k:rev?m-1:0,d:Array.from({length:rev?m:1},(_,k)=>({M:[...M0,...Z.flatMap(([a,b],j)=>!rev?[a,b]:j>k?[art(leer(a),'w'),leer(b)]:[j===k?a:art(a,'y'),j===k?art(b,'y'):b])]}))}},
 number(s){const q=shares(s),v=value(s),V=v&&v.v?v.v:[v],Q=V.map(gr),L=s.label||(s.title?null:' '),lh=L?q?150:210:0,vh=q?430:HH-lh-20,l=Math.max(...Q.map(t=>t.length)),ch=Math.min(vh,q?400:640,Math.floor(BW/l/.64)),cw=Math.round(ch*.64),n=q?l:Math.max(l,Math.floor(BW/cw)),x=X0+(q?0:Math.floor((BW-n*cw)/2)),y=Y0+Math.round((vh-ch)/2);
-  const lab=L?(q?zeile(gr(L),Y0+vh/2-110,220,'y',{x:X0+l*cw+70,w:BW-l*cw-70,max:110,z:2}):zeile(gr(L),1010-lh,lh,'y',{max:130,z:2})):null;
+  const lab=L?(q?zeile(gr(L),Y0+vh/2-110,220,'y',{x:X0+l*cw+70,w:BW-l*cw-70,max:110,z:2}):zeile(gr(L),996-lh,lh,'y',{max:130,z:2})):null;
   return{h:oben(s)+lesen(V[V.length-1],L),k:Math.max(V.length,q?q.length:1)-1,d:Array.from({length:Math.max(V.length,q?q.length:1)},(_,k)=>({M:[modul({cw,ch,n},x,y,[Q[Math.min(k,Q.length-1)].padStart(l)],1,'w'),...(lab?[lab]:[]),...(q?[leiste(X0,Y0+vh+40,BW,HH-vh-60,50,2,q[k]/100,'F')]:[])]}))}},
 big:s=>({h:oben({title:s.text?s.title:null})+lesen(s.text||s.title),d:[{M:[voll(gr(s.text||s.title),Y0,HH,270,'y')]}]}),
-quote(s){const t=DESIGN.quoteHTML(s,X_.lang),d=document.createElement('i');d.innerHTML=t.html;const u=s.author?130:0;return{h:oben({})+lesen(d.textContent,s.author),d:[{M:[voll(gr(d.textContent),Y0,HH-u,190),...(u?[zeile(gr(s.author),1010-u+16,u-16,'y',{max:88})]:[])]}]}},
+quote(s){const t=DESIGN.quoteHTML(s,X_.lang),d=document.createElement('i');d.innerHTML=t.html;const u=s.author?130:0;return{h:oben({})+lesen(d.textContent,s.author),d:[{M:[voll(gr(d.textContent),Y0,HH-u,190),...(u?[zeile(gr(s.author),996-u+16,u-16,'y',{max:88})]:[])]}]}},
 question(s){const Q=s.question||s.title,A=s.answer,h=A?HH*.46:HH,q=voll(gr(Q),Y0,h,A?170:240);if(!A)return{h:oben({title:s.question?s.title:null})+lesen(Q),d:[{M:[q]}]};const a=voll(gr(A),Y0+h+24,HH-h-24,190,'b');return{h:oben({title:s.question?s.title:null})+lesen(Q,A),k:1,d:[{M:[q,art(leer(a),'w')]},{M:[q,a]}]}},
 compare(s){const foc=s.build!=='none',C=[s.left||{},s.right||{}],w=870,K1=passt(C.map(c=>gr(c.head)),w,150,150,40,1),Z=C.map(c=>[...(c.text?[c.text]:[]),...list(c.points)].map(gr)),m=Math.max(1,...Z.map(z=>z.length)),H=(HH-190)/m,p=passt(Z.flat().length?Z.flat():[' '],w,Math.min(H-10,m>1?200:560),m>1?120:110,34,m>1?2:9);let i=0;const R=Math.max(1,...p.L.map(l=>l.length));
   const S=C.map((c,j)=>{const x=X0+j*(BW-w),M=[modul(K1,x+(j?w-K1.n*K1.cw:0),Y0,[gr(c.head)],1,'b')];for(let r=0;r<m;r++)M.push(modul(p,x+(j?w-p.n*p.cw:0),Math.round(Y0+190+r*H+(m>1?(H-R*p.ch)/2:0)),r<Z[j].length?p.L[i++]:[],R,'w'));return M});
@@ -45,7 +45,7 @@ chart(s){if(['ring','waffle','meter'].includes(s.kind)&&shares(s))return SL.numb
   return{h:oben(s)+lesen(Q.B.flatMap((b,j)=>[b.label,W[j][W[j].length-1]])),k:Q.K-1,d:Array.from({length:Q.K},(_,k)=>({M:Q.B.flatMap((b,j)=>{const y=Y0+j*H,ra=a.L[j].length,h=Math.min(g,130);return[modul(a,X0,Math.round(y+(H-ra*a.ch)/2),a.L[j],ra,'w'),leiste(x,Math.round(y+(H-h)/2),w,h,n,1,Math.max(0,Q.at(j,k))/Q.max,hl&&!b.hl?'W':'F'),modul(pv,xv,Math.round(y+(H-pv.ch)/2),[W[j][Math.min(k,W[j].length-1)].padStart(lv)],1,hl&&b.hl?'y':'w')]})}))}},
 /* Fotos: jede Klappe trägt ein Stück davon */
 image(s){const src=PJ._.imgSrc(s.img,X_),t=s.title||s.text,full=s.fit==='full'||!t;DESIGN.photo(src);const tafel=(x,y,w,h,n,m)=>({x,y,cw:w/n,ch:h/m,n,T:Array.from({length:n*m},(_,i)=>i),S:Array(n*m).fill('p'),src,m});
-  if(full)return{h:oben(s)+lesen(s.title&&s.text?s.text:null),d:[{M:[tafel(X0,Y0,BW,HH-(s.title&&s.text?110:0),15,7),...(s.title&&s.text?[zeile(gr(s.text),1010-96,96,'y',{max:80})]:[])]}]};
+  if(full)return{h:oben(s)+lesen(s.title&&s.text?s.text:null),d:[{M:[tafel(X0,Y0,BW,HH-(s.title&&s.text?110:0),15,7),...(s.title&&s.text?[zeile(gr(s.text),996-96,96,'y',{max:80})]:[])]}]};
   return{h:oben(s)+lesen(s.text),d:[{M:[tafel(X0+BW-1080,Y0,1080,HH,9,7),voll(gr(s.text||' '),Y0,HH,110,'w',{w:680})]}]}}};
 /* ---------- Klappen zeichnen: ein Bogen pro Größe, jedes Zeichen einmal ---------- */
 const BO=new Map(),FARBE={w:['#23252A','#F4F2EA'],y:['#23252A','#FFC814'],g:['#1C1D21','#5E6168'],b:['#FFC814','#16171A'],G:['#4A411F','#16171A'],F:['#FFC814'],W:['#D9D7CE'],D:['#1C1D21']};
@@ -73,7 +73,7 @@ const zeig=(S,i,m,r)=>{const t=S.ende(i)?'  ':String(i+1).padStart(2);S.nr.Z.for
 const eintritt=(P,dl)=>{for(const c of P.Z)stelle(c,c.z,c.zs,c.m.fein?0:c.m.src?0:2+Math.floor(P.r()*2),dl+c.x/1920*.42+P.r()*.12,P.r)};
 return{zahl:'blend',
 setup(spec){X_={...spec};return{}},
-slide:DESIGN.bau(SL,{src:{x:X0+10,y:1026,w:1300}}),
+slide:DESIGN.bau(SL,{src:{x:X0+14,y:1006,w:1300}}),
 end:()=>({st:[{M:[],aus:1}]}),
 layer:()=>({screen:true,
 warm(j,f){const M=DESIGN.stOf(j,0).M||[];let ok=true;for(const m of M){if(m.src){ok=DESIGN.photo(m.src,f).ok&&ok;continue}const b=bogen(m.cw,m.ch,f);m.T.forEach((z,i)=>malZ(b,z,m.S[i]))}return ok},

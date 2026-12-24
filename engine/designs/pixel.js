@@ -28,7 +28,7 @@ cards(s){const C=list(s.cards).slice(0,8).map(c=>typeof c==='string'?{head:c}:c)
   return{h:titel(s)+C.map((c,j)=>{const r=Math.floor(j/m),i=j%m,b={x:Math.round(110+i*WS),y:Math.round(top+r*HR),w:Math.round(WS-30),h:Math.round(HR-28)},p=30;return feld(b,box({v:c.head,x:p,y:16,w:b.w-2*p,h:Math.round((b.h-32)*(hat?.36:1)),va:hat?'t':'m',max:124,min:32,g:'kk',k:'ti'})+(hat?box({v:c.text,x:p,y:Math.round(16+(b.h-32)*.4),w:b.w-2*p,h:Math.round((b.h-32)*.6),va:'t',max:72,min:28,g:'kt'}):''),{step:all?null:j,dl:all?0:j?230:0,k:'ka',at:all?'':` data-now="${j}"`})}).join(''),k:all?0:n-1,
   d:all?[{a:'weg',fx:960}]:C.map((_,k)=>({a:'kisten',m,R,V:C.map((_,j)=>j<=k?1:0),fx:Math.round(110+(k%m+.5)*WS-15),x:C.map((_,j)=>Math.round(110+(j%m+.5)*WS-15)),hop:1}))}},
 chart(s){if(['ring','waffle','meter'].includes(s.kind)&&shares(s))return SL.number(s);const Q=DESIGN.bars(s,9),m=Q.n,x0=330,WS=1310/m,z=Math.max(5,Math.min(15,Math.floor((WS-26)/14))),top=s.title?320:200,H=GY-top,hl=Q.B.some(b=>b.hl),X=Q.B.map((_,j)=>Math.round(x0+WS*(j+.5)));
-  return{h:titel(s)+Q.B.map((b,j)=>`<div class="wert" data-j="${j}" style="top:${GY-116}px">`+box({v:Q.text(j),al:'c',x:Math.round(X[j]-WS/2),y:0,w:Math.round(WS),h:104,va:'b',max:116,min:34,g:'cw',k:'za'})+'</div>').join('')+Q.B.map((b,j)=>box({v:b.label,al:'c',x:Math.round(X[j]-WS/2+5),y:GY+34,w:Math.round(WS-10),h:72,va:'m',max:72,min:26,g:'cl',k:'erd'})).join(''),k:Q.K-1,
+  return{h:titel(s)+Q.B.map((b,j)=>`<div class="wert" data-j="${j}" style="top:${GY-116}px">`+box({v:Q.text(j),al:'c',x:Math.round(X[j]-WS/2),y:0,w:Math.round(WS),h:104,va:'b',max:116,min:34,g:'cw',k:'za'})+'</div>').join('')+Q.B.map((b,j)=>box({v:b.label,al:'c',x:Math.round(X[j]-WS/2+5),y:GY+30,w:Math.round(WS-10),h:62,va:'m',max:72,min:26,g:'cl',k:'erd'})).join(''),k:Q.K-1,
   d:Array.from({length:Q.K},(_,k)=>({a:'stapel',X,z,H,al:Q.B.map(b=>hl&&!b.hl?.5:1),V:Q.B.map((_,j)=>Math.round(H*Math.max(.02,Q.at(j,k)/Q.max))/H),fx:180,hop:1}))}},
 image(s,n){const src=PJ._.imgSrc(s.img,X_),t=s.title||s.text,full=s.fit==='full'||!t;DESIGN.photo(src);if(full){const b={x:110,y:80,w:1100,h:150},c={x:110,y:264,w:1100,h:100};return{h:(t?feld(b,innen(b,t,{max:100,tag:'h2',k:'ti'}),{k:'hug'}):'')+(s.title&&s.text?feld(c,innen(c,s.text,{max:54,min:28}),{k:'hug',dl:60}):''),k:stepsIn(s.title,s.text),d:[{a:'foto',src,r:[0,0,W,GY],voll:1,fx:300}]}}
   return{h:box({v:s.title,x:100,y:90,w:680,h:s.text?300:640,va:s.text?'b':'m',max:170,min:48,tag:'h2',k:'ti',dl:0})+box({v:s.text,x:100,y:s.title?410:90,w:680,h:s.title?320:640,max:78,min:32,dl:80,va:s.title?'t':'m'}),k:stepsIn(s.title,s.text),d:[{a:'foto',src,r:[850,82,960,650],fx:300}]}},
@@ -65,7 +65,9 @@ foto(g,P,x){const q=P.q,p=DESIGN.photo(q.src),[X,y,w,h]=q.r;if(!q.voll){for(cons
   if(!p.ok){g.fillStyle='#F3B93C';g.fillRect(rd(x+X),y,w,h);return}const c=DESIGN.crop(p,w,h),n=P.t>1.15?0:P.t>.95?8:P.t>.8?16:P.t>.65?32:64;
   if(!n){g.imageSmoothingEnabled=true;g.drawImage(p.im,...c,rd(x+X),y,w,h);g.imageSmoothingEnabled=false}else{const k=kachel(p,c,w,h,n);g.drawImage(k,0,0,k.width,k.height,rd(x+X),y,w,h)}}};
 const KA=new Map(),kachel=(p,c,w,h,n)=>{const key=p.im.src.length+'|'+w+'|'+h+'|'+n;let k=KA.get(key);if(!k){if(KA.size>30)KA.clear();k=document.createElement('canvas');k.width=Math.round(w/n);k.height=Math.round(h/n);const g=k.getContext('2d');g.imageSmoothingQuality='high';if(n<64){g.drawImage(p.im,...c,0,0,k.width,k.height)}else g.drawImage(kachel(p,c,w,h,16),0,0,k.width,k.height);KA.set(key,k)}return k};
-const huepf=h=>h>=0&&h<1?4*h*(1-h)*92:0;
+const huepf=h=>h>=0&&h<1?Math.sin(Math.PI*h)**1.4*92:0;
+/* Alles rastet auf ganzen Bildpunkten ein. Eine Feder kriecht am Ende, das wären einzelne sichtbare Rucke. Darum bremst sie auf den letzten Punkten (ab nah, Tempo v) gleichmäßig und ist nach kurzer Zeit wirklich da */
+const auslauf=(f,nah,v,dt)=>{const p=f.p||(f.p=Float64Array.from(f.x));if(dt)for(let i=0;i<f.n;i++){const z=f.z[i],d=z-p[i],a=Math.abs(d);if(!a||a>=nah||f.v[i]*d<0||Math.abs(f.x[i]-p[i])<1e-9)continue;const w=v*Math.max(.12,Math.sqrt(a/nah)),n=p[i]+Math.sign(d)*w*dt;if(a<=w*dt)f.set(i,z);else{f.x[i]=n;f.v[i]=Math.sign(d)*w}}p.set(f.x)};
 const quell=i=>!DESIGN.stOf(i,0).a;
 const seite=(i,k)=>{const q=DESIGN.stOf(i,k),f=leerV();(q.V||[]).forEach((v,j)=>f.set(j,v));return{i,q,f,t:9}};
 /* Text einer Folie dorthin, wo ihr Abschnitt gerade ist */
@@ -74,7 +76,7 @@ const rueck=(st,S)=>{for(const e of st.querySelectorAll(':scope>.slide')){const 
 const hoch=(e,P)=>{for(const w of e.querySelectorAll('.wert')){const y=-P.f.x[+w.dataset.j]*P.q.H;if(w._y!==y){w._y=y;w.style.transform=`translateY(${y.toFixed(2)}px)`}}};
 return{zahl:'blend',
 setup(spec){X_={...spec};return{}},
-slide:DESIGN.bau(SL,{src:s=>({x:100,y:1032,w:1500,k:'d-src erd'}),tag:{x:1220,y:28,w:600,al:'r',max:42}}),
+slide:DESIGN.bau(SL,{src:s=>s.layout==='chart'&&!shares(s)?{x:100,y:36,w:1720,al:'r',k:'d-src erd'}:{x:100,y:1006,w:1500,k:'d-src erd'},tag:{x:1220,y:28,w:600,al:'r',max:42}}),
 end:()=>({st:[{}]}),
 mount(sec){for(const e of sec.querySelectorAll('.pf.hug')){const n=e.firstElementChild,t=n&&DESIGN.textRect(sec,n);if(!t)continue;const p=n.offsetLeft,w=Math.min(e.offsetWidth,Math.ceil(t.w)+2*p+4);e.style.width=w+'px';n.style.width=w-2*p+'px';e.classList.remove('hug')}},
 layer:()=>({screen:true,
@@ -85,12 +87,12 @@ show(st,S,id,L,i,k,dir,first,same){const q=DESIGN.stOf(i,k),alt=S.i;let P=S.P.fi
   else{P.q=q;(q.V||[]).forEach((v,j)=>P.f.to(j,v,same&&v>P.f.z[j]&&(q.a==='punkte'||q.a==='kisten')?.12:0))}
   S.i=i;if(first){S.c.set(0,i*W);S.l.set(0,i*W-160)}else S.c.to(0,i*W);if(q.fx!=null)S.l.to(0,i*W+q.fx,first?.3:0);S.ab.to(0,quell(i)?1:0);if(first)S.ab.set(0,quell(i)?1:0);S.ich.to(0,q.ich??1);S.blick=q.blick||1;
   if(same&&dir>0&&q.hop)S.hop=-.3;if(same&&dir>0&&q.hop2)S.hop2=-.2;return 2},
-update(st,S,id,L,s,t,T,dt){const z0=S.l.x[0];for(const f of[S.c,S.l,S.ab,S.ich])f.step(dt);S.cam=S.c.x[0];if(Math.abs(S.cam-S.c.z[0])<.12&&Math.abs(S.c.v[0])<2)S.cam=S.c.z[0];for(const P of S.P){P.t+=dt||9;P.f.step(dt)}for(const h of['hop','hop2'])if(S[h]<1&&S[h]!==-1){S[h]=dt?Math.min(1,S[h]+dt/.42):1}
+update(st,S,id,L,s,t,T,dt){const z0=S.l.x[0];for(const f of[S.c,S.l,S.ab,S.ich])f.step(dt);auslauf(S.c,14,84,dt);auslauf(S.l,14,88,dt);auslauf(S.ab,.03,.16,dt);S.cam=S.c.x[0];for(const P of S.P){P.t+=dt||9;P.f.step(dt);auslauf(P.f,.02,.13,dt)}for(const h of['hop','hop2'])if(S[h]<1&&S[h]!==-1){S[h]=dt?Math.min(1,S[h]+dt/.42):1}
   const v=dt?(S.l.x[0]-z0)/dt:0;S.v=v;if(Math.abs(v)>60){S.bl=v<0?-1:1;S.lauf=(S.lauf+dt*Math.min(15,6+Math.abs(v)/90))%6}else{S.lauf=0;S.bl=S.blick||1}
   S.P=S.P.filter(P=>P.i===S.i||Math.abs(P.i*W-S.cam)<W);if(st&&st.querySelectorAll)rueck(st,S)},
 paint(g,S){F=g.getTransform().a||1;const ab=S.ab.x[0]*460;welt(g,S.cam,ab);if(!da)return;for(const P of S.P){const x=P.i*W-S.cam;if(Math.abs(x)>=W)continue;const f=ART[P.q.a];if(f){g.save();f(g,P,x,ab,S);g.restore()}}
   const h=huepf(S.hop);g.globalAlpha=K.clamp(S.ich.x[0]);setz(g,'gabe',S.l.x[0]-S.cam,FU+ab-h,8,S.bl<0,h>0?3:Math.abs(S.v)>60?1+Math.floor(S.lauf):0);g.globalAlpha=1;
-  const n=Math.round(S.cam/W);if(!quell(n)){g.fillStyle=DUNKEL;g.font='400 54px Jersey';g.textAlign='right';g.textBaseline='alphabetic';g.fillText('Level '+(n+1),1820,1048+ab)}g.imageSmoothingEnabled=true},
+  const n=Math.round(S.cam/W);if(!quell(n)){g.fillStyle=DUNKEL;g.font='400 54px Jersey';g.textAlign='right';g.textBaseline='alphabetic';g.fillText('Level '+(n+1),1820,1042+ab)}g.imageSmoothingEnabled=true},
 stat(S,id,L,i,k){const q=DESIGN.stOf(i,k);S.i=i;S.P=[seite(i,k)];S.cam=i*W;S.c.set(0,S.cam);S.l.set(0,S.cam+(q.fx??-400));S.ab.set(0,quell(i)?1:0);S.ich.set(0,q.ich??1);S.bl=S.blick=q.blick||1;S.v=0;S.hop=S.hop2=-1}}),
 way:()=>({base:0,
 in(e,dl,dir,first){if(first===false)return;if(first){glide(e,'in',{},{from:{o:0},duration:420,delay:dl,easing:EZ.in,flat:true});return}glide(e,'in',{},{from:{o:0,y:e.classList.contains('ka')?70:16},duration:380,delay:dl,easing:EZ.in})},

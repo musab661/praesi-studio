@@ -3,7 +3,7 @@
 :root{--bg:#0B0B0D;--ink:#F4F2EA;--mute:#C9C7BE;--soft:#8E9097;--accent:#FFC814;--startbg:#0B0B0D;--startink:#FFC814;--fd:Archivo;--fdw:700;--fb:Archivo;--h-track:0}
 .d-anzeigetafel .d-b{font-family:Archivo,sans-serif;color:var(--ink);font-weight:600;line-height:1.1}
 .d-anzeigetafel .t{margin:0;font:inherit;color:inherit;line-height:inherit;letter-spacing:inherit}
-.d-anzeigetafel .ks{position:absolute;left:0;top:0;width:1920px;height:132px;overflow:hidden}
+.d-anzeigetafel .ks{position:absolute;left:0;top:0;width:1920px;height:136px;clip-path:inset(0)}/* Der Titel rollt durch das Schild, dabei darf er angeschnitten sein */
 .d-anzeigetafel .kt{color:#16171A;font-weight:750;line-height:1;letter-spacing:-.015em;white-space:nowrap}
 .d-anzeigetafel .d-src{color:var(--soft);font-weight:500}
 /* Den Text tragen die Klappen, dieser hier ist nur zum Vorlesen und Suchen da */

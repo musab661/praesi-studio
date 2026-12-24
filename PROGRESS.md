@@ -8,7 +8,7 @@ Zuerst lesen, wenn du an diesem Auftrag weiterarbeitest. Immer nur **eine Phase 
 | 2 | Frühere Elemente zurückholen (Punkte, Linien …) | fertig, PR 13 gemergt (22.12.2026), Rückmeldung vom iPad offen |
 | 3 | Wirklich verschiedene Stile | fertig, PR 14 gemergt (23.12.2026) |
 | 3b | Galerie aufräumen: alte 28 raus, zehn neue Designs, Kategorien, „Schlicht“ | fertig, PR 14 gemergt (23.12.2026), Musab: „gefallen mir an sich, sind aber nicht endgültig“ |
-| 3c | Galerie nach Aussehen sortieren, 6 Vorlagen pro Kategorie | Runde 1 (Schlicht, Bewegte Formen, je 6): gebaut und in der Cloud geprüft, iPad-Test von Musab offen. Runde 2, Teil 1 (PR 17) gemergt, Rückmeldung dazu in PR 18. Runde 2: Liste am 24.12. freigegeben, eine Kategorie nach der anderen. Papier & Handgemacht (6) und das zerlegbare 3D-Modell gebaut, iPad-Test offen. PR 18 gemergt. Laut & Plakativ (6) gebaut, iPad-Test offen. Danach: Digital, dann der Rest von Kamera & Raum |
+| 3c | Galerie nach Aussehen sortieren, 6 Vorlagen pro Kategorie | Runde 1 (Schlicht, Bewegte Formen, je 6): gebaut und in der Cloud geprüft, iPad-Test von Musab offen. Runde 2, Teil 1 (PR 17) gemergt, Rückmeldung dazu in PR 18. Runde 2: Liste am 24.12. freigegeben, eine Kategorie nach der anderen. Papier & Handgemacht (6) und das zerlegbare 3D-Modell gebaut, iPad-Test offen. PR 18 gemergt. Laut & Plakativ (6, PR 19) gemergt, iPad-Test offen. Digital (6) gebaut, iPad-Test offen. Danach: der Rest von Kamera & Raum (Zoom, Museum) |
 | 4 | Interaktive 3D-Modelle | offen, nach 3c, erst nach Musabs Go |
 | 5 | Skill praesi-studio anpassen, zwei Test-Präsentationen | offen |
 
@@ -242,10 +242,10 @@ Musab: „Ja, du kannst eigentlich alle machen. Ich will aber nur auf jeden Fall
 | | Schlagzeile | Titelseite einer Boulevardzeitung, neue Ausgabe knallt drauf, Weiß/Rot | gebaut |
 | | Siebdruck | Fotos als grobes Raster, Farbe für Farbe gedruckt | gebaut |
 | | Schwerkraft | Wörter fallen als schwere Blöcke, stapeln sich, Blau/Limette | gebaut |
-| Digital | Editor | der Vortrag als Code-Datei, Cursor tippt | offen |
-| | Desktop | Fenster und Taskleiste eines alten Computers, Türkis/Grau | offen |
-| | Pixel | 8-Bit-Spiel, Figur läuft durchs Level (braucht eine gute CC0-Figur, sonst Musab Bescheid sagen statt selbst zeichnen) | offen |
-| | Anzeigetafel | Klapptafel wie am Bahnhof, Schwarz/Weiß/Gelb | offen |
+| Digital | Editor | der Vortrag als Code-Datei, Cursor tippt, Violett/Gelb | gebaut |
+| | Desktop | Fenster und Taskleiste eines alten Computers, Türkis/Grau | gebaut |
+| | Pixel | 8-Bit-Spiel, Figur läuft durchs Level (Figur: Generic RPG Pack, CC0) | gebaut |
+| | Anzeigetafel | Klapptafel wie am Bahnhof, Schwarz/Weiß/Gelb | gebaut |
 
 **Gebaut (Papier und Einzelteile)**
 - Engine: 3D-Modelle lassen sich in Teile zerlegen (`docs/ENGINE.md`, „3D-Modelle in Teile zerlegen“). Andere Decks bleiben unverändert.
@@ -319,3 +319,31 @@ Musab nach dem ersten Ansehen: Einzelteile „hängt noch extrem“, alle Beispi
 **Nicht geprüft**
 - Echtes iPad und Fernseher. Offen vor allem, ob alle vier dort flüssig laufen. Siebdruck rechnet die Rasterpunkte vor, solange nichts läuft (rund 60 ms am Rechner). Wer sehr schnell durchklickt, erwischt die Rechnung mitten in der Bewegung.
 - Siebdruck mit dunklen Fotos: wird sehr dunkel, darum helle Fotos nehmen.
+
+### Digital (24.12.2026)
+**Gebaut:** Editor, Desktop, Pixel, Anzeigetafel (jetzt 35 Vorlagen). Beispiele mit den üblichen Platzhaltern, deutsch und englisch. Figuren, Bäume, Kisten und Boden in Pixel stammen aus dem „Generic RPG Pack“ von Bakudas und Gabe Fern (CC0). Neue Schriften: Jersey 10 und Arimo (beide OFL).
+
+| Vorlage | Aufbau | Element | Bewegung | Schrift | Farben |
+|---|---|---|---|---|---|
+| Cockpit | Werte rund um ein Instrument | Rundskala | dreht und rastet ein | Grotesk | Schwarz, Cyan |
+| Chat | Nachrichten links und rechts | Verlauf | läuft nach oben | DM Sans | Hellblau |
+| Editor | Codezeilen | Zeilennummern, Schreibmarke, Übersicht | tippen, markieren, löschen | JetBrains Mono | Violett, Gelb |
+| Desktop | Fenster | Leiste und Mauszeiger | Fenster gehen auf und schrumpfen | Arimo | Türkis, Grau |
+| Pixel | Level von der Seite | laufende Figur | die Welt rollt seitlich | Jersey (Pixel) | Gelborange, Pflaume |
+| Anzeigetafel | Reihen aus Klappen | gelbes Schild mit Zähler | Klappen blättern | Archivo | Schwarz, Gelb |
+
+**Gelernt**
+- Pixelbilder rasten auf ganzen Bildpunkten ein. Eine Feder kriecht am Ende, das sah wie einzelne Rucke aus. `auslauf` in `pixel.js` bremst auf den letzten Punkten gleichmäßig ab und kommt wirklich an.
+- Text und Zeichenfläche, die zusammen rollen, müssen ihre Lage aus demselben Wert im selben Bild bekommen (`rueck` in `pixel.js`).
+- Tippen geht mit einer Schablone (`clip-path`) über dem fertigen Text. So verrutscht nichts und `check.py` sieht ganze Sätze statt einzelner Buchstaben.
+
+**Geprüft (nur in der Cloud, 24.12.2026)**
+- `check.py` auf den vier Beispielen: 0 Fehler, 0 Warnungen.
+- `snap.py` (vor, zurück, schnell) auf Test-Decks mit allen 20 Folienarten. Funde behoben und Stichproben der betroffenen Folien nachgeprüft: Welt ruckte beim Anhalten (Pixel), Schreibmarke startete und stoppte zu hart (Editor).
+- Bei Pixel bleiben Meldungen, wenn die Figur von Laufen auf Stehen wechselt oder nach einem Sprung landet. Das ist ein Bildwechsel wie in einem echten Spiel und gewollt.
+- Safari-Engine (WebKitGTK): je zwei bis drei Folienwechsel mit allen Klicks, kein Sprung außer den Figurenbildern.
+- Endzustand aller Beispielfolien auf Deutsch und Englisch und die Referentenansicht angesehen.
+
+**Nicht geprüft**
+- Echtes iPad und Fernseher, vor allem ob Pixel (die ganze Welt rollt) und Anzeigetafel (bis zu 200 Klappen gleichzeitig) dort flüssig laufen.
+- Sehr lange Texte in Anzeigetafel: Sie passen nur klein auf die Klappen, darum kurz halten.
