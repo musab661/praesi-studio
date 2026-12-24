@@ -21,9 +21,14 @@ Eine eigene iPad-App, mit der ich meine Präsentationen (HTML-Dateien aus `decks
 
 ## Startbildschirm (wie die Vorlagen bei PowerPoint)
 - Oben „Neu erstellen“: Kategorien-Leiste mit Anzahl, dann ein Raster aus der Kachel „Neue Präsentation“ und den Designs der Kategorie (Vorschaubild, Name, „Passt zu“). Die Kategorien sind nach Aussehen sortiert, jedes Design steht in genau einer (dazu „Alle“). Darunter „Meine Präsentationen“.
-- Design antippen: Vorschau, „Passt zu“, „Mit diesem Design erstellen“, „Beispiel ansehen“ (kurzes echtes Deck mit Quellen, erscheint nicht in der Liste).
+- Design antippen: Vorschau, „Passt zu“, „Mit diesem Design erstellen“, „Beispiel ansehen“ (kurzes Deck mit Platzhaltern in der Sprache der App, erscheint nicht in der Liste).
 - „Neue Präsentation“: Thema, Fach/Anlass, Dauer, Design, Quellen/Notizen. Heute entsteht daraus ein kopierbarer Auftrag für Claude (Skill `praesi-studio`), das Ergebnis wird als `.json` importiert. **Später** (In-App-KI) erzeugt die App an dieser Stelle selbst ein JSON-Deck aus denselben Feldern; die Felder sind dafür schon so gewählt.
 - Daten kommen aus `engine/galerie/` (siehe `docs/ENGINE.md`, „Vorlagen-Galerie“).
+
+## Sprache
+- Die App ist auf Deutsch oder Englisch, je nach eingestellter Sprache: der des iPads oder der eigenen unter Einstellungen → Apps → Praesi → Sprache. Alle anderen Sprachen bekommen Englisch.
+- Im Swift-Code steht der deutsche Text in `L("…")` (`Texte.swift`), Englisch in `en.lproj/Localizable.strings`. `python3 app/texte.py` meldet fehlende Übersetzungen und läuft vor jedem App-Build.
+- Auch Galerie, Beispiele, Referentenansicht und der Auftrag für Claude folgen der Sprache. Eigene Präsentationen bleiben, wie sie sind. Der Partner im Browser bekommt die Sprache seines Geräts.
 
 ## Übersicht der Präsentationen
 - Raster mit Vorschaubild (erste Folie) oder Liste, Suche (Titel, Dateiname), Sortieren (neueste, älteste, zuletzt geöffnet, Name A–Z/Z–A), Filter (alle, importiert, mitgeliefert).

@@ -9,6 +9,9 @@ description: Änderungen an der iPad-App (app/, Swift, XcodeGen) und alles rund 
 - `docs/APP.md` (Spezifikation, kurz) und `app/README.md` (welche Datei was macht). Nur die Swift-Dateien öffnen, die die Änderung betreffen.
 - `docs/ENGINE.md` nur die Abschnitte „Synchronisation“, „Ansicht wählen“, „Startposition“, wenn die Brücke zwischen App und Seiten betroffen ist.
 
+## Texte (Deutsch und Englisch)
+Jeder sichtbare Text steht als `L("deutscher Text")` im Code und mit Übersetzung in `app/Praesi/en.lproj/Localizable.strings`. Danach `python3 app/texte.py`, der Build bricht sonst ab.
+
 ## Bauen (kein Mac vorhanden)
 1. Gebaut wird nur auf GitHub Actions (Workflow „iPad-App bauen“, `.github/workflows/ios.yml`). Er läuft bei Push auf `main` und von Hand per `workflow_dispatch` auf einem Branch. Das Repo ist öffentlich, die macOS-Runner sind kostenlos.
 2. Für einen PR: den Workflow auf dem PR-Branch **einmal am Ende** starten, wenn die Prüfungen durch sind und nichts mehr geändert wird. Ein zweiter Build nur, wenn der erste rot ist oder danach noch ein Fix in die App muss. Ausnahme: Bei größeren Swift-Änderungen früh einmal bauen, weil sich Swift sonst nirgends kompilieren lässt.

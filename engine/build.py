@@ -9,6 +9,16 @@ import base64, glob, json, os, re, sys
 H = os.path.dirname(os.path.abspath(__file__))
 A = os.path.join(H, 'assets')
 OUT = os.path.join(H, '..', 'decks')
+def unpack():
+    """Skill-ZIP: claude.ai erlaubt höchstens 200 Dateien, darum stecken designs/, styles/ und die Schriften dort in paket.json (schreibt skill/sync.py). Fehlendes hier auspacken."""
+    p = os.path.join(H, 'paket.json')
+    if not os.path.exists(p): return
+    for rel, d in json.load(open(p, encoding='utf-8')).items():
+        f = os.path.join(H, *rel.split('/'))
+        if os.path.exists(f): continue
+        os.makedirs(os.path.dirname(f), exist_ok=True)
+        with open(f, 'wb') as o: o.write(base64.b64decode(d['b64']) if 'b64' in d else d['text'].encode('utf-8'))
+unpack()
 b64 = lambda f: base64.b64encode(open(os.path.join(A, f), 'rb').read()).decode()
 def ff(name, f, w='400', style='normal'):
     kind = 'woff2' if f.endswith('.woff2') else 'ttf'
@@ -296,7 +306,16 @@ def assemble(P, spec, data, deck_css=''):
 # engine/galerie/galerie.json: Kategorien und pro Design Name, seine eine Kategorie und Beispiel-Deck. Designs, die dort fehlen, sind aus der Galerie genommen.
 # Aussehen und "Passt zu" stehen schon in der Kommentarzeile jedes Designs, Farben in seinen Variablen: die werden hier gelesen.
 GALDIR = os.path.join(H, 'galerie')
-def gallery():
+def to_english(x, texts, miss, key=''):
+    """Beispiel-Deck auf Englisch: jeder sichtbare Text über engine/galerie/en.json. Technische Felder (layout, form, src eines Modells …) bleiben."""
+    if isinstance(x, dict): return {k: v if k in ('id', 'media', 'object', 'obj', 'format', 'design', 'layout', 'lang', 'url', 'accessed', 'img', 'part', 'form', 'country', 'color', 'off', 'd', 'fit', 'kind', 'build', 'depth') else to_english(v, texts, miss, k) for k, v in x.items()}
+    if isinstance(x, list): return [to_english(v, texts, miss, key) for v in x]
+    if not isinstance(x, str) or not re.search(r'[^\W\d_]{2}|%|\d\.\d', x) or re.match(r'[\w ]*(lorem|dolor|amet|sit |sed do|ut enim|tempor)', x, re.I) or x == 'alle': return x
+    if x not in texts: miss.add(x)
+    return texts.get(x, x)
+def gallery(lang='de'):
+    """lang 'en': Namen, Kategorien, Beschreibungen und Beispiele aus engine/galerie/en.json übersetzt"""
+    en = json.load(open(os.path.join(GALDIR, 'en.json'), encoding='utf-8')) if lang == 'en' else None; miss = set()
     g = json.load(open(os.path.join(GALDIR, 'galerie.json'), encoding='utf-8'))
     ids = sorted(f[:-4] for f in os.listdir(DESIGNS) if f.endswith('.css'))
     unknown = [k for k in g['designs'] if k not in ids]
@@ -310,10 +329,15 @@ def gallery():
         look, _, fits = next(x for x in re.findall(r'/\*(.*?)\*/', c, re.S) if 'Passt zu:' in x).partition('Passt zu:')
         col = lambda k: (re.search(r'--' + k + r':\s*(#[0-9A-Fa-f]{6})', c) or [None, ''])[1]
         spec = json.load(open(os.path.join(H, 'decks', d['deck'] + '.json'), encoding='utf-8')); embed_media(spec, d['deck']); spec['id'] = 'beispiel-' + did
-        templates.append({'id': did, 'name': d['name'], 'group': d['group'], 'look': look.strip().rstrip('. '), 'fits': fits.strip().rstrip('.'),
+        name, group = d['name'], d['group']
+        if en:
+            if did not in en['designs']: miss.add('designs: ' + did); continue
+            spec = {**to_english(spec, en['texts'], miss), 'lang': 'en'}; e = en['designs'][did]; name, group, look, fits = e['name'], en['groups'][group], e['look'], e['fits']
+        templates.append({'id': did, 'name': name, 'group': group, 'look': look.strip().rstrip('. '), 'fits': fits.strip().rstrip('.'),
                           'title': spec['title'], 'bg': col('bg'), 'ink': col('ink'), 'accent': col('accent')})
         samples[did] = spec
-    return {'groups': g['groups'], 'templates': templates}, samples
+    if miss: sys.exit('engine/galerie/en.json: Übersetzung fehlt für ' + ', '.join(f'"{m}"' for m in sorted(miss)))
+    return {'groups': [en['groups'][x] for x in g['groups']] if en else g['groups'], 'templates': templates}, samples
 def export_player(dest):
     """Teile des Abspielers für die App schreiben (Ordner, der ins App-Bundle kommt)."""
     P = player_parts(); import shutil
@@ -331,13 +355,15 @@ def export_player(dest):
     for k, v in P['fonts'].items(): w(f'fonts/{k}.css.txt', v)
     w('styles.json', json.dumps({k: {'fonts': v['fonts'], 'preload': v['preload'], 'colors': v.get('colors', '')} for k, v in P['styles'].items()}, ensure_ascii=False, indent=1))
     # Vorlagen-Galerie: Liste, Beispiel-Decks (baut die App selbst, wenn man "Beispiel ansehen" tippt) und Vorschaubilder
-    cat, samples = gallery()
-    w('gallery.json', json.dumps(cat, ensure_ascii=False, indent=1))
-    os.makedirs(os.path.join(dest, 'samples')); os.makedirs(os.path.join(dest, 'previews'))
-    for k, v in samples.items(): w(f'samples/{k}.json', json.dumps(v, ensure_ascii=False))
-    prev = os.path.join(GALDIR, 'previews')
-    for f in sorted(os.listdir(prev)) if os.path.isdir(prev) else []:
-        if f.endswith('.jpg'): shutil.copy(os.path.join(prev, f), os.path.join(dest, 'previews', f))
+    # Ein Ordner je Sprache: gallery/de und gallery/en mit gallery.json, samples/ und previews/
+    for lang in ('de', 'en'):
+        cat, samples = gallery(lang); d = f'gallery/{lang}'
+        os.makedirs(os.path.join(dest, d, 'samples')); os.makedirs(os.path.join(dest, d, 'previews'))
+        w(f'{d}/gallery.json', json.dumps(cat, ensure_ascii=False, indent=1))
+        for k, v in samples.items(): w(f'{d}/samples/{k}.json', json.dumps(v, ensure_ascii=False))
+        prev = os.path.join(GALDIR, 'previews', *(['en'] if lang == 'en' else []))
+        for f in sorted(os.listdir(prev)) if os.path.isdir(prev) else []:
+            if f.endswith('.jpg'): shutil.copy(os.path.join(prev, f), os.path.join(dest, d, 'previews', f))
     print(f'Abspieler für die App: {dest} ({sum(len(x) for x in [P["template"], P["world"]] + list(P["fonts"].values())) / 1e6:.1f} MB)')
 def build(name, src, meta, deck_css, world, is_json=False, three=False):
     lang = meta.get('lang', 'de')
@@ -367,7 +393,7 @@ def build(name, src, meta, deck_css, world, is_json=False, three=False):
 if only == '--gallery':
     # Beispiel-Decks der Galerie als HTML (für engine/previews.py). Ziel: checks/galerie (nicht im Repo, nicht in der App)
     dest = sys.argv[2] if len(sys.argv) > 2 else os.path.join(H, '..', 'checks', 'galerie')
-    os.makedirs(dest, exist_ok=True); P = player_parts(); _, samples = gallery()
+    os.makedirs(dest, exist_ok=True); P = player_parts(); samples = {**gallery()[1], **{f'en-{k}': v for k, v in gallery('en')[1].items()}}
     for sid, spec in samples.items():
         src = os.path.join(dest, sid + '.json'); json.dump(spec, open(src, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
         sp, jcss = json_deck(sid, src)

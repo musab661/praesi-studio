@@ -45,4 +45,6 @@ Was unverändert und schon geprüft ist, nicht noch einmal prüfen.
 - Höchstens 3 bis 4 Vorlagen pro Runde, dann zeigen.
 - **Beispiel-Decks nur mit Platzhaltern, keine Recherche:** „Titel der Präsentation“, „Untertitel“, „Dein Name“, Lorem ipsum für Text, runde Beispielzahlen für Diagramme. Etwa 5 bis 6 Folien, die zeigen, was die Vorlage kann. Kein ausgearbeiteter Sprechtext, pro Klick ein kurzer Platzhaltersatz.
 - `sources`: ein erkennbarer Platzhalter (Titel „Beispielquelle“, `https://example.com`), sonst meldet `check.py` das fehlende Quellenverzeichnis. Nie erfundene Fakten oder Quellen, die echt wirken.
+- **Zweisprachig:** Jeder neue Text in einem Beispiel und jedes neue Design braucht die englische Fassung in `engine/galerie/en.json`, sonst bricht `build.py --gallery`/`--player` ab. Neue Texte der Referentenansicht: `U('…')` und die Zeile in `UI_EN` (`common.js`).
+- **Flüssig auf dem iPad:** höchstens ein großer Zeichendurchgang und eine Kopie pro Bild. Mehrere Vollbilder pro Bild (je Deckkraft, je Schatten) ruckeln dort, auch wenn es am Rechner gut aussieht.
 - Das gilt nur für Vorlagen-Beispiele. Echte Präsentationen brauchen weiter echte Quellen (Skill `praesi-studio`).

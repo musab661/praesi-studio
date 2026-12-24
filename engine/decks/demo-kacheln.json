@@ -1,19 +1,18 @@
 {
  "format": "stagelo-deck/1",
- "title": "Wohin mit dem Plastik?",
+ "title": "Titel der Präsentation",
  "lang": "de",
  "design": "kacheln",
  "slides": [
-  {"layout": "title", "title": "Wohin mit dem Plastik?", "sub": "Der ganze Plastikmüll in 100 Kacheln", "notes": {"short": "• Einstieg", "long": "Stellt euch allen Plastikmüll der Welt als 100 Kacheln vor."}},
-  {"layout": "number", "value": "6,3", "label": "Milliarden Tonnen Plastikmüll bis 2015", "src": "Quelle: Geyer u. a. 2017", "notes": {"short": "• 6,3 Milliarden Tonnen", "long": "So viel Plastikmüll ist bis 2015 entstanden."}},
-  {"layout": "number", "value": "9 %", "label": "davon wurden recycelt", "src": "Quelle: Geyer u. a. 2017", "notes": {"short": "• 9 Prozent", "long": "Von 100 Kacheln wurden nur 9 recycelt."}},
-  {"layout": "chart", "title": "Wo es gelandet ist", "suf": " %", "bars": [{"label": "Deponie oder Natur", "value": 79, "hl": true}, {"label": "Verbrannt", "value": 12}, {"label": "Recycelt", "value": 9}], "src": "Quelle: Geyer u. a. 2017", "notes": {"short": "• Der Rest", "long": "12 Prozent wurden verbrannt. 79 Prozent liegen auf Deponien oder in der Natur."}},
-  {"layout": "compare", "title": "Plastik pro Jahr", "left": {"head": "1950", "text": "2 Millionen Tonnen"}, "right": {"head": "2015", "text": "380 Millionen Tonnen"}, "src": "Quelle: Geyer u. a. 2017", "notes": [{"short": "• Damals und heute", "long": "Wie viel Plastik stellen wir im Jahr her?"}, {"short": "• 1950", "long": "1950 waren es 2 Millionen Tonnen."}, {"short": "• 2015", "long": "2015 schon 380 Millionen Tonnen."}]},
-  {"layout": "question", "question": "Wofür brauchen wir das meiste?", "answer": "Für Verpackungen: 42 %", "notes": [{"short": "• Frage", "long": "Wofür brauchen wir am meisten Plastik?"}, {"short": "• Verpackung", "long": "Rund 42 Prozent, wenn man Fasern nicht mitzählt."}]},
-  {"layout": "cards", "title": "Was wir tun können", "cards": [{"head": "Weglassen", "text": "Obst ohne Tüte kaufen"}, {"head": "Nachfüllen", "text": "Flasche und Box öfter benutzen"}, {"head": "Trennen", "text": "Gelber Sack statt Restmüll"}], "notes": [{"short": "• Weglassen", "long": "Obst braucht keine Tüte."}, {"short": "• Öfter benutzen", "long": "Flaschen und Boxen nachfüllen."}, {"short": "• Trennen", "long": "Nur sortierter Müll kann recycelt werden."}]},
-  {"layout": "big", "text": "Aus 9 von 100 wurde etwas Neues.", "notes": {"short": "• Schluss", "long": "Aus 9 von 100 Kacheln wurde etwas Neues."}}
+  {"layout": "title", "title": "Titel der Präsentation", "sub": "Untertitel · Dein Name", "notes": {"short": "• Stichpunkt 1", "long": "Hier steht dein Sprechtext."}},
+  {"layout": "number", "value": "1.000", "label": "Lorem ipsum dolor sit amet", "src": "Beispielquelle", "notes": {"short": "• Stichpunkt 1", "long": "Hier steht dein Sprechtext."}},
+  {"layout": "chart", "title": "Ein Diagramm", "suf": " %", "bars": [{"label": "A", "value": 25}, {"label": "B", "value": 50, "hl": true}, {"label": "C", "value": 40}], "src": "Beispielquelle", "notes": {"short": "• Stichpunkt 1", "long": "Hier steht dein Sprechtext."}},
+  {"layout": "compare", "title": "Ein Vergleich", "left": {"head": "Links", "text": "Lorem ipsum dolor sit amet"}, "right": {"head": "Rechts", "text": "Lorem ipsum dolor sit amet"}, "src": "Beispielquelle", "notes": [{"short": "• Stichpunkt 1", "long": "Hier steht dein Sprechtext."}, {"short": "• Stichpunkt 2", "long": "Hier geht dein Sprechtext weiter."}, {"short": "• Stichpunkt 3", "long": "Hier geht dein Sprechtext weiter."}]},
+  {"layout": "question", "question": "Eine Frage an alle?", "answer": "Und hier die Antwort", "notes": [{"short": "• Stichpunkt 1", "long": "Hier steht dein Sprechtext."}, {"short": "• Stichpunkt 2", "long": "Hier geht dein Sprechtext weiter."}]},
+  {"layout": "cards", "title": "Drei Karten", "cards": [{"head": "Eins", "text": "Lorem ipsum dolor"}, {"head": "Zwei", "text": "Sit amet elit"}, {"head": "Drei", "text": "Sed do eiusmod"}], "notes": [{"short": "• Stichpunkt 1", "long": "Hier steht dein Sprechtext."}, {"short": "• Stichpunkt 2", "long": "Hier geht dein Sprechtext weiter."}, {"short": "• Stichpunkt 3", "long": "Hier geht dein Sprechtext weiter."}]},
+  {"layout": "big", "text": "Ein Satz, der hängen bleibt.", "notes": {"short": "• Stichpunkt 1", "long": "Hier steht dein Sprechtext."}}
  ],
  "sources": [
-  {"title": "Production, use, and fate of all plastics ever made (2017)", "author": "Geyer, Jambeck, Law", "site": "Science Advances", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5517107/", "accessed": "2026-12-23"}
+  {"title": "Beispielquelle", "author": "Name, Vorname", "site": "Beispiel", "url": "https://example.com", "accessed": "2026-12-24"}
  ]
 }

@@ -47,7 +47,7 @@ Die Kategorien sind dieselben wie in der Galerie der App und nach Aussehen sorti
 | Digital | `cockpit` | ein großes Instrument | dreht sich, rastet ein, misst | die Skala dreht zum nächsten Wert | Technik, Informatik, Raumfahrt, Autos, Physik | gut: Messwerte |
 | Digital | `chat` | ein Chatverlauf, der nach oben läuft | Tipp-Punkte, dann springt die Blase auf | der Verlauf läuft einfach weiter | Social Media, Jugend, Meinungen, Interviews | Fragen und Antworten |
 
-Beispiele: `engine/decks/demo-NAME.json`. Die neueren (`papierschnitt`, `aquarell`, `faltplan`, `einzelteile`) haben nur Platzhalter-Text: nie als Inhalt übernehmen.
+Beispiele: `engine/decks/demo-NAME.json`. Alle haben nur Platzhalter-Text: Aufbau abschauen, Text und Zahlen nie übernehmen. Englische Fassung: `engine/galerie/en.json`.
 
 ## Was jedes Design zusätzlich versteht
 

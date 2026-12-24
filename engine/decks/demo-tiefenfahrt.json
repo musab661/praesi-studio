@@ -1,25 +1,19 @@
 {
  "format": "stagelo-deck/1",
- "title": "Elftausend Meter",
+ "title": "Titel der Präsentation",
  "lang": "de",
  "design": "tiefenfahrt",
  "depth": {"unit": " m", "world": "meer"},
  "slides": [
-  {"layout": "title", "title": "Elftausend Meter", "sub": "Eine Fahrt zum tiefsten Punkt der Erde", "depth": 0, "notes": {"short": "• Leinen los", "long": "Heute geht es nur in eine Richtung: nach unten. An dieser Schnur hängt ein Licht, das nehmen wir mit."}},
-  {"layout": "text", "title": "Die Lichtzone", "text": "Die obersten 200 Meter bekommen fast das ganze sichtbare Licht.", "depth": 200, "src": "Quelle: NOAA", "notes": {"short": "• 0 bis 200 Meter", "long": "Bis 200 Meter reicht die oberste Zone. Hier ist fast alles Licht, das wir sehen können."}},
-  {"layout": "text", "title": "Die Dämmerzone", "text": "Bis 1.000 Meter kommt nur noch ein schwacher Rest Sonne an.", "depth": 600, "obj": {"src": "lib:shell", "spin": 5}, "src": "Quelle: NOAA", "notes": {"short": "• Dämmerung", "long": "Darunter wird es dämmrig. Von der Sonne ist nur noch ein schwacher Rest übrig."}},
-  {"layout": "big", "text": "Ab hier leuchten nur noch die Tiere selbst.", "depth": 1000, "src": "Quelle: NOAA", "notes": {"short": "• Mitternachtszone", "long": "Ab 1000 Metern ist es ganz dunkel. Das einzige Licht machen Tiere mit ihrem eigenen Körper."}},
-  {"layout": "number", "value": "2.992 m", "label": "So tief tauchte ein Cuvier-Schnabelwal, der Rekord unter den Säugetieren", "depth": 2992, "src": "Quelle: Guinness World Records", "notes": {"short": "• Rekord 2992 m", "long": "Fast drei Kilometer tief, mit einem einzigen Atemzug: Das ist der Tauchrekord unter den Säugetieren."}},
-  {"layout": "question", "question": "Was liegt in 3.700 Metern Tiefe?", "answer": "Das Wrack der Titanic", "depth": 3700, "src": "Quelle: Full Fact", "notes": [{"short": "• Frage", "long": "Was glaubt ihr, was hier unten liegt?"}, {"short": "• Titanic", "long": "Das Wrack der Titanic, in rund 3700 Metern Tiefe."}]},
-  {"layout": "text", "title": "Die Fahrt der Trieste, 1960", "points": ["Zwei Menschen an Bord", "4 Stunden 47 Minuten hinab", "20 Minuten am Grund"], "src": "Quelle: Naval History and Heritage Command", "notes": [{"short": "• Zwei Menschen", "long": "1960 fuhren Jacques Piccard und Don Walsh zum ersten Mal ganz nach unten."}, {"short": "• Fast fünf Stunden", "long": "Allein der Weg nach unten dauerte 4 Stunden und 47 Minuten."}, {"short": "• 20 Minuten", "long": "Unten sahen sie nach 20 Minuten nichts mehr, weil der Schlamm aufgewirbelt war."}]},
-  {"layout": "chart", "title": "Alles im Vergleich", "suf": " m", "bars": [{"label": "Lichtzone", "value": 200}, {"label": "Schnabelwal", "value": 2992}, {"label": "Titanic", "value": 3700}, {"label": "Tiefster Punkt", "value": 10994, "hl": true}], "notes": {"short": "• Vergleich", "long": "Hier hängen alle Tiefen nebeneinander. Bis zum tiefsten Punkt ist es fast dreimal so weit wie bis zur Titanic."}},
-  {"layout": "title", "title": "Ganz unten", "sub": "Marianengraben, 10.994 Meter", "depth": 10994, "notes": {"short": "• Am Ziel", "long": "Wir sind da: Marianengraben, 10994 Meter. Und jetzt geht es in einem Zug wieder nach oben."}}
+  {"layout": "title", "title": "Titel der Präsentation", "sub": "Untertitel · Dein Name", "depth": 0, "notes": {"short": "• Stichpunkt 1", "long": "Hier steht dein Sprechtext."}},
+  {"layout": "text", "title": "Eine Überschrift", "text": "Lorem ipsum dolor sit amet, consectetur adipiscing elit.", "depth": 200, "src": "Beispielquelle", "notes": {"short": "• Stichpunkt 1", "long": "Hier steht dein Sprechtext."}},
+  {"layout": "text", "title": "Eine Überschrift", "text": "Lorem ipsum dolor sit amet, consectetur adipiscing elit.", "depth": 600, "obj": {"src": "lib:shell", "spin": 5}, "src": "Beispielquelle", "notes": {"short": "• Stichpunkt 1", "long": "Hier steht dein Sprechtext."}},
+  {"layout": "number", "value": "1.000", "label": "Lorem ipsum dolor sit amet", "depth": 2992, "src": "Beispielquelle", "notes": {"short": "• Stichpunkt 1", "long": "Hier steht dein Sprechtext."}},
+  {"layout": "question", "question": "Eine Frage an alle?", "answer": "Und hier die Antwort", "depth": 3700, "src": "Beispielquelle", "notes": [{"short": "• Stichpunkt 1", "long": "Hier steht dein Sprechtext."}, {"short": "• Stichpunkt 2", "long": "Hier geht dein Sprechtext weiter."}]},
+  {"layout": "chart", "title": "Ein Diagramm", "suf": " %", "bars": [{"label": "A", "value": 25}, {"label": "B", "value": 50, "hl": true}, {"label": "C", "value": 40}, {"label": "D", "value": 65}], "notes": {"short": "• Stichpunkt 1", "long": "Hier steht dein Sprechtext."}},
+  {"layout": "title", "title": "Erster Abschnitt", "sub": "Lorem ipsum dolor sit amet", "depth": 10994, "notes": {"short": "• Stichpunkt 1", "long": "Hier steht dein Sprechtext."}}
  ],
  "sources": [
-  {"title": "Layers of the Ocean", "site": "NOAA, JetStream", "url": "https://noaa.gov/jetstream/ocean/layers-of-ocean", "accessed": "2026-12-22"},
-  {"title": "Deepest dive by a mammal", "site": "Guinness World Records", "url": "https://www.guinnessworldrecords.com/world-records/70515-deepest-dive-by-a-mammal", "accessed": "2026-12-22"},
-  {"title": "Titanic shipwreck far deeper than cropped video might suggest", "site": "Full Fact", "url": "https://fullfact.org/online/titanic-shipwreck-depth-video/", "accessed": "2026-12-22"},
-  {"title": "H-041-6: Trieste and the First Dive to Deepest Part of the Oceans, January 1960", "site": "Naval History and Heritage Command", "url": "https://history.navy.mil/about-us/leadership/director/directors-corner/h-grams/h-gram-041/h-041-6.html", "accessed": "2026-12-22"},
-  {"title": "Modell: Meeresschnecke (CC0)", "site": "Poly Haven", "url": "https://polyhaven.com", "accessed": "2026-12-22"}
+  {"title": "Beispielquelle", "author": "Name, Vorname", "site": "Beispiel", "url": "https://example.com", "accessed": "2026-12-24"}
  ]
 }

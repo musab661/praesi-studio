@@ -8,7 +8,7 @@ Zuerst lesen, wenn du an diesem Auftrag weiterarbeitest. Immer nur **eine Phase 
 | 2 | Frühere Elemente zurückholen (Punkte, Linien …) | fertig, PR 13 gemergt (22.12.2026), Rückmeldung vom iPad offen |
 | 3 | Wirklich verschiedene Stile | fertig, PR 14 gemergt (23.12.2026) |
 | 3b | Galerie aufräumen: alte 28 raus, zehn neue Designs, Kategorien, „Schlicht“ | fertig, PR 14 gemergt (23.12.2026), Musab: „gefallen mir an sich, sind aber nicht endgültig“ |
-| 3c | Galerie nach Aussehen sortieren, 6 Vorlagen pro Kategorie | Runde 1 (Schlicht, Bewegte Formen, je 6): gebaut und in der Cloud geprüft, iPad-Test von Musab offen. Runde 2: Liste am 24.12. freigegeben, eine Kategorie nach der anderen. Papier & Handgemacht (6) und das zerlegbare 3D-Modell gebaut, iPad-Test offen. Danach: Laut & Plakativ, Digital, Rest von Kamera & Raum |
+| 3c | Galerie nach Aussehen sortieren, 6 Vorlagen pro Kategorie | Runde 1 (Schlicht, Bewegte Formen, je 6): gebaut und in der Cloud geprüft, iPad-Test von Musab offen. Runde 2, Teil 1 (PR 17) gemergt, Rückmeldung dazu in PR 18. Runde 2: Liste am 24.12. freigegeben, eine Kategorie nach der anderen. Papier & Handgemacht (6) und das zerlegbare 3D-Modell gebaut, iPad-Test offen. Danach: Laut & Plakativ, Digital, Rest von Kamera & Raum |
 | 4 | Interaktive 3D-Modelle | offen, nach 3c, erst nach Musabs Go |
 | 5 | Skill praesi-studio anpassen, zwei Test-Präsentationen | offen |
 
@@ -271,3 +271,24 @@ Musab: „Ja, du kannst eigentlich alle machen. Ich will aber nur auf jeden Fall
 **Nicht geprüft**
 - Nichts davon lief auf dem echten iPad oder Fernseher. Offen ist vor allem, ob Aquarell (rechnet auf der Grafikkarte) und Einzelteile dort flüssig laufen.
 - Einzelteile: Voll geprüft nur mit dem Mikroskop. Kamera und Laptop aus der Bibliothek zerlegt die Engine von selbst sauber (nur als Standbilder angesehen), Teile dort per Nummer ansprechen.
+
+### Rückmeldung zu Runde 2 (24.12.2026, PR 18)
+Musab nach dem ersten Ansehen: Einzelteile „hängt noch extrem“, alle Beispiele sollen Platzhalter haben wie die neuen, und alles soll auf Deutsch oder Englisch sein, je nach eingestellter Sprache.
+
+**Gebaut**
+- **Ruckeln:** Jede Deckkraft war ein eigenes Vollbild samt eigenem Schatten, beim Klick bis zu 9 Durchgänge und rund 12 Vollbild-Kopien pro Bild. Jetzt ein Durchgang auf der Grafikkarte und eine Kopie (`m3TeileEins` in `objects2.js`, Beschreibung in `docs/ENGINE.md`, „3D-Modelle in Teile zerlegen“).
+- **Platzhalter:** alle 27 Beispiele mit denselben Texten. Übersetzung in `engine/galerie/en.json`, Vorschaubilder in beiden Sprachen.
+- **Sprache:** App (`Texte.swift`, `en.lproj`), Galerie, Beispiele, Auftrag für Claude und Referentenansicht (`U()` in `common.js`). Deutsch bei deutscher Einstellung, sonst Englisch. Eigene Präsentationen bleiben, wie sie sind.
+
+**Gelernt**
+- Auf dem iPad kostet nicht das 3D-Modell, sondern wie oft pro Bild ein Vollbild gezeichnet und kopiert wird. Ziel: höchstens ein Durchgang und eine Kopie pro Bild.
+- Neuer deutscher Text braucht immer die englische Zeile, sonst brechen `build.py` (Beispiele) oder `app/texte.py` (App) ab.
+
+**Geprüft (nur in der Cloud, 24.12.2026)**
+- Einzelteile: `snap.py` über alle 20 Folienarten (vor, zurück, schnell) 0 Fehler, Safari-Engine über zwei Folienwechsel ohne Sprung.
+- `check.py` auf den 24 umgestellten Beispielen: 0 Fehler. Warnungen nur bei Plakat, Fenster und Pinnwand (Text am Rand, kleine Quellen), gehört zum Aufbau dieser Designs.
+- Endzustand aller Folien aller 27 Beispiele auf Englisch und der umgestellten auf Deutsch angesehen. Referentenansicht mit deutschem, englischem und französischem Browser.
+- App kompiliert (Swift), 168 Texte übersetzt.
+
+**Nicht geprüft**
+- Echtes iPad: ob Einzelteile jetzt flüssig läuft, wie die App auf Englisch aussieht (lange Wörter in Knöpfen), Umschalten der Sprache.

@@ -15,44 +15,44 @@ enum JSONDeckBuilder {
     /// Ergebnis: HTML-Text und Titel der Präsentation
     static func build(fromJSON data: Data) throws -> (html: String, title: String) {
         guard let text = String(data: data, encoding: .utf8) else {
-            throw BuildError(message: "Die Datei ist kein Text (UTF-8).")
+            throw BuildError(message: L("Die Datei ist kein Text (UTF-8)."))
         }
         let parsed: Any
         do {
             parsed = try JSONSerialization.jsonObject(with: data)
         } catch {
-            throw BuildError(message: "Kein gültiges JSON (Klammer oder Komma vergessen?).")
+            throw BuildError(message: L("Kein gültiges JSON (Klammer oder Komma vergessen?)."))
         }
         guard let spec = parsed as? [String: Any] else {
-            throw BuildError(message: "Ganz außen muss ein JSON-Objekt { … } stehen.")
+            throw BuildError(message: L("Ganz außen muss ein JSON-Objekt { … } stehen."))
         }
 
         var problems: [String] = []
         let title = spec["title"] as? String ?? ""
-        if title.isEmpty { problems.append("„title“ fehlt") }
-        if (spec["slides"] as? [Any])?.isEmpty ?? true { problems.append("„slides“ fehlt oder ist leer") }
+        if title.isEmpty { problems.append(L("„title“ fehlt")) }
+        if (spec["slides"] as? [Any])?.isEmpty ?? true { problems.append(L("„slides“ fehlt oder ist leer")) }
         if let format = spec["format"] as? String, !format.hasPrefix("stagelo-deck/") {
-            problems.append("unbekanntes Format „\(format)“")
+            problems.append(L("unbekanntes Format „{0}“", format))
         }
         // Bilder müssen in der Datei stecken (data:-Adresse). Dateien neben der JSON-Datei kennt die App nicht.
         if let media = spec["media"] as? [String: Any] {
             for (key, value) in media {
                 let v = value as? String ?? ""
                 if !v.hasPrefix("data:") && !v.hasPrefix("http") {
-                    problems.append("Bild „\(key)“ (\(v)) ist nicht in die Datei eingebettet")
+                    problems.append(L("Bild „{0}“ ({1}) ist nicht in die Datei eingebettet", key, v))
                 }
             }
         }
         let lang = (spec["lang"] as? String).flatMap { $0.isEmpty ? nil : $0 } ?? "de"
         if lang.range(of: #"^[a-z]{2}(-[A-Z]{2})?$"#, options: .regularExpression) == nil {
-            problems.append("„lang“ muss ein Sprachcode sein, z. B. „de“ oder „en“")
+            problems.append(L("„lang“ muss ein Sprachcode sein, z. B. „de“ oder „en“"))
         }
 
         let player = try Player.shared()
         let styleName = spec["style"] as? String ?? ""
         var style = Player.Style(css: "", fonts: [], preload: [], colors: "", js: "")
         if !styleName.isEmpty {
-            if let s = player.style(styleName) { style = s } else { problems.append("unbekannter Style „\(styleName)“") }
+            if let s = player.style(styleName) { style = s } else { problems.append(L("unbekannter Style „{0}“", styleName)) }
         }
         // Design (Aufbau, Bewegung, Folienübergang): bringt eigenes CSS, eigene Schriften und Code mit, der Style liefert dann
         // nur noch seine Farben. Wie deck_style() in build.py.
@@ -62,7 +62,7 @@ enum JSONDeckBuilder {
                 style = Player.Style(css: d.css + (style.colors.isEmpty ? "" : "\n" + style.colors),
                                      fonts: d.fonts, preload: d.preload, colors: "", js: d.js)
             } else {
-                problems.append("unbekannter Stil „\(designName)“ (die App kennt: \(player.designNames.joined(separator: ", ")))")
+                problems.append(L("unbekannter Stil „{0}“ (die App kennt: {1})", designName, player.designNames.joined(separator: ", ")))
             }
         }
 
@@ -77,7 +77,7 @@ enum JSONDeckBuilder {
         if usesPen && !want.contains("hand") { want.append("hand") }
         var faces: [String] = []
         for f in want {
-            if let face = player.font(f) { faces.append(face) } else { problems.append("unbekannte Schrift „\(f)“") }
+            if let face = player.font(f) { faces.append(face) } else { problems.append(L("unbekannte Schrift „{0}“", f)) }
         }
         // Modelle und Texturen aus der Bibliothek (Player/library): "src": "lib:NAME" braucht keinen Eintrag in "media".
         // Wie lib_refs() und json_deck() in build.py.
@@ -87,8 +87,8 @@ enum JSONDeckBuilder {
             if let uri = player.libraryData(ref) {
                 libMedia[ref] = uri
             } else {
-                problems.append(ref.hasPrefix("lib:earth-") ? "Die Bilder der Erde fehlen im Abspieler"
-                                                            : "Modell „\(ref)“ gibt es in der App nicht (Liste: KATALOG.md, Abschnitt 2a)")
+                problems.append(ref.hasPrefix("lib:earth-") ? L("Die Bilder der Erde fehlen im Abspieler")
+                                                            : L("Modell „{0}“ gibt es in der App nicht (Liste: KATALOG.md, Abschnitt 2a)", ref))
             }
         }
         if !problems.isEmpty {
@@ -185,7 +185,7 @@ enum JSONDeckBuilder {
         static func shared() throws -> Player {
             if let loaded { return loaded }
             guard let dir = Bundle.main.url(forResource: "Player", withExtension: nil) else {
-                throw BuildError(message: "Der Abspieler für JSON-Präsentationen fehlt in der App (beim Bauen: python3 engine/build.py --player).")
+                throw BuildError(message: L("Der Abspieler für JSON-Präsentationen fehlt in der App (beim Bauen: python3 engine/build.py --player)."))
             }
             let player = try Player(dir: dir)
             loaded = player
@@ -199,7 +199,7 @@ enum JSONDeckBuilder {
                 meta = try JSONDecoder().decode([String: StyleMeta].self,
                                                 from: Data(contentsOf: dir.appendingPathComponent("styles.json")))
             } catch {
-                throw BuildError(message: "Der Abspieler für JSON-Präsentationen ist beschädigt.")
+                throw BuildError(message: L("Der Abspieler für JSON-Präsentationen ist beschädigt."))
             }
         }
 
@@ -232,7 +232,7 @@ enum JSONDeckBuilder {
         func world() throws -> String {
             if let worldJS { return worldJS }
             guard let w = try? String(contentsOf: dir.appendingPathComponent("world.js.txt"), encoding: .utf8) else {
-                throw BuildError(message: "Die Weltkarte fehlt im Abspieler.")
+                throw BuildError(message: L("Die Weltkarte fehlt im Abspieler."))
             }
             worldJS = w
             return w
@@ -263,7 +263,7 @@ enum JSONDeckBuilder {
         func three() throws -> String {
             if let threeJS { return threeJS }
             guard let t = try? String(contentsOf: dir.appendingPathComponent("three.js.txt"), encoding: .utf8) else {
-                throw BuildError(message: "three.js (für 3D-Modelle) fehlt im Abspieler.")
+                throw BuildError(message: L("three.js (für 3D-Modelle) fehlt im Abspieler."))
             }
             threeJS = t
             return t

@@ -97,13 +97,13 @@ final class DeckLibrary: ObservableObject {
                 if url.path.contains("/Inbox/") || url.deletingLastPathComponent().standardizedFileURL.path == documents.standardizedFileURL.path {
                     try? fm.removeItem(at: url)
                 }
-                message = "„\(deck.title)“ wurde \(deck.replaced ? "aktualisiert" : "importiert")."
+                message = L("„{0}“ wurde {1}.", deck.title, deck.replaced ? L("aktualisiert") : L("importiert"))
             }
             reload()
             return
         }
         guard Self.isHTML(url) else {
-            message = "„\(url.lastPathComponent)“ ist weder eine HTML- noch eine JSON-Präsentation."
+            message = L("„{0}“ ist weder eine HTML- noch eine JSON-Präsentation.", url.lastPathComponent)
             return
         }
         // Liegt schon in unserem Ordner (z. B. aus der Dateien-App heraus geöffnet)
@@ -118,9 +118,9 @@ final class DeckLibrary: ObservableObject {
             try fm.copyItem(at: url, to: destination)
             if url.path.contains("/Inbox/") { try? fm.removeItem(at: url) }
             setDate(Date(), for: "i:" + destination.lastPathComponent, in: Keys.added)
-            message = "„\(Self.title(of: destination))“ wurde \(replaced ? "aktualisiert" : "importiert")."
+            message = L("„{0}“ wurde {1}.", Self.title(of: destination), replaced ? L("aktualisiert") : L("importiert"))
         } catch {
-            message = "Import fehlgeschlagen: \(error.localizedDescription)"
+            message = L("Import fehlgeschlagen: {0}", error.localizedDescription)
         }
         reload()
     }
@@ -223,7 +223,7 @@ final class DeckLibrary: ObservableObject {
             setDate(Date(), for: "i:" + destination.lastPathComponent, in: Keys.added)
             return (result.title, replaced)
         } catch {
-            message = "„\(url.lastPathComponent)“ ließ sich nicht öffnen:\n\(error.localizedDescription)"
+            message = L("„{0}“ ließ sich nicht öffnen:\n{1}", url.lastPathComponent, error.localizedDescription)
             return nil
         }
     }

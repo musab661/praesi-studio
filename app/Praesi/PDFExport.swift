@@ -16,9 +16,9 @@ final class PDFExporter: NSObject, WKNavigationDelegate {
 
         var errorDescription: String? {
             switch self {
-            case .notLoaded: return "Die Präsentation ließ sich nicht laden."
-            case .notPraesi: return "Das ist keine Präsentation aus Praesi Studio. Das PDF geht nur mit diesen."
-            case .empty: return "Es ist keine Seite entstanden."
+            case .notLoaded: return L("Die Präsentation ließ sich nicht laden.")
+            case .notPraesi: return L("Das ist keine Präsentation aus Praesi Studio. Das PDF geht nur mit diesen.")
+            case .empty: return L("Es ist keine Seite entstanden.")
             }
         }
     }
@@ -173,7 +173,7 @@ final class PDFExporter: NSObject, WKNavigationDelegate {
         var name = title.components(separatedBy: forbidden).joined(separator: "-")
             .trimmingCharacters(in: .whitespaces)
         if name.count > 80 { name = String(name.prefix(80)).trimmingCharacters(in: .whitespaces) }
-        if name.isEmpty || name.hasPrefix(".") { name = "Präsentation" }
+        if name.isEmpty || name.hasPrefix(".") { name = L("Präsentation") }
         return name + ".pdf"
     }
 

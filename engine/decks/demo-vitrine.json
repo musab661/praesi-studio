@@ -1,23 +1,19 @@
 {
  "format": "stagelo-deck/1",
- "title": "Was das Auge nicht sieht",
+ "title": "Titel der Präsentation",
  "lang": "de",
  "design": "vitrine",
  "object": {"obj": "model", "state": {"src": "lib:microscope"}},
  "slides": [
-  {"layout": "title", "title": "Was das Auge nicht sieht", "sub": "Ein Mikroskop, Teil für Teil", "notes": {"short": "• Einstieg: das Gerät", "long": "Das hier ist ein altes Lichtmikroskop aus Messing. Wir gehen es heute Teil für Teil durch."}},
-  {"layout": "cards", "title": "Der Weg des Lichts", "cards": [{"head": "Spiegel", "text": "lenkt Licht nach oben", "at": [0.52, 0.86]}, {"head": "Objekttisch", "text": "hier liegt die Probe", "at": [0.3, 0.6]}, {"head": "Objektive", "text": "machen ein vergrößertes Bild", "at": [0.25, 0.48]}, {"head": "Okular", "text": "vergrößert das Bild noch einmal", "at": [0.45, 0.03]}], "notes": [{"short": "• Spiegel: Licht von unten", "long": "Unten fängt der Spiegel das Licht ein und lenkt es nach oben."}, {"short": "• Tisch: Probe wird durchleuchtet", "long": "Auf dem Tisch liegt die Probe. Das Licht geht durch sie hindurch."}, {"short": "• Objektive: erstes Bild", "long": "Die Objektive erzeugen im Rohr ein vergrößertes Bild der Probe."}, {"short": "• Okular: zweite Vergrößerung", "long": "Das Okular vergrößert dieses Bild wie eine Lupe noch einmal."}]},
-  {"layout": "text", "title": "Zwei Linsen, eine Rechnung", "text": "Ein Objektiv mit 40-facher und ein Okular mit 10-facher Vergrößerung ergeben zusammen 400-fach.", "notes": {"short": "• 40 × 10 = 400", "long": "Beide Vergrößerungen werden multipliziert: 40 mal 10 ergibt 400-fach."}},
-  {"layout": "number", "value": "200×", "label": "und mehr vergrößerten die Linsen von Antoni van Leeuwenhoek", "src": "Quelle: UC Museum of Paleontology", "notes": {"short": "• Leeuwenhoek, über 200-fach", "long": "Antoni van Leeuwenhoek schliff im 17. Jahrhundert Linsen, die mehr als 200-fach vergrößerten. Er brauchte dafür nur eine einzige Linse."}},
-  {"layout": "chart", "title": "Eine gute Linse schlägt zwei schlechte", "bars": [{"label": "Mikroskope mit zwei Linsen", "value": 30}, {"label": "Leeuwenhoek", "value": 200, "hl": true}], "suf": "×", "src": "Quelle: UC Museum of Paleontology", "notes": {"short": "• 30 gegen 200", "long": "Die frühen Mikroskope mit zwei Linsen taugten nur bis etwa 20- oder 30-fach. Leeuwenhoeks Einzellinsen schafften über 200-fach."}},
-  {"layout": "question", "question": "Warum sieht man damit keine Viren?", "answer": "Licht löst nur etwa 0,2 Mikrometer auf", "src": "Quelle: Nobelprize.org", "notes": [{"short": "• Frage an alle", "long": "Was glaubt ihr: Warum kann man mit so einem Mikroskop keine einzelnen Viren sehen?"}, {"short": "• Grenze 0,2 µm, Ernst Abbe 1873", "long": "1873 hat Ernst Abbe diese Grenze ausgerechnet: ungefähr die halbe Wellenlänge des Lichts, also etwa 0,2 Mikrometer."}]},
-  {"layout": "big", "text": "Eine Grenze aus Licht.", "notes": {"short": "• Pause", "long": "Es liegt also nicht an schlechten Linsen, sondern am Licht selbst."}},
-  {"layout": "title", "title": "2014 fiel die Grenze", "sub": "Nobelpreis für Betzig, Hell und Moerner", "notes": {"short": "• Nobelpreis Chemie 2014", "long": "2014 bekamen Eric Betzig, Stefan Hell und William Moerner den Nobelpreis für Chemie. Sie haben die Grenze mit leuchtenden Molekülen umgangen."}}
+  {"layout": "title", "title": "Titel der Präsentation", "sub": "Untertitel · Dein Name", "notes": {"short": "• Stichpunkt 1", "long": "Hier steht dein Sprechtext."}},
+  {"layout": "cards", "title": "Vier Karten", "cards": [{"head": "Eins", "text": "Lorem ipsum dolor", "at": [0.52, 0.86]}, {"head": "Zwei", "text": "Sit amet elit", "at": [0.3, 0.6]}, {"head": "Drei", "text": "Sed do eiusmod", "at": [0.25, 0.48]}, {"head": "Vier", "text": "Ut enim ad minim", "at": [0.45, 0.03]}], "notes": [{"short": "• Stichpunkt 1", "long": "Hier steht dein Sprechtext."}, {"short": "• Stichpunkt 2", "long": "Hier geht dein Sprechtext weiter."}, {"short": "• Stichpunkt 3", "long": "Hier geht dein Sprechtext weiter."}, {"short": "• Stichpunkt 4", "long": "Hier geht dein Sprechtext weiter."}]},
+  {"layout": "text", "title": "Eine Überschrift", "text": "Lorem ipsum dolor sit amet, consectetur adipiscing elit.", "notes": {"short": "• Stichpunkt 1", "long": "Hier steht dein Sprechtext."}},
+  {"layout": "number", "value": "1.000", "label": "Lorem ipsum dolor sit amet", "src": "Beispielquelle", "notes": {"short": "• Stichpunkt 1", "long": "Hier steht dein Sprechtext."}},
+  {"layout": "chart", "title": "Ein Diagramm", "bars": [{"label": "A", "value": 25}, {"label": "B", "value": 50, "hl": true}], "suf": " %", "src": "Beispielquelle", "notes": {"short": "• Stichpunkt 1", "long": "Hier steht dein Sprechtext."}},
+  {"layout": "question", "question": "Eine Frage an alle?", "answer": "Und hier die Antwort", "src": "Beispielquelle", "notes": [{"short": "• Stichpunkt 1", "long": "Hier steht dein Sprechtext."}, {"short": "• Stichpunkt 2", "long": "Hier geht dein Sprechtext weiter."}]},
+  {"layout": "big", "text": "Ein Satz, der hängen bleibt.", "notes": {"short": "• Stichpunkt 1", "long": "Hier steht dein Sprechtext."}}
  ],
  "sources": [
-  {"title": "Microscopes for Schools", "site": "MRC Laboratory of Molecular Biology, Cambridge", "url": "https://www2.mrc-lmb.cam.ac.uk/groups/M4S/microscopes1.php", "accessed": "2026-12-22"},
-  {"title": "Antony van Leeuwenhoek (1632–1723)", "site": "UC Museum of Paleontology, Berkeley", "url": "https://ucmp.berkeley.edu/history/leeuwenhoek.html", "accessed": "2026-12-22"},
-  {"title": "The Nobel Prize in Chemistry 2014: Popular information", "site": "Nobelprize.org", "url": "https://nobelprize.org/prizes/chemistry/2014/popular-information", "accessed": "2026-12-22"},
-  {"author": "Fernández Rodríguez, Luis José", "title": "Vintage Microscope (3D-Modell, CC0)", "site": "Poly Haven", "url": "https://polyhaven.com/a/vintage_microscope", "accessed": "2026-12-22"}
+  {"title": "Beispielquelle", "author": "Name, Vorname", "site": "Beispiel", "url": "https://example.com", "accessed": "2026-12-24"}
  ]
 }

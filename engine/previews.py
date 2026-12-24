@@ -24,7 +24,9 @@ def overview(b):
     """Alle Vorschaubilder mit ihrem Namen auf einem Bild (vom Browser gesetzt, kein Zusatzpaket nötig)."""
     order = list(json.load(open(os.path.join(H, 'galerie', 'galerie.json'), encoding='utf-8'))['designs'])
     for f in os.listdir(OUT):  # Bilder von Vorlagen, die es nicht mehr gibt
-        if f.endswith('.jpg') and f[:-4] not in order: os.remove(os.path.join(OUT, f))
+        if f.endswith('.jpg') and f[:-4] not in order:
+            for q in (os.path.join(OUT, f), os.path.join(OUT, 'en', f)):
+                if os.path.exists(q): os.remove(q)
     tiles = [n + '.jpg' for n in order if os.path.exists(os.path.join(OUT, n + '.jpg'))]
     page = ('<!DOCTYPE html><meta charset="utf-8"><style>body{margin:0;background:#14161c;font:600 20px system-ui,sans-serif;color:#e6e8ee}'
             '.g{display:grid;grid-template-columns:repeat(4,480px);gap:12px;padding:12px}img{width:480px;height:270px;display:block}p{margin:6px 2px 4px}</style>'
@@ -40,14 +42,14 @@ def overview(b):
 
 def main():
     subprocess.run([sys.executable, os.path.join(H, 'build.py'), '--gallery', SRC], check=True)
-    os.makedirs(OUT, exist_ok=True)
+    os.makedirs(os.path.join(OUT, 'en'), exist_ok=True)
     designs = json.load(open(os.path.join(H, 'galerie', 'galerie.json'), encoding='utf-8'))['designs']
     names = sys.argv[1:] or list(designs)
     b = Browser()
     b.size(1280, 720)
     try:
-        for n in names:
-            page = os.path.join(SRC, n + '.html')
+        for n, en in [(n, e) for n in names for e in ('', 'en-')]:  # jede Vorlage auf Deutsch und Englisch (previews/en/)
+            page = os.path.join(SRC, en + n + '.html')
             if not os.path.exists(page):
                 print(f'{n}: kein Beispiel-Deck (Name wie in engine/designs/)')
                 continue
@@ -60,9 +62,9 @@ def main():
             b.wait(0.3)
             shot = b.call('Page.captureScreenshot', {'format': 'jpeg', 'quality': 80,
                                                      'clip': {'x': 0, 'y': 0, 'width': 1280, 'height': 720, 'scale': 0.6}})
-            dest = os.path.join(OUT, n + '.jpg')
+            dest = os.path.join(OUT, 'en' if en else '', n + '.jpg')
             open(dest, 'wb').write(base64.b64decode(shot['data']))
-            print(f'{n}: {os.path.getsize(dest) // 1024} KB' + (f'  Fehler: {b.errors[0]}' if b.errors else ''))
+            print(f'{en}{n}: {os.path.getsize(dest) // 1024} KB' + (f'  Fehler: {b.errors[0]}' if b.errors else ''))
         overview(b)
     finally:
         b.close()

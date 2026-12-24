@@ -12,7 +12,7 @@ Das Ergebnis soll nie nach Vorlage oder KI aussehen. Darum steckt der größte T
 ## 0. Arbeitsumgebung
 
 1. **Projekt suchen.** Gibt es im aktuellen Ordner, einem Elternordner oder unter `%USERPROFILE%\Desktop\praesi-studio` die Dateien `engine/build.py` und `docs/DESIGN.md`? Dann arbeite direkt dort. Die Dateien im Projekt sind die neuesten.
-2. **Sonst Kopie anlegen:** `scripts/engine/` aus diesem Skill-Ordner nach `praesi/engine/` in einen beschreibbaren Arbeitsordner kopieren (auf claude.ai z. B. `/home/claude/praesi/engine/`, nicht in den Ausgabeordner). Doku dann aus `references/`. Dateien, die die Person hochgeladen hat (z. B. Quellen als PDF), liegen auf claude.ai unter `/mnt/user-data/uploads/`.
+2. **Sonst Kopie anlegen:** `scripts/engine/` aus diesem Skill-Ordner nach `praesi/engine/` in einen beschreibbaren Arbeitsordner kopieren (auf claude.ai z. B. `/home/claude/praesi/engine/`, nicht in den Ausgabeordner). Liegt dort `paket.json`, stecken `designs/`, `styles/` und die Schriften darin: `build.py` packt sie beim ersten Aufruf von selbst aus. Doku dann aus `references/`. Dateien, die die Person hochgeladen hat (z. B. Quellen als PDF), liegen auf claude.ai unter `/mnt/user-data/uploads/`.
 3. **Lesen, bevor du anfängst:** `DESIGN.md` komplett, dann `JSON.md` (das Format, in dem du die Präsentation schreibst: Vorlagen, Felder, Leitobjekt), dann `KATALOG.md` Abschnitte 1–4 (Konzepte, Styles, Effekte, Mengen-Regeln) und das Beispiel `vorlagen.json` (`engine/decks/` im Projekt, sonst `references/beispiele/`). Dazu `references/styles.jpg` (alle 26 Styles) und in `KATALOG.md` Abschnitt 2a (die Modell-Bibliothek). **`ENGINE.md` nicht komplett lesen**, nur gezielt die Effekte nachschlagen, die du nutzt. Das spart viel Zeit.
 4. **Werkzeuge:** Python 3 (nur Standardbibliothek). Für die automatische Prüfung Microsoft Edge, Google Chrome oder Chromium. `check.py` sucht selbst (feste Pfade, `PATH`, Playwright- und Puppeteer-Ordner, `PLAYWRIGHT_BROWSERS_PATH`); eigener Pfad über die Umgebungsvariable `BROWSER`. Installiere nichts, was Geld kosten könnte.
    - **Kein Browser gefunden** (z. B. auf claude.ai): einmal `pip install playwright` und `python -m playwright install --with-deps chromium` versuchen. Das ist kostenlos, kann aber am gesperrten Netz scheitern.
@@ -247,6 +247,6 @@ So wird jede Präsentation besser als die letzte:
 ## Dateien in diesem Skill
 
 - `references/DESIGN.md`, `references/JSON.md`, `references/KATALOG.md`, `references/ENGINE.md`: Kopien. Im Projekt gelten die Dateien in `docs/`.
-- `references/styles.jpg`: die Titelfolien aller 23 Designs (dieselben Bilder wie in der Vorlagen-Galerie der App). `references/schriften.jpg`: alle verfügbaren Schriften.
+- `references/styles.jpg`: die Titelfolien aller 27 Designs (dieselben Bilder wie in der Vorlagen-Galerie der App). `references/schriften.jpg`: alle verfügbaren Schriften.
 - `references/beispiele/`: fertige Decks (`.js`, `.css`, Übersichtsbild `.jpg`, wenn vorhanden). `kerne/` enthält alte Spezialkerne, nur als Anregung.
 - `scripts/engine/`: Kopie der Engine (`build.py`, `check.py`, `json.js`, `json.css`, `kit.js`, `coreP.js`, `common.js`, `objects*.js`, `fx*.js`, `looks.css`, `styles/`, `shell.html`, Schriften).

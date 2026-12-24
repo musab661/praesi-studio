@@ -33,7 +33,7 @@ jobs:
           xcodebuild -showsdks
 
       - name: Abspieler für JSON-Präsentationen erzeugen
-        run: python3 engine/build.py --player
+        run: python3 app/texte.py && python3 engine/build.py --player
 
       - name: XcodeGen installieren
         run: brew install xcodegen
@@ -66,10 +66,13 @@ jobs:
           test -f build/Build/Products/Release-iphoneos/Praesi.app/Player/library/library.json
           test -f build/Build/Products/Release-iphoneos/Praesi.app/Player/library/bulb.glb
           test -f build/Build/Products/Release-iphoneos/Praesi.app/Player/library/earth-day.jpg
+          # Beide Sprachen der Oberfläche
+          test -f build/Build/Products/Release-iphoneos/Praesi.app/en.lproj/Localizable.strings
+          test -f build/Build/Products/Release-iphoneos/Praesi.app/de.lproj/Localizable.strings
           # Vorlagen-Galerie des Startbildschirms
-          test -f build/Build/Products/Release-iphoneos/Praesi.app/Player/gallery.json
-          test -f build/Build/Products/Release-iphoneos/Praesi.app/Player/samples/klartext.json
-          test -f build/Build/Products/Release-iphoneos/Praesi.app/Player/previews/klartext.jpg
+          test -f build/Build/Products/Release-iphoneos/Praesi.app/Player/gallery/de/gallery.json
+          test -f build/Build/Products/Release-iphoneos/Praesi.app/Player/gallery/en/samples/klartext.json
+          test -f build/Build/Products/Release-iphoneos/Praesi.app/Player/gallery/en/previews/klartext.jpg
 
       - name: IPA packen
         working-directory: app
