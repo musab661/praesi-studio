@@ -1,6 +1,6 @@
 /* @style {"fonts": ["slab", "hand"], "preload": ["800 100px Slab", "700 60px Hand"]} */
-/* Fotos und Notizen an einer Stoffwand, verbunden durch den roten Faden. Passt zu: Kriminalfälle, Biografien, Geschichte, Reiseberichte, Projekte, Ursachen und Zusammenhänge */
-:root{--bg:#4E6255;--ink:#F3F5F1;--mute:#D5DCD5;--soft:#A9B6AC;--accent:#C8172B;--startbg:#4E6255;--startink:#F3F5F1;--fd:Slab;--fdw:800;--fb:Slab;--h-track:-.022em}
+/* Fotos und Notizen an einer Korkwand, verbunden durch den roten Faden. Passt zu: Kriminalfälle, Biografien, Geschichte, Reiseberichte, Projekte, Ursachen und Zusammenhänge */
+:root{--bg:#B78A5C;--ink:#24170C;--mute:#3A2817;--soft:#5A4127;--accent:#C8172B;--startbg:#B78A5C;--startink:#24170C;--fd:Slab;--fdw:800;--fb:Slab;--h-track:-.022em}
 .d-pinnwand .slide{transform-origin:0 0}
 .pz{position:absolute;--ink:#1E2125;--mute:#3B4046;--soft:#6D737A;color:#1E2125}
 .pz.hug{transform-origin:0 50%}.pz .bl{position:absolute;inset:0}.pz .bl>*{position:absolute}

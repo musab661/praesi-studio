@@ -96,6 +96,6 @@ out(e){fade(e,false,0,260)},
 /* Wer ganz schnell weiterklickt, wartet nicht auf den Schwamm: Was gerade erst angeschrieben wird, blendet weg. Eine halb gewischte Folie, zu der man zurückgeht, kommt Bahn für Bahn wieder */
 leave(st,el){const S=DESIGN.lay(el),q=S&&S.alt.filter(q=>q.i===el._n).pop()/* die jüngste, ältere trocknen nur noch */,w=el._w||0,weg=()=>{if(el._out)el.remove()};if(q)q.el=el;if(!w&&performance.now()-(el._seit||0)<WISCH*1000+200){if(q)q.weg=1;glide(el,'sec',{o:0},{duration:240,easing:EZ.out,flat:true,done:weg});return}
   flow(el,'wisch',BAHN,WISCH*1000*(1-w/BAHN*.7),x=>{el._w=x[0];el.style.clipPath=x[0]>0?clip(rest(x[0])):''},{from:w,ease:w?EZ.out:K.bez(.3,.04,.62,.96),done:weg})},
-back(st,old,el){const w=el._w||0,S=DESIGN.lay(el);if(S&&S.cur.i===el._n)S.cur.el=el;flow(el,'wisch',0,w?420:0,x=>{el._w=x[0];el.style.clipPath=x[0]>.002?clip(rest(x[0])):''},{from:w,ease:EZ.soft});glide(el,'sec',{},{duration:300,easing:EZ.in,flat:true})},
+back(st,old,el){const w=el._w||0,S=DESIGN.lay(el);if(S&&S.cur.i===el._n)S.cur.el=el;/* nicht schneller, als der Schwamm gewischt hat, sonst steht eine ganze Zeile mit einem Schlag da */flow(el,'wisch',0,w?160+w*270:0,x=>{el._w=x[0];el.style.clipPath=x[0]>.002?clip(rest(x[0])):''},{from:w,ease:K.bez(.3,.1,.7,.9)});glide(el,'sec',{},{duration:300,easing:EZ.in,flat:true})},
 still(st,el,i,k){DESIGN.act(el,k,true)},step(st,el,k){if(el._seit==null)el._seit=performance.now();DESIGN.act(el,k,reduced)}}}
 }})());

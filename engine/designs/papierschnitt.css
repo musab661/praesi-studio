@@ -1,0 +1,17 @@
+/* @style {"fonts": ["rounded"], "preload": ["900 100px Rounded", "700 40px Rounded"]} */
+/* Bögen aus buntem Papier mit ausgeschnittenen Löchern, jede Folie liegt eine Schicht tiefer. Passt zu: Umwelt, Natur, Kinder und Erziehung, Kunst, Märchen, Gesundheit, Vorstellung */
+:root{--bg:#1D4694;--ink:#14224F;--mute:#2E3C6B;--soft:#5B6890;--accent:#C2410C;--startbg:#1D4694;--startink:#FFFFFF;--fd:Rounded;--fdw:900;--fb:Rounded;--h-track:-.02em;
+/* Der Stapel: jede Folie ein Bogen, danach geht es von vorn los */
+--p0:#1D4694;--p1:#FF8A3C;--p2:#FFFFFF;--p3:#BFE1FB;--p4:#FFCF5C}
+.d-papierschnitt .bg,.d-papierschnitt .un.al,.d-papierschnitt .foc{position:absolute;inset:0}
+.d-papierschnitt .bg{--i:#14224F;--m:#2E3C6B;--ink:var(--i);--mute:var(--m)}
+.d-papierschnitt .f0{--i:#FFFFFF;--m:#D5E5FF}
+.d-papierschnitt .bg{--n:#14224F}.d-papierschnitt .u0{--n:#FFFFFF}
+.d-papierschnitt .d-b{font-family:var(--fb),sans-serif;color:var(--ink);font-weight:660;line-height:1.18;letter-spacing:-.012em}
+.d-papierschnitt .t{margin:0;color:inherit;font-size:1em;font-weight:inherit;line-height:inherit;letter-spacing:inherit;text-wrap:balance}
+.d-papierschnitt .gr{font-weight:900;line-height:1.02;letter-spacing:-.034em}
+.d-papierschnitt .hd,.d-papierschnitt .vk{font-weight:860;line-height:1.08;letter-spacing:-.024em}
+.d-papierschnitt .za{line-height:1;font-variant-numeric:tabular-nums}
+.d-papierschnitt .nb,.d-papierschnitt .d-src,.d-papierschnitt .d-tag{color:var(--mute);font-weight:620}
+.d-papierschnitt .un,.d-papierschnitt .un .d-b{color:var(--n)}
+.d-papierschnitt .q-f{color:var(--ink)}

@@ -1,0 +1,16 @@
+{
+ "format": "stagelo-deck/1",
+ "title": "Titel der Präsentation",
+ "lang": "de",
+ "design": "aquarell",
+ "media": {"FOTO": "lagune.jpg"},
+ "slides": [
+  {"layout": "title", "title": "Titel der Präsentation", "sub": "Untertitel · Dein Name", "notes": {"short": "• Stichpunkt 1", "long": "Hier steht dein Sprechtext zu diesem Klick."}},
+  {"layout": "image", "img": "FOTO", "title": "Ein Bild", "text": "Lorem ipsum dolor sit amet, consectetur adipiscing elit.", "credit": "Foto: Poly Haven (CC0)", "notes": {"short": "• Stichpunkt 1", "long": "Hier steht dein Sprechtext zu diesem Klick."}},
+  {"layout": "text", "title": "Drei Punkte", "points": ["Erster Gedanke", "Zweiter Gedanke", "Dritter Gedanke"], "notes": [{"short": "• Stichpunkt 1", "long": "Hier steht dein Sprechtext zu diesem Klick."}, {"short": "• Stichpunkt 2", "long": "Hier steht dein Sprechtext zu diesem Klick."}, {"short": "• Stichpunkt 3", "long": "Hier steht dein Sprechtext zu diesem Klick."}]},
+  {"layout": "number", "value": "50 %", "label": "Lorem ipsum dolor sit amet", "src": "Beispielquelle", "notes": {"short": "• Stichpunkt 1", "long": "Hier steht dein Sprechtext zu diesem Klick."}},
+  {"layout": "compare", "title": "Ein Vergleich", "left": {"head": "Links", "points": ["Lorem ipsum", "Dolor sit"]}, "right": {"head": "Rechts", "points": ["Amet elit", "Sed do"]}, "notes": [{"short": "• Stichpunkt 1", "long": "Hier steht dein Sprechtext zu diesem Klick."}, {"short": "• Stichpunkt 2", "long": "Hier steht dein Sprechtext zu diesem Klick."}, {"short": "• Stichpunkt 3", "long": "Hier steht dein Sprechtext zu diesem Klick."}]},
+  {"layout": "big", "text": "Ein Satz, der bleibt", "notes": {"short": "• Stichpunkt 1", "long": "Hier steht dein Sprechtext zu diesem Klick."}}
+ ],
+ "sources": [{"title": "Beispielquelle", "author": "Name, Vorname", "site": "Beispiel", "url": "https://example.com", "accessed": "2026-12-24"}]
+}

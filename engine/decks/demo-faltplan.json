@@ -1,0 +1,15 @@
+{
+ "format": "stagelo-deck/1",
+ "title": "Titel der Präsentation",
+ "lang": "de",
+ "design": "faltplan",
+ "slides": [
+  {"layout": "title", "title": "Titel der Präsentation", "sub": "Untertitel · Dein Name", "notes": {"short": "• Stichpunkt 1", "long": "Hier steht dein Sprechtext zu diesem Klick."}},
+  {"layout": "text", "title": "Drei Punkte", "points": ["Erster Gedanke", "Zweiter Gedanke", "Dritter Gedanke"], "notes": [{"short": "• Stichpunkt 1", "long": "Hier steht dein Sprechtext zu diesem Klick."}, {"short": "• Stichpunkt 2", "long": "Hier steht dein Sprechtext zu diesem Klick."}, {"short": "• Stichpunkt 3", "long": "Hier steht dein Sprechtext zu diesem Klick."}]},
+  {"layout": "number", "value": "1.000", "label": "Lorem ipsum dolor sit amet", "src": "Beispielquelle", "notes": {"short": "• Stichpunkt 1", "long": "Hier steht dein Sprechtext zu diesem Klick."}},
+  {"layout": "cards", "title": "Vier Schritte", "cards": [{"head": "Eins", "text": "Lorem ipsum"}, {"head": "Zwei", "text": "Dolor sit amet"}, {"head": "Drei", "text": "Sed do eiusmod"}, {"head": "Vier", "text": "Tempor elit"}], "notes": [{"short": "• Stichpunkt 1", "long": "Hier steht dein Sprechtext zu diesem Klick."}, {"short": "• Stichpunkt 2", "long": "Hier steht dein Sprechtext zu diesem Klick."}, {"short": "• Stichpunkt 3", "long": "Hier steht dein Sprechtext zu diesem Klick."}, {"short": "• Stichpunkt 4", "long": "Hier steht dein Sprechtext zu diesem Klick."}]},
+  {"layout": "chart", "title": "Ein Diagramm", "suf": " %", "bars": [{"label": "A", "value": 25}, {"label": "B", "value": 50, "hl": true}, {"label": "C", "value": 40}], "src": "Beispielquelle", "notes": {"short": "• Stichpunkt 1", "long": "Hier steht dein Sprechtext zu diesem Klick."}},
+  {"layout": "question", "question": "Eine Frage an alle?", "answer": "Und hier die Antwort", "notes": [{"short": "• Stichpunkt 1", "long": "Hier steht dein Sprechtext zu diesem Klick."}, {"short": "• Stichpunkt 2", "long": "Hier steht dein Sprechtext zu diesem Klick."}]}
+ ],
+ "sources": [{"title": "Beispielquelle", "author": "Name, Vorname", "site": "Beispiel", "url": "https://example.com", "accessed": "2026-12-24"}]
+}

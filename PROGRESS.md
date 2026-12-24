@@ -8,7 +8,7 @@ Zuerst lesen, wenn du an diesem Auftrag weiterarbeitest. Immer nur **eine Phase 
 | 2 | Frühere Elemente zurückholen (Punkte, Linien …) | fertig, PR 13 gemergt (22.12.2026), Rückmeldung vom iPad offen |
 | 3 | Wirklich verschiedene Stile | fertig, PR 14 gemergt (23.12.2026) |
 | 3b | Galerie aufräumen: alte 28 raus, zehn neue Designs, Kategorien, „Schlicht“ | fertig, PR 14 gemergt (23.12.2026), Musab: „gefallen mir an sich, sind aber nicht endgültig“ |
-| 3c | Galerie nach Aussehen sortieren, 6 Vorlagen pro Kategorie | Runde 1 (Schlicht, Bewegte Formen, je 6): gebaut und in der Cloud geprüft, iPad-Test von Musab offen. Runde 2 (die anderen vier Kategorien) erst nach seinem Go, wieder mit Liste vorher |
+| 3c | Galerie nach Aussehen sortieren, 6 Vorlagen pro Kategorie | Runde 1 (Schlicht, Bewegte Formen, je 6): gebaut und in der Cloud geprüft, iPad-Test von Musab offen. Runde 2: Liste am 24.12. freigegeben, eine Kategorie nach der anderen. Papier & Handgemacht (6) und das zerlegbare 3D-Modell gebaut, iPad-Test offen. Danach: Laut & Plakativ, Digital, Rest von Kamera & Raum |
 | 4 | Interaktive 3D-Modelle | offen, nach 3c, erst nach Musabs Go |
 | 5 | Skill praesi-studio anpassen, zwei Test-Präsentationen | offen |
 
@@ -225,3 +225,49 @@ Raus: keines. Offene Risiken: Nachtlicht auf schwachem Beamer, Magazin ohne gute
 - Echtes iPad und Fernseher: gar nichts aus dieser Runde. Offen vor allem, ob Wellen und Tropfen (viel Zeichenarbeit pro Bild) flüssig laufen.
 - Safari-Engine nur in Stichproben, nicht jede Folie.
 - Nachtlicht auf einem schwachen Beamer.
+
+### Phase 3c, Runde 2 (Liste freigegeben am 24.12.2026)
+Musab: „Ja, du kannst eigentlich alle machen. Ich will aber nur auf jeden Fall, dass es eine gibt, die so mit einem 3D-Modell, der sich aber so aufteilt und dann so bestimmte Komponente so irgendwie nur angezeigt werden.“ Damit ist diese eine 3D-Vorlage vor Phase 4 erlaubt. Reihenfolge: Papier zuerst, nach jeder Kategorie stoppen (iPad-Test).
+
+| Kategorie | Vorlage | Idee | Stand |
+|---|---|---|---|
+| Papier & Handgemacht | Papierschnitt | Bögen mit Löchern, jede Folie eine Schicht tiefer, Blau/Orange, runde fette Schrift | gebaut |
+| | Aquarell | Farbe läuft ins Papier, Fotos im Farbfleck, Blau/Grün, feine Serifen | gebaut |
+| | Faltplan | großes gefaltetes Blatt, jeder Klick klappt ein Feld auf, Gelb/Weiß, schmale Schrift | gebaut |
+| | Pinnwand | Kork statt graugrünem Stoff (war der Tafel zu ähnlich) | geändert |
+| Kamera & Raum | Einzelteile | 3D-Modell zerlegt sich, einzelne Teile groß, der Rest weg | gebaut |
+| | Zoom | nächste Folie steckt winzig in der jetzigen, endloser Zoom, jede Ebene eine andere Farbe | offen |
+| | Museum | heller Raum mit Bildern, Kamera geht von Wand zu Wand | offen |
+| Laut & Plakativ | Laufband | schräge Bänder mit riesigem Text, Schwarz/Gelb | offen |
+| | Schlagzeile | Titelseite einer Boulevardzeitung, neue Ausgabe knallt drauf, Weiß/Rot | offen |
+| | Siebdruck | Fotos als grobes Raster, Farbe für Farbe gedruckt | offen |
+| | Schwerkraft | Wörter fallen als schwere Blöcke, stapeln sich, Blau/Limette | offen |
+| Digital | Editor | der Vortrag als Code-Datei, Cursor tippt | offen |
+| | Desktop | Fenster und Taskleiste eines alten Computers, Türkis/Grau | offen |
+| | Pixel | 8-Bit-Spiel, Figur läuft durchs Level (braucht eine gute CC0-Figur, sonst Musab Bescheid sagen statt selbst zeichnen) | offen |
+| | Anzeigetafel | Klapptafel wie am Bahnhof, Schwarz/Weiß/Gelb | offen |
+
+**Gebaut (Papier und Einzelteile)**
+- Engine: 3D-Modelle lassen sich in Teile zerlegen (`docs/ENGINE.md`, „3D-Modelle in Teile zerlegen“). Andere Decks bleiben unverändert.
+- Beispiele nur mit Platzhaltern. Kork ist selbst gerechnet (Poly Haven hat keinen), das Foto im Aquarell-Beispiel ist von Poly Haven (CC0).
+- Tafel: Beim schnellen Zurückklicken wischte sie schneller zurück als hin, eine ganze Zeile stand mit einem Schlag da. Jetzt gleich schnell.
+- Pinnwand: Bei `cards` schnitt die Kamera Überschrift und erste Karte an. Sie rückt jetzt nur noch ein kleines Stück.
+
+**Gelernt**
+- Felder, die im Raum wegklappen, sind nicht bei 90° unsichtbar, sondern wenn man genau auf ihre Kante schaut. Der Winkel hängt von der Lage auf der Bühne ab (`rand` in `faltplan.js`), sonst taucht ein Feld mit einem Schlag auf.
+- Löcher im Papier mit `evenodd` heben sich auf, wo sie sich überdecken. Das Kleine nur außerhalb der großen Öffnung zeichnen (`bogen` in `papierschnitt.js`).
+- Aquarell rechnet auf der Grafikkarte und nur, solange sich etwas ändert. In der Cloud ohne Grafikkarte dauert die Sprungprüfung deshalb lange.
+- Safari zeichnet verzögert: Wer eine kleine Leinwand mehrmals pro Bild neu füllt und jedes Mal ins Bild kopiert, bekommt überall den letzten Inhalt. Jeder Durchgang braucht eine eigene (`m3Teile`, Schatten der Einzelteile). Chromium zeigt den Fehler nicht.
+- Eine Drehrichtung darf nur wechseln, wenn das Blatt flach oder ganz weggeklappt ist, sonst kippt es beim schnellen Klicken auf die andere Seite.
+
+**Geprüft (nur in der Cloud, 24.12.2026)**
+- `check.py` auf demo-papierschnitt, demo-aquarell, demo-faltplan, demo-einzelteile, demo-pinnwand, demo-tafel: 0 Fehler. Warnungen nur bei demo-pinnwand (alter Inhalt: Quellenliste klein, eine Folie mit 31 Wörtern).
+- `snap.py` (vor, zurück, schnell) auf Test-Decks mit allen 20 Folienarten: Papierschnitt, Aquarell, Einzelteile 0 Fehler. Faltplan: 4 Funde, 2 behoben (Blatt kippte um), 2 waren ein Irrtum der Prüfung bei gekippten Flächen (Prüfung verbessert), Nachprüfung 0 Fehler.
+- Tafel `number` und Pinnwand `cards` einzeln mit `snap.py`.
+- Safari-Engine (WebKitGTK, je ein Folienwechsel mit drei Klicks): Papierschnitt und Aquarell ohne Sprung, Einzelteile nach dem Schatten-Fix ohne Sprung. Faltplan: Am Ende rückt ein Blattrand um höchstens einen Bildpunkt ein (bei halber Auflösung gemessen).
+- Referentenansicht der vier neuen Vorlagen angesehen.
+- Ältere Vorlagen als Stichprobe (je 2 bis 3 Folien, `snap.py`): Fenster, Faden, Libyen ohne Fund. Magazin hatte noch einen Fehler aus Runde 1: Das Foto verschwand mit einem Schlag, wenn danach ein Diagramm kam. Behoben und nachgeprüft (`magazin.js`, Foto liegt jetzt über den Säulen).
+
+**Nicht geprüft**
+- Nichts davon lief auf dem echten iPad oder Fernseher. Offen ist vor allem, ob Aquarell (rechnet auf der Grafikkarte) und Einzelteile dort flüssig laufen.
+- Einzelteile: Voll geprüft nur mit dem Mikroskop. Kamera und Laptop aus der Bibliothek zerlegt die Engine von selbst sauber (nur als Standbilder angesehen), Teile dort per Nummer ansprechen.

@@ -1,0 +1,29 @@
+/* @style {"fonts": ["archivo"], "preload": ["700 100px Archivo", "500 40px Archivo"]} */
+/* Ein gefaltetes Blatt in Gelb und Weiß, jeder Klick klappt ein Feld auf, schmale Schrift. Passt zu: Stadt, Reise, Verkehr, Anleitungen, Ablauf, Projektvorstellung, Erdkunde, Wirtschaft */
+:root{--bg:#B9C4CE;--tisch:#B9C4CE;--w:#FFFFFF;--g:#FFD21F;--s:#171A1F;--ink:#171A1F;--mute:#3A4048;--soft:#69717B;--accent:#8A6A00;--startbg:#B9C4CE;--startink:#171A1F;--fd:Archivo;--fdw:700;--fb:Archivo;--h-track:-.01em}
+.d-faltplan .fp{position:absolute;visibility:hidden;background:var(--w);transform-origin:0 0}
+.d-faltplan .fp.g{background:var(--g);--mute:#3A3414}.d-faltplan .fp.s{background:var(--s);--ink:#FFFFFF;--mute:#E4E8EC}
+.d-faltplan .fp>*{position:absolute;margin:0}
+.d-faltplan .sch{inset:0;background:#10161e;opacity:0;pointer-events:none;z-index:6}
+/* Falz: eine Seite fängt Licht, die andere liegt im Schatten */
+.d-faltplan .kn{pointer-events:none;z-index:1}.d-faltplan .d-b,.d-faltplan .foc,.d-faltplan .saul,.d-faltplan .maß,.d-faltplan .lin{z-index:2}
+.d-faltplan .kn.v{top:0;bottom:0;width:72px;margin-left:-36px;background:linear-gradient(90deg,rgba(20,28,40,0),rgba(20,28,40,.09) 49%,rgba(255,255,255,.55) 51%,rgba(255,255,255,0))}
+.d-faltplan .kn.q{left:0;right:0;height:72px;margin-top:-36px;background:linear-gradient(rgba(20,28,40,0),rgba(20,28,40,.08) 49%,rgba(255,255,255,.5) 51%,rgba(255,255,255,0))}
+.d-faltplan .fp::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:5}
+.d-faltplan .fp[data-h=l]::after{background:linear-gradient(90deg,rgba(20,28,40,.13),rgba(20,28,40,.03) 34px,rgba(20,28,40,0) 80px)}
+.d-faltplan .fp[data-h=t]::after{background:linear-gradient(rgba(20,28,40,.13),rgba(20,28,40,.03) 34px,rgba(20,28,40,0) 80px)}
+.d-faltplan .d-b{font-family:var(--fb),sans-serif;color:var(--ink);font-weight:520;line-height:1.2;font-variation-settings:"wdth" 88}
+.d-faltplan .t{margin:0;color:inherit;font-size:1em;font-weight:inherit;line-height:inherit;letter-spacing:inherit;text-wrap:balance}
+.d-faltplan .gr,.d-faltplan .vk,.d-faltplan .zl,.d-faltplan .tx{font-weight:700;line-height:1.04;letter-spacing:-.014em;font-variation-settings:"wdth" 68}
+.d-faltplan .zl,.d-faltplan .tx{font-weight:560;line-height:1.12;letter-spacing:-.006em;font-variation-settings:"wdth" 74}
+.d-faltplan .za{line-height:1.06;font-variant-numeric:tabular-nums}
+.d-faltplan .nb,.d-faltplan .d-src{color:var(--mute)}.d-faltplan .d-src{color:#2A323B}
+.d-faltplan .foc{position:absolute;inset:0}.d-faltplan .quellen .h2,.d-faltplan .quellen h2{font-variation-settings:"wdth" 68}
+/* Worum es gerade geht: ein schwarzer Rand an der Falzkante */
+.d-faltplan .nun{left:0;top:0;bottom:0;width:16px;background:var(--ink);opacity:var(--an,0);z-index:3}
+.d-faltplan .foto img{width:100%;height:100%;object-fit:cover;object-position:50% 42%;display:block}
+.d-faltplan .maß{border-bottom:0;background:#E3E8ED}.d-faltplan .maß i{position:absolute;inset:0;background:var(--g);transform-origin:0 0}
+.d-faltplan .maß::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(20,28,40,.13) 0 2px,rgba(20,28,40,0) 40px,rgba(20,28,40,0) calc(10% - 2px),rgba(255,255,255,.7) 10%)}
+.d-faltplan .saul i{position:absolute;inset:0;background:var(--s);transform-origin:0 100%}.d-faltplan .saul.hl i{background:var(--g)}
+.d-faltplan .lin{height:4px;background:var(--ink)}
+.d-faltplan .frei{position:absolute;inset:0;z-index:50}.d-faltplan .quellen{z-index:50}

@@ -18,7 +18,7 @@ from check import Browser, DECKS, OUT, url_of
 # Läuft in der Seite: misst in jedem Bild Deckkraft und Lage aller Texte und Grafiken der Publikumsansicht.
 SAMPLER = r"""(()=>{const st=document.querySelector('#aud .stage');if(!st)return 'no stage';
 const R0=st.getBoundingClientRect(),sc=R0.width/1920,SVG='http://www.w3.org/2000/svg';
-const opac=e=>{let o=1;for(let x=e;x&&x!==st;x=x.parentElement){const c=getComputedStyle(x);if(c.display==='none'||c.visibility==='hidden')return 0;o*=+c.opacity}return o};
+const opac=e=>{let o=1;for(let x=e;x&&x!==st;x=x.parentElement){const c=getComputedStyle(x);if(c.display==='none'||c.visibility==='hidden')return 0;o*=+c.opacity;/* Von der Kante gesehene Fläche: so gut wie unsichtbar */if(c.transform.startsWith('matrix3d')&&x.offsetWidth&&x.offsetHeight){const r=x.getBoundingClientRect(),k=innerWidth/1920;o*=Math.min(1,r.width/x.offsetWidth/k,r.height/x.offsetHeight/k)}}return o};
 const ownerOf=n=>{for(let x=n.parentElement;x&&x!==st;x=x.parentElement){if(x.namespaceURI===SVG){if(x.tagName==='text')return x;continue}
   const p=getComputedStyle(x).position;if((p==='absolute'||p==='fixed')&&!x.classList.contains('w'))return x}return n.parentElement};
 let ids=new WeakMap(),next=1,names={};const idOf=(e,t)=>{let i=ids.get(e);if(!i){i=next++;ids.set(e,i);names[i]=t}return i};
