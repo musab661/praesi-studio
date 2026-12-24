@@ -257,3 +257,16 @@ Musab: „Ja, du kannst eigentlich alle machen. Ich will aber nur auf jeden Fall
 - Felder, die im Raum wegklappen, sind nicht bei 90° unsichtbar, sondern wenn man genau auf ihre Kante schaut. Der Winkel hängt von der Lage auf der Bühne ab (`rand` in `faltplan.js`), sonst taucht ein Feld mit einem Schlag auf.
 - Löcher im Papier mit `evenodd` heben sich auf, wo sie sich überdecken. Das Kleine nur außerhalb der großen Öffnung zeichnen (`bogen` in `papierschnitt.js`).
 - Aquarell rechnet auf der Grafikkarte und nur, solange sich etwas ändert. In der Cloud ohne Grafikkarte dauert die Sprungprüfung deshalb lange.
+- Safari zeichnet verzögert: Wer eine kleine Leinwand mehrmals pro Bild neu füllt und jedes Mal ins Bild kopiert, bekommt überall den letzten Inhalt. Jeder Durchgang braucht eine eigene (`m3Teile`, Schatten der Einzelteile). Chromium zeigt den Fehler nicht.
+- Eine Drehrichtung darf nur wechseln, wenn das Blatt flach oder ganz weggeklappt ist, sonst kippt es beim schnellen Klicken auf die andere Seite.
+
+**Geprüft (nur in der Cloud, 24.12.2026)**
+- `check.py` auf demo-papierschnitt, demo-aquarell, demo-faltplan, demo-einzelteile, demo-pinnwand, demo-tafel: 0 Fehler. Warnungen nur bei demo-pinnwand (alter Inhalt: Quellenliste klein, eine Folie mit 31 Wörtern).
+- `snap.py` (vor, zurück, schnell) auf Test-Decks mit allen 20 Folienarten: Papierschnitt, Aquarell, Einzelteile 0 Fehler. Faltplan: 4 Funde, 2 behoben (Blatt kippte um), 2 waren ein Irrtum der Prüfung bei gekippten Flächen (Prüfung verbessert), Nachprüfung 0 Fehler.
+- Tafel `number` und Pinnwand `cards` einzeln mit `snap.py`.
+- Safari-Engine (WebKitGTK, je ein Folienwechsel mit drei Klicks): Papierschnitt und Aquarell ohne Sprung, Einzelteile nach dem Schatten-Fix ohne Sprung. Faltplan: Am Ende rückt ein Blattrand um höchstens einen Bildpunkt ein (bei halber Auflösung gemessen).
+- Referentenansicht der vier neuen Vorlagen angesehen.
+
+**Nicht geprüft**
+- Nichts davon lief auf dem echten iPad oder Fernseher. Offen ist vor allem, ob Aquarell (rechnet auf der Grafikkarte) und Einzelteile dort flüssig laufen.
+- Einzelteile: Voll geprüft nur mit dem Mikroskop. Kamera und Laptop aus der Bibliothek zerlegt die Engine von selbst sauber (nur als Standbilder angesehen), Teile dort per Nummer ansprechen.

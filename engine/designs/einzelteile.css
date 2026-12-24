@@ -12,3 +12,4 @@
 .d-einzelteile .foto{position:absolute;object-fit:cover;object-position:50% 42%}
 .d-einzelteile .onimg{--ink:#fff;--mute:#fff;--soft:rgba(255,255,255,.85)}
 .d-einzelteile .q-h{left:110px;top:90px;font-size:92px}
+.d-einzelteile .quellen{--q-acc:var(--mute)}
