@@ -51,7 +51,7 @@ let GR=76,WX=1040;const ort=j=>[WX+(j%10)*GR,B-(Math.floor(j/10)+1)*GR],START=j=
 const satz=p=>({p,t:0,aus:0,dir:1,f:DESIGN.feder(100,9)}),ziel=(q,p,now)=>{q.p=p;for(let j=0;j<100;j++)now?q.f.set(j,j<Math.round(p)?1:0):q.f.to(j,j<Math.round(p)?1:0,(j%10)*.02)};
 const wy=(q,j)=>{const[,y]=ort(j),d=y+GR+40;let o=0;const t=q.t-START(j),tf=Math.sqrt(2*d/G_);if(q.rauf){const u=K.clamp((q.t-.1-(9-Math.floor(j/10))*.03)/.62);o=(1180-y)*(1-HOCH(u))}else if(t<=0)o=-d;else if(t<tf)o=-d+G_*t*t/2;else{const u=(t-tf)/.16;if(u<1)o=-16*4*u*(1-u)}
   if(q.aus)o+=q.dir*(G_*q.aus*q.aus/2);return y+o};
-return{zahl:'blend',
+return{zahl:'blend',wild:true,/* laut ist hier der Standard, ruhig mit "wild": false im Deck */
 setup(spec){X_={...spec};ruhig=!spec.wild;[GR,WX]=ruhig?[60,1160]:[76,1040];return{}},
 slide:(()=>{const f=DESIGN.bau(SL,{src:{x:1020,y:1011,w:800,al:'r',k:'d-src'},tag:{x:100,y:1011,w:800}});return(s,i,X)=>{const r=f(s,i,X);/* Der Bodenstreifen liegt über den Pfeilern */return{...r,html:`<div class="sk">${r.html}</div>`}}})(),
 end:()=>({st:[{}]}),

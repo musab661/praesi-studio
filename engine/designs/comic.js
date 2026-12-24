@@ -4,7 +4,7 @@
 DESIGN.add('comic',(()=>{
 const {box,list,shares,value,stepsIn,plain,el}=DESIGN,NP=9,PF=12,XT=NP*PF,F={st:XT,sx:XT+1,sy:XT+2,bl:XT+3,b:XT+4/* 4 Werte: x y w h */,zx:XT+8,zy:XT+9,fr:XT+10,dr:XT+11,ra:XT+12},NF=XT+13,G=24,L0=40,T0=40,R0=1880,B0=1040;let X_={},ruhig=true;
 const FARBE={g:[255,210,63],b:[92,200,226],w:[255,255,255],r:[232,56,66],p:[255,157,176],n:[205,232,120],x:[226,226,222],z:[246,246,243]},
-/* Ruhige Fassung (Standard): weiße Panels, nur das aktuelle ist hell getönt. Mit "wild": true gelten die vollen Farben oben */
+/* Ruhige Fassung ("wild": false im Deck): weiße Panels, nur das aktuelle ist hell getönt. Sonst gelten die vollen Farben oben */
 RUHE={w:[255,255,255],x:[250,248,243],z:[250,248,243],g:[253,236,190],b:[255,255,255],p:[255,255,255],n:[255,255,255],r:[253,236,190]},farbe=f=>(ruhig?RUHE:FARBE)[f],
 /* Farbe von Panel j, wenn Panel k an der Reihe ist: ruhig ist nur das aktuelle getönt */
 ton=(bunt,j,k)=>ruhig?(j===k?'g':'w'):bunt;
@@ -75,7 +75,7 @@ function malen(g,S){const x=S.f.x,I=S.C.i;g.fillStyle=K.css(S.C.bg);g.fillRect(0
     g.restore();weg(g,Q);g.strokeStyle=K.css(I,K.clamp(x[o+11]));g.lineWidth=ruhig?4:Math.min(11,w*.12,h*.3+3);g.stroke()}
   /* Explosion */const st=K.clamp(x[F.st]*1);if(st>.01){const pts=(q,dx,dy)=>{g.beginPath();stern.forEach((r,m)=>{const a=m/36*Math.PI*2-.12,X=x[F.sx]+dx+Math.cos(a)*r*720*q,Y=x[F.sy]+dy+Math.sin(a)*r*395*q;m?g.lineTo(X,Y):g.moveTo(X,Y)});g.closePath()};if(ruhig){g.fillStyle=K.css(RUHE.g);pts(st*.94,0,0);g.fill();g.lineWidth=4;g.strokeStyle=K.css(I);g.stroke()}else{g.fillStyle=K.css(I);pts(st,14,16);g.fill();g.fillStyle=K.css(FARBE.g);pts(st,0,0);g.fill();g.lineWidth=11;g.strokeStyle=K.css(I);g.stroke();g.fillStyle=K.css(FARBE.r);pts(st*.84,0,0);g.fill()}}
   /* Sprechblase: Körper und Zipfel in einem Zug */const bl=K.clamp(x[F.bl]);if(bl>.01){const cx=x[F.b],cy=x[F.b+1],a=x[F.b+2]/2*bl,h=x[F.b+3]/2*bl,zx=cx+(x[F.zx]-cx)*bl,zy=cy+(x[F.zy]-cy)*bl,t0=2.02,t1=1.74,N=56,e=.62,pt=t=>{const c=Math.cos(t),s=Math.sin(t);return[cx+Math.sign(c)*Math.pow(Math.abs(c),e)*a,cy+Math.sign(s)*Math.pow(Math.abs(s),e)*h]};const form=()=>{g.beginPath();for(let m=0;m<=N;m++){const t=t0+(Math.PI*2-(t0-t1))*m/N,p=pt(t);m?g.lineTo(...p):g.moveTo(...p)}const p=pt(t1),q=pt(t0);g.quadraticCurveTo((p[0]+zx)/2+30,(p[1]+zy)/2+20,zx,zy);g.quadraticCurveTo((q[0]+zx)/2+10,(q[1]+zy)/2-10,...q);g.closePath()};if(!ruhig){g.save();g.translate(12,14);form();g.fillStyle=K.css(I);g.fill();g.restore()}form();g.fillStyle='#fff';g.fill();g.lineWidth=ruhig?4:11;g.lineJoin='round';g.strokeStyle=K.css(I);g.stroke()}}
-return{zahl:'blend',
+return{zahl:'blend',wild:true,/* laut ist hier der Standard, ruhig mit "wild": false im Deck */
 setup(spec){X_=spec;ruhig=!spec.wild;X_.ph=0;return{}},
 slide(s,i,X){const lay=s.layout||(s.html?'custom':'text');if(!SL[lay])throw new Error(`Folie ${i+1}: unbekannte Vorlage "${lay}"`);X.n=X.n||{};const n=X.n[lay]=(X.n[lay]??-1)+1,r=SL[lay](s,n,i);
   return{html:r.h+src(s,r.re)+(s.tag&&lay==='title'?kap(s.tag,{k:'d-tag',x:1200,al:'r',y:70,w:620,h:60,va:'m',max:30,min:20,f:'weiss',dl:0}):''),steps:r.k,st:r.d}},

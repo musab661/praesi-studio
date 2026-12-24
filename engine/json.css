@@ -45,4 +45,11 @@
 /* Textkasten der Designs (design.js): fester Platz, die Schriftgröße wird gemessen und steht am Inhalt */
 .d-b{position:absolute}.d-b>.d-i{position:absolute;left:0;right:0;margin:0}
 .d-i>*{position:static;margin:0;font-size:1em}.d-i .t{line-height:1.24}
+/* Ruhige Designs aus DESIGN.grund (design.js): Schrift und Farben kommen aus dem CSS des Designs (--fd Überschrift, --fb Text, --wt Stärke) */
+.d-grund .d-b{font-family:var(--fb),sans-serif;color:var(--ink);font-weight:var(--wt,450);line-height:1.24;letter-spacing:var(--t-track,-.008em)}
+.d-grund .d-i .t{margin:0;color:inherit;font-family:inherit;font-size:1em;font-weight:inherit;line-height:inherit;letter-spacing:inherit}
+.d-grund .gr,.d-grund .hd,.d-grund .za{font-family:var(--fd),sans-serif;font-weight:var(--fdw);letter-spacing:var(--h-track);line-height:1.12}.d-grund .gr .t,.d-grund .hd .t,.d-grund .zi .t{text-wrap:balance}
+.d-grund .za{line-height:1;font-variant-numeric:tabular-nums}.d-grund .za .t{white-space:nowrap}.d-grund .vk,.d-grund .kk{font-weight:var(--wk,560)}.d-grund .wt{font-variant-numeric:tabular-nums}
+.d-grund .nb,.d-grund .d-src,.d-grund .d-tag{color:var(--mute)}.d-grund .akz,.d-grund .an{color:var(--accent)}
+.d-grund .foc .nb{color:var(--ink)}.d-grund .foc{position:absolute;inset:0}.d-grund .foto{position:absolute;overflow:hidden}.d-grund .foto.rund{border-radius:50%}.d-grund .foto img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 42%}
 .d-src .t,.d-tag .t{color:var(--soft)}

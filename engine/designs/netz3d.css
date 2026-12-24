@@ -1,0 +1,3 @@
+/* @style {"fonts": ["jost"], "preload": ["500 100px Jost", "400 40px Jost"]} */
+/* Räumliches Netz auf Dunkel, das sich sehr langsam dreht, bei jeder Folie fährt die Kamera zu einem anderen Knoten. Passt zu: Künstliche Intelligenz, Gehirn, Internet, Weltall, Forschung, Zukunft */
+:root{--bg:#15181F;--ink:#ECEAE4;--mute:#B4B8C0;--soft:#8D929D;--accent:#D8B06F;--knoten:#C3C8D2;--faden:#8B93A3;--startbg:#15181F;--startink:#ECEAE4;--fd:Jost;--fdw:500;--fb:Jost;--wt:400;--wk:500;--h-track:-.012em;--t-track:.002em}
