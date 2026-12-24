@@ -94,9 +94,9 @@ update(st,S,id,L,s,t,T,dt){if(S.i<0)return;if(!dt||reduced){if(!S.ruhe)aim(S,S.i
 paint(g,S){const C=S.C||(S.C=[DESIGN.col('--schwach'),DESIGN.col('--ink')]);
   /* Das Foto geht in der Richtung auf, in der die Welle durch den Faden läuft */
   for(const p of S.ph){const q=DESIGN.photo(p.src);if(!q.ok)continue;const[x,y,w,h]=p.R,e=u=>u*u*(3-2*u),a=e(p.a),b=e(p.b);if(b<=a)continue;const l=S.rw?1-b:a,r=S.rw?1-a:b;g.save();g.beginPath();if(p.rand){const W=K.wave(L0,R0,818,16,1250,.4).filter(q=>q[0]>=x+w*l-16&&q[0]<=x+w*r+16);g.rect(x+w*l,0,w*(r-l),h+40);g.clip();g.beginPath();g.moveTo(W[0][0],-10);W.forEach(q=>g.lineTo(...q));g.lineTo(W[W.length-1][0],-10);g.clip();const H=h+20;g.drawImage(q.im,...DESIGN.crop(q,w,H),x,0,w,H)}else{g.rect(x+w*l,y,w*(r-l),h);g.clip();g.drawImage(q.im,...DESIGN.crop(q,w,h),x,y,w,h)}g.restore()}
-  g.lineCap='round';g.lineJoin='round';const X=S.x,Y=S.y,z=j=>{const k=K.clamp(S.k[j]);return(k*24+.5|0)*1000+Math.round(S.w[j]*4)};
+  g.lineCap='round';g.lineJoin='round';const X=S.x,Y=S.y,z=j=>{const k=K.clamp(S.k[j]);/* Stärke in feinen Stufen, sonst rückt sie am Ende sichtbar */return(k*24+.5|0)*1000+Math.round(S.w[j]*12)};
   /* erst die schwachen Teile, dann die starken darüber */
-  for(const stark of[0,1]){let j=0;while(j<N-1){const c=z(j+1);let e=j+1;while(e<N-1&&z(e+1)===c)e++;const k=(c/1000|0)/24;if((k>.5)===!!stark){g.strokeStyle=K.css(C[0].map((v,m)=>v+(C[1][m]-v)*k));g.lineWidth=(c%1000)/4;g.beginPath();g.moveTo(X[j],Y[j]);for(let m=j+1;m<e;m++)g.quadraticCurveTo(X[m],Y[m],(X[m]+X[m+1])/2,(Y[m]+Y[m+1])/2);g.lineTo(X[e],Y[e]);g.stroke()}j=e}}},
+  for(const stark of[0,1]){let j=0;while(j<N-1){const c=z(j+1);let e=j+1;while(e<N-1&&z(e+1)===c)e++;const k=(c/1000|0)/24;if((k>.5)===!!stark){g.strokeStyle=K.css(C[0].map((v,m)=>v+(C[1][m]-v)*k));g.lineWidth=(c%1000)/12;g.beginPath();g.moveTo(X[j],Y[j]);for(let m=j+1;m<e;m++)g.quadraticCurveTo(X[m],Y[m],(X[m]+X[m+1])/2,(Y[m]+Y[m+1])/2);g.lineTo(X[e],Y[e]);g.stroke()}j=e}}},
 stat(S,id,L,i,k){aim(S,i,k,true)}}),
 /* Text wird von links nach rechts freigegeben, wie die Welle durch den Faden läuft */
 way(){const wisch=(e,a,b,d,o)=>flow(e,'wisch',[a,b],d,x=>{const[l,r]=x,z=l<.0005&&r>.9995;e.style.clipPath=z?'':`inset(-20% ${((1-r)*108-4).toFixed(2)}% -20% ${(l*108-4).toFixed(2)}%)`},o);

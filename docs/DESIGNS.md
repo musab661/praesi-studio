@@ -19,17 +19,17 @@ Die Kategorien sind dieselben wie in der Galerie der App und nach Aussehen sorti
 
 | Kategorie | `design` | Element, das sich durchzieht | Bewegung | Übergang | Passt zu | Braucht |
 |---|---|---|---|---|---|---|
-| Schlicht | `klartext` | ein kurzer Strich, der auf die aktuelle Zeile zeigt | ruhig, Zeilen rücken nach oben | die Spalte schiebt weiter, der Strich bleibt stehen | jedes Thema, Referat, Verteidigung | nichts |
+| Schlicht | `klartext` | ein kurzer Strich, der auf die aktuelle Zeile zeigt | ruhig, Zeilen rücken nach oben, solange die Überschrift im Bild bleibt | die Spalte schiebt weiter, der Strich rückt mit | jedes Thema, Referat, Verteidigung | nichts |
 | Schlicht | `gliederung` | die Kapitelliste links mit grüner Marke | ruhig wie beim Lesen | bei jedem Kapitel wird die Liste groß | GFS, Facharbeit, längeres Referat | mindestens zwei Kapitel |
 | Schlicht | `punkt` | ein roter Punkt, sonst fast nichts: ein Satz in der Mitte | der Punkt wächst, teilt sich, wird Schlusspunkt | Gesagtes schrumpft zu kleinen Punkten | kurzer Vortrag, wenige klare Aussagen | sehr kurze Texte |
 | Schlicht | `tageslicht` | eine Sonne, die vom Morgen bis zum Abend wandert | weich und langsam | Himmel und Hügel ändern ihre Farbe, die Sonne zieht weiter | Gesundheit, Psychologie, Umwelt, Ethik, Vorstellung, jüngeres Publikum | nichts |
 | Schlicht | `magazin` | eine Spalte aus Foto oder Farbe über die volle Höhe | wie ein Vorhang: eine Kante fährt vor, die andere folgt | die Spalte wechselt Breite und Platz | Kunst, Mode, Film, Architektur, Literatur, Porträts | gut: 2–4 schöne Fotos |
-| Schlicht | `nachtlicht` | ein Textblock im Dunkeln, das Wort ist die Hauptsache | nichts bewegt sich, Worte werden hell | der Text geht aus und der nächste geht an | Gedicht, Rede, ernste Themen, Musik, Astronomie | dunkler Raum oder starker Beamer |
+| Schlicht | `nachtlicht` | Zeilen im Dunkeln, das Wort ist die Hauptsache | nichts bewegt sich, Worte werden hell | der Text geht aus und der nächste geht an | Gedicht, Rede, ernste Themen, Musik, Astronomie | dunkler Raum oder starker Beamer |
 | Bewegte Formen | `schwarm` | immer dieselben 1500 Punkte, mal in der Mitte, mal neben dem Text | organisch, fließend | Punkte fliegen und werden zum nächsten Bild | Menschen, Mengen, Statistik, Zellen, Netzwerke | nichts (gut: Zahlen, 1–2 Fotos) |
 | Bewegte Formen | `kacheln` | 100 Kacheln | bauen sich um | jede Kachel wandert an ihren neuen Platz | Statistik, Umfragen, Wirtschaft, Mathe | Zahlen (Anteile, Balken, Mengen) |
 | Bewegte Formen | `trennlinie` | die Kante zwischen zwei Flächen | schnell, hart, präzise | Kante kippt und dreht sich, Text verschwindet dahinter | Pro und Contra, vorher/nachher, Debatten, Anteile | nichts |
 | Bewegte Formen | `faden` | ein einziger Faden ohne Ende | fließt wie mit dem Stift gezogen | derselbe Faden biegt sich zur nächsten Form | Zeitverlauf, Biografie, Zusammenhänge, Geschichte mit rotem Faden | nichts (gut: Zahlen über Jahre) |
-| Bewegte Formen | `tropfen` | weiße Tropfen, in denen der Text steht | teilen sich, verschmelzen, federn nach | Tropfen fließen zur nächsten Aufteilung | Biologie, Wasser, Ernährung, Gesundheit, Anteile | kurze Texte |
+| Bewegte Formen | `tropfen` | ein weicher Tropfen um den Gedanken, um den es gerade geht | fließt weiter, teilt sich, verschmilzt | Tropfen fließen zur nächsten Aufteilung | Biologie, Wasser, Ernährung, Gesundheit, Anteile | kurze Texte |
 | Bewegte Formen | `wellen` | fünfzig Linien über die ganze Folie | schwingen, werden dick und wieder dünn | die Linien öffnen sich um den nächsten Text | Musik, Schall, Physik, Kunst, Meer, Energie | gut: Zahlen, 1 kontrastreiches Foto |
 | Papier & Handgemacht | `tafel` | Kreide auf der Schultafel, Strichliste pro Folie | wird angeschrieben | ein Schwamm wischt in vier Bahnen | Unterricht, Mathe, Physik, Schritt für Schritt | nichts |
 | Papier & Handgemacht | `buch` | ein Buch mit Lesebändchen | schwer, wie Papier | echte Seiten werden umgeblättert | Geschichte, Literatur, Biografie, Religion | nichts (gut: Bilder) |
@@ -67,7 +67,7 @@ Diese fünf stehen nicht in der Galerie, laufen in Engine und App aber ganz norm
 | Nur auf Wunsch | `pixel` | eine Pixelfigur, die durch ein Level läuft | rennt, springt, sammelt ein | die Welt rollt weiter, der Text rollt mit | Spiele, Informatik, Motivation, Schritte und Etappen | kurze Texte |
 | Nur auf Wunsch | `anzeigetafel` | eine Klapptafel wie am Bahnhof | jeder Buchstabe blättert auf seinen Platz | alle Klappen werden leer und blättern neu | Reisen, Verkehr, Zeitgeschichte, Europa, Ablauf | sehr wenig Text |
 
-**Laut statt ruhig.** `"wild": true` am Deck holt bei `papierschnitt` die bunten Bögen und bei `cockpit` das große Instrument zurück. Umgekehrt macht `"wild": false` aus `comic` und `schwerkraft` eine ruhige Fassung. Bei allen anderen Designs ändert `wild` nichts. Kräftige eigene Farben gehen überall mit `colors` (`JSON.md`). Auch das nur, wenn es ausdrücklich gewünscht ist.
+**Laut statt ruhig.** `"wild": true` am Deck holt die laute Fassung zurück: `papierschnitt` (bunte Bögen), `cockpit` (großes Instrument), `tageslicht` (riesige Sonne, kräftige Farben), `nachtlicht` (ein großer Textblock), `kacheln` (violette Wand auf dem Titel, Streifen am Rand), `trennlinie` (Kante mitten durch Titel und Zahl), `faden` (gelber Grund, dicker Faden), `tropfen` (Koralle, jeder Punkt in einem Tropfen). Umgekehrt macht `"wild": false` aus `comic` und `schwerkraft` eine ruhige Fassung. Bei allen anderen Designs ändert `wild` nichts. Kräftige eigene Farben gehen überall mit `colors` (`JSON.md`). Auch das nur, wenn es ausdrücklich gewünscht ist.
 
 ## Ruhe-Regeln
 
@@ -95,7 +95,7 @@ Beispiele: `engine/decks/demo-NAME.json`. Alle haben nur Platzhalter-Text: Aufba
 
 **magazin.** `"img"` geht auch auf `title`, `text` und `number`: Dann zeigt die Spalte das Foto statt der Farbe. Hochkant-Fotos passen am besten.
 
-**nachtlicht.** Alles steht von Anfang an schwach da und wird beim Klicken hell. Wer etwas noch nicht zeigen will, nimmt `question` mit `answer`. Auf schwachen Beamern in hellen Räumen ein helles Design nehmen.
+**nachtlicht.** Kommendes ist noch ganz dunkel und wird beim Klicken Wort für Wort hell, Gesagtes glimmt nach. Auf schwachen Beamern in hellen Räumen ein helles Design nehmen.
 
 **Echte Mengen im Vergleich (kacheln, faden, tropfen, wellen).** Steht in `compare` links und rechts am Anfang von `text` eine Zahl mit derselben Einheit (`"2 Millionen Tonnen"` und `"380 Millionen Tonnen"`), zeigt das Design die Mengen im echten Verhältnis: Kacheln, Waage, Kreisflächen, Balken. Sonst geht auch `"value": 380` an der Seite. Bei verschiedenen Einheiten bleibt es ein Vergleich mit Text.
 
@@ -147,7 +147,7 @@ Beispiele: `engine/decks/demo-NAME.json`. Alle haben nur Platzhalter-Text: Aufba
 
 **anzeigetafel.** Alles steht in Großbuchstaben auf Klappen. Nur kurze Texte: Überschriften bis etwa 40 Zeichen, Punkte bis etwa 45. `cards` stehen untereinander wie Abfahrten, links das Stichwort (kurz, z. B. eine Uhrzeit oder Jahreszahl), rechts der Text. `fx` wirkt hier nicht.
 
-**trennlinie.** Ein Anteil teilt die Fläche: `"value": "71 %"` = 71 % des Bildschirms. Mehrere Werte (`["20 %", "45 %"]`) schieben die Kante pro Klick.
+**trennlinie.** Ein Anteil teilt die Fläche: `"value": "71 %"` = 71 % des Bildschirms. Mehrere Werte (`["20 %", "45 %"]`) schieben die Kante pro Klick, die Zahl steht immer auf der größeren Seite.
 
 **schwarm.** `"dots": {"n": 1500}` am Deck ändert die Zahl der Punkte (höchstens 2600). Zahlen, Balken, Anteile und Fotos entstehen aus denselben Punkten.
 

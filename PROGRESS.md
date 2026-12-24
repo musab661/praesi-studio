@@ -375,12 +375,17 @@ In den Vorlagen ist insgesamt zu viel los (Farben, Kontrast, großer Text, Objek
 - bleibt laut: plakat, comic, laufband, schlagzeile, siebdruck, schwerkraft
 - nur auf Wunsch: chat, editor, desktop, pixel, anzeigetafel
 - fertig in Schritt b: netz, netz3d, schichten, cockpit (heißt in der Galerie „Leuchtring“), leiterbahn, techhell, papierschnitt
-- noch beruhigen (Schritt c): tageslicht, nachtlicht, kacheln, trennlinie, faden, tropfen, aquarell, faltplan, karte, tiefenfahrt; bei vitrine und einzelteile nur Text und Kontrast
+- fertig in Schritt c, Runde 1 (Schlicht, Bewegte Formen): tageslicht, nachtlicht, kacheln, trennlinie, faden, tropfen (alle mit `"wild": true` für die laute Fassung), dazu die Kleinigkeiten bei klartext, gliederung, punkt, magazin und lesbarer gesagter Text bei schwarm, wellen
+- noch offen (Schritt c, Runde 2: Papier & Handgemacht, Kamera & Raum):
+  - tafel nur Kontrast; buch Text bei 5 Punkten größer; pinnwand Text auf den Zetteln größer
+  - aquarell: ein Farbfleck statt drei, blasser (wild); faltplan: wenig Gelb, Titel kleiner, Falze nicht hinter Text (wild)
+  - karte: blasser, keine Kästen hinter dem Titel, nur eine Route (wild); tiefenfahrt: Punkte kleiner, Partikel weg, feinere Skala (wild)
+  - vitrine: höchstens 3 Zeilen, sonst Liste daneben, winziger Text weg; einzelteile nur Text und Kontrast; fenster nur Kontrast
 - Gilt für alle aus Schritt c: Gesagte Stichpunkte sind auf hellem Grund zu blass (gemessen 1,8:1 bis 2,4:1), Ziel mindestens 4,5:1.
 
 **Stand im Code nach Schritt b**
 - `DESIGN.grund()` in `design.js` liefert ruhige Folienvorlagen für Designs, deren Element neben dem Text steht. Schritt c kann sie mitbenutzen.
-- `"wild"`: laut auf Wunsch bei papierschnitt und cockpit, ruhig auf Wunsch (`false`) bei comic und schwerkraft.
+- `"wild"`: laut auf Wunsch bei papierschnitt, cockpit, tageslicht, nachtlicht, kacheln, trennlinie, faden und tropfen, ruhig auf Wunsch (`false`) bei comic und schwerkraft.
 - Behoben: `fit()` in `design.js` lief endlos, wenn die größte Schrift Kommastellen hatte. Laufband blieb dadurch bei 5 Stichpunkten hängen (steckt in jeder IPA von builds\2026-12-24-4 und -5).
 - `DESIGN.balken()` in `design.js`: Balken wechseln Platz, Länge und Farbe weich, auch von Diagramm zu Diagramm und beim Verlassen der Folie.
 
