@@ -32,7 +32,11 @@
   "siebdruck": {"name": "Screen Print", "look": "Two inks pulled over the paper one after the other, photos as coarse dots", "fits": "art, music, concerts, protest, environment, fashion, the 60s and 70s, travel, culture"},
   "schwerkraft": {"name": "Gravity", "look": "Statements drop in as heavy blocks, slam into the floor and pile up", "fits": "physics, building, economics, debts and burdens, sport, building an argument, motivation"},
   "cockpit": {"name": "Cockpit", "look": "A large instrument on black that turns, measures and points at the current line", "fits": "technology, computer science, AI, space, cars, energy, physics"},
-  "chat": {"name": "Chat", "look": "The talk as a group chat: messages, polls and voice messages in one running thread", "fits": "social media, youth, politics, opinions, interviews, media studies, ethics"}
+  "chat": {"name": "Chat", "look": "The talk as a group chat: messages, polls and voice messages in one running thread", "fits": "social media, youth, politics, opinions, interviews, media studies, ethics"},
+  "editor": {"name": "Editor", "look": "The talk as a code file: the caret types every sentence, old text is selected and deleted", "fits": "programming, computer science, AI, websites, language and writing, logic, encryption"},
+  "desktop": {"name": "Desktop", "look": "A computer from the nineties: every slide is a window that opens from the bar, and the mouse pointer ticks off the points", "fits": "history of computing, internet, privacy, the nineties, media, office and work, fake news"},
+  "pixel": {"name": "Pixel", "look": "An 8-bit game: a pixel character runs through the level, collects points and knocks cards out of crates", "fits": "games, computer science, rewards and motivation, steps and stages, youth culture, playful maths"},
+  "anzeigetafel": {"name": "Departure Board", "look": "A split-flap board like in old stations, every letter flips into place", "fits": "travel, transport, contemporary history, Europe, economics, schedules and timetables, numbers and records"}
  },
  "texts": {
   " %": "%", "1.000": "1,000", "25 %": "25%", "50 %": "50%", "75 %": "75%",

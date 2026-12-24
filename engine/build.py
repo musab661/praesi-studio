@@ -74,6 +74,8 @@ FONTS = {
     'archivo':   ('Archivo', F + 'Archivo-VF.woff2', '100 900'),          # Archivo: Grotesk mit Breiten-Achse (font-variation-settings "wdth" 62–125), schmal bis breit
     'jost':      ('Jost', F + 'Jost-VF.woff2', '100 900'),                # Jost: geometrisch wie Futura, wirkt wie ein Filmtitel, auch klein gut lesbar
     'plexmono':  ('PlexMono', [(F + 'IBMPlexMono-Regular.woff2', '400', 'normal'), (F + 'IBMPlexMono-Medium.woff2', '500', 'normal'), (F + 'IBMPlexMono-SemiBold.woff2', '600', 'normal')]),  # IBM Plex Mono: Daten, Technik, Beschriftungen
+    'jersey':    ('Jersey', F + 'Jersey10-Regular.woff2', '400'),        # Jersey 10: kräftige Pixelschrift, auch als Text gut lesbar (Spiele)
+    'arimo':     ('Arimo', F + 'Arimo-VF.woff2', '400 700'),             # Arimo: sachlich wie Arial, alte Computer, Formulare
 }
 def fontface(key):
     fam, f, *rest = FONTS[key]

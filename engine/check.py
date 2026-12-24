@@ -158,7 +158,7 @@ const cv=st.querySelector('canvas'),g=cv&&cv.getContext('2d');let D=null,CW=0,CH
 const cf=CW/1920,cover=(x,y,w,h)=>{if(!D)return 0;const X0=Math.max(0,x*cf|0),Y0=Math.max(0,y*cf|0),X1=Math.min(CW,(x+w)*cf|0),Y1=Math.min(CH,(y+h)*cf|0);let n=0,m=0;
   for(let yy=Y0;yy<Y1;yy+=2)for(let xx=X0;xx<X1;xx+=2){m++;if(D[(yy*CW+xx)*4+3]>60)n++}return m?n/m:0};
 /* In diesen Designs ist die gezeichnete Fläche der Untergrund des Textes, keine Grafik dahinter */
-const bgCanvas=cover(0,0,1920,1080)>.5||!!st.closest('.d-trennlinie,.d-plakat,.d-pinnwand,.d-fenster,.d-punkt,.d-comic,.d-karte,.d-buch,.d-tafel,.d-tageslicht,.d-magazin,.d-tropfen,.d-wellen,.d-laufband,.d-siebdruck,.d-schlagzeile,.d-schwerkraft');
+const bgCanvas=cover(0,0,1920,1080)>.5||!!st.closest('.d-trennlinie,.d-plakat,.d-pinnwand,.d-fenster,.d-punkt,.d-comic,.d-karte,.d-buch,.d-tafel,.d-tageslicht,.d-magazin,.d-tropfen,.d-wellen,.d-laufband,.d-siebdruck,.d-schlagzeile,.d-schwerkraft,.d-anzeigetafel,.d-pixel,.d-desktop,.d-editor');
 /* Folientext in Lesereihenfolge; einzeln gesetzte Buchstaben (Buchstaben-Animationen) wieder zu Wörtern zusammenfügen */
 const seq=main.filter(b=>!b.src).sort((a,c)=>Math.round(a.y/40)-Math.round(c.y/40)||a.x-c.x);let txt='';
 seq.forEach((b,i)=>{const p=seq[i-1],glue=p&&p.t.length<=2&&b.t.length<=2&&Math.abs(p.y-b.y)<b.h*.5&&b.x-(p.x+p.w)<b.fs*.3;txt+=(glue?'':' ')+b.t});

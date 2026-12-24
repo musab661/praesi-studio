@@ -32,6 +32,10 @@
     "siebdruck": {"name": "Siebdruck", "group": "Laut & Plakativ", "deck": "demo-siebdruck"},
     "schwerkraft": {"name": "Schwerkraft", "group": "Laut & Plakativ", "deck": "demo-schwerkraft"},
     "cockpit": {"name": "Cockpit", "group": "Digital", "deck": "demo-cockpit"},
-    "chat": {"name": "Chat", "group": "Digital", "deck": "demo-chat"}
+    "chat": {"name": "Chat", "group": "Digital", "deck": "demo-chat"},
+    "editor": {"name": "Editor", "group": "Digital", "deck": "demo-editor"},
+    "desktop": {"name": "Desktop", "group": "Digital", "deck": "demo-desktop"},
+    "pixel": {"name": "Pixel", "group": "Digital", "deck": "demo-pixel"},
+    "anzeigetafel": {"name": "Anzeigetafel", "group": "Digital", "deck": "demo-anzeigetafel"}
   }
 }

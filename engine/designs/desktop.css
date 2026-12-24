@@ -1,0 +1,38 @@
+/* @style {"fonts": ["arimo"], "preload": ["400 60px Arimo", "700 100px Arimo"]} */
+/* Ein Computer der Neunziger: Jede Folie ist ein Fenster, das aus der Leiste aufgeht, der Mauszeiger hakt Punkte ab. Passt zu: Computergeschichte, Internet, Datenschutz, Neunziger, Medien, Büro und Arbeit, Fake News */
+:root{--bg:#0A8480;--ink:#111111;--mute:#333333;--soft:#4A4A4A;--accent:#10207F;--startbg:#0A8480;--startink:#FFFFFF;--fd:Arimo;--fdw:700;--fb:Arimo;--h-track:-.01em}
+.d-desktop .d-b{font-family:Arimo,Arial,sans-serif;font-weight:400;color:#111;line-height:1.16}
+.d-desktop .t{margin:0;font:inherit;color:inherit;line-height:inherit;letter-spacing:inherit;text-wrap:balance}
+.d-desktop .fett{font-weight:700;letter-spacing:-.025em;line-height:1.04}
+.d-desktop .za{letter-spacing:-.045em;line-height:1;color:#10207F}
+.d-desktop .frei{color:#fff}
+.d-desktop .fe{position:absolute;background:#C6C6C6;box-shadow:inset 4px 4px 0 #fff,inset -4px -4px 0 #5C5C5C,0 0 0 2px #1B1B1B}
+.d-desktop .kz{position:absolute;left:8px;right:8px;top:8px;height:76px;background:#7D7D7D;overflow:hidden}
+.d-desktop .kz .bl{--an:1;position:absolute;inset:0;background:#10207F;opacity:var(--an)}
+.d-desktop .kt{color:#fff;font-weight:700;letter-spacing:-.01em;white-space:nowrap}
+.d-desktop .kn{position:absolute;right:12px;top:12px;display:flex;gap:6px}
+.d-desktop .kn i{position:relative;width:56px;height:52px;background:#C6C6C6;box-shadow:inset 4px 4px 0 #fff,inset -4px -4px 0 #5C5C5C}
+.d-desktop .kn .mi::after{content:"";position:absolute;left:14px;bottom:12px;width:20px;height:6px;background:#111}
+.d-desktop .kn .ma::after{content:"";position:absolute;left:14px;top:12px;width:28px;height:26px;box-sizing:border-box;border:3px solid #111;border-top-width:8px}
+.d-desktop .kn .zu::after{content:"";position:absolute;left:14px;top:12px;width:28px;height:28px;background:#111;clip-path:polygon(0 0,22% 0,50% 32%,78% 0,100% 0,64% 48%,100% 100%,78% 100%,50% 66%,22% 100%,0 100%,36% 48%)}
+.d-desktop .wf{position:absolute;background:#fff;box-shadow:inset 4px 4px 0 #6E6E6E,inset -4px -4px 0 #F4F4F4;overflow:hidden}
+.d-desktop .foc{position:absolute;inset:0}
+.d-desktop .zl{--an:0;position:absolute;left:20px;right:20px;background:color-mix(in srgb,#10207F calc(var(--an)*100%),#fff)}
+.d-desktop .zl .d-b{color:color-mix(in srgb,#fff calc(var(--an)*100%),#111)}
+.d-desktop .hk{position:absolute;left:20px;background:#fff;box-shadow:inset 4px 4px 0 #6E6E6E,inset -4px -4px 0 #D8D8D8,0 0 0 2px #C6C6C6}
+.d-desktop .hk b{position:absolute;inset:20%;background:#111;clip-path:polygon(0 42%,16% 42%,38% 66%,84% 12%,100% 12%,100% 36%,38% 98%,0 62%)}
+.d-desktop .ta{position:absolute;width:300px;height:92px;background:#C6C6C6;box-shadow:inset 4px 4px 0 #fff,inset -4px -4px 0 #5C5C5C,0 0 0 3px #111;display:grid;place-items:center;font:600 44px Arimo,Arial,sans-serif;color:#111}
+.d-desktop .bk{position:absolute;inset:16px;display:flex;gap:8px}
+.d-desktop .bk i{flex:1;background:#10207F;transform-origin:0 50%}
+.d-desktop .sa{position:absolute;transform-origin:50% 100%;background:#10207F}
+.d-desktop .sa.grau{background:#8E9AC4}
+.d-desktop .gi,.d-desktop .gl{position:absolute;left:40px;height:3px;background:#DDD}
+.d-desktop .gl{background:#111;height:4px}
+.d-desktop .wert{position:absolute;left:0;width:100%;height:0}
+.d-desktop .ph{position:absolute;left:4px;top:4px;width:calc(100% - 8px);height:calc(100% - 8px);object-fit:cover;display:block}
+.d-desktop .d-src{color:#fff;font-weight:500}
+/* Mauszeiger: der klassische Pfeil, weiß mit schwarzem Rand */
+.d-desktop .zeiger{position:absolute;left:0;top:0;width:66px;height:104px;z-index:6;pointer-events:none;transform-origin:0 0;background:#111;clip-path:polygon(0 0,66px 66px,40px 66px,56px 98px,38px 104px,24px 74px,0 94px)}
+.d-desktop .zeiger::after{content:"";position:absolute;inset:0;background:#fff;clip-path:polygon(7px 17px,49px 59px,29px 59px,46px 93px,41px 95px,26px 61px,7px 78px)}
+.d-desktop .q-f{color:#4A4A4A;bottom:auto;top:918px}
+.d-desktop .kt .t,.d-desktop .za .t{white-space:nowrap}
