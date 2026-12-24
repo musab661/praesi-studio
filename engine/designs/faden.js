@@ -3,7 +3,7 @@
    Beim Text unterstreicht er, worüber gerade gesprochen wird. Die Änderung läuft wie eine Welle von links nach rechts durch den Faden, und der Text wird in derselben Richtung freigegeben.
    Formen kommen aus kit.js (glyphs, arc, curl, scribble) und formen.js (Waage). */
 DESIGN.add('faden',(()=>{
-const {box,list,shares,value,stepsIn,plain,zeilen,spalte}=DESIGN,N=1300,PI=Math.PI,L0=-180,R0=2100;let X_={};
+const {box,list,shares,value,stepsIn,plain,zeilen,spalte}=DESIGN,N=1300,PI=Math.PI,L0=-180,R0=2100,G_=(laut,ruhig)=>X_.wild?laut:ruhig;let X_={};
 /* ---------- Pfade ----------
    Stück = [Punkte, Kraft 0 bis 1 (0 = Ton in Ton, 1 = Tinte), Strichstärke]. weg_() verbindet Stücke zu einem Faden von links nach rechts */
 const bogen=(a,b,n=22)=>{const h=Math.max(60,Math.abs(b[0]-a[0])*.5),s=b[0]>=a[0]?1:-1;return Array.from({length:n+1},(_,i)=>{const t=i/n,u=1-t;return[u*u*u*a[0]+3*u*u*t*(a[0]+h*s)+3*u*t*t*(b[0]-h*s)+t*t*t*b[0],(u*u*u+3*u*u*t)*a[1]+(3*u*t*t+t*t*t)*b[1]]})};
@@ -12,10 +12,10 @@ const welle=(y,amp=22,w=9)=>[[K.wave(L0,R0,y,amp,1250,.4),1,w]];
 /* auf N Punkte verteilen, Ecken leicht runden wie bei einem echten Faden. G = alle Zustände derselben Figur: Jedes Stück behält dann über die Klicks seine eigenen Punkte und kann sich nur dehnen */
 const lang=p=>p.slice(1).reduce((a,q,i)=>a+Math.hypot(q[0]-p[i][0],q[1]-p[i][1]),0);
 function legen(S,G){const o={x:new Float64Array(N),y:new Float64Array(N),k:new Float64Array(N),w:new Float64Array(N)},le=S.map(s=>lang(s[0]));let mx=le.map(a=>a+.01);if(G)G.forEach(g=>g().forEach((s,i)=>{mx[i]=Math.max(mx[i],lang(s[0]))}));const sum=mx.reduce((a,b)=>a+b,0);let c=0,z=0;
-  S.forEach(([p,k,w],s)=>{c+=mx[s];const e=s===S.length-1?N:Math.round(c/sum*N),n=e-z,P=p.length>1?p:[p[0],p[0]],Q=n>0?K.resample(P,Math.max(2,n+(z?1:0))):[];for(let i=0;i<n;i++){const q=Q[Math.min(Q.length-1,i+(z?1:0))];o.x[z+i]=q[0];o.y[z+i]=q[1];o.k[z+i]=k;o.w[z+i]=w}z=e});const tot=sum;
+  S.forEach(([p,k,w],s)=>{c+=mx[s];const e=s===S.length-1?N:Math.round(c/sum*N),n=e-z,P=p.length>1?p:[p[0],p[0]],Q=n>0?K.resample(P,Math.max(2,n+(z?1:0))):[];for(let i=0;i<n;i++){const q=Q[Math.min(Q.length-1,i+(z?1:0))];o.x[z+i]=q[0];o.y[z+i]=q[1];o.k[z+i]=k;o.w[z+i]=w*G_(1,.62)/* ruhig: dünner Faden */}z=e});const tot=sum;
   const m=Math.max(1,Math.min(14,Math.round(9/(tot/N))));for(let z=0;z<2;z++)for(const c of['x','y']){const a=o[c],b=a.slice();for(let i=1;i<N-1;i++){const r=Math.min(m,i,N-1-i);let s=0;for(let q=-r;q<=r;q++)s+=b[i+q];a[i]=s/(2*r+1)}}return o}
 /* ---------- Folien ---------- */
-const tit=(v,o)=>box({v,x:130,y:84,w:1560,h:120,max:66,min:34,tag:'h2',k:'hd',...o});
+const tit=(v,o)=>box({v,x:130,y:84,w:1560,h:120,max:G_(66,58),min:34,tag:'h2',k:'hd',...o});
 const zahlTeil=v=>{const m=/^([-−+]?\d[\d.,]*%?)\s*(.*)$/.exec((plain(v)||'').trim());return m&&m[1].replace(/[^0-9]/g,'').length<8?[m[1].replace('−','-'),m[2]]:null};
 /* Punkt und Komma ausgemalt statt als kleiner Ring */
 const glyphen=(t,x,y,s)=>{const P=K.glyphs(t,x,y,s);let j=0;for(const ch of t){if(ch===' ')continue;const p=P[j++];if(p&&'.,?'.includes(ch)){const u=ch===','?13:p.length;p.splice(u,0,...K.arc(x_(p,u),y_(p,u),s*3,s*3,PI/2,PI*2.5,10))}}return P};
@@ -23,49 +23,49 @@ const x_=(p,u)=>{const q=p.slice(Math.max(0,u-12),u).map(a=>a[0]);return(Math.mi
 /* Zahl aus dem Faden: Höhe höchstens H, Breite höchstens B */
 const ziffern=(t,x,y,H,B)=>{const s=Math.min(B/K.glyphWidth(t,1),H/160),w=Math.max(12,s*10.5);return{s,w:K.glyphWidth(t,s),h:160*s,S:glyphen(t,x,y,s).map((g,i)=>[g,1,w,0,9])}};
 const SL={
-title:(s,n)=>({h:box({v:s.title,x:130,y:120,w:1660,h:430,va:'b',max:n?170:200,min:64,tag:n?'h2':'h1',k:'gr'})+box({v:s.sub,x:134,y:596,w:1080,h:200,max:52,min:28,k:'nb',dl:220}),k:stepsIn(s.title,s.sub),
-  d:[{S:()=>n%2?faden(940,[[[...K.curl(1330,940,26,70),...K.curl(1510,940,28,100),...K.curl(1710,940,30,135)],1,12]],940,{v:1,w:12}):faden(940,[[K.curl(1560,940,52,182),1,12]],880,{v:1,w:12})}]}),
+title:(s,n)=>({h:box({v:s.title,x:130,y:120,w:1660,h:430,va:'b',max:G_(n?170:200,n?112:132),min:64,tag:n?'h2':'h1',k:'gr'})+box({v:s.sub,x:134,y:596,w:1080,h:200,max:G_(52,46),min:28,k:'nb',dl:220}),k:stepsIn(s.title,s.sub),
+  d:[{S:()=>n%2?faden(940,[[[...K.curl(1330,940,26,70),...K.curl(1510,940,28,100),...K.curl(1710,940,30,135)],1,12]],940,{v:1,w:12}):faden(940,[[K.curl(1560,940,G_(52,42),G_(182,138)),1,12]],880,{v:1,w:12})}]}),
 text(s){const P=list(s.points),rev=s.build!=='none',n=P.length;
-  if(!n){const nur=!s.title||!s.text;return{h:nur?box({v:s.text||s.title,x:130,y:120,w:1560,h:680,va:'m',max:118,min:40,k:'gr'}):tit(s.title)+box({v:s.text,x:130,y:250,w:1500,h:560,va:'m',max:92,min:36,k:'zl',dl:140}),k:stepsIn(s.title,s.text),d:[{S:()=>welle(912,26)}]}}
-  const y0=s.text?400:s.title?236:110,H=Math.min(158,(944-y0)/n),y=i=>Math.round(y0+(i+1)*H-6);
-  return{h:tit(s.title)+(s.text?box({v:s.text,x:130,y:222,w:1500,h:150,max:48,min:28,k:'nb',dl:80}):'')+zeilen(P,{x:130,w:1330,y:y0,h:n*H,row:H,gap:20,zva:'b',max:72,min:28,rev,past:.36,dl:380}),k:Math.max(rev?n-1:0,stepsIn(s.title,s.text,P)),
+  if(!n){const nur=!s.title||!s.text;return{h:nur?box({v:s.text||s.title,x:130,y:120,w:1560,h:680,va:'m',max:G_(118,84),min:40,k:'gr'}):tit(s.title)+box({v:s.text,x:130,y:250,w:1500,h:560,va:'m',max:G_(92,58),min:36,k:'zl',dl:140}),k:stepsIn(s.title,s.text),d:[{S:()=>welle(912,26)}]}}
+  const y0=s.text?400:s.title?236:110,H=Math.min(G_(158,132),(944-y0)/n),y=i=>Math.round(y0+(i+1)*H-6);
+  return{h:tit(s.title)+(s.text?box({v:s.text,x:130,y:222,w:1500,h:150,max:48,min:28,k:'nb',dl:80}):'')+zeilen(P,{x:130,w:1330,y:y0,h:n*H,row:H,gap:20,zva:'b',max:G_(72,48),min:28,rev,past:.7,dl:380}),k:Math.max(rev?n-1:0,stepsIn(s.title,s.text,P)),
     /* unterstreicht die Zeile, über die gesprochen wird, und dreht am Ende eine Schlaufe */
     d:gleich(Array.from({length:rev?n:1},(_,i)=>({S:()=>{const a=y(rev?i:n-1);return faden(a,[[[[130,a],[1400,a]],1,9,1],[K.curl(1590,a,24,Math.min(84,(a-90)/2)),1,9,1]],a>760?a:900,{v:1})}})))}},
 number(s){const q=shares(s),v=value(s),L=s.label||s.title,T_=s.title&&s.title!==L?tit(s.title,{max:50,k:'nb'}):'';
-  if(q){const cx=1370,cy=500,R=330;return{h:T_+box({v,x:130,y:290,w:820,h:270,va:'b',max:270,min:80,k:'zahl'})+box({v:L,x:136,y:590,w:740,h:200,max:58,min:28,k:'nb',dl:120}),k:Math.max(q.length-1,stepsIn(v,L)),
+  if(q){const cx=1370,cy=500,R=G_(330,280);return{h:T_+box({v,x:130,y:290,w:820,h:270,va:'b',max:G_(270,190),min:80,k:'zahl'})+box({v:L,x:136,y:590,w:740,h:200,max:G_(58,46),min:28,k:'nb',dl:120}),k:Math.max(q.length-1,stepsIn(v,L)),
     /* kommt unten an, läuft links hoch, zeichnet ab oben den Wert und den Rest blass zu Ende */
     d:gleich(q.map(p=>({S:()=>{const a0=-PI/2,a1=a0+K.clamp(p/100,.004,.9999)*PI*2,Y=cy+R;
-      return[[[[L0,Y],[cx,Y]],0,9],[K.arc(cx,cy,R,R,PI/2,PI*1.5,60),0,16],[K.arc(cx,cy,R,R,a0,a1,120),1,46],[K.arc(cx,cy,R,R,a1,PI*2.5,110),0,16],[[[cx,Y],[R0,Y]],0,9]]}})))}}
+      return[[[[L0,Y],[cx,Y]],0,9],[K.arc(cx,cy,R,R,PI/2,PI*1.5,60),0,16],[K.arc(cx,cy,R,R,a0,a1,120),1,G_(46,34)],[K.arc(cx,cy,R,R,a1,PI*2.5,110),0,16],[[[cx,Y],[R0,Y]],0,9]]}})))}}
   const V=(v&&v.v?v.v:[v]).map(zahlTeil);
-  if(V.every(Boolean)&&!(typeof v==='object'&&v.fx&&!v.v)){const e=V[V.length-1][1],H=e||L?430:520,B=e?1130:1600,Z=V.map(z=>ziffern(z[0],150,200,H,B)),yu=Math.round(200+Math.max(...Z.map(z=>z.h))),ko=V.some(z=>/,/.test(z[0]))?Math.round((yu-200)*.15):0;
-    return{h:T_+`<p class="nur-text" data-in="0">${plain(v&&v.v?v.v[v.v.length-1]:v)}</p>`+(e?box({v:e,x:Math.round(150+Math.max(...Z.map(z=>z.w))+70),y:yu-170,w:Math.round(1790-220-Math.max(...Z.map(z=>z.w))),h:166,va:'b',max:120,min:34,k:'zahl',dl:420}):'')+box({v:L,x:150,y:yu+70+ko,w:1560,h:170-ko/2,max:62,min:30,k:'nb',dl:300}),k:Math.max(V.length-1,stepsIn(L)),
+  if(V.every(Boolean)&&!(typeof v==='object'&&v.fx&&!v.v)){const e=V[V.length-1][1],H=G_(e||L?430:520,e||L?360:430),B=e?1130:1600,Z=V.map(z=>ziffern(z[0],150,200,H,B)),yu=Math.round(200+Math.max(...Z.map(z=>z.h))),ko=V.some(z=>/,/.test(z[0]))?Math.round((yu-200)*.15):0;
+    return{h:T_+`<p class="nur-text" data-in="0">${plain(v&&v.v?v.v[v.v.length-1]:v)}</p>`+(e?box({v:e,x:Math.round(150+Math.max(...Z.map(z=>z.w))+70),y:yu-170,w:Math.round(1790-220-Math.max(...Z.map(z=>z.w))),h:166,va:'b',max:G_(120,80),min:34,k:'zahl',dl:420}):'')+box({v:L,x:150,y:yu+70+ko,w:1560,h:170-ko/2,max:G_(62,48),min:30,k:'nb',dl:300}),k:Math.max(V.length-1,stepsIn(L)),
       d:Z.map(z=>({S:()=>{const u=200+z.h+30;return faden(200+z.h*.97,[...z.S,[[[150+z.w+90,u],[1700,u]],0,9]],u)}}))}}
-  return{h:T_+box({v,x:130,y:230,w:1660,h:360,va:'b',max:300,min:80,k:'zahl'})+box({v:L,x:136,y:630,w:1560,h:180,max:62,min:30,k:'nb',dl:140}),k:stepsIn(v,L),d:[{S:()=>welle(912,26)}]}},
+  return{h:T_+box({v,x:130,y:230,w:1660,h:360,va:'b',max:G_(300,220),min:80,k:'zahl'})+box({v:L,x:136,y:630,w:1560,h:180,max:G_(62,48),min:30,k:'nb',dl:140}),k:stepsIn(v,L),d:[{S:()=>welle(912,26)}]}},
 /* Lasso um den Satz */
-big:(s,n)=>({h:box({v:s.text||s.title,x:320,y:210,w:1280,h:620,va:'m',al:'c',max:158,min:50,k:'gr'}),k:stepsIn(s.text||s.title),
+big:(s,n)=>({h:box({v:s.text||s.title,x:320,y:210,w:1280,h:620,va:'m',al:'c',max:G_(158,108),min:46,k:'gr'}),k:stepsIn(s.text||s.title),
   d:[{S:()=>{const o=n%2,P=Array.from({length:101},(_,i)=>{const u=i/100,a=PI/2-u*PI*2,r=1-.045*Math.sin(u*PI)-.03*u,c=Math.cos(a),q=Math.sin(a),y=520+410*r*Math.sign(q)*Math.pow(Math.abs(q),.78);return[960+840*r*Math.sign(c)*Math.pow(Math.abs(c),.78),o?1040-y:y]});return faden(o?40:1000,[[P,1,12]],o?30:1010,{v:1,w:12})}}]}),
-quote(s){const t=DESIGN.quoteHTML(s,X_.lang);return{h:box({html:`<p class="t"${t.attrs}>${t.html}</p>`,x:130,y:330,w:1600,h:430,va:'m',max:112,min:40,k:'gr'})+box({v:s.author,x:134,y:800,w:1300,h:80,max:46,min:28,k:'nb',dl:220}),k:t.steps,
+quote(s){const t=DESIGN.quoteHTML(s,X_.lang);return{h:box({html:`<p class="t"${t.attrs}>${t.html}</p>`,x:130,y:330,w:1600,h:430,va:'m',max:G_(112,78),min:38,k:'gr'})+box({v:s.author,x:134,y:800,w:1300,h:80,max:46,min:28,k:'nb',dl:220}),k:t.steps,
   d:[{S:()=>faden(270,[[[...K.curl(230,270,18,70),...K.curl(420,270,18,70)],1,16,1]],270,{v:1})}]}},
 /* offene Frage: Der Faden steht als Fragezeichen da. Antwort: Er zieht sich gerade und unterstreicht sie */
 question(s){const Q=s.question||s.title,A=s.answer,g=()=>{const z=4.9;return faden(66,[[[[L0+40,66],[1000,66]],0,9],...glyphen('?',1290,120,z).map(p=>[p,1,46])],140+150*z)};
-  return{h:A?box({v:Q,x:130,y:150,w:1060,h:680,va:'m',max:140,min:44,tag:'h2',k:'gr',until:1})+box({v:Q,x:130,y:130,w:1500,h:120,va:'b',max:50,min:28,k:'nb',step:1,dl:260})+box({v:A,x:130,y:290,w:1640,h:500,va:'b',max:140,min:40,k:'gr',step:1,dl:360}):box({v:Q,x:130,y:150,w:1060,h:680,va:'m',max:140,min:44,tag:'h2',k:'gr'}),k:A?1:0,
+  return{h:A?box({v:Q,x:130,y:150,w:1060,h:680,va:'m',max:G_(140,100),min:44,tag:'h2',k:'gr',until:1})+box({v:Q,x:130,y:130,w:1500,h:120,va:'b',max:50,min:28,k:'nb',step:1,dl:260})+box({v:A,x:130,y:290,w:1640,h:500,va:'b',max:G_(140,92),min:40,k:'gr',step:1,dl:360}):box({v:Q,x:130,y:150,w:1060,h:680,va:'m',max:G_(140,100),min:44,tag:'h2',k:'gr'}),k:A?1:0,
     d:A?[{S:g},{S:()=>[[[[L0,850],[R0,850]],1,14]]}]:[{S:g}]}},
 /* Waage: Bei echten Mengen hängt sie zur schwereren Seite, sonst neigt sie sich dahin, worüber gesprochen wird */
-compare(s){const foc=s.build!=='none',M=DESIGN.mengen(s,X_.lang),fest=M?K.clamp(Math.log2(M.b/M.a)*.5,-1,1):0,T=k=>M?fest:k===1?-.62:k===2?.62:0,w=700,o={y:772,w,al:'c',ph:200,row:66,max:72,tmax:72,pmax:42,th:64};
+compare(s){const foc=s.build!=='none',M=DESIGN.mengen(s,X_.lang),fest=M?K.clamp(Math.log2(M.b/M.a)*.5,-1,1):0,T=k=>M?fest:k===1?-.62:k===2?.62:0,w=700,o={y:772,w,al:'c',ph:200,row:66,max:G_(72,54),tmax:G_(72,50),pmax:42,foc:.7,th:64};
   return{h:tit(s.title,{al:'c',x:180,y:56,h:96,max:54})+spalte(s.left,1,{...o,x:210})+spalte(s.right,2,{...o,x:1010}),k:foc?2:0,
     d:gleich((foc?[0,1,2]:[0]).map(k=>({S:()=>FORM.KINDS.line.scale({tilt:T(k)},[460,150,1000,500]).pieces.filter(q=>q[0].length>3).map(([p])=>[p,1,11]).reduce((_,q)=>faden(q[0][0][1],[q],q[0][0][1]),0)})))}},
-cards(s){const C=list(s.cards).slice(0,5).map(c=>typeof c==='string'?{head:c}:c),n=C.length,all=s.build==='all',W=1700/n,x=i=>Math.round(130+i*W),w=Math.round(W-50),y=s.title?462:380,on=i=>({step:all?null:i,past:!all&&i<n-1?.36:null});
-  return{h:tit(s.title)+C.map((c,i)=>box({v:c.head,x:x(i),w,y:y+44,h:170,max:78,min:28,g:'kk',k:'vk',dl:all?200+i*90:i?260:300,...on(i)})+box({v:c.text,x:x(i),w,y:y+230,h:250,max:46,min:25,g:'kt',k:'nb',dl:all?260+i*90:i?340:380,...on(i)})).join(''),k:all?0:n-1,
+cards(s){const C=list(s.cards).slice(0,5).map(c=>typeof c==='string'?{head:c}:c),n=C.length,all=s.build==='all',W=1700/n,x=i=>Math.round(130+i*W),w=Math.round(W-50),y=s.title?462:380,on=i=>({step:all?null:i,past:!all&&i<n-1?.7:null});
+  return{h:tit(s.title)+C.map((c,i)=>box({v:c.head,x:x(i),w,y:y+44,h:170,max:G_(78,54),min:28,g:'kk',k:'vk',dl:all?200+i*90:i?260:300,...on(i)})+box({v:c.text,x:x(i),w,y:y+230,h:250,max:G_(46,40),min:25,g:'kt',k:G_('nb','kx'),dl:all?260+i*90:i?340:380,...on(i)})).join(''),k:all?0:n-1,
     /* Stationen: Jede Karte ist eine Schlaufe, die aktuelle ist groß */
     d:gleich(Array.from({length:all?1:n},(_,k)=>({S:()=>faden(y,C.map((_,i)=>{const da=all||i<=k,b=!da?.01:all?62:i===k?96:44;return[K.curl(x(i)+Math.min(110,w*.35),y,b*.24,b),da?1:0,all||i===k?12:9,da?1:0]}),y,{v:0})})))}},
 chart(s){if(['ring','waffle','meter'].includes(s.kind)&&shares(s))return SL.number(s);const Q=DESIGN.bars(s,8),n=Q.n,Y=830,T0=s.title?330:210,H=Y-T0,hl=Q.B.some(b=>b.hl),zeit=n>2&&Q.B.every(b=>/^\D{0,4}[12]\d{3}\D{0,3}$/.test(plain(b.label)||'')),W=1660/n,cx=i=>Math.round(130+W*(i+.5)),hy=v=>Math.max(8,H*Math.max(0,v)/Q.max),b=Math.min(230,W*.66);
-  return{h:tit(s.title)+Q.B.map((q,i)=>box({v:Q.text(i),al:'c',x:Math.round(cx(i)-W/2+4),y:Y-(zeit?132:112),w:Math.round(W-8),h:100,va:'b',max:n>5?60:74,min:28,g:'cw',k:'zahl',dl:520+i*70,attrs:` data-ty="${Q.V[i].map(v=>-Math.round(hy(v))).join(',')}"`})+box({v:q.label,al:'c',x:Math.round(cx(i)-W/2+6),y:Y+26,w:Math.round(W-12),h:84,max:42,min:22,g:'cl',k:'nb',dl:420+i*60})).join(''),k:Q.K-1,
+  return{h:tit(s.title)+Q.B.map((q,i)=>box({v:Q.text(i),al:'c',x:Math.round(cx(i)-W/2+4),y:Y-(zeit?132:112),w:Math.round(W-8),h:100,va:'b',max:G_(n>5?60:74,54),min:28,g:'cw',k:'zahl',dl:520+i*70,attrs:` data-ty="${Q.V[i].map(v=>-Math.round(hy(v))).join(',')}"`})+box({v:q.label,al:'c',x:Math.round(cx(i)-W/2+6),y:Y+26,w:Math.round(W-12),h:84,max:G_(42,38),min:22,g:'cl',k:'nb',dl:420+i*60})).join(''),k:Q.K-1,
     d:gleich(Array.from({length:Q.K},(_,k)=>({S:()=>{if(zeit){const P=Q.B.map((_,i)=>[cx(i),Y-hy(Q.at(i,k))]);return faden(P[0][1]+30,P.flatMap((p,i)=>{const o=!hl||Q.B[i].hl,r=o?19:12,z=[[[...K.arc(p[0],p[1],r,r,PI,PI*5,50),[p[0]+r,p[1]]],o?1:.0,o?14:10]];if(i<n-1)z.push([[[p[0]+r,p[1]],[P[i+1][0]-12,P[i+1][1]]],1,11]);return z}),P[n-1][1]-20)}
       const S=[];Q.B.forEach((q,i)=>{const h=hy(Q.at(i,k)),o=!hl||q.hl,P=kritzel(cx(i)-b/2,cx(i)+b/2,Y-8,Math.max(4,h-14),2*Math.ceil(Math.max(...Q.V[i].map(hy))/34)-1,3+i);S.push([P,o?1:0,13,0,9]);/* wieder hinunter auf die Grundlinie, dicht an der Säule */S.push([[[cx(i)+b/2+12,Y-h+10],[cx(i)+b/2+12,Y-4]],0,9,0,9])});return faden(Y,S,Y)}})))}},
 image(s){const im=PJ._.imgSrc(s.img,X_),t=s.title||s.text,ar=DESIGN.aspect(im)||1.5;DESIGN.photo(im);
   if(s.fit==='full')return{h:t?box({v:s.title,x:130,y:s.text?858:872,w:1000,h:s.text?84:120,va:'m',max:70,min:32,k:'gr'})+box({v:s.text,x:134,y:942,w:1560,h:60,max:38,min:24,k:'nb',dl:160}):'',k:stepsIn(s.title,s.text),d:[{S:()=>welle(818,16,14),ph:im,R:[0,0,1920,820],rand:1}],src:{x:1190,w:600,al:'r',y:1010}};
   const w=t?Math.min(980,720*ar):Math.min(1560,790*ar),h=Math.min(t?720:790,w/ar),R=[Math.round(t?1790-w:960-w/2),Math.round(t?130+(720-h)/2:80+(790-h)/2),Math.round(w),Math.round(h)],[x,y]=R,yb=y+R[3];
-  return{h:t?box({v:s.title,x:130,y:150,w:Math.round(x-130-90),h:340,va:'b',max:100,min:36,tag:'h2',k:'gr'})+box({v:s.text,x:134,y:526,w:Math.round(x-130-100),h:300,max:46,min:26,k:'nb',dl:200}):'',k:stepsIn(s.title,s.text),
+  return{h:t?box({v:s.title,x:130,y:150,w:Math.round(x-130-90),h:340,va:'b',max:G_(100,70),min:36,tag:'h2',k:'gr'})+box({v:s.text,x:134,y:526,w:Math.round(x-130-100),h:300,max:G_(46,42),min:26,k:'nb',dl:200}):'',k:stepsIn(s.title,s.text),
     d:[{S:()=>[[[[L0,yb],[x,yb],[x,y],[x+R[2],y],[x+R[2],yb],[x,yb]],1,16],[[[x+R[2],yb],[R0,yb]],1,16]],ph:im,R}]}},
 custom:s=>({h:s.html||'',k:s.steps||0,d:[{S:()=>welle(1000,10)}]})};
 /* ---------- Der Faden ----------

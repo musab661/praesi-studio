@@ -1,6 +1,6 @@
 /* @style {"fonts": ["atkinson"], "preload": ["640 100px Atkinson", "420 40px Atkinson"]} */
-/* Nur Schrift auf Weiß: Die Zeile, über die gerade gesprochen wird, steht immer an derselben Stelle. Passt zu: Referat, GFS, Verteidigung, fast jedes Thema, wenn der Vortrag im Mittelpunkt steht */
-:root{--bg:#FFFFFF;--ink:#121416;--mute:#4B5157;--soft:#8A9197;--accent:#1F3A93;--startbg:#FFFFFF;--startink:#121416;--fd:Atkinson;--fdw:640;--fb:Atkinson;--h-track:-.018em}
+/* Nur Schrift auf Weiß: Ein kurzer Strich zeigt die Zeile, über die gerade gesprochen wird. Passt zu: Referat, GFS, Verteidigung, fast jedes Thema, wenn der Vortrag im Mittelpunkt steht */
+:root{--bg:#FFFFFF;--ink:#121416;--mute:#4B5157;--soft:#697077;--accent:#1F3A93;--startbg:#FFFFFF;--startink:#121416;--fd:Atkinson;--fdw:640;--fb:Atkinson;--h-track:-.018em}
 /* Was oben hinausläuft, wird vorher blass, statt an der Kante abgeschnitten zu werden */
 .d-klartext .slide{-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 76px);mask-image:linear-gradient(to bottom,transparent 0,#000 76px)}
 .d-klartext .band{position:absolute;left:210px;width:1500px;top:0;font-family:var(--fb),sans-serif;color:var(--ink);font-weight:560;line-height:1.2;letter-spacing:-.012em}
@@ -11,7 +11,7 @@
 .d-klartext .z-L{font-size:1.78em;line-height:1.04;font-weight:680;letter-spacing:-.032em;text-wrap:balance}
 .d-klartext .z-S{color:var(--mute)}
 .d-klartext .z-N{font-size:3.3em;line-height:1;font-weight:680;letter-spacing:-.05em;margin-bottom:.1em;white-space:nowrap}
-.d-klartext .z .sub{color:var(--mute);font-weight:440}
+.d-klartext .z .sub{color:color-mix(in srgb,var(--ink) 88%,var(--bg));font-weight:440}
 .d-klartext .bal{height:22px!important;background:color-mix(in srgb,var(--ink) 9%,transparent);border-radius:11px;overflow:hidden}
 .d-klartext .bal i,.d-klartext .z-B i{display:block;height:100%;width:100%;background:var(--accent);transform-origin:0 0;border-radius:inherit}
 .d-klartext .z-B>div{display:grid;grid-template-columns:var(--lw,400px) 1fr;column-gap:40px;align-items:center}

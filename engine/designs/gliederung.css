@@ -1,6 +1,6 @@
 /* @style {"fonts": ["news"], "preload": ["500 60px News", "italic 500 60px News"]} */
 /* Die Kapitel stehen immer links, schon auf dem Titel, eine grüne Marke zeigt, wo wir sind. Passt zu: GFS, Facharbeit, längeres Referat, Deutsch, Philosophie, Politik, alles mit klarer Gliederung */
-:root{--bg:#FFFFFF;--ink:#1A1F1C;--mute:#4F5A53;--soft:#8E9891;--accent:#1F5E3D;--linie:#D9DEDA;--startbg:#1F5E3D;--startink:#FFFFFF;--fd:News;--fdw:560;--fb:News;--h-track:-.02em}
+:root{--bg:#FFFFFF;--ink:#1A1F1C;--mute:#4F5A53;--soft:#68726B;--accent:#1F5E3D;--linie:#D9DEDA;--startbg:#1F5E3D;--startink:#FFFFFF;--fd:News;--fdw:560;--fb:News;--h-track:-.02em}
 .d-gliederung .d-b{font-family:var(--fb),serif;color:var(--ink);font-weight:440;line-height:1.24;letter-spacing:-.008em}
 .d-gliederung .t{margin:0;color:inherit;font-size:1em;font-weight:inherit;line-height:inherit;letter-spacing:inherit}
 .d-gliederung .gr{font-weight:560;line-height:1.05;letter-spacing:-.028em;text-wrap:balance}
@@ -9,6 +9,7 @@
 .d-gliederung .nb,.d-gliederung .d-src,.d-gliederung .d-tag{color:var(--mute)}
 .d-gliederung .an,.d-gliederung .zahl{color:var(--accent);font-weight:600}
 .d-gliederung .zahl{letter-spacing:-.045em;line-height:1;font-feature-settings:"lnum","tnum"}.d-gliederung .zahl.dunkel{color:var(--ink);font-weight:480;letter-spacing:-.02em}
+/* tritt mit der Seite zurück, muss dabei lesbar bleiben */.d-gliederung .foc .nb{color:color-mix(in srgb,var(--ink) 88%,var(--bg))}.d-gliederung .foc .an,.d-gliederung .eintrag .an{color:color-mix(in srgb,var(--accent) 78%,#000)}
 .d-gliederung .foc,.d-gliederung .eintrag,.d-gliederung .eintrag>div{position:absolute;inset:0}
 .d-gliederung .linie{position:absolute;left:712px;width:1088px;height:2px;background:var(--linie)}
 .d-gliederung .mitte{position:absolute;left:1255px;top:310px;width:2px;height:620px;background:var(--linie)}

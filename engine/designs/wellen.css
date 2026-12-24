@@ -9,5 +9,6 @@
 .d-wellen .zl{font-weight:700;line-height:1.16;letter-spacing:-.026em}
 .d-wellen .nb,.d-wellen .d-src,.d-wellen .d-tag{color:var(--mute)}
 .d-wellen .weiss{color:#fff}
+.d-wellen .foc .nb{color:var(--ink)}.d-wellen .quellen{--q-acc:#007A41}
 .d-wellen .foc{position:absolute;inset:0}
 .d-wellen .nur-text{position:absolute;left:110px;top:300px;font-size:60px;color:transparent}

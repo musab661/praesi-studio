@@ -1,6 +1,7 @@
 /* @style {"fonts": ["rounded"], "preload": ["800 100px Rounded", "600 40px Rounded"]} */
-/* Hundert Kacheln, die sich zu Wand, Ziffern, Säulen, Prozentfeld und Foto umbauen. Passt zu: Statistik, Umfrage, Wirtschaft, Erdkunde, Mathe, alles mit Zahlen */
-:root{--bg:#E2D8F7;--ink:#1F0F40;--mute:#56427F;--soft:#7C69A6;--accent:#4B239E;--leise:#C6B6EA;--startbg:#4B239E;--startink:#FFFFFF;--fd:Rounded;--fdw:800;--fb:Rounded;--h-track:-.02em}
+/* Hundert Kacheln, die sich zu Treppe, Ziffern, Säulen, Prozentfeld und Foto umbauen. Passt zu: Statistik, Umfrage, Wirtschaft, Erdkunde, Mathe, alles mit Zahlen */
+:root{--bg:#F6F4FA;--ink:#241C3A;--mute:#574E6E;--soft:#6C6386;--accent:#6A58A0;--leise:#E1DBEE;--startbg:#F6F4FA;--startink:#241C3A;--fd:Rounded;--fdw:700;--fb:Rounded;--h-track:-.02em}
+:root:where(.wild){--bg:#E2D8F7;--ink:#1F0F40;--mute:#56427F;--soft:#7C69A6;--accent:#4B239E;--leise:#C6B6EA;--startbg:#4B239E;--startink:#FFFFFF;--fdw:800}
 .d-kacheln .d-b{font-family:var(--fb),sans-serif;color:var(--ink);font-weight:700;line-height:1.2;letter-spacing:-.012em}
 .d-kacheln .t{margin:0;color:inherit;font-size:1em;font-weight:inherit;line-height:inherit;letter-spacing:inherit}
 .d-kacheln .gr{font-weight:800;line-height:1.04;letter-spacing:-.03em;text-wrap:balance}
@@ -10,7 +11,9 @@
 .d-kacheln .zahl{font-weight:800;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums}
 .d-kacheln .an{color:var(--accent);font-weight:800}
 .d-kacheln .hell,.d-kacheln .hell.lt{color:#fff}.d-kacheln .hell.lt{color:#DED2FA}
+:root:not(.wild) .d-kacheln .d-b{font-weight:540}:root:not(.wild) .d-kacheln :is(.gr,.zahl){font-weight:720;letter-spacing:-.024em}:root:not(.wild) .d-kacheln :is(.hd,.vk,.an){font-weight:680}:root:not(.wild) .d-kacheln :is(.nb,.kx,.d-src,.d-tag){font-weight:480}
 .d-kacheln .foc,.d-kacheln .kt,.d-kacheln .wert{position:absolute;inset:0}
 .d-kacheln [data-kt] .d-b{color:color-mix(in srgb,#fff var(--h,0%),var(--ink))}.d-kacheln [data-kt] .kx{font-weight:600}
+.d-kacheln .foc .nb{color:var(--ink)}
 .d-kacheln .plate{position:absolute;inset:0}.d-kacheln .plate::before{content:'';position:absolute;left:0;top:730px;width:1300px;height:280px;border-radius:0 30px 30px 0;background:var(--bg)}
 .d-kacheln .nur-text{position:absolute;left:120px;top:320px;font-size:60px;color:transparent}
