@@ -50,7 +50,7 @@ const alle=(S,dt,now)=>{const V=[...S.st.querySelectorAll(':scope>.slide')];let 
 return{zahl:'blend',
 setup(spec){X_=spec;return{}},
 slide(s,i,X){const lay=s.layout||(s.html?'custom':'text');if(!SL[lay])throw new Error(`Folie ${i+1}: unbekannte Vorlage "${lay}"`);X.n=X.n||{};const n=X.n[lay]=(X.n[lay]??-1)+1,r=SL[lay](s,n,i),src=s.src||s.credit;
-  return{html:r.p.map(html).join('')+(r.frei?`<div class="frei">${r.frei}</div>`:'')+(src?box({k:'d-src',x:X0,w:B,y:1026,h:36,va:'m',max:24,min:18,v:src,dl:900}):'')+(s.tag?box({k:'d-src',x:X0,w:B,y:18,h:36,va:'m',max:24,min:18,v:s.tag,dl:500}):''),steps:r.k||0,st:[{}]}},
+  return{html:r.p.map(html).join('')+(r.frei?`<div class="frei">${r.frei}</div>`:'')+(src?box({k:'d-src',x:X0,w:B,y:1018,h:28,va:'m',max:22,min:18,v:src,dl:900}):'')+(s.tag?box({k:'d-src',x:X0,w:B,y:34,h:28,va:'m',max:22,min:18,v:s.tag,dl:500}):''),steps:r.k||0,st:[{}]}},
 end:()=>({st:[{}]}),
 layer:()=>({screen:true,
 init(st){return{st}},

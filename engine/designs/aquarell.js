@@ -70,7 +70,7 @@ function aim(S,i,k,now){const q=DESIGN.stOf(i,k),F=S.f,put=(j,v,d)=>now?F.set(j,
     put(o,c.x,d);put(o+1,Y,d);put(o+2,c.w,d);put(o+3,c.h,d);put(o+4,c.r);put(o+5,ring?c.w2:1,d);put(o+6,c.s,sicht?0:d*.6);put(o+7,c.ph,d*.6);P[0].forEach((v,m)=>put(o+8+m,v));P[1].forEach((v,m)=>put(o+11+m,v))}}
 return{zahl:'blend',
 setup(spec){X_=spec;Z.clear();return{}},
-slide:DESIGN.bau(SL,{src:(s,r)=>({x:170,w:1580,y:1018,al:'l'}),tag:{x:170,y:40,w:900}}),
+slide:DESIGN.bau(SL,{src:(s,r)=>({x:170,w:1580,y:1006,al:'l'}),tag:{x:170,y:40,w:900}}),
 end:()=>({st:[{c:[f(1880,120,620,520,'gruen',{r:1,s:.6}),f(1700,1060,900,300,'blau',{r:.8,s:.5})]}]}),
 mount(sec){const E=[...sec.querySelectorAll('[data-z]')];if(!E.length)return;Z.set(sec._n,E.map(e=>{const n=e.firstElementChild,t=n.querySelector('.t')||n;return Math.round(e.offsetTop+n.offsetTop+(parseFloat(getComputedStyle(t).lineHeight)||60)*.5)}));const S=DESIGN.lay(sec);if(S&&S.i===sec._n)aim(S,S.i,S.k,!S.lebt)},
 layer:()=>({screen:true,
