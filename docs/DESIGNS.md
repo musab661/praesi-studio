@@ -1,4 +1,4 @@
-# Designs: 35 Bauweisen für eine Präsentation
+# Designs: 40 Bauweisen für eine Präsentation (35 in der Galerie, 5 nur auf Wunsch)
 
 Ein **Design** bestimmt, wie eine Präsentation gebaut ist: wo Text steht, was sich bewegt, wie eine Folie zur nächsten wird und welches Element sich durch alles zieht. Ein **Style** (`KATALOG.md`, Abschnitt 3) ändert nur Farben und Schrift beim klassischen Aufbau. Die Galerie der App zeigt nur noch Designs.
 
@@ -48,12 +48,38 @@ Die Kategorien sind dieselben wie in der Galerie der App und nach Aussehen sorti
 | Laut & Plakativ | `schlagzeile` | ein Stapel Titelseiten einer Boulevardzeitung | knallt drauf und federt kurz nach | die nächste Ausgabe fällt auf den Stapel | Medien, Politik, Skandale, Geschichte als Meldung, Fußball | gut: 1–3 Fotos |
 | Laut & Plakativ | `siebdruck` | zwei Druckfarben auf Papier, wo sie sich treffen, entsteht die dritte | ein Rakel zieht erst Grün, dann Koralle übers Blatt | ein leerer Bogen fährt herein und wird bedruckt | Kunst, Musik, Protest, Umwelt, Mode, 60er und 70er | gut: 1–3 helle, kontrastreiche Fotos |
 | Laut & Plakativ | `schwerkraft` | schwere Klötze auf einem Boden | fallen, schlagen auf, der Boden bebt | der Stapel fällt durch, der nächste kommt von oben | Physik, Bauen, Wirtschaft, Argumente aufbauen, Sport | kurze Texte |
-| Digital | `cockpit` | ein großes Instrument | dreht sich, rastet ein, misst | die Skala dreht zum nächsten Wert | Technik, Informatik, Raumfahrt, Autos, Physik | gut: Messwerte |
-| Digital | `chat` | ein Chatverlauf, der nach oben läuft | Tipp-Punkte, dann springt die Blase auf | der Verlauf läuft einfach weiter | Social Media, Jugend, Meinungen, Interviews | Fragen und Antworten |
-| Digital | `editor` | eine Code-Datei mit Zeilennummern und Übersicht am Rand | eine Schreibmarke tippt jeden Text | alter Text wird markiert und gelöscht, der neue an seine Stelle getippt | Programmieren, Informatik, KI, Sprache, Logik | kurze Texte |
-| Digital | `desktop` | ein alter Computer mit Leiste und Mauszeiger | Fenster gehen auf, der Zeiger hakt ab | das Fenster schrumpft in seine Taste, das nächste geht aus einer neuen auf | Computergeschichte, Internet, Datenschutz, Neunziger, Büro | gut: 1–3 Fotos |
-| Digital | `pixel` | eine Pixelfigur, die durch ein Level läuft | rennt, springt, sammelt ein | die Welt rollt weiter, der Text rollt mit | Spiele, Informatik, Motivation, Schritte und Etappen | kurze Texte |
-| Digital | `anzeigetafel` | eine Klapptafel wie am Bahnhof | jeder Buchstabe blättert auf seinen Platz | alle Klappen werden leer und blättern neu | Reisen, Verkehr, Zeitgeschichte, Europa, Ablauf | sehr wenig Text |
+| Technologie | `netz` | wenige Punkte und feine Linien neben dem Text, helles Blaugrau | eine Linie wächst zum nächsten Punkt | das Netz ordnet sich zur nächsten Form | Informatik, Netzwerke, Soziologie, Zusammenhänge, Biologie | nichts |
+| Technologie | `netz3d` | ein räumliches Netz links, dunkel mit Bernstein | dreht sich sehr langsam, pro Klick leuchtet ein Knoten | die Kamera fährt ruhig zu einem anderen Knoten | KI, Gehirn, Internet, Weltall, Forschung, Zukunft | nichts |
+| Technologie | `schichten` | ein neuronales Netz mit Ein- und Ausgabe, warmes Weiß mit Pflaume | pro Klick läuft ein Signal eine Schicht weiter | das Netz bekommt so viele Schichten, wie die Folie Punkte hat | KI, Informatik, Abläufe, Ursache und Folge | gut: 3–5 Punkte in fester Reihenfolge |
+| Technologie | `cockpit` („Leuchtring“) | ein feiner Leuchtring auf Dunkel, der den Titel fasst | der helle Bogen zeigt auf die aktuelle Zeile oder misst | der Ring gleitet an seinen neuen Platz | Technik, KI, Raumfahrt, Autos, Energie, Physik | gut: Anteile |
+| Technologie | `leiterbahn` | dünne Kupferbahnen aus einem Baustein, dunkles Grün | die Bahn wächst zum aktuellen Punkt | der Baustein rückt weiter, die Bahnen legen sich neu | Elektronik, Robotik, Energie, Physik, Maschinenbau | nichts |
+| Technologie | `techhell` | weiß, feines Raster am Rand, eine blaue Zelle | die Zelle rückt pro Klick ein Feld weiter | die Zelle fährt an ihren neuen Platz | Uni, Informatik, Mathe, Wirtschaft, Statistik | nichts |
+
+## Nur auf Wunsch
+
+Diese fünf stehen nicht in der Galerie, laufen in Engine und App aber ganz normal (`"design": "pixel"`). **Claude schlägt sie nie von selbst vor**, auch nicht als Alternative. Benutzt werden sie nur, wenn jemand ausdrücklich so etwas will, zum Beispiel „mach es wie ein Videospiel“, „wie ein Chat“ oder „wie die Tafel am Bahnhof“.
+
+| Kategorie | `design` | Element, das sich durchzieht | Bewegung | Übergang | Passt zu | Braucht |
+|---|---|---|---|---|---|---|
+| Nur auf Wunsch | `chat` | ein Chatverlauf, der nach oben läuft | Tipp-Punkte, dann springt die Blase auf | der Verlauf läuft einfach weiter | Social Media, Jugend, Meinungen, Interviews | Fragen und Antworten |
+| Nur auf Wunsch | `editor` | eine Code-Datei mit Zeilennummern und Übersicht am Rand | eine Schreibmarke tippt jeden Text | alter Text wird markiert und gelöscht, der neue an seine Stelle getippt | Programmieren, Informatik, KI, Sprache, Logik | kurze Texte |
+| Nur auf Wunsch | `desktop` | ein alter Computer mit Leiste und Mauszeiger | Fenster gehen auf, der Zeiger hakt ab | das Fenster schrumpft in seine Taste, das nächste geht aus einer neuen auf | Computergeschichte, Internet, Datenschutz, Neunziger, Büro | gut: 1–3 Fotos |
+| Nur auf Wunsch | `pixel` | eine Pixelfigur, die durch ein Level läuft | rennt, springt, sammelt ein | die Welt rollt weiter, der Text rollt mit | Spiele, Informatik, Motivation, Schritte und Etappen | kurze Texte |
+| Nur auf Wunsch | `anzeigetafel` | eine Klapptafel wie am Bahnhof | jeder Buchstabe blättert auf seinen Platz | alle Klappen werden leer und blättern neu | Reisen, Verkehr, Zeitgeschichte, Europa, Ablauf | sehr wenig Text |
+
+**Laut statt ruhig.** `"wild": true` am Deck holt bei `papierschnitt` die bunten Bögen und bei `cockpit` das große Instrument zurück. Umgekehrt macht `"wild": false` aus `comic` und `schwerkraft` eine ruhige Fassung. Bei allen anderen Designs ändert `wild` nichts. Kräftige eigene Farben gehen überall mit `colors` (`JSON.md`). Auch das nur, wenn es ausdrücklich gewünscht ist.
+
+## Ruhe-Regeln
+
+Sie sind der Standard für alle Vorlagen, keine Sperre: Wer es ausdrücklich wild will, bekommt es. Ausgenommen sind die Kategorie „Laut & Plakativ“ und die Vorlagen mit dem Label „Show“ (`schwarm`, `wellen`, `pinnwand`). Ein 3D-Modell als Hauptelement ist nie „zu viel“.
+
+- **Farbe:** ruhiger Grund und eine Akzentfarbe auf kleinen Flächen. Keine knalligen Farben über die ganze Folie, keine zwei grellen nebeneinander.
+- **Kontrast:** Text mindestens 4,5 : 1, auch Text, der schon gesagt ist. Flächen, Linien und Deko sind zurückhaltend. Keine dicken Umrandungen, keine harten Schlagschatten.
+- **Text:** nur ein großes Element pro Folie, Überschrift oder Zahl. Höchstens drei Schriftgrößen, normale Schriftschnitte, nichts schräg.
+- **Objekte:** ein Hauptelement, dazu höchstens ein kleines Detail. Was nichts erklärt, kommt weg. Keine Muster hinter Text.
+- **Platz:** grob ein Drittel der Folie bleibt frei, klare Ränder, gemeinsame Kanten.
+- **Bewegung:** pro Klick bewegt sich eine Sache, kurz und weich, danach steht das Bild. Text tippt, fliegt und wackelt nicht. Ausnahme: `netz3d` dreht sich sehr langsam weiter.
+- **Normale Schultexte passen:** Überschrift plus drei bis fünf Stichpunkte, auch mit langen Wörtern.
 
 Beispiele: `engine/decks/demo-NAME.json`. Alle haben nur Platzhalter-Text: Aufbau abschauen, Text und Zahlen nie übernehmen. Englische Fassung: `engine/galerie/en.json`.
 
@@ -85,7 +111,15 @@ Beispiele: `engine/decks/demo-NAME.json`. Alle haben nur Platzhalter-Text: Aufba
 
 **buch.** Jede Folie ist eine Doppelseite: links Überschrift, Zahl oder Bild, rechts der Text. Die erste `title`-Folie ist der Einband.
 
-**cockpit.** Zahlen mit Einheit (`"2.160 km/h"`). Balken werden zu Ringen, `cards` drehen sich auf dem Rad nach vorn.
+**Die sechs aus „Technologie“.** Text steht immer auf freier Fläche, das Element daneben. Drei bis fünf Punkte wirken am besten, denn jeder Klick bewegt das Element einen Schritt. Keine Effekte (`fx`), höchstens ein Bild pro Folie.
+
+**netz.** `cards` und `compare` hängen als Knoten an einer Linie, Säulen sind Stäbe mit Punkt. Kein Bezug zwischen den Linien und dem Inhalt behaupten: Sie zeigen nur den Fortschritt.
+
+**schichten.** Pro Punkt eine Schicht, darum gut für Abläufe. Es ist ein Bild und kein echtes Modell: Wer über neuronale Netze vorträgt, prüft die Erklärung mit einer Quelle.
+
+**cockpit („Leuchtring“).** Die Überschrift steht im Ring, darum kurz halten (bis etwa 30 Zeichen). Anteile füllen den Ring. Mit `"wild": true` kommt das große Instrument: Balken werden zu Ringen, `cards` drehen sich auf dem Rad nach vorn, Zahlen mit Einheit (`"2.160 km/h"`).
+
+**techhell.** Ein Anteil ist genau: eine Zelle im Hunderterfeld = 1 %.
 
 **karte.**
 - Ort pro Folie: `"geo": "Rom"`, `"geo": "Brasilien"` (Land wird hervorgehoben) oder `"geo": {"name": "Mactan", "at": [123.97, 10.3]}` (Länge, Breite). Kennt die Karte einen Namen nicht, bricht der Bau mit Hinweis ab. `"zoom"` von 1 (Welt) bis 8 (Region).
@@ -129,7 +163,7 @@ Beispiele: `engine/decks/demo-NAME.json`. Alle haben nur Platzhalter-Text: Aufba
 
 **plakat.** Überschriften so kurz wie möglich (ein bis drei Wörter), der Rest gehört in `sub`, `text` oder den Sprechtext. Ein Anteil füllt das Zeichen bis zu seiner Höhe.
 
-**papierschnitt.** Jede Folie hat von selbst eine andere Papierfarbe (Blau, Orange, Weiß, Hellblau, Gelb der Reihe nach), der Text passt sich an. Säulen, Karten, Ringe und Fotos sind Ausschnitte. Höchstens sechs Karten, `chart` höchstens acht Säulen.
+**papierschnitt.** Jede Folie hat von selbst einen anderen Bogen (Petrol, Creme, helles Mint, Weiß, Mint der Reihe nach), der Text passt sich an. Mit `"wild": true` sind es kräftige Farben (Blau, Orange, Gelb). Säulen, Karten, Ringe und Fotos sind Ausschnitte. Höchstens sechs Karten, `chart` höchstens acht Säulen.
 
 **aquarell.** Fotos bekommen einen Rand wie ausgelaufene Farbe, darum nichts Wichtiges an den Bildrand. `title` und `big` stehen weiß auf dunkler Farbe und wirken stark: `big` höchstens zweimal. Ein Diagramm hat höchstens sieben Balken.
 
@@ -146,7 +180,7 @@ Beispiele: `engine/decks/demo-NAME.json`. Alle haben nur Platzhalter-Text: Aufba
 
 ## Neues Design bauen
 
-`engine/design.js` erklärt im Kopf, was ein Design liefern muss (`setup`, `slide`, `end`, `layer`, `way`, `mount`). Ein Design = `engine/designs/NAME.js` (Code, dazu beliebige `NAME-*.js` mit Material) und `NAME.css` (erste Zeile `@style` mit Schriften, zweite Zeile Beschreibung mit „Passt zu:“). Eingebettet wird nur das Design, das ein Deck benutzt. Die App bekommt alles über `build.py --player`.
+`engine/design.js` erklärt im Kopf, was ein Design liefern muss (`setup`, `slide`, `end`, `layer`, `way`, `mount`). Ein Design = `engine/designs/NAME.js` (Code, dazu beliebige `NAME-*.js` mit Material) und `NAME.css` (erste Zeile `@style` mit Schriften, zweite Zeile Beschreibung mit „Passt zu:“). Es hält die Ruhe-Regeln ein. Steht das Element neben dem Text, liefert `DESIGN.grund({…})` alle Folienvorlagen fertig, das Design zeichnet dann nur noch sein Element (Vorbild: `netz.js`, `techhell.js`). Eingebettet wird nur das Design, das ein Deck benutzt. Die App bekommt alles über `build.py --player`.
 
 Steht eine ganze Folie schräg, bekommt der gedrehte Kasten `data-schief`. Dann misst `check.py` Überlappungen gerade gerichtet (Beispiel `laufband.js`). Bewegungen mit eigenem `flow`-Kanal brauchen vor dem ersten Weglaufen einen Ruhewert, sonst springt ein Element, das rückwärts hereinkam und gleich wieder zurück soll (Beispiel `legen` in `schlagzeile.js`).
 

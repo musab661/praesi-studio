@@ -17,6 +17,8 @@ struct DesignTemplate: Identifiable, Hashable, Decodable {
     let bg: String
     let ink: String
     let accent: String
+    /// Darf auffallen: bekommt in der Galerie das Label „Show“
+    let show: Bool
 }
 
 /// Galerie: Kategorien, Vorlagen, Vorschaubilder, Beispiel-Decks und der Prompt für Claude.
@@ -201,8 +203,11 @@ private struct TemplateTile: View {
             TemplatePreview(template: template, cornerRadius: 14)
                 .shadow(color: .black.opacity(0.12), radius: 6, y: 2)
             VStack(alignment: .leading, spacing: 2) {
-                Text(template.name)
-                    .font(.headline)
+                HStack(spacing: 7) {
+                    Text(template.name)
+                        .font(.headline)
+                    if template.show { ShowBadge() }
+                }
                 Text(template.fits)
                     .font(.caption)
                     .foregroundStyle(.secondary)
@@ -213,6 +218,19 @@ private struct TemplateTile: View {
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
         .accessibilityHint(L("Zeigt das Design"))
+    }
+}
+
+/// Kennzeichnet auffällige Vorlagen. Alle anderen sind ruhig genug für ein normales Referat.
+private struct ShowBadge: View {
+    var body: some View {
+        Text(L("Show"))
+            .font(.caption2.weight(.semibold))
+            .foregroundStyle(.secondary)
+            .padding(.horizontal, 7)
+            .padding(.vertical, 2)
+            .background(Capsule().fill(Color(.secondarySystemFill)))
+            .accessibilityLabel(L("Auffällige Vorlage"))
     }
 }
 
@@ -263,8 +281,11 @@ struct TemplateSheet: View {
                     TemplatePreview(template: template, cornerRadius: 16)
                         .shadow(color: .black.opacity(0.15), radius: 10, y: 4)
                     VStack(alignment: .leading, spacing: 6) {
-                        Text(template.name)
-                            .font(.largeTitle.bold())
+                        HStack(spacing: 10) {
+                            Text(template.name)
+                                .font(.largeTitle.bold())
+                            if template.show { ShowBadge() }
+                        }
                         Text(template.group)
                             .font(.subheadline)
                             .foregroundStyle(.secondary)

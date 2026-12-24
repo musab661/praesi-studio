@@ -336,7 +336,7 @@ def gallery(lang='de'):
             if did not in en['designs']: miss.add('designs: ' + did); continue
             spec = {**to_english(spec, en['texts'], miss), 'lang': 'en'}; e = en['designs'][did]; name, group, look, fits = e['name'], en['groups'][group], e['look'], e['fits']
         templates.append({'id': did, 'name': name, 'group': group, 'look': look.strip().rstrip('. '), 'fits': fits.strip().rstrip('.'),
-                          'title': spec['title'], 'bg': col('bg'), 'ink': col('ink'), 'accent': col('accent')})
+                          'title': spec['title'], 'bg': col('bg'), 'ink': col('ink'), 'accent': col('accent'), 'show': bool(d.get('show'))})
         samples[did] = spec
     if miss: sys.exit('engine/galerie/en.json: Übersetzung fehlt für ' + ', '.join(f'"{m}"' for m in sorted(miss)))
     return {'groups': [en['groups'][x] for x in g['groups']] if en else g['groups'], 'templates': templates}, samples

@@ -1,6 +1,6 @@
 {
-  "_info": "Vorlagen-Galerie im Startbildschirm der App. Die Kategorien sind nach Aussehen sortiert, nicht nach Thema. designs = Designs aus engine/designs/ mit Name, genau einer Kategorie (group) und seinem Beispiel (deck aus engine/decks/). Reihenfolge hier = Reihenfolge in der App. Aussehen und 'Passt zu' kommen aus der Kommentarzeile von engine/designs/NAME.css. Vorschaubilder: python engine/previews.py (klicks = so viele Klicks nach der Titelfolie, sonst die Titelfolie). Ein Design, das hier fehlt, ist aus der Galerie genommen, läuft in alten Decks aber weiter. Genauso die 28 alten Farbwelten (engine/styles/).",
-  "groups": ["Schlicht", "Bewegte Formen", "Papier & Handgemacht", "Kamera & Raum", "Laut & Plakativ", "Digital", "Alle"],
+  "_info": "Vorlagen-Galerie im Startbildschirm der App. Die Kategorien sind nach Aussehen sortiert, nicht nach Thema. designs = Designs aus engine/designs/ mit Name, genau einer Kategorie (group) und seinem Beispiel (deck aus engine/decks/). Reihenfolge hier = Reihenfolge in der App. Aussehen und 'Passt zu' kommen aus der Kommentarzeile von engine/designs/NAME.css. Vorschaubilder: python engine/previews.py (klicks = so viele Klicks nach der Titelfolie, sonst die Titelfolie). show = darf auffallen, die App zeigt dazu das Label Show (höchstens 2 pro Kategorie, in „Laut & Plakativ“ nicht nötig). Ein Design, das hier fehlt, ist nur aus der Galerie genommen: Es läuft in Engine und App weiter und wird auf ausdrücklichen Wunsch benutzt (docs/DESIGNS.md, „Nur auf Wunsch“). Genauso die 28 alten Farbwelten (engine/styles/).",
+  "groups": ["Schlicht", "Bewegte Formen", "Papier & Handgemacht", "Kamera & Raum", "Laut & Plakativ", "Technologie", "Alle"],
   "designs": {
     "klartext": {"name": "Klartext", "group": "Schlicht", "deck": "demo-klartext"},
     "gliederung": {"name": "Gliederung", "group": "Schlicht", "deck": "demo-gliederung"},
@@ -8,15 +8,15 @@
     "tageslicht": {"name": "Tageslicht", "group": "Schlicht", "deck": "demo-tageslicht"},
     "magazin": {"name": "Magazin", "group": "Schlicht", "deck": "demo-magazin"},
     "nachtlicht": {"name": "Nachtlicht", "group": "Schlicht", "deck": "demo-nachtlicht"},
-    "schwarm": {"name": "Schwarm", "group": "Bewegte Formen", "deck": "demo-schwarm"},
+    "schwarm": {"name": "Schwarm", "group": "Bewegte Formen", "deck": "demo-schwarm", "show": true},
     "kacheln": {"name": "Kacheln", "group": "Bewegte Formen", "deck": "demo-kacheln"},
     "trennlinie": {"name": "Trennlinie", "group": "Bewegte Formen", "deck": "demo-trennlinie"},
     "faden": {"name": "Faden", "group": "Bewegte Formen", "deck": "demo-faden"},
     "tropfen": {"name": "Tropfen", "group": "Bewegte Formen", "deck": "demo-tropfen"},
-    "wellen": {"name": "Wellen", "group": "Bewegte Formen", "deck": "demo-wellen"},
+    "wellen": {"name": "Wellen", "group": "Bewegte Formen", "deck": "demo-wellen", "show": true},
     "tafel": {"name": "Tafel", "group": "Papier & Handgemacht", "deck": "demo-tafel"},
     "buch": {"name": "Buch", "group": "Papier & Handgemacht", "deck": "demo-buch"},
-    "pinnwand": {"name": "Pinnwand", "group": "Papier & Handgemacht", "deck": "demo-pinnwand"},
+    "pinnwand": {"name": "Pinnwand", "group": "Papier & Handgemacht", "deck": "demo-pinnwand", "show": true},
     "papierschnitt": {"name": "Papierschnitt", "group": "Papier & Handgemacht", "deck": "demo-papierschnitt"},
     "aquarell": {"name": "Aquarell", "group": "Papier & Handgemacht", "deck": "demo-aquarell"},
     "faltplan": {"name": "Faltplan", "group": "Papier & Handgemacht", "deck": "demo-faltplan"},
@@ -31,11 +31,11 @@
     "schlagzeile": {"name": "Schlagzeile", "group": "Laut & Plakativ", "deck": "demo-schlagzeile"},
     "siebdruck": {"name": "Siebdruck", "group": "Laut & Plakativ", "deck": "demo-siebdruck"},
     "schwerkraft": {"name": "Schwerkraft", "group": "Laut & Plakativ", "deck": "demo-schwerkraft"},
-    "cockpit": {"name": "Cockpit", "group": "Digital", "deck": "demo-cockpit"},
-    "chat": {"name": "Chat", "group": "Digital", "deck": "demo-chat"},
-    "editor": {"name": "Editor", "group": "Digital", "deck": "demo-editor"},
-    "desktop": {"name": "Desktop", "group": "Digital", "deck": "demo-desktop"},
-    "pixel": {"name": "Pixel", "group": "Digital", "deck": "demo-pixel"},
-    "anzeigetafel": {"name": "Anzeigetafel", "group": "Digital", "deck": "demo-anzeigetafel"}
+    "netz": {"name": "Netz", "group": "Technologie", "deck": "demo-netz"},
+    "netz3d": {"name": "Neuronales Netz 3D", "group": "Technologie", "deck": "demo-netz3d"},
+    "schichten": {"name": "Schichten", "group": "Technologie", "deck": "demo-schichten"},
+    "cockpit": {"name": "Leuchtring", "group": "Technologie", "deck": "demo-cockpit"},
+    "leiterbahn": {"name": "Leiterbahn", "group": "Technologie", "deck": "demo-leiterbahn"},
+    "techhell": {"name": "Tech Hell", "group": "Technologie", "deck": "demo-techhell"}
   }
 }
