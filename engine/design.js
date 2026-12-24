@@ -26,7 +26,7 @@ function box(o){let inner=o.html,at='';if(inner==null){const t=tx(o.v);if(!t)ret
 const stepsIn=(...v)=>Math.max(0,...v.flatMap(q=>list(q)).map(q=>{const t=tx(q);return t?t.steps:0}));
 /* Größte Schrift, mit der jeder Kasten seinen Inhalt fasst */
 function fit(sec){const B=[...sec.querySelectorAll('.d-b[data-fit]')].filter(e=>e.offsetWidth),G={};
-  B.forEach(e=>{const n=e.firstElementChild,[mx,mn]=e.dataset.fit.split(',').map(Number),W=e.clientWidth,H=e.clientHeight,ok=f=>{n.style.fontSize=f+'px';return n.scrollWidth<=W+1&&n.offsetHeight<=H+1};
+  B.forEach(e=>{const n=e.firstElementChild,/* ganze Zahlen: Mit Kommastellen endet die Suche unten nie (hi 27,9, lo 26 → m bleibt 26) */[mx,mn]=e.dataset.fit.split(',').map(v=>Math.floor(+v)),W=e.clientWidth,H=e.clientHeight,ok=f=>{n.style.fontSize=f+'px';return n.scrollWidth<=W+1&&n.offsetHeight<=H+1};
     let lo=mn,hi=mx;if(ok(mx))lo=mx;else while(hi-lo>1){const m=(lo+hi)/2|0;if(ok(m))lo=m;else hi=m}
     e._fs=lo;const g=e.dataset.g;if(g)G[g]=Math.min(G[g]??1e9,lo)});
   B.forEach(e=>{const n=e.firstElementChild,g=e.dataset.g;n.style.fontSize=(g?G[g]:e._fs)+'px';const H=e.clientHeight,h=n.offsetHeight,y=e.dataset.va==='m'?(H-h)/2:e.dataset.va==='b'?H-h:0;n.style.top=Math.round(y)+'px';
@@ -112,6 +112,7 @@ const textRect=(sec,b)=>{const r=document.createRange(),W=document.createTreeWal
 function add(name,def){REG[name]=def}
 function deck(spec){const def=REG[spec.design];if(!def)throw new Error(`Unbekanntes Design "${spec.design}". Vorhanden: ${Object.keys(REG).join(', ')}`);
   CUR=def;D_.on=true;if(OBJ.clip)OBJ.clip.media=spec.media||{};if(OBJ.model){OBJ.model.media=spec.media||{};OBJ.model.views=spec.views||{}}if(OBJ.earth)OBJ.earth.media=spec.media||{};
+  /* "wild": true holt bei beruhigten Vorlagen die laute Fassung zurück: Klasse an <html> für das CSS (:root:where(.wild)), spec.wild für den Code */document.documentElement.classList.toggle('wild',!!spec.wild);
   X=def.setup?def.setup(spec)||{}:{};X.spec=spec;
   const slides=spec.slides.map((s,i)=>{reset();const r=def.slide(s,i,X,spec)||{},base=Math.max(r.steps||0,s.steps||0,(r.st||[]).length-1),pn=PJ._.pens(s,base);
     return Object.assign({html:(r.html||'')+(s.html&&s.layout!=='custom'?s.html:'')+pn.html,steps:pn.steps,notes:s.notes,questions:s.questions,speaker:s.speaker,title:PJ._.titleOf(s)},r.extra,{st:r.st||[{}]})});

@@ -1,6 +1,8 @@
 """Testdecks für die Designs: jede Folienvorlage in allen Varianten, damit man ein Design komplett prüfen kann.
 Aufruf (im Projektordner): python engine/testdeck_designs.py trennlinie [weitere …]   → engine/decks/zz-d-NAME.json (nicht im Repo)
 Danach: python engine/build.py zz-d-NAME und python engine/snap.py zz-d-NAME bzw. python engine/bogen.py zz-d-NAME.
+Mit --voll entsteht stattdessen zz-d-v-NAME: wenige Folien, aber so voll wie in einem echten Referat (5 Stichpunkte, lange Wörter).
+Damit prüft man die Ruhe-Regeln aus docs/DESIGNS.md.
 Inhalte sind Füllwörter, keine Fakten."""
 import base64, io, json, os, sys
 H = os.path.dirname(os.path.abspath(__file__))
@@ -48,6 +50,25 @@ def deck(name):
               open(os.path.join(H, 'decks', f'zz-d-{name}.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 
 
+def voll(name):
+    n = lambda k=1: [{'short': f'• Klick {i}', 'long': f'Sprechtext zu Klick {i}.'} for i in range(k)]
+    P = ['Datenschutzgrundverordnung', 'Speicherung nur mit Einwilligung', 'Recht auf Auskunft und Löschung', 'Verantwortung der Schulleitung', 'Folgen für den Unterrichtsalltag']
+    S = [
+        {'layout': 'title', 'title': 'Datenschutz in der Schule', 'sub': 'Referat · Klasse 10b', 'notes': n(1)[0]},
+        {'layout': 'text', 'title': 'Was sich dadurch ändert', 'points': P, 'src': 'Beispielquelle', 'notes': n(5)},
+        {'layout': 'number', 'value': '75 %', 'label': 'Lorem ipsum dolor sit amet', 'src': 'Beispielquelle', 'notes': n(1)[0]},
+        {'layout': 'cards', 'title': 'Drei Grundsätze', 'cards': [{'head': 'Zweckbindung', 'text': 'Nur für das, was vorher feststeht'}, {'head': 'Sparsamkeit', 'text': 'So wenig wie nötig'}, {'head': 'Transparenz', 'text': 'Jeder darf nachfragen'}], 'notes': n(3)},
+    ]
+    if name == 'karte': S[0]['geo'], S[1]['geo'], S[2]['geo'], S[3]['geo'] = 'Deutschland', 'Berlin', 'Frankreich', 'Italien'
+    extra = {'object': {'obj': 'model', 'state': {'src': 'lib:microscope'}}} if name in ('vitrine', 'einzelteile') else {}
+    json.dump({**extra, 'format': 'stagelo-deck/1', 'title': 'Datenschutz in der Schule', 'lang': 'de', 'design': name, 'slides': S,
+               'sources': [{'title': 'Beispielquelle', 'author': 'Muster, Max', 'site': 'Beispiel', 'url': 'https://example.org', 'accessed': '2026-12-24'}]},
+              open(os.path.join(H, 'decks', f'zz-d-v-{name}.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+
+
 if __name__ == '__main__':
     if len(sys.argv) < 2: sys.exit(__doc__)
-    for a in sys.argv[1:]: deck(a); print(f'engine/decks/zz-d-{a}.json')
+    V = '--voll' in sys.argv
+    for a in sys.argv[1:]:
+        if a == '--voll': continue
+        (voll if V else deck)(a); print(f"engine/decks/zz-d-{'v-' if V else ''}{a}.json")

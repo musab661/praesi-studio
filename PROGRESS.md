@@ -9,7 +9,8 @@ Zuerst lesen, wenn du an diesem Auftrag weiterarbeitest. Immer nur **eine Phase 
 | 3 | Wirklich verschiedene Stile | fertig, PR 14 gemergt (23.12.2026) |
 | 3b | Galerie aufräumen: alte 28 raus, zehn neue Designs, Kategorien, „Schlicht“ | fertig, PR 14 gemergt (23.12.2026), Musab: „gefallen mir an sich, sind aber nicht endgültig“ |
 | 3c | Galerie nach Aussehen sortieren, 6 Vorlagen pro Kategorie | Runde 1 (Schlicht, Bewegte Formen, je 6): gebaut und in der Cloud geprüft, iPad-Test von Musab offen. Runde 2, Teil 1 (PR 17) gemergt, Rückmeldung dazu in PR 18. Runde 2: Liste am 24.12. freigegeben, eine Kategorie nach der anderen. Papier & Handgemacht (6) und das zerlegbare 3D-Modell gebaut, iPad-Test offen. PR 18 gemergt. Laut & Plakativ (6, PR 19) gemergt, iPad-Test offen. Digital (6) gebaut, iPad-Test offen. Danach: der Rest von Kamera & Raum (Zoom, Museum) |
-| 4 | Interaktive 3D-Modelle | offen, nach 3c, erst nach Musabs Go |
+| 3d | Vorlagen beruhigen, „Digital“ wird „Technologie“ | Schritt a (Tabelle, Standbilder) fertig am 24.12.2026, wartet auf Musabs OK. PR 20 nicht mergen, Umbau auf demselben Branch. Zoom, Museum und Phase 4 pausieren |
+| 4 | Interaktive 3D-Modelle | pausiert, bis 3d fertig ist, erst nach Musabs Go |
 | 5 | Skill praesi-studio anpassen, zwei Test-Präsentationen | offen |
 
 ## Regeln für alle Phasen (von Musab)
@@ -347,3 +348,34 @@ Musab nach dem ersten Ansehen: Einzelteile „hängt noch extrem“, alle Beispi
 **Nicht geprüft**
 - Echtes iPad und Fernseher, vor allem ob Pixel (die ganze Welt rollt) und Anzeigetafel (bis zu 200 Klappen gleichzeitig) dort flüssig laufen.
 - Sehr lange Texte in Anzeigetafel: Sie passen nur klein auf die Klappen, darum kurz halten.
+
+### Phase 3d: Vorlagen beruhigen, „Technologie“ (Auftrag vom 24.12.2026)
+In den Vorlagen ist insgesamt zu viel los (Farben, Kontrast, großer Text, Objekte, Bewegung). Jede muss in einem normalen Referat funktionieren: krass, aber edel und aufgeräumt.
+
+**Ruhe-Regeln (Standard für Vorlagen, keine Sperre in der Engine)**
+- Farben: ruhiger Grund, eine Akzentfarbe auf kleinen Flächen. Nichts Knalliges über die ganze Folie, keine zwei grellen Farben nebeneinander.
+- Kontrast: Text auch auf schwachem Beamer lesbar, alles andere zurückhaltend. Keine dicken Umrandungen, keine harten Schlagschatten.
+- Text: nur EIN großes Element pro Folie, höchstens 3 Schriftgrößen, normale Schnitte, nichts schräg.
+- Objekte: ein Hauptelement, sonst höchstens ein kleines Detail. Keine Muster hinter Text.
+- Platz: rund ein Drittel frei, klare Ränder, gemeinsame Kanten.
+- Bewegung: pro Klick eine Sache, kurz und weich, danach Stillstand. Text tippt, fliegt und wackelt nicht.
+- Überschrift plus 3 bis 5 Stichpunkte müssen passen, auch lange Wörter. Prüfen mit `python engine/testdeck_designs.py --voll NAME`.
+
+**Dazu**
+- Höchstens 2 Vorlagen pro Kategorie dürfen wild sein, Label „Show“ in der Galerie. Beruhigt behält jede ihre Idee.
+- „Raus“ heißt nur raus aus der Galerie. Kein Code und kein Beispiel-Deck wird gelöscht. In Skill und `docs/DESIGNS.md` stehen sie unter „Nur auf Wunsch“, Claude schlägt sie nie von selbst vor. Am Ende prüfen: `"design": "pixel"` baut und läuft.
+- Die laute Fassung bleibt über `"wild": true` im Deck erreichbar (Klasse `wild` an `<html>`, CSS `:root:where(.wild)`, im Code `spec.wild`). Keine doppelten Dateien.
+- Technologie: Netz, Neuronales Netz 3D, Schichten, Jarvis (aus `cockpit`), Leiterbahn, Tech Hell. Wenige Knoten, gedämpft, Netz nie voll hinter Text, mindestens 2 hell, 3 von 5 Punkten verschieden.
+- Reihenfolge: a) Tabelle und Standbilder, OK abwarten. b) Technologie und die 3 Vorlagen fertig, Stopp für iPad-Test. c) nach Go der Rest, höchstens zwei Kategorien pro Runde.
+
+**Vorschlag aus Schritt a (noch nicht freigegeben)**
+- passt: klartext, gliederung, punkt, magazin, tafel, buch, fenster
+- Show: schwarm, wellen, pinnwand, plakat, laufband
+- raus: chat, editor, desktop, pixel, anzeigetafel
+- beruhigen: tageslicht, nachtlicht, kacheln, trennlinie, faden, tropfen, papierschnitt, aquarell, faltplan, karte, tiefenfahrt, vitrine, einzelteile, comic, schlagzeile, siebdruck, schwerkraft, cockpit
+- „Laut & Plakativ“ heißt dann „Plakativ“.
+- Gilt für alle: Gesagte Stichpunkte sind auf hellem Grund zu blass (gemessen 1,8:1 bis 2,4:1), Ziel mindestens 4,5:1. Klartext verliert bei 5 Punkten die Überschrift, Pinnwand, Buch und Vitrine werden bei 5 Punkten zu klein.
+
+**Stand im Code**
+- Comic, Schwerkraft, Papierschnitt: ruhige Fassung als Standard angefangen (Titel, Punkte, Zahl, Karten angesehen, übrige Folienarten und Bewegung noch nicht). Offen: Ring bei Papierschnitt hebt sich zu wenig ab.
+- Behoben: `fit()` in `design.js` lief endlos, wenn die größte Schrift Kommastellen hatte. Laufband blieb dadurch bei 5 Stichpunkten hängen (steckt in jeder IPA bis builds\2026-12-24-5).
