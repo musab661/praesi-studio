@@ -266,6 +266,7 @@ Musab: „Ja, du kannst eigentlich alle machen. Ich will aber nur auf jeden Fall
 - Tafel `number` und Pinnwand `cards` einzeln mit `snap.py`.
 - Safari-Engine (WebKitGTK, je ein Folienwechsel mit drei Klicks): Papierschnitt und Aquarell ohne Sprung, Einzelteile nach dem Schatten-Fix ohne Sprung. Faltplan: Am Ende rückt ein Blattrand um höchstens einen Bildpunkt ein (bei halber Auflösung gemessen).
 - Referentenansicht der vier neuen Vorlagen angesehen.
+- Ältere Vorlagen als Stichprobe (je 2 bis 3 Folien, `snap.py`): Fenster, Faden, Libyen ohne Fund. Magazin hatte noch einen Fehler aus Runde 1: Das Foto verschwand mit einem Schlag, wenn danach ein Diagramm kam. Behoben und nachgeprüft (`magazin.js`, Foto liegt jetzt über den Säulen).
 
 **Nicht geprüft**
 - Nichts davon lief auf dem echten iPad oder Fernseher. Offen ist vor allem, ob Aquarell (rechnet auf der Grafikkarte) und Einzelteile dort flüssig laufen.

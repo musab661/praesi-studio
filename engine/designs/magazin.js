@@ -51,10 +51,12 @@ update(st,S,id,L,s,t,T,dt){S.f.step(dt)},
 paint(g,S){const x=S.f.x,C=S.C||(S.C={b:DESIGN.col('--bg'),s:DESIGN.col('--spalte'),i:DESIGN.col('--ink')});g.fillStyle=K.css(C.b);g.fillRect(0,0,1920,1080);
   const le=K.clamp(x[8]);if(le>.004){g.fillStyle=K.css(C.i,.06*le);g.fillRect(x[6],0,x[7],1080)}
   const da=K.clamp(x[9]),X=x[0],Y=x[1],W=x[2]-X,H=x[3]-Y;
-  if(da>.004&&W>.3&&H>.3){g.save();g.globalAlpha=da;g.fillStyle=K.css(C.s);g.beginPath();g.rect(X,Y,W,H);g.clip();g.fillRect(X,Y,W,H);
+  if(da>.004&&W>.3&&H>.3){g.save();g.globalAlpha=da;g.fillStyle=K.css(C.s);g.fillRect(X,Y,W,H);g.restore()}
+  for(let j=0;j<NB;j++){const o=B0+j*4,h=x[o+2];if(h<.6)continue;const u=K.clamp(x[o+3]);g.fillStyle=K.css(C.s.map((v,m)=>{const g_=C.b[m]*.88;return g_+(v-g_)*u}));g.fillRect(x[o],930-h+(h>930?h-930:0),x[o+1],h)}
+  /* Das Foto liegt über den Säulen und blendet aus, sonst wäre es mit einem Schlag weg, sobald sich die Spalte in Säulen teilt */
+  if(da>.004&&W>.3&&H>.3){g.save();g.beginPath();g.rect(X,Y,W,H);g.clip();
     for(const j of S.top?[0,1]:[1,0]){const a=K.clamp(x[4+j]*1.1),src=S.ph[j];if(a<.004||!src)continue;const q=DESIGN.photo(src);if(!q.ok)continue;/* Das Foto liegt still in seinem fertigen Rahmen, der Vorhang gibt es frei. Außerhalb davon bleibt er Farbe */const z=S.pz[j],zw=z[2]-z[0],zh=z[3]-z[1],[sx,sy,sw,sh]=DESIGN.crop(q,zw,zh);g.globalAlpha=a*da;g.drawImage(q.im,sx,sy,sw,sh,z[0],z[1],zw,zh)}
-    g.restore()}
-  for(let j=0;j<NB;j++){const o=B0+j*4,h=x[o+2];if(h<.6)continue;const u=K.clamp(x[o+3]);g.fillStyle=K.css(C.s.map((v,m)=>{const g_=C.b[m]*.88;return g_+(v-g_)*u}));g.fillRect(x[o],930-h+(h>930?h-930:0),x[o+1],h)}},
+    g.restore()}},
 stat(S,id,L,i,k){aim(S,i,k,true)}}),
 way(){/* kommt zügig an: Ein langer, langsamer Auslauf würde auf den letzten Pixeln in Stufen rücken */const ENDE=K.bez(.22,.5,.66,1),schieb=(e,von,bis,d,o)=>{/* Text schiebt sich hinter einer Kante hervor */if(d&&!reduced&&e.firstElementChild)mvOn(e.firstElementChild)/* eigene Ebene: gleitet ohne Pixelstufen */;flow(e,'schieb',bis,d,x=>{const u=x[0],n=e.firstElementChild;e.style.clipPath=u>.0005?`inset(-12% -8% ${(u*112-12).toFixed(2)}% -8%)`:'';if(n)n.style.transform=u>.0005?`translateY(${(u*46).toFixed(2)}px)`:''},{from:von,...o})};
   return{base:520,
