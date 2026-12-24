@@ -1,0 +1,17 @@
+/* @style {"fonts": ["bebas", "manrope"], "preload": ["400 100px Bebas", "650 40px Manrope"]} */
+/* Zwei Druckfarben, die nacheinander aufs Papier gezogen werden, Fotos als grobe Rasterpunkte. Passt zu: Kunst, Musik, Konzert, Protest, Umwelt, Mode, 60er und 70er, Reise, Kultur */
+:root{--bg:#EEF1EF;--tisch:#0E3A37;--f0:#0B7A69;--f1:#FF5C72;--ink:#0D2F2E;--mute:#23484A;--soft:#4C6A6B;--accent:#0B7A69;--startbg:#FF5C72;--startink:#0D2F2E;--fd:Bebas;--fb:Manrope;--h-track:0}
+.d-siebdruck .foc{position:absolute;inset:0}
+.d-siebdruck .d-b{font-family:var(--fb),sans-serif;color:var(--ink);font-weight:650;line-height:1.2;letter-spacing:-.015em}
+.d-siebdruck .t{margin:0;font:inherit;letter-spacing:inherit;color:inherit;line-height:inherit;text-wrap:balance}
+/* Große Schrift ist zweimal gedruckt, die zweite Farbe sitzt leicht daneben */
+.d-siebdruck .gr{font-family:Bebas,sans-serif;font-weight:400;line-height:.9;letter-spacing:-.005em;text-shadow:7px 6px 0 var(--f1)}
+.d-siebdruck .gr .t{padding-top:.06em}
+.d-siebdruck .gr.dkl{text-shadow:7px 6px 0 rgba(11,122,105,.55)}.d-siebdruck .gr.hell{color:#fff;text-shadow:7px 6px 0 var(--ink)}
+.d-siebdruck .gr.flach{text-shadow:none}
+.d-siebdruck .hell{color:#fff}.d-siebdruck .dkl{color:#0D2F2E}
+.d-siebdruck .nb{color:var(--mute);font-weight:620;line-height:1.28}
+.d-siebdruck .za{line-height:.86}
+.d-siebdruck .kb{background:var(--f0);box-decoration-break:clone;-webkit-box-decoration-break:clone;padding:.06em .16em 0}.d-siebdruck .kb.zw{background:var(--f1);padding:.12em .4em}
+.d-siebdruck .d-src,.d-siebdruck .d-tag{color:var(--soft);font-weight:600}
+.d-siebdruck .d-src.an .t{display:inline-block;background:var(--bg);padding:.05em .5em}

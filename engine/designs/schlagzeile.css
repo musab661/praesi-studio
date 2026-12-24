@@ -1,0 +1,31 @@
+/* @style {"fonts": ["archivo", "news"], "preload": ["900 100px Archivo", "500 40px News"]} */
+/* Titelseiten einer Boulevardzeitung, jede Folie knallt als neue Ausgabe auf den Stapel. Passt zu: Medien, Nachrichten, Skandale, Politik, Geschichte als Meldung, Promis, Fußball, Werbung */
+:root{--bg:#FFFFFF;--tisch:#B80D18;--ink:#111111;--mute:#2B2B2B;--soft:#666666;--accent:#E1121F;--startbg:#E1121F;--startink:#FFFFFF;--fd:Archivo;--fdw:900;--fb:News;--h-track:-.02em}
+.d-schlagzeile .bl{position:absolute;inset:0;transform-origin:960px 540px}
+.d-schlagzeile .bl>*,.d-schlagzeile .foc>*,.d-schlagzeile .ka>*{position:absolute}
+.d-schlagzeile .pa{left:60px;top:24px;width:1800px;height:1032px;background:#fff;box-shadow:0 6px 26px rgba(40,0,4,.34)}
+.d-schlagzeile .ma{left:0;top:0}.d-schlagzeile .foc,.d-schlagzeile .ka{inset:0}
+.d-schlagzeile .d-b{font-family:News,serif;color:var(--ink);line-height:1.2}
+.d-schlagzeile .t{margin:0;font:inherit;letter-spacing:inherit;color:inherit;line-height:inherit;text-wrap:balance}
+.d-schlagzeile .hl{font-family:Archivo,sans-serif;font-weight:900;font-variation-settings:"wdth" 62;line-height:.94;letter-spacing:-.022em}
+.d-schlagzeile .mt{font-family:Archivo,sans-serif;font-weight:900;font-variation-settings:"wdth" 62;color:#fff;letter-spacing:-.01em;line-height:1}
+.d-schlagzeile .mt .t{display:inline-block;background:var(--accent);padding:.16em .42em .18em;margin-left:-.32em}
+.d-schlagzeile .nr{font-family:Archivo,sans-serif;font-weight:700;font-variation-settings:"wdth" 75}
+.d-schlagzeile .le{font-weight:500;line-height:1.22;color:var(--mute)}
+.d-schlagzeile .ws{color:#fff}.d-schlagzeile .d-b.ro{color:var(--accent)}
+.d-schlagzeile .za{letter-spacing:-.045em;line-height:.86}
+.d-schlagzeile .li{left:100px;width:1720px;height:3px;background:var(--ink)}.d-schlagzeile .li.dk{height:10px}
+.d-schlagzeile .fl,.d-schlagzeile .bx,.d-schlagzeile .f,.d-schlagzeile .sa.ro{background:var(--accent)}
+.d-schlagzeile .bx.sz,.d-schlagzeile .sa{background:var(--ink)}
+.d-schlagzeile .sa{transform-origin:50% 100%}
+.d-schlagzeile .ba{height:20px;background:var(--accent)}
+.d-schlagzeile .ba.um{--an:1;background:color-mix(in srgb,var(--accent) calc(var(--an)*100%),var(--ink))}
+.d-schlagzeile .zl.um{--an:1;background:color-mix(in srgb,var(--accent) calc(var(--an)*100%),transparent);color:color-mix(in srgb,#fff calc(var(--an)*100%),var(--ink))}
+.d-schlagzeile .zl .d-i{padding:0 26px;box-sizing:border-box;width:100%}.d-schlagzeile .zl.rt{border-bottom:3px solid var(--ink);box-sizing:border-box}
+.d-schlagzeile .um-b{left:100px;top:770px;width:1720px;height:190px;background:#E6E3E0}.d-schlagzeile .um-b .f{position:absolute;inset:0;transform-origin:0 50%}
+.d-schlagzeile .st{left:180px;top:606px;width:1620px;height:360px;inset:auto;rotate:-2.4deg;background:var(--accent)}
+.d-schlagzeile .bl .st{left:150px;top:612px}
+.d-schlagzeile .kb{background:var(--accent);box-decoration-break:clone;-webkit-box-decoration-break:clone;padding:.02em .2em .06em}.d-schlagzeile .kb.sw{background:#111;padding:.1em .3em .12em}
+.d-schlagzeile .ph{object-fit:cover}
+.d-schlagzeile .d-src,.d-schlagzeile .d-tag{font-family:Archivo,sans-serif;font-weight:500;color:var(--soft)}
+.d-schlagzeile .hell .d-src,.d-schlagzeile .hell .d-tag{color:#fff}
