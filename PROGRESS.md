@@ -9,7 +9,7 @@ Zuerst lesen, wenn du an diesem Auftrag weiterarbeitest. Immer nur **eine Phase 
 | 3 | Wirklich verschiedene Stile | fertig, PR 14 gemergt (23.12.2026) |
 | 3b | Galerie aufräumen: alte 28 raus, zehn neue Designs, Kategorien, „Schlicht“ | fertig, PR 14 gemergt (23.12.2026), Musab: „gefallen mir an sich, sind aber nicht endgültig“ |
 | 3c | Galerie nach Aussehen sortieren, 6 Vorlagen pro Kategorie | Runde 1 (Schlicht, Bewegte Formen, je 6): gebaut und in der Cloud geprüft, iPad-Test von Musab offen. Runde 2, Teil 1 (PR 17) gemergt, Rückmeldung dazu in PR 18. Runde 2: Liste am 24.12. freigegeben, eine Kategorie nach der anderen. Papier & Handgemacht (6) und das zerlegbare 3D-Modell gebaut, iPad-Test offen. PR 18 gemergt. Laut & Plakativ (6, PR 19) gemergt, iPad-Test offen. Digital (6) gebaut, iPad-Test offen. Danach: der Rest von Kamera & Raum (Zoom, Museum) |
-| 3d | Vorlagen beruhigen, „Digital“ wird „Technologie“ | Schritt a (Tabelle, Standbilder) fertig am 24.12.2026, wartet auf Musabs OK. PR 20 nicht mergen, Umbau auf demselben Branch. Zoom, Museum und Phase 4 pausieren |
+| 3d | Vorlagen beruhigen, „Digital“ wird „Technologie“ | Schritt a freigegeben, Schritt b (Technologie, Papierschnitt) gebaut am 24.12.2026, wartet auf Musabs iPad-Test. Schritt c erst nach seinem Go. PR 20 nicht mergen, Umbau auf demselben Branch. Zoom, Museum und Phase 4 pausieren |
 | 4 | Interaktive 3D-Modelle | pausiert, bis 3d fertig ist, erst nach Musabs Go |
 | 5 | Skill praesi-studio anpassen, zwei Test-Präsentationen | offen |
 
@@ -362,20 +362,23 @@ In den Vorlagen ist insgesamt zu viel los (Farben, Kontrast, großer Text, Objek
 - Überschrift plus 3 bis 5 Stichpunkte müssen passen, auch lange Wörter. Prüfen mit `python engine/testdeck_designs.py --voll NAME`.
 
 **Dazu**
-- Höchstens 2 Vorlagen pro Kategorie dürfen wild sein, Label „Show“ in der Galerie. Beruhigt behält jede ihre Idee.
+- Höchstens 2 Vorlagen pro Kategorie dürfen wild sein, Label „Show“ in der Galerie (`"show": true` in `galerie.json`). Beruhigt behält jede ihre Idee. **Ausnahme (Musab, 24.12., 17:20): „Laut & Plakativ“ bleibt komplett laut und behält den Namen.**
+- **3D-Objekte sind nie „zu viel“** (Musab, 24.12.): Bei Vitrine und Einzelteile höchstens Text und Kontrast verbessern.
 - „Raus“ heißt nur raus aus der Galerie. Kein Code und kein Beispiel-Deck wird gelöscht. In Skill und `docs/DESIGNS.md` stehen sie unter „Nur auf Wunsch“, Claude schlägt sie nie von selbst vor. Am Ende prüfen: `"design": "pixel"` baut und läuft.
 - Die laute Fassung bleibt über `"wild": true` im Deck erreichbar (Klasse `wild` an `<html>`, CSS `:root:where(.wild)`, im Code `spec.wild`). Keine doppelten Dateien.
 - Technologie: Netz, Neuronales Netz 3D, Schichten, Jarvis (aus `cockpit`), Leiterbahn, Tech Hell. Wenige Knoten, gedämpft, Netz nie voll hinter Text, mindestens 2 hell, 3 von 5 Punkten verschieden.
 - Reihenfolge: a) Tabelle und Standbilder, OK abwarten. b) Technologie und die 3 Vorlagen fertig, Stopp für iPad-Test. c) nach Go der Rest, höchstens zwei Kategorien pro Runde.
 
-**Vorschlag aus Schritt a (noch nicht freigegeben)**
-- passt: klartext, gliederung, punkt, magazin, tafel, buch, fenster
-- Show: schwarm, wellen, pinnwand, plakat, laufband
-- raus: chat, editor, desktop, pixel, anzeigetafel
-- beruhigen: tageslicht, nachtlicht, kacheln, trennlinie, faden, tropfen, papierschnitt, aquarell, faltplan, karte, tiefenfahrt, vitrine, einzelteile, comic, schlagzeile, siebdruck, schwerkraft, cockpit
-- „Laut & Plakativ“ heißt dann „Plakativ“.
-- Gilt für alle: Gesagte Stichpunkte sind auf hellem Grund zu blass (gemessen 1,8:1 bis 2,4:1), Ziel mindestens 4,5:1. Klartext verliert bei 5 Punkten die Überschrift, Pinnwand, Buch und Vitrine werden bei 5 Punkten zu klein.
+**Liste (freigegeben am 24.12.2026)**
+- passt, nur Kleinigkeiten: klartext (Überschrift verschwindet bei 5 Punkten), gliederung, punkt (roter Kreis kleiner), magazin (Titel nicht über die Farbkante), tafel, buch (Text bei 5 Punkten größer), fenster
+- Show: schwarm, wellen, pinnwand (Text auf den Zetteln größer)
+- bleibt laut: plakat, comic, laufband, schlagzeile, siebdruck, schwerkraft
+- nur auf Wunsch: chat, editor, desktop, pixel, anzeigetafel
+- fertig in Schritt b: netz, netz3d, schichten, cockpit (heißt in der Galerie „Leuchtring“), leiterbahn, techhell, papierschnitt
+- noch beruhigen (Schritt c): tageslicht, nachtlicht, kacheln, trennlinie, faden, tropfen, aquarell, faltplan, karte, tiefenfahrt; bei vitrine und einzelteile nur Text und Kontrast
+- Gilt für alle aus Schritt c: Gesagte Stichpunkte sind auf hellem Grund zu blass (gemessen 1,8:1 bis 2,4:1), Ziel mindestens 4,5:1.
 
-**Stand im Code**
-- Comic, Schwerkraft, Papierschnitt: ruhige Fassung als Standard angefangen (Titel, Punkte, Zahl, Karten angesehen, übrige Folienarten und Bewegung noch nicht). Offen: Ring bei Papierschnitt hebt sich zu wenig ab.
-- Behoben: `fit()` in `design.js` lief endlos, wenn die größte Schrift Kommastellen hatte. Laufband blieb dadurch bei 5 Stichpunkten hängen (steckt in jeder IPA bis builds\2026-12-24-5).
+**Stand im Code nach Schritt b**
+- `DESIGN.grund()` in `design.js` liefert ruhige Folienvorlagen für Designs, deren Element neben dem Text steht. Schritt c kann sie mitbenutzen.
+- `"wild"`: laut auf Wunsch bei papierschnitt und cockpit, ruhig auf Wunsch (`false`) bei comic und schwerkraft.
+- Behoben: `fit()` in `design.js` lief endlos, wenn die größte Schrift Kommastellen hatte. Laufband blieb dadurch bei 5 Stichpunkten hängen (steckt in jeder IPA von builds\2026-12-24-4 und -5).
