@@ -3,7 +3,7 @@
    Weiter heißt hier: Die Kamera fährt um das Netz herum, bis ein anderer Knoten vorn steht. Beim Klicken bleibt sie stehen, nur der nächste Knoten auf dem Weg leuchtet auf.
    Ein Anteil sind so viele leuchtende Knoten von allen. Alles auf der normalen Zeichenfläche, ohne WebGL. */
 DESIGN.add('netz3d',(()=>{
-const N=28,BN=8,F={gi:0,ni:1,x:2,y:3,z:4,al:5,h:6,b:6+N},NF=F.b+BN;
+const N=28,BN=8,F={gi:0,ni:1,x:2,y:3,z:4,al:5,h:6,b:6+N},BK=DESIGN.balken(F.b,BN,.34),NF=F.b+BK.z;
 /* Knoten auf einer unregelmäßigen Kugelschale, gleichmäßig verteilt, Linien zu den zwei nächsten Nachbarn */
 const P=(()=>{const r=K.rng(11),L=[];for(let i=0;i<N;i++){const u=1-2*(i+.5)/N,a=i*2.399963+r()*.5,q=Math.sqrt(1-u*u),R=.82+.36*r();L.push([R*q*Math.cos(a),R*u*.92,R*q*Math.sin(a)])}return L})();
 const abst=(i,j)=>Math.hypot(P[i][0]-P[j][0],P[i][1]-P[j][1],P[i][2]-P[j][2]),NB=P.map((_,i)=>P.map((_,j)=>j).filter(j=>j!==i).sort((a,b)=>abst(i,a)-abst(i,b))),KANTEN=[];
@@ -26,13 +26,13 @@ function aim(S,i,k,now){const q=DESIGN.stOf(i,k),f=S.f,put=(n,v,d)=>now?f.set(n,
   else if(q.a==='vs'){x=960;y=350;z=235;const a=w[0],b=w[3];hell[a]=q.k===2?0:1;hell[b]=q.k===1?0:1}
   else if(q.a==='bild'||q.a==='voll'||q.a==='frei')al=0;else if(q.a==='chart'){al=.55}else hell[st]=1;
   put(F.gi,g);put(F.ni,ni);put(F.x,x);put(F.y,y);put(F.z,z);put(F.al,al);for(let j=0;j<N;j++)put(F.h+j,hell[j]);
-  S.hl=q.hl;if(q.B)S.B=q.B;for(let j=0;j<BN;j++)put(F.b+j,q.B&&q.B[j]?q.B[j].l:0,q.B&&neuF?.34+j*.05:0)}
+  BK.ziel(f,q,now,neuF)}
 function malen(g,S){const x=S.f.x,C=S.C||(S.C={k:DESIGN.col('--knoten'),f:DESIGN.col('--faden'),a:DESIGN.col('--accent')}),al=K.clamp(x[F.al]);
   if(al>.01){const a=x[F.gi]+(S.pend||0),b=x[F.ni],ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(b),sb=Math.sin(b),Z=x[F.z],Q=P.map(([u,v,w])=>{/* drehen, bis der Blickpunkt vorn ist (z klein = nah) */const X=u*ca+w*sa,z=-u*sa+w*ca,Y=v*cb+z*sb,t=z*cb-v*sb,k=2.6/(t+2.6);return[x[F.x]+X*Z*k,x[F.y]+Y*Z*k,k]}),
     tiefe=k=>K.clamp((k-.66)/.62,.07,1),gr=Math.sqrt(Z/405);g.lineCap='round';
     for(const[i,j]of KANTEN){const k=(Q[i][2]+Q[j][2])/2,h=K.clamp(Math.min(x[F.h+i],x[F.h+j])*1.6);g.strokeStyle=K.css(K.mix(C.f,C.a,h),al*tiefe(k)*(.5+.4*h));g.lineWidth=(1.7+1.3*h)*k*gr;g.beginPath();g.moveTo(Q[i][0],Q[i][1]);g.lineTo(Q[j][0],Q[j][1]);g.stroke()}
     [...Q.keys()].sort((p,q)=>Q[p][2]-Q[q][2]).forEach(j=>{const[X,Y,k]=Q[j],h=K.clamp(x[F.h+j]);g.fillStyle=K.css(K.mix(C.k,C.a,Math.min(1,h*1.8)),al*Math.max(tiefe(k)*.92,h));g.beginPath();g.arc(X,Y,(7.5+9*h)*k*gr,0,7);g.fill()})}
-  (S.B||[]).forEach((b,j)=>{const l=x[F.b+j];if(l<1)return;g.lineCap='butt';g.strokeStyle=K.css(j===S.hl?C.a:C.f,j===S.hl?1:.85);g.lineWidth=j===S.hl?10:7;g.beginPath();g.moveTo(b.x,b.y);g.lineTo(b.x+l,b.y);g.stroke()})}
+  g.lineCap='butt';BK.jeder(S.f,(X,Y,l,h)=>{g.strokeStyle=K.css(K.mix(C.f,C.a,h),.85+.15*h);g.lineWidth=7+3*h;g.beginPath();g.moveTo(X,Y);g.lineTo(X+l,Y);g.stroke()})}
 return{zahl:'blend',grund:true,setup:()=>({}),slide:DESIGN.bau(SL,{src:s=>s.layout==='compare'||s.layout==='image'&&(s.fit==='full'||!(s.title||s.text))?{x:130,y:990,w:900}:{x:X,y:990,w:W},tag:{x:X,y:56,w:W}}),end:()=>({st:[{a:'frei'}]}),
 layer:()=>({screen:true,init:()=>({f:DESIGN.feder(NF,4.2),pend:0}),show(st,S,id,L,i,k,dir,first){aim(S,i,k,false);if(first){S.f.set(F.x,350);S.f.set(F.y,540);S.f.set(F.z,405);S.f.set(F.gi,S.f.z[F.gi]-.5)}return 2.4},
   /* Pendeln: gut 10 Grad hin und her in fast einer Minute */update(st,S,id,L,s,t,T,dt){S.f.step(dt);if(!reduced)S.pend=.19*Math.sin((T-10)*.115)},paint:malen,stat(S,id,L,i,k){aim(S,i,k,true);S.pend=0}}),

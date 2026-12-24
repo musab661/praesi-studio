@@ -2,7 +2,7 @@
    Durchgehendes Element ist ein Baustein mit bis zu acht feinen Leiterbahnen. Jede endet an einem Kontakt neben ihrer Zeile und knickt nur in 45 Grad ab.
    Jeder Klick legt eine Bahn: Sie wächst vom Baustein bis zum nächsten Punkt und ist kupferfarben, solange er dran ist. Beim Folienwechsel ziehen sich die Bahnen in den Baustein zurück, er rückt weiter und legt neue. */
 DESIGN.add('leiterbahn',(()=>{
-const N=8,BN=8,/* je Bahn: Kontakt x y, Anschluss am Baustein x y, Knick (Abstand vom Baustein), gelegt 0–1, Kupfer 0–1, Füllstand */W_=8,F={c:N*W_,b:N*W_+5},NF=F.b+BN;
+const N=8,BN=8,/* je Bahn: Kontakt x y, Anschluss am Baustein x y, Knick (Abstand vom Baustein), gelegt 0–1, Kupfer 0–1, Füllstand */W_=8,F={c:N*W_,b:N*W_+5},BK=DESIGN.balken(F.b,BN,.3),NF=F.b+BK.z;
 const SL=DESIGN.grund({x:130,w:960,title:{x:130,y:200,w:1000,h:400,va:'b',max:104,sub:{x:130,y:634,w:900,h:120}},head:{x:130,y:120,w:1100,h:120,va:'m',max:60},rows:{x:130,w:920,y:310,h:640,row:116,max:48},
   num:{x:130,y:200,w:1100,h:290,max:220},lab:{x:130,y:650,w:900,h:220},big:{x:130,y:150,w:1300,h:520,va:'m',max:96},quote:{x:130,y:140,w:1300,h:440,max:78},author:{x:130,y:612,w:900,h:100},ask:{x:130,y:150,w:920,h:330,max:78},answer:{x:130,y:640,w:920,h:270,va:'t'},
   vs:{y:620,ph:330,c:[{x:130,w:760,row:86},{x:1030,w:760,row:86}]},cards:'zeilen',chart:{x:130,w:1660,y:300,h:640,dir:'h'},img:{x:1110,y:190,w:680,h:700},imgt:{x:130,w:760}});
@@ -20,15 +20,15 @@ function aim(S,i,k,now){const q=DESIGN.stOf(i,k),f=S.f,put=(n,v,d)=>now?f.set(n,
   else if(q.a==='text')T=[0,1,2].map(j=>({p:[1200,470+j*110,1500,pin(j,3)[1],34+(j===1?20:0)],an:1}));else da=0;
   /* Baustein: war er weg, taucht er gleich am neuen Platz auf */if(!now&&f.x[F.c+4]<.03)c.forEach((v,m)=>f.set(F.c+m,v));else c.forEach((v,m)=>put(F.c+m,v));put(F.c+4,da);
   for(let j=0;j<N;j++){const t=T[j],o=j*W_;if(t){const neu=!now&&f.x[o+5]<.04;t.p.forEach((v,m)=>neu?f.set(o+m,v):put(o+m,v));put(o+7,t.fu??0)}put(o+5,t&&t.an?1:0,t&&t.an&&neuF&&!now?.18+j*.05:0);put(o+6,j===akt?1:0)}
-  S.fu=q.a==='anteil';S.hl=q.hl;if(q.B)S.B=q.B;for(let j=0;j<BN;j++)put(F.b+j,q.B&&q.B[j]?q.B[j].l:0,q.B&&neuF?.3+j*.05:0)}
+  S.fu=q.a==='anteil';BK.ziel(f,q,now,neuF)}
 /* Linienzug vom Ende (Baustein) bis zum Anteil u zeichnen; gibt die Spitze zurück */
 function zug(g,P,u,vorn){const Q=vorn?P:[...P].reverse(),L=[];let s=0;for(let i=1;i<Q.length;i++){const l=Math.hypot(Q[i][0]-Q[i-1][0],Q[i][1]-Q[i-1][1]);L.push(l);s+=l}let r=s*u,p=Q[0];g.beginPath();g.moveTo(...p);for(let i=1;i<Q.length&&r>0;i++){const v=Math.min(1,r/(L[i-1]||1));p=[Q[i-1][0]+(Q[i][0]-Q[i-1][0])*v,Q[i-1][1]+(Q[i][1]-Q[i-1][1])*v];g.lineTo(...p);r-=L[i-1]}g.stroke();return p}
 function malen(g,S){const x=S.f.x,C=S.C||(S.C={b:DESIGN.col('--bahn'),a:DESIGN.col('--accent'),c:DESIGN.col('--chip'),g:DESIGN.col('--bg')});g.lineJoin='round';g.lineCap='round';
   for(let j=0;j<N;j++){const o=j*W_,u=K.clamp(x[o+5]);if(u<.006)continue;const h=K.clamp(x[o+6]),P=eck(x,o),t=K.css(K.mix(C.b,C.a,h)),e=K.clamp((u-.93)/.07);g.strokeStyle=t;g.lineWidth=2.5+1.8*h;zug(g,P,u);
-    /* Anteil: dieselbe Bahn, von links her mit Kupfer gefüllt */const fu=K.clamp(x[o+7]);if(fu>.002){g.strokeStyle=K.css(C.a,u);g.lineWidth=7;const p=zug(g,P,fu,1);g.fillStyle=K.css(C.a,u);g.beginPath();g.arc(p[0],p[1],13,0,7);g.fill()}
-    if(e>.01){const[X,Y]=P[0];g.fillStyle=K.css(K.mix(C.g,fu>.002?C.a:C.a,fu>.002?1:h));g.strokeStyle=fu>.002?K.css(C.a):t;g.lineWidth=2.5+h;g.beginPath();g.arc(X,Y,11*e,0,7);g.fill();g.stroke()}}
+    /* Anteil: dieselbe Bahn, von links her mit Kupfer gefüllt */const fu=K.clamp(x[o+7]),fw=K.clamp(fu*60)/* blendet weich aus, wenn der Anteil geht */;if(fu>.0005){g.strokeStyle=K.css(C.a,u);g.lineWidth=2.5+4.5*fw;const p=zug(g,P,fu,1);g.fillStyle=K.css(C.a,u);g.beginPath();g.arc(p[0],p[1],13*fw,0,7);g.fill()}
+    if(e>.01){const[X,Y]=P[0];g.fillStyle=K.css(K.mix(C.g,C.a,Math.max(h,fw)));g.strokeStyle=K.css(K.mix(C.b,C.a,Math.max(h,fw)));g.lineWidth=2.5+h;g.beginPath();g.arc(X,Y,11*e,0,7);g.fill();g.stroke()}}
   const al=K.clamp(x[F.c+4]);if(al>.01){const[X,Y,w,h]=[0,1,2,3].map(m=>x[F.c+m]);g.globalAlpha=al;g.fillStyle=K.css(C.c);g.strokeStyle=K.css(C.b);g.lineWidth=2.5;g.beginPath();g.roundRect(X,Y,w,h,14);g.fill();g.stroke();g.fillStyle=K.css(C.b);g.beginPath();g.arc(X+32,Y+32,6,0,7);g.fill();g.globalAlpha=1}
-  (S.B||[]).forEach((b,j)=>{const l=x[F.b+j];if(l<1)return;const t=K.css(j===S.hl?C.a:C.b);g.strokeStyle=t;g.lineWidth=j===S.hl?7:5;g.beginPath();g.moveTo(b.x,b.y);g.lineTo(b.x+l,b.y);g.stroke();g.fillStyle=t;g.beginPath();g.arc(b.x+l,b.y,Math.min(12,l),0,7);g.fill()})}
+  BK.jeder(S.f,(X,Y,l,h)=>{g.globalAlpha=K.clamp(l/20);g.strokeStyle=g.fillStyle=K.css(K.mix(C.b,C.a,h));g.lineWidth=5+2*h;g.beginPath();g.moveTo(X,Y);g.lineTo(X+l,Y);g.stroke();g.beginPath();g.arc(X+l,Y,Math.min(12,l),0,7);g.fill()},.3);g.globalAlpha=1}
 return{zahl:'blend',grund:true,setup:()=>({}),slide:DESIGN.bau(SL,{src:{x:130,y:990,w:900},tag:{x:130,y:56,w:900}}),end:()=>({st:[{a:'frei'}]}),
 layer:()=>({screen:true,init:()=>({f:DESIGN.feder(NF,5.8)}),show(st,S,id,L,i,k,dir,first){aim(S,i,k,false);return 2},update(st,S,id,L,s,t,T,dt){S.f.step(dt)},paint:malen,stat(S,id,L,i,k){aim(S,i,k,true)}}),
 way(){return{...DESIGN.weg({in:{x:18,y:0,d:540},out:{d:240},leave:{d:240},base:280}),still(st,el,i,k){DESIGN.act(el,k,true)},step(st,el,k){DESIGN.act(el,k,reduced)}}}

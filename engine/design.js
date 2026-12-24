@@ -62,6 +62,10 @@ const feder=(n,w=8)=>{const x=new Float64Array(n),v=new Float64Array(n),z=new Fl
   return{x,v,z,n,w,set(i,a){x[i]=z[i]=m[i]=a;v[i]=q[i]=0},to(i,a,dl){if(z[i]!==a){z[i]=a;q[i]=dl||0}},
     step(dt){if(!dt||reduced){for(let i=0;i<n;i++){x[i]=m[i]=z[i];v[i]=q[i]=0}return}const e=Math.exp(-w*dt),g=1-Math.exp(-w*2.2*dt);for(let i=0;i<n;i++){let G=g;if(q[i]>0){q[i]-=dt;/* Wartezeit endet mitten im Bild: Das Ziel bekommt nur den Rest der Zeit, sonst starten Nachbarn in Stufen */if(q[i]<0)G=1-Math.exp(w*2.2*q[i]);if(q[i]>0){const d=x[i]-m[i],c=v[i]+w*d;x[i]=m[i]+(d+c*dt)*e;v[i]=(v[i]-w*c*dt)*e;continue}}
       m[i]+=(z[i]-m[i])*G;const d=x[i]-m[i],c=v[i]+w*d;x[i]=m[i]+(d+c*dt)*e;v[i]=(v[i]-w*c*dt)*e}}}};
+/* ---------- Balken eines Diagramms in einer Feder ----------
+   balken(o, n, dl): n Balken ab Platz o, je vier Werte (x, y, Länge, hervorgehoben 0–1); braucht .z Plätze. ziel() übernimmt q.B und q.hl aus DESIGN.stOf. Geht die Folie, schrumpfen sie und behalten dabei ihre Farbe. jeder(f, (x,y,l,h,j)=>…) zum Zeichnen */
+const balken=(o,n,dl=.3)=>({z:n*4,ziel(f,q,now,neu){for(let j=0;j<n;j++){const b=q.B&&q.B[j],p=o+j*4,frei=now||f.x[p+2]<2;if(b)[b.x,b.y,0,+(j===q.hl)].forEach((v,m)=>{if(m!==2)frei?f.set(p+m,v):f.to(p+m,v)});const l=b?b.l:0;now?f.set(p+2,l):f.to(p+2,l,b&&neu?dl+j*.05:0)}},
+  jeder(f,cb,min=1){for(let j=0;j<n;j++){const p=o+j*4,l=f.x[p+2];if(l>=min)cb(f.x[p],f.x[p+1],l,K.clamp(f.x[p+3]),j)}}});
 /* ---------- Text kommt und geht: fertige Wege für ruhige Designs ----------
    weg({in:{x,y,o,d,ease}, out:{…}, leave:{…}, base}): Versatz und Dauer (ms) beim Erscheinen, beim Verschwinden eines Klick-Elements und wenn die ganze Folie geht. Rückwärts läuft der Versatz andersherum. ease = Name aus EZ (common.js) */
 const weg=o=>{const I={x:0,y:26,o:0,d:620,ease:'in',...o.in},O={x:0,y:0,o:0,d:360,ease:'out',...o.out},L={x:0,y:0,o:0,d:420,ease:'out',...o.leave};
@@ -151,4 +155,4 @@ function deck(spec){const def=REG[spec.design];if(!def)throw new Error(`Unbekann
     layers,way:def.way?def.way(X):{},slides,duration:spec.duration||0,speakers:spec.speakers,questions:spec.questions,sourceLevel:spec.sourceLevel,sources,sourcesTitle:spec.sourcesTitle,sourcesNotes:spec.sourcesNotes,sourcesPerSlide:spec.sourcesPerSlide}}
 /* Zustand der eigenen Ebene auf Folie i nach k Klicks */
 const stOf=(i,k)=>{const L=Core.slides[i]&&Core.slides[i].st||[{}];return L[Math.min(k,L.length-1)]||{}};
-const D_={add,deck,plain,md,box,reset,stepsIn,fit,col,num,shares,value,list,stOf,photo,crop,aspect,lum,contrast,onto,feder,weg,lay,rect,textRect,bars,fmtV,quoteHTML,el,act,bau,zeilen,spalte,grund,mengen,on:false,names:()=>Object.keys(REG)};return D_})();
+const D_={add,deck,plain,md,box,reset,stepsIn,fit,col,num,shares,value,list,stOf,photo,crop,aspect,lum,contrast,onto,feder,balken,weg,lay,rect,textRect,bars,fmtV,quoteHTML,el,act,bau,zeilen,spalte,grund,mengen,on:false,names:()=>Object.keys(REG)};return D_})();
