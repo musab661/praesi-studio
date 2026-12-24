@@ -397,3 +397,13 @@ In den Vorlagen ist insgesamt zu viel los (Farben, Kontrast, großer Text, Objek
 - `"design": "pixel"` baut und läuft, die Meldungen dort sind dieselben wie in PR 20.
 
 **Nicht geprüft:** echtes iPad und Fernseher. Offen ist vor allem, ob Netz 3D dort flüssig dreht und ob die feinen Linien auf einem schwachen Beamer zu sehen sind.
+
+**Geprüft (Schritt c, Runde 1, Cloud)**
+- `check.py` auf den 12 Beispielen von Schlicht und Bewegte Formen: 0 Fehler, 0 Warnungen.
+- `snap.py` über alle 20 Folienarten von tageslicht, nachtlicht, klartext, kacheln, trennlinie, faden, tropfen. Stichproben: gliederung, punkt, magazin, schwarm, wellen und die laute Fassung der sechs beruhigten.
+- Kontrast jedes Textes auf jeder Folie und bei jedem Klick gerechnet: mindestens 4,5:1 (eine Ausnahme: Bildtitel bei schwarm mit 4,47:1).
+- Safari-Engine: je 1 bis 3 Folienwechsel der sieben Vorlagen. Fund behoben: Bei Faden rückte die Strichstärke am Ende in einer sichtbaren Stufe.
+- Volle Folie mit 5 Stichpunkten, Referentenansicht (4 Vorlagen), `"design": "pixel"` baut und läuft.
+- Nebenbei behoben: Quellenfolie von Trennlinie zeigte die Zeile „Alle Links abgerufen am …“ nicht. `previews.py` wartet jetzt, bis alle Bilder der Übersicht geladen sind.
+
+**Nicht geprüft (Runde 1):** echtes iPad und Fernseher.
