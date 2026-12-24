@@ -284,3 +284,11 @@ Musab nach dem ersten Ansehen: Einzelteile „hängt noch extrem“, alle Beispi
 - Auf dem iPad kostet nicht das 3D-Modell, sondern wie oft pro Bild ein Vollbild gezeichnet und kopiert wird. Ziel: höchstens ein Durchgang und eine Kopie pro Bild.
 - Neuer deutscher Text braucht immer die englische Zeile, sonst brechen `build.py` (Beispiele) oder `app/texte.py` (App) ab.
 
+**Geprüft (nur in der Cloud, 24.12.2026)**
+- Einzelteile: `snap.py` über alle 20 Folienarten (vor, zurück, schnell) 0 Fehler, Safari-Engine über zwei Folienwechsel ohne Sprung.
+- `check.py` auf den 24 umgestellten Beispielen: 0 Fehler. Warnungen nur bei Plakat, Fenster und Pinnwand (Text am Rand, kleine Quellen), gehört zum Aufbau dieser Designs.
+- Endzustand aller Folien aller 27 Beispiele auf Englisch und der umgestellten auf Deutsch angesehen. Referentenansicht mit deutschem, englischem und französischem Browser.
+- App kompiliert (Swift), 168 Texte übersetzt.
+
+**Nicht geprüft**
+- Echtes iPad: ob Einzelteile jetzt flüssig läuft, wie die App auf Englisch aussieht (lange Wörter in Knöpfen), Umschalten der Sprache.
