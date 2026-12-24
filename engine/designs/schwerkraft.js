@@ -39,12 +39,12 @@ image(s,n){const src=PJ._.imgSrc(s.img,X_),t=s.title||s.text,bild=(b,o)=>klotz({
   const re=n%2,x=re?1080:100,fx=re?100:860,L=s.title?zeil(s.title,3):[],h=s.text?300:0;return{h:bild({x:fx,y:B-780,w:960,h:774})+kz({x,y:B-h,w:720,h:h-6,c:'na'},s.text,{max:52,min:27,k:'nb',p:44},{dl:90})+stapel(L,{x,w:720,y0:150,y1:B-h,max:170,dl:h?220:90,tag:'h2',c:['li','we']}),k:stepsIn(s.title,s.text)}},
 custom:s=>({h:s.html||'',k:s.steps||0})};
 /* ---------- Fallen ----------
-   AUF(a): Weg über die Zeit: freier Fall bis zum Aufschlag bei 62 %, dann zwei kleine Hopser (a = Höhe des ersten, Anteil am Weg) */
-const AUF=a=>p=>p<.62?(p/.62)**2:p<.86?1-a*4*((p-.62)/.24)*(1-(p-.62)/.24):1-a*.22*4*((p-.86)/.14)*(1-(p-.86)/.14),HOCH=p=>1-(1-p)**2.4,WEG=p=>p*p*(1.15-.15*p);
-const lage=e=>{let y=e.offsetTop,p=e.parentElement;if(p&&p.classList.contains('wert')){const m=/translateY\(([-\d.]+)/.exec(p.style.transform);y+=m?+m[1]:300}return[y,e.offsetHeight]},hoehe=e=>e.classList.contains('pf')?130:0;
+   AUF(a): Weg über die Zeit: freier Fall bis zum Aufschlag bei 62 %, dann zwei kleine Hopser (a = Höhe des ersten, Anteil am Weg). Beide setzen weich auf, ein harter Halt sieht wie ein Ruckler aus */
+const hops=u=>u*Math.pow(1-u,1.6)*5.7,AUF=a=>p=>p<.62?(p/.62)**2:p<.9?1-a*hops((p-.62)/.28):1-a*.15*16*(((p-.9)/.1)*(1-(p-.9)/.1))**2,HOCH=p=>1-(1-p)**2.4,WEG=p=>p*p*(1.15-.15*p);
+const lage=(e,runter)=>{let y=e.offsetTop,p=e.parentElement;if(p&&p.classList.contains('wert')){/* nach oben zählt der tiefste Stand, nach unten der höchste, sonst ragt ein Pfeiler noch ins Bild */y+=Math[runter?'min':'max'](...p.dataset.ty.split(',').map(Number))}return[y,e.offsetHeight]},hoehe=e=>e.classList.contains('pf')?130:0;
 const dreh=e=>{if(e._dr==null){const r=K.rng(Math.round(e.offsetLeft*3+e.offsetTop*7+e.offsetWidth)+1);r();e._dr=(r()<.5?-1:1)*(1.5+r()*3.5)*Math.min(1,700/Math.max(1,e.offsetWidth))}return e._dr};
 const malT=e=>x=>{const y=x[0],w=dreh(e)*K.clamp(Math.abs(y)/700)*(y<0?1:-1);e.style.transform=Math.abs(y)<.02?'':`translateY(${y.toFixed(2)}px) rotate(${w.toFixed(3)}deg)`};
-const fall=(e,bis,d,o)=>{if(d&&!reduced)mvOn(e);flow(e,'fall',bis,d,malT(e),o)};
+const fall=(e,bis,d,o)=>{if(d&&!reduced)mvOn(e);if(!e._flow||!e._flow.fall)flow(e,'fall',0,0,malT(e));flow(e,'fall',bis,d,malT(e),o)};
 const beben=(e,dl,k)=>{const s=e.closest('.sk');if(!s||reduced)return;flow(s,'beben',0,340,x=>{s.style.transform=Math.abs(x[0])<.02?'':`translateY(${x[0].toFixed(2)}px)`},{dl,add:p=>[k*Math.sin(p*Math.PI*3)*(1-p)**2]})};
 /* ---------- Hundert Würfel ---------- */
 const GR=76,WX=1040,ort=j=>[WX+(j%10)*GR,B-(Math.floor(j/10)+1)*GR],START=j=>.05+Math.floor(j/10)*.075+((j*37)%10)*.022,G_=5200;
@@ -53,7 +53,7 @@ const wy=(q,j)=>{const[,y]=ort(j),d=y+GR+40;let o=0;const t=q.t-START(j),tf=Math
   if(q.aus)o+=q.dir*(G_*q.aus*q.aus/2);return y+o};
 return{zahl:'blend',
 setup(spec){X_={...spec};return{}},
-slide:(()=>{const f=DESIGN.bau(SL,{src:{x:1020,y:1022,w:800,al:'r',k:'d-src'},tag:{x:100,y:1022,w:800}});return(s,i,X)=>{const r=f(s,i,X);/* Der Bodenstreifen liegt über den Pfeilern */return{...r,html:`<div class="sk">${r.html}</div>`}}})(),
+slide:(()=>{const f=DESIGN.bau(SL,{src:{x:1020,y:1011,w:800,al:'r',k:'d-src'},tag:{x:100,y:1011,w:800}});return(s,i,X)=>{const r=f(s,i,X);/* Der Bodenstreifen liegt über den Pfeilern */return{...r,html:`<div class="sk">${r.html}</div>`}}})(),
 end:()=>({st:[{}]}),
 mount(sec){for(const e of sec.querySelectorAll('.kl[data-hug]')){const n=e.firstElementChild,t=n&&DESIGN.textRect(sec,n);if(!t)continue;const p=n.offsetLeft,w=Math.min(e.offsetWidth,Math.ceil(t.w)+2*p+4),W=e.offsetWidth;if(e.dataset.hug==='r')e.style.left=e.offsetLeft+W-w+'px';e.style.width=w+'px';n.style.width=w-2*p+'px';e.removeAttribute('data-hug')}},
 layer:()=>({screen:true,
@@ -66,9 +66,9 @@ paint(g,S){const C=S.C||(S.C={b:DESIGN.col('--bg'),l:DESIGN.col('--li'),n:DESIGN
 stat(S,id,L,i,k){const q=DESIGN.stOf(i,k);S.i=i;S.L=[];if(q.W!=null){const o=satz(q.W);o.t=9;ziel(o,q.W,true);S.L.push(o)}}}),
 way:()=>({base:260,
 in(e,dl,dir,first){if(!e.classList.contains('kl')){if(e.closest('.kl'))return;if(e.classList.contains('bo')){glide(e,'in',{},{from:{y:140},duration:360,easing:EZ.in});return}glide(e,'in',{},{from:{o:0},duration:420,delay:dl,easing:EZ.in,flat:true});return}
-  const[y,h]=lage(e);if(dir<0){fall(e,0,640,{from:1180-y+hoehe(e),dl:dl*.5,ease:HOCH});return}const d=y+h+60,T=Math.max(520,Math.sqrt(2*d/G_)*1000/.62);fall(e,0,T,{from:-d,dl,ease:AUF(Math.min(.12,22/d))});beben(e,dl+T*.62,Math.min(9,h/50))},
+  const[y,h]=lage(e,dir<0);if(dir<0){fall(e,0,640,{from:1180-y+hoehe(e),dl:dl*.5,ease:HOCH});return}const d=y+h+60,T=Math.max(520,Math.sqrt(2*d/G_)*1000/.62);fall(e,0,T,{from:-d,dl,ease:AUF(Math.min(.12,22/d))});beben(e,dl+T*.62,Math.min(9,h/50))},
 out(e){const[y,h]=lage(e);fall(e,-(y+h+60),460,{ease:WEG,done(){fade(e,false,0,0)}})},
-leave(st,el,dir){const L=[...el.querySelectorAll('.kl')];for(const e of L){const[y,h]=lage(e);fall(e,dir<0?-(y+h+60):1140-y+hoehe(e),dir<0?520:Math.max(300,480-y*.12),{ease:WEG,dl:dir<0?0:Math.round((B-y-h)*.08)})}
+leave(st,el,dir){const L=[...el.querySelectorAll('.kl')];for(const e of L){const[y,h]=lage(e,dir>=0);fall(e,dir<0?-(y+h+60):1140-y+hoehe(e),dir<0?520:Math.max(300,480-y*.12),{ease:WEG,dl:dir<0?0:Math.round((B-y-h)*.08)})}
   el.querySelectorAll('.bo').forEach(e=>glide(e,'sec',{y:140},{duration:360,delay:240,easing:EZ.out}));const R=[...el.querySelectorAll('.d-b')].filter(e=>!e.closest('.kl'));(L.length?R:[el]).forEach(e=>glide(e,'sec',{o:0},{duration:260,easing:EZ.out,flat:true}));flow(el,'weg',1,640,()=>{},{from:0,done(){if(el._out)el.remove()}})},
 back(st,old,el){flow(el,'weg',0,0,()=>{});el.querySelectorAll('.kl').forEach(e=>fall(e,0,520,{ease:HOCH}));[el,...el.querySelectorAll('.d-b,.bo')].forEach(e=>{if(e._ch&&e._ch.sec)glide(e,'sec',{},{duration:360,easing:EZ.in,flat:true})})},
 still(st,el,i,k){DESIGN.act(el,k,true)},step(st,el,k){DESIGN.act(el,k,reduced)}})

@@ -30,30 +30,34 @@ image(s,n){const src=PJ._.imgSrc(s.img,X_),t=s.title||s.text,bild=(x,y,w,h)=>`<i
 /* ---------- Bewegung ----------
    Eine Seite fällt aus der Hand auf den Stapel: z 1 = noch oben außerhalb, 0 = liegt. Danach federt sie einmal kurz */
 const WURF=K.bez(.5,.02,.86,.62),HEB=K.bez(.36,0,.8,.5);
-const legen=(b,z,d,o)=>{if(d&&!reduced)mvOn(b);const r=+b.dataset.r,x=+b.dataset.x,y=+b.dataset.y;flow(b,'blatt',z,d,q=>{const u=q[0];b.style.transform=`translate(${(x+u*120).toFixed(2)}px,${(y-u*1330).toFixed(2)}px) rotate(${(r+u*11).toFixed(3)}deg) scale(${(1+u*.16).toFixed(4)})`},o)};
+const legen=(b,z,d,o)=>{if(d&&!reduced)mvOn(b);const r=+b.dataset.r,x=+b.dataset.x,y=+b.dataset.y,mal=q=>{const u=q[0];b.style.transform=`translate(${(x+u*120).toFixed(2)}px,${(y-u*1330).toFixed(2)}px) rotate(${(r+u*11).toFixed(3)}deg) scale(${(1+u*.16).toFixed(4)})`};/* noch nie bewegt: es liegt */if(!b._flow||!b._flow.blatt)flow(b,'blatt',0,0,mal);flow(b,'blatt',z,d,mal,o)};
+/* Unter der neuen Ausgabe geht die alte weich in den gezeichneten Stapel über, ihr Rand schaut noch heraus */
+/* Mehrere Quellenseiten sind ein Blatt */
+const erste=i=>{while(i>0&&DESIGN.stOf(i-1,0).q)i--;return i};
+const blass=b=>x=>{b.style.opacity=x[0]>.55?((1-x[0])/.45).toFixed(3):''};
 const huepf=(b,dl)=>{if(!reduced)flow(b,'huepf',0,260,x=>{b.style.scale=Math.abs(x[0])<1e-5?'':(1+x[0]).toFixed(5)},{dl,add:p=>[-.012*Math.sin(p*Math.PI)*(1-p)]})};
 const blatt=el=>el.querySelector('.bl');
 return{zahl:'blend',
 setup(spec){X_={...spec};return{}},
-slide:(()=>{const f=DESIGN.bau(SL,{src:(s,r)=>({x:r.li||100,y:1006,w:r.li?690:900,h:34,al:'l'}),tag:{x:1000,y:1006,w:820,h:34,al:'r'}});return(s,i,X)=>{const n0=SL[s.layout||'text'],r=f(s,i,X),l=lage(i),t=s.layout==='title'||s.html&&!s.layout,hell=/class="fl" style="left:60px;top:164px|class="ph" alt="" src="[^"]*" style="left:60px;top:164px;width:1800/.test(r.html);
+slide:(()=>{const f=DESIGN.bau(SL,{src:(s,r)=>({x:r.li||100,y:994,w:r.li?690:900,h:34,al:'l'}),tag:{x:1000,y:994,w:820,h:34,al:'r'}});return(s,i,X)=>{const n0=SL[s.layout||'text'],r=f(s,i,X),l=lage(i),t=s.layout==='title'||s.html&&!s.layout,hell=/class="fl" style="left:60px;top:164px|class="ph" alt="" src="[^"]*" style="left:60px;top:164px;width:1800/.test(r.html);
   return{...r,html:`<div class="bl${hell?' hell':''}" data-in="0" data-r="${l.r.toFixed(3)}" data-x="${l.x.toFixed(1)}" data-y="${l.y.toFixed(1)}" style="transform:translate(${l.x.toFixed(1)}px,${l.y.toFixed(1)}px) rotate(${l.r.toFixed(3)}deg)"><div class="pa"></div>${t?'':mast(i)}${r.html}</div>`}}})(),
 end:()=>({st:[{q:1}]}),
 layer:()=>({screen:true,
-init(){return{f:DESIGN.feder(1,9),i:0}},
-show(st,S,id,L,i,k,dir,first){const q=DESIGN.stOf(i,k);S.i=i;if(q.q){if(!S.q)S.f.set(0,dir<0?0:1);S.q=1;S.qi=i;S.f.to(0,0)}else S.f.to(0,1);return 1.4},
-update(st,S,id,L,s,t,T,dt){S.f.step(dt);if(S.q&&S.f.z[0]===1&&S.f.x[0]>.995)S.q=0},
+init(){return{f:DESIGN.feder(3,9),i:0}}/* f: Quellenblatt (Lage), Höhe des Stapels, Quellenblatt (Deckkraft) */,
+show(st,S,id,L,i,k,dir,first){const q=DESIGN.stOf(i,k);if(q.q)i=erste(i);S.i=i;first?S.f.set(1,i):S.f.to(1,i);if(q.q){if(!S.q||S.f.z[2]===0){S.f.set(0,0);if(!S.q)S.f.set(2,0);S.f.to(2,1)}S.q=1;S.qi=i;S.f.to(0,0)}/* zurück aus den Quellen: die Ausgabe fällt darauf, das Blatt darunter vergeht */else if(S.q)S.f.to(2,0,.5);return 1.6},
+update(st,S,id,L,s,t,T,dt){S.f.step(dt);if(S.q&&S.f.z[2]===0&&S.f.x[2]<.004)S.q=0},
 paint(g,S){const C=S.C||(S.C={b:DESIGN.col('--tisch'),r:DESIGN.col('--accent'),p:DESIGN.col('--bg')});g.fillStyle=K.css(C.b);g.fillRect(0,0,1920,1080);
-  const seite=(i,u,al)=>{const l=lage(i);g.save();g.translate(960+l.x+u*120,540+l.y-u*1330);g.rotate((l.r+u*11)*Math.PI/180);g.translate(-960,-540);for(const[w,a]of[[26,.05],[14,.07],[6,.1]]){g.strokeStyle=`rgba(40,0,4,${a})`;g.lineWidth=w;g.strokeRect(X0+2,Y0+5,BW,BH)}g.fillStyle=K.css(K.mix(C.p,[120,110,104],al));g.fillRect(X0,Y0,BW,BH);g.restore()};
-  for(let j=Math.max(0,S.i-4);j<S.i;j++)seite(j,0,Math.min(.24,.05*(S.i-j)));if(S.q){if(S.i<S.qi)seite(S.i,0,0);seite(S.qi,Math.max(0,S.f.x[0]),0)}},
-stat(S,id,L,i,k){const q=DESIGN.stOf(i,k);S.i=i;S.q=q.q?1:0;S.qi=i;S.f.set(0,q.q?0:1)}}),
+  const seite=(i,u,al,o=1)=>{const l=lage(i);g.save();g.globalAlpha=o;g.translate(960+l.x+u*120,540+l.y-u*1330);g.rotate((l.r+u*11)*Math.PI/180);g.translate(-960,-540);for(const[w,a]of[[26,.05],[14,.07],[6,.1]]){g.strokeStyle=`rgba(40,0,4,${a})`;g.lineWidth=w;g.strokeRect(X0+2,Y0+5,BW,BH)}g.fillStyle=K.css(K.mix(C.p,[120,110,104],al));g.fillRect(X0,Y0,BW,BH);g.restore()};
+  const h=Math.abs(S.f.x[1]-S.i)<.002?S.i:S.f.x[1];for(let j=Math.max(0,Math.floor(h)-4);j<h;j++)seite(j,0,Math.min(.24,.05*(h-j)),K.clamp(Math.min(h-j,j-h+5)));if(S.q){seite(S.qi,Math.max(0,S.f.x[0]),0,K.clamp(S.f.x[2]))}},
+stat(S,id,L,i,k){const q=DESIGN.stOf(i,k);if(q.q)i=erste(i);S.i=i;S.q=q.q?1:0;S.qi=i;S.f.set(0,q.q?0:1);S.f.set(1,i);S.f.set(2,1)}}),
 way:()=>({base:0,
 in(e,dl,dir,first){const s=e.closest('.slide');
-  if(e.classList.contains('bl')){if(dir<0){s.style.zIndex=1;return}s.style.zIndex=3;legen(e,0,first?620:460,{from:1,ease:WURF});huepf(e,first?620:460);return}
+  if(e.classList.contains('bl')){if(dir<0&&![...s.parentElement.querySelectorAll(':scope>.slide')].some(a=>a!==s&&!blatt(a))){s.style.zIndex=1;return}s.style.zIndex=3;legen(e,0,first?620:460,{from:1,ease:WURF});huepf(e,first?620:460);return}
   if(!e.closest('.bl')){glide(e,'in',{},{from:{o:0},duration:320,delay:dl+380,easing:EZ.in,flat:true});return}
-  if(first!==undefined)return;/* aufgeklatscht */glide(e,'in',{},{from:{o:0,s:1.32},duration:240,delay:dl,easing:K.bez(.5,0,.9,.7)})},
+  if(first!==undefined)return;/* aufgeklatscht */glide(e,'in',{},{from:{o:0,s:1.32},duration:300,delay:dl,easing:K.bez(.6,0,.3,1)})},
 out(e){glide(e,'in',{o:0,s:1.18},{duration:220,easing:EZ.out,done(){fade(e,false,0,0)}})},
 leave(st,el,dir){const b=blatt(el),weg=()=>{if(el._out)el.remove()};if(!b){glide(el,'sec',{o:0},{duration:220,easing:EZ.out,flat:true,done:weg});return}
-  if(dir<0){el.style.zIndex=3;legen(b,1,480,{ease:HEB,done:weg})}else{el.style.zIndex=1;flow(el,'weg',1,1000,()=>{},{from:0,done:weg})}},
-back(st,old,el){const b=blatt(el);flow(el,'weg',0,0,()=>{});if(!b){glide(el,'sec',{},{duration:260,easing:EZ.in,flat:true});return}el.style.zIndex=el._i>old._i?3:1;legen(b,0,420,{ease:EZ.in})},
+  if(dir<0||DESIGN.stOf(el._i+1,0).q/* darunter liegen schon die Quellen */){el.style.zIndex=3;legen(b,1,480,{ease:HEB,done:weg})}else{el.style.zIndex=1;flow(el,'weg',1,1100,blass(b),{from:0,ease:p=>p,done:weg})}},
+back(st,old,el){const b=blatt(el);flow(el,'weg',0,0,b?blass(b):()=>{});if(!b){glide(el,'sec',{},{duration:260,easing:EZ.in,flat:true});return}el.style.zIndex=el._i>old._i?3:1;legen(b,0,420,{ease:EZ.in})},
 still(st,el,i,k){DESIGN.act(el,k,true)},step(st,el,k){DESIGN.act(el,k,reduced)}})
 }})());

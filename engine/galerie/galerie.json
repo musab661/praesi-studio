@@ -27,6 +27,10 @@
     "einzelteile": {"name": "Einzelteile", "group": "Kamera & Raum", "deck": "demo-einzelteile", "klicks": 2},
     "plakat": {"name": "Plakat", "group": "Laut & Plakativ", "deck": "demo-plakat"},
     "comic": {"name": "Comic", "group": "Laut & Plakativ", "deck": "demo-comic"},
+    "laufband": {"name": "Laufband", "group": "Laut & Plakativ", "deck": "demo-laufband"},
+    "schlagzeile": {"name": "Schlagzeile", "group": "Laut & Plakativ", "deck": "demo-schlagzeile"},
+    "siebdruck": {"name": "Siebdruck", "group": "Laut & Plakativ", "deck": "demo-siebdruck"},
+    "schwerkraft": {"name": "Schwerkraft", "group": "Laut & Plakativ", "deck": "demo-schwerkraft"},
     "cockpit": {"name": "Cockpit", "group": "Digital", "deck": "demo-cockpit"},
     "chat": {"name": "Chat", "group": "Digital", "deck": "demo-chat"}
   }
