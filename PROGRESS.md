@@ -8,7 +8,7 @@ Zuerst lesen, wenn du an diesem Auftrag weiterarbeitest. Immer nur **eine Phase 
 | 2 | Frühere Elemente zurückholen (Punkte, Linien …) | fertig, PR 13 gemergt (22.12.2026), Rückmeldung vom iPad offen |
 | 3 | Wirklich verschiedene Stile | fertig, PR 14 gemergt (23.12.2026) |
 | 3b | Galerie aufräumen: alte 28 raus, zehn neue Designs, Kategorien, „Schlicht“ | fertig, PR 14 gemergt (23.12.2026), Musab: „gefallen mir an sich, sind aber nicht endgültig“ |
-| 3c | Galerie nach Aussehen sortieren, 6 Vorlagen pro Kategorie | Runde 1 (Schlicht, Bewegte Formen, je 6): gebaut und in der Cloud geprüft, iPad-Test von Musab offen. Runde 2, Teil 1 (PR 17) gemergt, Rückmeldung dazu in PR 18. Runde 2: Liste am 24.12. freigegeben, eine Kategorie nach der anderen. Papier & Handgemacht (6) und das zerlegbare 3D-Modell gebaut, iPad-Test offen. Danach: Laut & Plakativ, Digital, Rest von Kamera & Raum |
+| 3c | Galerie nach Aussehen sortieren, 6 Vorlagen pro Kategorie | Runde 1 (Schlicht, Bewegte Formen, je 6): gebaut und in der Cloud geprüft, iPad-Test von Musab offen. Runde 2, Teil 1 (PR 17) gemergt, Rückmeldung dazu in PR 18. Runde 2: Liste am 24.12. freigegeben, eine Kategorie nach der anderen. Papier & Handgemacht (6) und das zerlegbare 3D-Modell gebaut, iPad-Test offen. PR 18 gemergt. Laut & Plakativ (6) gebaut, iPad-Test offen. Danach: Digital, dann der Rest von Kamera & Raum |
 | 4 | Interaktive 3D-Modelle | offen, nach 3c, erst nach Musabs Go |
 | 5 | Skill praesi-studio anpassen, zwei Test-Präsentationen | offen |
 
@@ -238,10 +238,10 @@ Musab: „Ja, du kannst eigentlich alle machen. Ich will aber nur auf jeden Fall
 | Kamera & Raum | Einzelteile | 3D-Modell zerlegt sich, einzelne Teile groß, der Rest weg | gebaut |
 | | Zoom | nächste Folie steckt winzig in der jetzigen, endloser Zoom, jede Ebene eine andere Farbe | offen |
 | | Museum | heller Raum mit Bildern, Kamera geht von Wand zu Wand | offen |
-| Laut & Plakativ | Laufband | schräge Bänder mit riesigem Text, Schwarz/Gelb | offen |
-| | Schlagzeile | Titelseite einer Boulevardzeitung, neue Ausgabe knallt drauf, Weiß/Rot | offen |
-| | Siebdruck | Fotos als grobes Raster, Farbe für Farbe gedruckt | offen |
-| | Schwerkraft | Wörter fallen als schwere Blöcke, stapeln sich, Blau/Limette | offen |
+| Laut & Plakativ | Laufband | schräge Bänder mit riesigem Text, Schwarz/Gelb | gebaut |
+| | Schlagzeile | Titelseite einer Boulevardzeitung, neue Ausgabe knallt drauf, Weiß/Rot | gebaut |
+| | Siebdruck | Fotos als grobes Raster, Farbe für Farbe gedruckt | gebaut |
+| | Schwerkraft | Wörter fallen als schwere Blöcke, stapeln sich, Blau/Limette | gebaut |
 | Digital | Editor | der Vortrag als Code-Datei, Cursor tippt | offen |
 | | Desktop | Fenster und Taskleiste eines alten Computers, Türkis/Grau | offen |
 | | Pixel | 8-Bit-Spiel, Figur läuft durchs Level (braucht eine gute CC0-Figur, sonst Musab Bescheid sagen statt selbst zeichnen) | offen |
@@ -292,3 +292,30 @@ Musab nach dem ersten Ansehen: Einzelteile „hängt noch extrem“, alle Beispi
 
 **Nicht geprüft**
 - Echtes iPad: ob Einzelteile jetzt flüssig läuft, wie die App auf Englisch aussieht (lange Wörter in Knöpfen), Umschalten der Sprache.
+
+### Laut & Plakativ (24.12.2026)
+**Gebaut:** Laufband, Schlagzeile, Siebdruck, Schwerkraft (jetzt 31 Vorlagen). Beispiele mit den üblichen Platzhaltern, deutsch und englisch. Das Foto in Schlagzeile und Siebdruck ist von Poly Haven (CC0).
+
+| Vorlage | Aufbau | Element | Bewegung | Schrift | Farben |
+|---|---|---|---|---|---|
+| Plakat | ein Wort füllt alles | Riesenwort | Fahrt durch den Buchstaben | Archivo | wechselnd |
+| Comic | schräge Panels | Comicseite | Seite schneidet sich neu | Bangers | bunt |
+| Laufband | Zeilen auf schrägen Bändern | Laufschrift | seitlich, sehr schnell | Syne | Schwarz, Gelb |
+| Schlagzeile | Zeitungsseite | Stapel Ausgaben | knallt von oben drauf | Archivo schmal, Serifen | Weiß, Rot |
+| Siebdruck | Formen, die sich überlappen | zwei Druckfarben | Rakel zieht Farbe auf | Bebas, Manrope | Grün, Koralle |
+| Schwerkraft | Stapel vom Boden aus | Klötze | fällt und bebt | Archivo Black | Blau, Limette |
+
+**Gelernt**
+- Kommt ein Element rückwärts herein, ohne sich zu bewegen, kennt sein `flow`-Kanal keinen Startwert. Beim nächsten Zurück springt es dann. Vor dem Loslaufen einen Ruhewert setzen.
+- `check.py` kann jetzt Folien messen, die als Ganzes schräg stehen (`data-schief`).
+
+**Geprüft (nur in der Cloud, 24.12.2026)**
+- `check.py` auf den vier Beispielen: 0 Fehler, 0 Warnungen.
+- `snap.py` (vor, zurück, schnell) auf Test-Decks mit allen 20 Folienarten. Funde behoben und die betroffenen Folien nachgeprüft: Klötze hielten zu hart an (Schwerkraft), Wechsel zur Quellenseite sprang (Schlagzeile), Unterkante einer Fläche fehlte kurz (Siebdruck).
+- Beim Siebdruck bleiben 3 Warnungen: Die Bögen fahren zügig an. Das ist gewollt.
+- Safari-Engine (WebKitGTK): je zwei bis drei Folienwechsel mit allen Klicks. Zwei Ruckler in Schlagzeile und einer in Schwerkraft behoben, danach kein Sprung.
+- Endzustand aller Beispielfolien auf Deutsch und Englisch und die Referentenansicht angesehen.
+
+**Nicht geprüft**
+- Echtes iPad und Fernseher. Offen vor allem, ob alle vier dort flüssig laufen. Siebdruck rechnet die Rasterpunkte vor, solange nichts läuft (rund 60 ms am Rechner). Wer sehr schnell durchklickt, erwischt die Rechnung mitten in der Bewegung.
+- Siebdruck mit dunklen Fotos: wird sehr dunkel, darum helle Fotos nehmen.

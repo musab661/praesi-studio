@@ -15,7 +15,7 @@
 - `engine/assets/world.js`: Ländergrenzen aller Staaten (Natural Earth 1:110 Mio., gemeinfrei). Wird nur eingebettet, wenn ein Deck `K.world(`, `"country"` oder `obj: 'globe'` benutzt.
 - `engine/formen.js`: fertige Formen für Punkte, Linie und Flächen (`FORM`), aus denen JSON-Decks ihr durchgehendes Element bauen (`docs/JSON.md`, „Punkte, Linie, Flächen“).
 - `engine/json.js` + `engine/json.css`: **JSON-Decks** (Format in `docs/JSON.md`): Folienvorlagen, die aus reinen Daten eine Präsentation bauen. **Neue Präsentationen entstehen so.**
-- `engine/design.js` + `engine/designs/`: **Designs** (`docs/DESIGNS.md`): 27 Bauweisen mit eigenem Aufbau, eigener Bewegung, eigenem Folienübergang und eigenem durchgehenden Element, im JSON-Deck mit `"design": "NAME"`.
+- `engine/design.js` + `engine/designs/`: **Designs** (`docs/DESIGNS.md`): 31 Bauweisen mit eigenem Aufbau, eigener Bewegung, eigenem Folienübergang und eigenem durchgehenden Element, im JSON-Deck mit `"design": "NAME"`.
 - `engine/decks/NAME.js` (+ optional `NAME.css`, Medien in `engine/decks/NAME/`): eine Präsentation als Code (nur noch für Sonderfälle, die JSON nicht kann). Neu: `engine/decks/NAME.json`.
 - `engine/build.py` baut alles nach `decks/`: eine HTML-Datei pro Präsentation, Schriften und Medien eingebettet, offline lauffähig.
 - `engine/motion.py` prüft jeden Übergang und Klick etwa 60-mal pro Sekunde: Überlappung von Alt und Neu, Leitobjekt über Text, Sprünge, Aufblitzen (`python engine/motion.py NAME`, Bericht in `checks/NAME/bewegung.txt`).

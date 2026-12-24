@@ -1,4 +1,4 @@
-# Designs: 27 Bauweisen für eine Präsentation
+# Designs: 31 Bauweisen für eine Präsentation
 
 Ein **Design** bestimmt, wie eine Präsentation gebaut ist: wo Text steht, was sich bewegt, wie eine Folie zur nächsten wird und welches Element sich durch alles zieht. Ein **Style** (`KATALOG.md`, Abschnitt 3) ändert nur Farben und Schrift beim klassischen Aufbau. Die Galerie der App zeigt nur noch Designs.
 
@@ -44,6 +44,10 @@ Die Kategorien sind dieselben wie in der Galerie der App und nach Aussehen sorti
 | Kamera & Raum | `einzelteile` | ein 3D-Modell, das sich in seine Teile zerlegt | Teile schweben auseinander und setzen sich wieder zusammen | ein Teil kommt groß nach vorn, der Rest verschwindet | Technik, Geräte, Aufbau und Funktion, Physik, Produkte | ein 3D-Modell aus mehreren Teilen |
 | Laut & Plakativ | `plakat` | ein riesiges Wort oder eine Zahl | wuchtig, Buchstaben werden breit und schmal | Fahrt durch den Buchstaben | Thesen, Rekorde, Popkultur, Sport, kurze Vorträge | sehr wenig Text |
 | Laut & Plakativ | `comic` | die Comicseite mit schrägen Panels | laut, schnell, federnd | die Seite schneidet sich neu zu | Medien, Kunst, lustige Themen, jüngeres Publikum | kurze Texte |
+| Laut & Plakativ | `laufband` | schräge gelbe Bänder auf Schwarz, oben und unten läuft der Titel mit | schießt quer durchs Bild | die Bänder ziehen weiter und nehmen den Text mit | Sport, Musik, Protest, Stadt, Verkehr, Werbung | kurze Texte |
+| Laut & Plakativ | `schlagzeile` | ein Stapel Titelseiten einer Boulevardzeitung | knallt drauf und federt kurz nach | die nächste Ausgabe fällt auf den Stapel | Medien, Politik, Skandale, Geschichte als Meldung, Fußball | gut: 1–3 Fotos |
+| Laut & Plakativ | `siebdruck` | zwei Druckfarben auf Papier, wo sie sich treffen, entsteht die dritte | ein Rakel zieht erst Grün, dann Koralle übers Blatt | ein leerer Bogen fährt herein und wird bedruckt | Kunst, Musik, Protest, Umwelt, Mode, 60er und 70er | gut: 1–3 helle, kontrastreiche Fotos |
+| Laut & Plakativ | `schwerkraft` | schwere Klötze auf einem Boden | fallen, schlagen auf, der Boden bebt | der Stapel fällt durch, der nächste kommt von oben | Physik, Bauen, Wirtschaft, Argumente aufbauen, Sport | kurze Texte |
 | Digital | `cockpit` | ein großes Instrument | dreht sich, rastet ein, misst | die Skala dreht zum nächsten Wert | Technik, Informatik, Raumfahrt, Autos, Physik | gut: Messwerte |
 | Digital | `chat` | ein Chatverlauf, der nach oben läuft | Tipp-Punkte, dann springt die Blase auf | der Verlauf läuft einfach weiter | Social Media, Jugend, Meinungen, Interviews | Fragen und Antworten |
 
@@ -87,6 +91,14 @@ Beispiele: `engine/decks/demo-NAME.json`. Alle haben nur Platzhalter-Text: Aufba
 
 **comic.** Jeder Klick füllt ein weiteres Panel. Zahlen explodieren, Zitate stehen in der Sprechblase. Überschriften kurz und laut.
 
+**laufband.** Die Bänder oben und unten laufen nur während eines Klicks, danach stehen sie. Darauf steht der Titel der Präsentation, darum kurz halten. Bei `compare` und `question` ist immer nur ein Band gelb.
+
+**schlagzeile.** Oben auf jeder Seite stehen der Titel der Präsentation als Zeitungsname und die Folie als Ausgabe (Nr. 3). Überschriften wie echte Schlagzeilen schreiben: kurz, mit Verb. Nichts übertreiben, was die Quelle nicht hergibt.
+
+**siebdruck.** Fotos werden zu groben Punkten in zwei Farben. Kleine Details und Schrift im Bild gehen dabei verloren, klare Formen wirken am besten. Karten, Diagramme und technische Zeichnungen lieber in einem anderen Design zeigen.
+
+**schwerkraft.** Punkte stapeln sich von unten nach oben: Der erste ist das Fundament, der letzte liegt oben. Die Antwort auf eine `question` landet auf der Frage. Ein Anteil sind 100 Würfel.
+
 **chat.** Links schreibt die Gruppe (Überschriften, Fragen), rechts antwortet, wer vorträgt. `cards` mit `head` und `text` sind Nachrichten verschiedener Leute, `quote` ist eine Sprachnachricht, Anteile und Balken sind Umfragen. Nur echte Zitate echten Namen zuordnen.
 
 **trennlinie.** Ein Anteil teilt die Fläche: `"value": "71 %"` = 71 % des Bildschirms. Mehrere Werte (`["20 %", "45 %"]`) schieben die Kante pro Klick.
@@ -123,5 +135,7 @@ Beispiele: `engine/decks/demo-NAME.json`. Alle haben nur Platzhalter-Text: Aufba
 ## Neues Design bauen
 
 `engine/design.js` erklärt im Kopf, was ein Design liefern muss (`setup`, `slide`, `end`, `layer`, `way`, `mount`). Ein Design = `engine/designs/NAME.js` (Code, dazu beliebige `NAME-*.js` mit Material) und `NAME.css` (erste Zeile `@style` mit Schriften, zweite Zeile Beschreibung mit „Passt zu:“). Eingebettet wird nur das Design, das ein Deck benutzt. Die App bekommt alles über `build.py --player`.
+
+Steht eine ganze Folie schräg, bekommt der gedrehte Kasten `data-schief`. Dann misst `check.py` Überlappungen gerade gerichtet (Beispiel `laufband.js`). Bewegungen mit eigenem `flow`-Kanal brauchen vor dem ersten Weglaufen einen Ruhewert, sonst springt ein Element, das rückwärts hereinkam und gleich wieder zurück soll (Beispiel `legen` in `schlagzeile.js`).
 
 Prüfen: `python engine/testdeck_designs.py NAME` baut ein Deck mit jeder Vorlage in jeder Variante (`zz-d-NAME`), dann `build.py`, `bogen.py` (kleine Bilder) und `snap.py` (jedes Zwischenbild). In `engine/galerie/galerie.json` unter `designs` eintragen, dann `python engine/previews.py NAME`.

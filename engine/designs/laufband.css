@@ -1,0 +1,15 @@
+/* @style {"fonts": ["syne"], "preload": ["800 100px Syne", "700 40px Syne"]} */
+/* Schräge gelbe Bänder auf Schwarz, der Text läuft auf ihnen herein und hinaus. Passt zu: Sport, Musik, Protest, Baustelle und Stadt, Werbung, Verkehr, kurze Aussagen, Countdown */
+:root{--bg:#121210;--band:#FFD60A;--dunkel:#34322A;--ink:#FFD60A;--mute:#E9DDA6;--soft:#B3AA82;--accent:#FFD60A;--startbg:#FFD60A;--startink:#121210;--fd:Syne;--fdw:800;--fb:Syne;--h-track:-.03em}
+.d-laufband .sl{position:absolute;inset:0;transform:rotate(-5deg);transform-origin:960px 540px}
+.d-laufband .lz,.d-laufband .wert{position:absolute;inset:0}
+.d-laufband .d-b{font-family:Syne,sans-serif;font-weight:800;line-height:1.02;letter-spacing:-.03em;color:var(--ink)}
+.d-laufband .t{margin:0;font:inherit;letter-spacing:inherit;color:inherit;line-height:inherit}
+.d-laufband .sw{color:#121210}
+.d-laufband .um{--an:1;color:color-mix(in srgb,#121210 calc(var(--an)*100%),#FFD60A)}
+.d-laufband .nb{font-weight:700;letter-spacing:-.012em;line-height:1.16}
+.d-laufband .ge.nb{color:var(--mute)}
+.d-laufband .nb .t+.t{margin-top:.24em}
+.d-laufband .za{letter-spacing:-.045em;line-height:1}
+.d-laufband .pl .t{display:inline;background:#121210;box-decoration-break:clone;-webkit-box-decoration-break:clone;padding:.1em .35em}
+.d-laufband .d-src,.d-laufband .d-tag{color:var(--soft);font-weight:600;letter-spacing:0}

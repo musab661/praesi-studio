@@ -1,0 +1,17 @@
+/* @style {"fonts": ["display", "body"], "preload": ["400 100px Display", "600 40px Body"]} */
+/* Aussagen fallen als schwere Klötze ins Bild, schlagen auf und stapeln sich. Passt zu: Physik, Bauen, Wirtschaft, Schulden und Lasten, Sport, Argumente aufbauen, Motivation */
+:root{--bg:#2437FF;--li:#CBFF2E;--na:#0C1257;--ink:#FFFFFF;--mute:#DDE1FF;--soft:#BFC6FF;--accent:#CBFF2E;--startbg:#2437FF;--startink:#FFFFFF;--fd:Display;--fb:Body;--h-track:-.03em}
+.d-schwerkraft .sk,.d-schwerkraft .wert,.d-schwerkraft .foc{position:absolute;inset:0}
+.d-schwerkraft .kl{position:absolute;color:#0B0F3A;background:#fff}
+.d-schwerkraft .kl.li{background:var(--li)}.d-schwerkraft .kl.na{background:var(--na);color:#fff}.d-schwerkraft .kl.fo{background:var(--na)}
+.d-schwerkraft .kl.um{--an:1;background:color-mix(in srgb,var(--li) calc(var(--an)*100%),#fff)}
+.d-schwerkraft .d-b{font-family:var(--fd),sans-serif;font-weight:400;line-height:1.04;letter-spacing:-.03em;color:inherit}
+.d-schwerkraft .t{margin:0;font:inherit;letter-spacing:inherit;color:inherit;line-height:inherit;text-wrap:balance}
+.d-schwerkraft .fr{color:#fff}
+.d-schwerkraft .nb{font-family:var(--fb),sans-serif;font-weight:640;letter-spacing:-.012em;line-height:1.2}
+.d-schwerkraft .fr.nb{color:var(--mute)}
+.d-schwerkraft .za{line-height:.95;letter-spacing:-.045em}
+.d-schwerkraft .ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.d-schwerkraft .bo{position:absolute;left:0;width:1920px;height:300px;background:var(--na);z-index:1}
+.d-schwerkraft .ob{z-index:2}
+.d-schwerkraft .d-src,.d-schwerkraft .d-tag{font-family:var(--fb),sans-serif;font-weight:560;color:var(--soft);letter-spacing:0;z-index:3}
