@@ -247,6 +247,6 @@ So wird jede Präsentation besser als die letzte:
 ## Dateien in diesem Skill
 
 - `references/DESIGN.md`, `references/JSON.md`, `references/KATALOG.md`, `references/ENGINE.md`: Kopien. Im Projekt gelten die Dateien in `docs/`.
-- `references/styles.jpg`: die Titelfolien aller 23 Designs (dieselben Bilder wie in der Vorlagen-Galerie der App). `references/schriften.jpg`: alle verfügbaren Schriften.
+- `references/styles.jpg`: die Titelfolien aller 27 Designs (dieselben Bilder wie in der Vorlagen-Galerie der App). `references/schriften.jpg`: alle verfügbaren Schriften.
 - `references/beispiele/`: fertige Decks (`.js`, `.css`, Übersichtsbild `.jpg`, wenn vorhanden). `kerne/` enthält alte Spezialkerne, nur als Anregung.
 - `scripts/engine/`: Kopie der Engine (`build.py`, `check.py`, `json.js`, `json.css`, `kit.js`, `coreP.js`, `common.js`, `objects*.js`, `fx*.js`, `looks.css`, `styles/`, `shell.html`, Schriften).

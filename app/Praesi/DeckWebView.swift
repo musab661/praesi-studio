@@ -115,7 +115,7 @@ final class DeckWebView: UIView, WKNavigationDelegate {
 
     private func load() {
         guard FileManager.default.fileExists(atPath: deckURL.path) else {
-            showError("Die Präsentationsdatei fehlt.\n\(deckURL.lastPathComponent)")
+            showError(L("Die Präsentationsdatei fehlt.\n{0}", deckURL.lastPathComponent))
             return
         }
         errorLabel.isHidden = true
@@ -129,7 +129,7 @@ final class DeckWebView: UIView, WKNavigationDelegate {
         let controller = webView.configuration.userContentController
         controller.removeAllUserScripts()
         // Vor dem Engine-Code: Startfolie setzen
-        controller.addUserScript(WKUserScript(source: "window.__praesiStart=\(start.json);",
+        controller.addUserScript(WKUserScript(source: "window.__praesiUI='\(appLanguage)';window.__praesiStart=\(start.json);",
                                               injectionTime: .atDocumentStart, forMainFrameOnly: true))
         // Falls der #hash beim Laden verloren ging: Ansicht über den Startknopf wählen
         let hash = "#" + mode.rawValue
@@ -146,7 +146,7 @@ final class DeckWebView: UIView, WKNavigationDelegate {
     // MARK: WKNavigationDelegate
 
     private func showError(_ text: String) {
-        errorLabel.text = "Präsentation konnte nicht geladen werden.\n\n" + text
+        errorLabel.text = L("Präsentation konnte nicht geladen werden.\n\n") + text
         errorLabel.isHidden = false
     }
 

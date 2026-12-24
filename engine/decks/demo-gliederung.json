@@ -1,22 +1,20 @@
 {
  "format": "stagelo-deck/1",
- "title": "Das Herz",
+ "title": "Titel der Präsentation",
  "lang": "de",
  "design": "gliederung",
  "slides": [
-  {"layout": "title", "title": "Das Herz", "sub": "Referat in drei Teilen", "notes": {"short": "• Einstieg", "long": "Ein Muskel, der nie Pause macht."}},
-  {"layout": "title", "title": "Aufbau", "sub": "Vier Räume, ein Muskel", "notes": {"short": "• Teil 1", "long": "Zuerst der Aufbau."}},
-  {"layout": "text", "title": "Klein, aber kräftig", "points": ["So groß wie eine Faust", "Rund 300 Gramm schwer", "Zwei große und zwei kleine Kammern"], "src": "Quelle: Planet Wissen", "notes": [{"short": "• Faust", "long": "Es ist etwa so groß wie eine Faust."}, {"short": "• 300 Gramm", "long": "Es wiegt rund 300 Gramm."}, {"short": "• Vier Räume", "long": "Zwei große und zwei kleine Kammern."}]},
-  {"layout": "title", "title": "Arbeit", "sub": "Tag und Nacht", "notes": {"short": "• Teil 2", "long": "Was leistet es?"}},
-  {"layout": "number", "value": "7.000 Liter", "label": "Blut pumpt es an einem Tag", "src": "Quelle: Planet Wissen", "notes": {"short": "• 7.000 Liter", "long": "So viel Blut pumpt es an einem Tag."}},
-  {"layout": "chart", "title": "Liter pro Minute", "bars": [{"label": "In Ruhe", "value": 5}, {"label": "Unter Stress", "value": 20, "hl": true}], "src": "Quelle: Planet Wissen, gerundet", "notes": {"short": "• In Ruhe und unter Stress", "long": "In Ruhe sind es fünf bis sechs Liter pro Minute, unter Stress mehr als 20."}},
-  {"layout": "question", "question": "Wie oft schlägt es pro Minute?", "answer": "70 bis 80 Mal, wenn man ruhig sitzt", "notes": [{"short": "• Frage", "long": "Zählt mal euren Puls."}, {"short": "• 70 bis 80", "long": "In Ruhe schlägt es 70 bis 80 Mal pro Minute."}]},
-  {"layout": "title", "title": "Gesund bleiben", "sub": "Was jeder tun kann", "notes": {"short": "• Teil 3", "long": "Was hält es gesund?"}},
-  {"layout": "cards", "title": "Drei Dinge helfen", "cards": [{"head": "Bewegen", "text": "Jeden Tag ein bisschen"}, {"head": "Gut essen", "text": "Weniger Salz, mehr Obst und Gemüse"}, {"head": "Nicht rauchen", "text": "Am besten nie anfangen"}], "src": "Quelle: WHO", "notes": [{"short": "• Bewegen", "long": "Bewegung senkt das Risiko."}, {"short": "• Essen", "long": "Weniger Salz, mehr Obst und Gemüse."}, {"short": "• Rauchen", "long": "Am besten gar nicht anfangen."}]},
-  {"layout": "big", "text": "Es schlägt auch jetzt, während ihr zuhört.", "notes": {"short": "• Schluss", "long": "Und jetzt noch mal den Puls fühlen."}}
+  {"layout": "title", "title": "Titel der Präsentation", "sub": "Untertitel · Dein Name", "notes": {"short": "• Stichpunkt 1", "long": "Hier steht dein Sprechtext."}},
+  {"layout": "title", "title": "Erster Abschnitt", "notes": {"short": "• Stichpunkt 1", "long": "Hier steht dein Sprechtext."}},
+  {"layout": "text", "title": "Drei Punkte", "points": ["Erster Gedanke", "Zweiter Gedanke", "Dritter Gedanke"], "src": "Beispielquelle", "notes": [{"short": "• Stichpunkt 1", "long": "Hier steht dein Sprechtext."}, {"short": "• Stichpunkt 2", "long": "Hier geht dein Sprechtext weiter."}, {"short": "• Stichpunkt 3", "long": "Hier geht dein Sprechtext weiter."}]},
+  {"layout": "title", "title": "Zweiter Abschnitt", "notes": {"short": "• Stichpunkt 1", "long": "Hier steht dein Sprechtext."}},
+  {"layout": "number", "value": "1.000", "label": "Lorem ipsum dolor sit amet", "src": "Beispielquelle", "notes": {"short": "• Stichpunkt 1", "long": "Hier steht dein Sprechtext."}},
+  {"layout": "chart", "title": "Ein Diagramm", "bars": [{"label": "A", "value": 25}, {"label": "B", "value": 50, "hl": true}], "src": "Beispielquelle", "notes": {"short": "• Stichpunkt 1", "long": "Hier steht dein Sprechtext."}, "suf": " %"},
+  {"layout": "title", "title": "Dritter Abschnitt", "notes": {"short": "• Stichpunkt 1", "long": "Hier steht dein Sprechtext."}},
+  {"layout": "cards", "title": "Drei Karten", "cards": [{"head": "Eins", "text": "Lorem ipsum dolor"}, {"head": "Zwei", "text": "Sit amet elit"}, {"head": "Drei", "text": "Sed do eiusmod"}], "src": "Beispielquelle", "notes": [{"short": "• Stichpunkt 1", "long": "Hier steht dein Sprechtext."}, {"short": "• Stichpunkt 2", "long": "Hier geht dein Sprechtext weiter."}, {"short": "• Stichpunkt 3", "long": "Hier geht dein Sprechtext weiter."}]},
+  {"layout": "big", "text": "Ein Satz, der hängen bleibt.", "notes": {"short": "• Stichpunkt 1", "long": "Hier steht dein Sprechtext."}}
  ],
  "sources": [
-  {"title": "Das menschliche Herz", "site": "Planet Wissen (WDR, SWR, ARD alpha)", "url": "https://www.planet-wissen.de/natur/anatomie_des_menschen/herz/index.html", "accessed": "2026-12-23"},
-  {"title": "Cardiovascular diseases (CVDs), Fact sheet", "site": "World Health Organization", "url": "https://www.who.int/news-room/fact-sheets/detail/cardiovascular-diseases-(cvds)", "accessed": "2026-12-23"}
+  {"title": "Beispielquelle", "author": "Name, Vorname", "site": "Beispiel", "url": "https://example.com", "accessed": "2026-12-24"}
  ]
 }

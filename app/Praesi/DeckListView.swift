@@ -10,11 +10,11 @@ enum DeckSort: String, CaseIterable, Identifiable {
 
     var label: String {
         switch self {
-        case .newest: return "Neueste zuerst"
-        case .oldest: return "Älteste zuerst"
-        case .recent: return "Zuletzt geöffnet"
-        case .nameAZ: return "Name A–Z"
-        case .nameZA: return "Name Z–A"
+        case .newest: return L("Neueste zuerst")
+        case .oldest: return L("Älteste zuerst")
+        case .recent: return L("Zuletzt geöffnet")
+        case .nameAZ: return L("Name A–Z")
+        case .nameZA: return L("Name Z–A")
         }
     }
 
@@ -60,9 +60,9 @@ enum DeckFilter: String, CaseIterable, Identifiable {
 
     var label: String {
         switch self {
-        case .all: return "Alle"
-        case .imported: return "Importiert"
-        case .builtIn: return "Mitgeliefert"
+        case .all: return L("Alle")
+        case .imported: return L("Importiert")
+        case .builtIn: return L("Mitgeliefert")
         }
     }
 
@@ -125,18 +125,18 @@ struct DeckListView: View {
     var body: some View {
         NavigationStack {
             content
-                .navigationTitle(selecting ? "\(selection.count) ausgewählt" : "Präsentationen")
+                .navigationTitle(selecting ? L("{0} ausgewählt", selection.count) : L("Präsentationen"))
                 .navigationBarTitleDisplayMode(selecting ? .inline : .automatic)
                 .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always),
-                            prompt: "Titel oder Dateiname")
+                            prompt: L("Titel oder Dateiname"))
                 .toolbar { toolbar }
                 .confirmationDialog(deleteTitle, isPresented: $confirmDelete, titleVisibility: .visible) {
-                    Button(pendingDelete.count == 1 ? "Löschen" : "\(pendingDelete.count) löschen", role: .destructive) {
+                    Button(pendingDelete.count == 1 ? L("Löschen") : L("{0} löschen", pendingDelete.count), role: .destructive) {
                         library.delete(pendingDelete)
                         selection.subtract(pendingDelete.map(\.url))
                         if selection.isEmpty { selecting = false }
                     }
-                    Button("Abbrechen", role: .cancel) {}
+                    Button(L("Abbrechen"), role: .cancel) {}
                 } message: {
                     Text(deleteMessage)
                 }
@@ -178,7 +178,7 @@ struct DeckListView: View {
         do {
             onPreview(try TemplateGallery.sampleDeck(template))
         } catch {
-            library.message = "Das Beispiel ließ sich nicht öffnen:\n\(error.localizedDescription)"
+            library.message = L("Das Beispiel ließ sich nicht öffnen:\n{0}", error.localizedDescription)
         }
     }
 
@@ -193,7 +193,7 @@ struct DeckListView: View {
                     if showCreate { createSection }
                     VStack(alignment: .leading, spacing: 16) {
                         if showCreate {
-                            Text("Meine Präsentationen")
+                            Text(L("Meine Präsentationen"))
                                 .font(.title2.bold())
                         }
                         header
@@ -240,7 +240,7 @@ struct DeckListView: View {
                 } header: {
                     VStack(alignment: .leading, spacing: 10) {
                         if showCreate {
-                            Text("Meine Präsentationen")
+                            Text(L("Meine Präsentationen"))
                                 .font(.title2.bold())
                                 .foregroundStyle(.primary)
                         }
@@ -255,14 +255,14 @@ struct DeckListView: View {
     /// Noch keine einzige Präsentation in der App
     private var emptyLibrary: some View {
         ContentUnavailableView {
-            Label("Noch keine Präsentationen", systemImage: "rectangle.stack")
+            Label(L("Noch keine Präsentationen"), systemImage: "rectangle.stack")
         } description: {
-            Text("Oben eine neue anfangen, oder importieren: Knopf oben rechts, „Teilen → Praesi“ oder die Dateien-App (Auf meinem iPad → Praesi).")
+            Text(L("Oben eine neue anfangen, oder importieren: Knopf oben rechts, „Teilen → Praesi“ oder die Dateien-App (Auf meinem iPad → Praesi)."))
         } actions: {
-            Button("Importieren", action: onImport)
+            Button(L("Importieren"), action: onImport)
                 .buttonStyle(.borderedProminent)
             if library.hiddenCount > 0 {
-                Button("Mitgelieferte wiederherstellen") { library.restoreBuiltIn() }
+                Button(L("Mitgelieferte wiederherstellen")) { library.restoreBuiltIn() }
             }
         }
     }
@@ -270,7 +270,7 @@ struct DeckListView: View {
     /// Filter (Alle / Importiert / Mitgeliefert) und Anzahl
     private var header: some View {
         HStack(spacing: 14) {
-            Picker("Anzeigen", selection: $filter) {
+            Picker(L("Anzeigen"), selection: $filter) {
                 ForEach(DeckFilter.allCases) { Text($0.label).tag($0) }
             }
             .pickerStyle(.segmented)
@@ -285,7 +285,7 @@ struct DeckListView: View {
 
     private var countText: String {
         let shown = visible.count
-        return shown == 1 ? "1 Präsentation" : "\(shown) Präsentationen"
+        return shown == 1 ? L("1 Präsentation") : L("{0} Präsentationen", shown)
     }
 
     @ViewBuilder
@@ -294,20 +294,20 @@ struct DeckListView: View {
             ContentUnavailableView.search(text: query)
         } else if filter == .imported {
             ContentUnavailableView {
-                Label("Noch keine importierten", systemImage: "square.and.arrow.down")
+                Label(L("Noch keine importierten"), systemImage: "square.and.arrow.down")
             } description: {
-                Text("Über den Knopf oben rechts, „Teilen → Praesi“ oder die Dateien-App (Auf meinem iPad → Praesi).")
+                Text(L("Über den Knopf oben rechts, „Teilen → Praesi“ oder die Dateien-App (Auf meinem iPad → Praesi)."))
             } actions: {
-                Button("Importieren", action: onImport)
+                Button(L("Importieren"), action: onImport)
             }
         } else {
             ContentUnavailableView {
-                Label("Keine mitgelieferten", systemImage: "shippingbox")
+                Label(L("Keine mitgelieferten"), systemImage: "shippingbox")
             } description: {
-                Text(library.hiddenCount > 0 ? "Du hast alle mitgelieferten Präsentationen gelöscht." : "")
+                Text(library.hiddenCount > 0 ? L("Du hast alle mitgelieferten Präsentationen gelöscht.") : "")
             } actions: {
                 if library.hiddenCount > 0 {
-                    Button("Wiederherstellen") { library.restoreBuiltIn() }
+                    Button(L("Wiederherstellen")) { library.restoreBuiltIn() }
                 }
             }
         }
@@ -339,7 +339,7 @@ struct DeckListView: View {
         .contextMenu { menu(for: deck) }
         .swipeActions(edge: .trailing) {
             Button { askDelete([deck]) } label: {
-                Label("Löschen", systemImage: "trash")
+                Label(L("Löschen"), systemImage: "trash")
             }
             .tint(.red)
         }
@@ -347,21 +347,21 @@ struct DeckListView: View {
 
     @ViewBuilder
     private func menu(for deck: Deck) -> some View {
-        Button { onOpen(deck) } label: { Label("Präsentieren", systemImage: "play.fill") }
-        Button { onShare(deck) } label: { Label("Teilen …", systemImage: "square.and.arrow.up") }
-        Button { onPDF(deck) } label: { Label("PDF für Lehrkraft", systemImage: "doc.richtext") }
+        Button { onOpen(deck) } label: { Label(L("Präsentieren"), systemImage: "play.fill") }
+        Button { onShare(deck) } label: { Label(L("Teilen …"), systemImage: "square.and.arrow.up") }
+        Button { onPDF(deck) } label: { Label(L("PDF für Lehrkraft"), systemImage: "doc.richtext") }
         Divider()
-        Button(role: .destructive) { askDelete([deck]) } label: { Label("Löschen", systemImage: "trash") }
+        Button(role: .destructive) { askDelete([deck]) } label: { Label(L("Löschen"), systemImage: "trash") }
     }
 
     private func subtitle(_ deck: Deck) -> String {
         let when: String
         if sort == .recent {
-            when = deck.lastOpened.map { "Geöffnet " + $0.formatted(.relative(presentation: .named)) } ?? "Noch nie geöffnet"
+            when = deck.lastOpened.map { L("Geöffnet ") + $0.formatted(.relative(presentation: .named)) } ?? L("Noch nie geöffnet")
         } else {
             when = deck.added.formatted(date: .abbreviated, time: .omitted)
         }
-        return deck.builtIn ? "Mitgeliefert · " + when : when
+        return deck.builtIn ? L("Mitgeliefert · ") + when : when
     }
 
     // MARK: Leiste oben
@@ -370,16 +370,16 @@ struct DeckListView: View {
     private var toolbar: some ToolbarContent {
         if selecting {
             ToolbarItem(placement: .cancellationAction) {
-                Button("Fertig") {
+                Button(L("Fertig")) {
                     selecting = false
                     selection.removeAll()
                 }
             }
             ToolbarItemGroup(placement: .primaryAction) {
-                Button(allSelected ? "Keine auswählen" : "Alle auswählen") {
+                Button(allSelected ? L("Keine auswählen") : L("Alle auswählen")) {
                     selection = allSelected ? [] : Set(visible.map(\.url))
                 }
-                Button(selection.isEmpty ? "Löschen" : "Löschen (\(selection.count))", role: .destructive) {
+                Button(selection.isEmpty ? L("Löschen") : L("Löschen ({0})", selection.count), role: .destructive) {
                     askDelete(library.decks.filter { selection.contains($0.url) })
                 }
                 .disabled(selection.isEmpty)
@@ -387,30 +387,30 @@ struct DeckListView: View {
         } else {
             ToolbarItemGroup(placement: .primaryAction) {
                 Menu {
-                    Picker("Sortieren", selection: $sort) {
+                    Picker(L("Sortieren"), selection: $sort) {
                         ForEach(DeckSort.allCases) { Label($0.label, systemImage: $0.icon).tag($0) }
                     }
                 } label: {
-                    Label("Sortieren", systemImage: "arrow.up.arrow.down")
+                    Label(L("Sortieren"), systemImage: "arrow.up.arrow.down")
                 }
                 Menu {
-                    Picker("Darstellung", selection: $grid) {
-                        Label("Raster", systemImage: "square.grid.2x2").tag(true)
-                        Label("Liste", systemImage: "list.bullet").tag(false)
+                    Picker(L("Darstellung"), selection: $grid) {
+                        Label(L("Raster"), systemImage: "square.grid.2x2").tag(true)
+                        Label(L("Liste"), systemImage: "list.bullet").tag(false)
                     }
-                    Button { selecting = true } label: { Label("Auswählen", systemImage: "checkmark.circle") }
+                    Button { selecting = true } label: { Label(L("Auswählen"), systemImage: "checkmark.circle") }
                     if library.hiddenCount > 0 {
                         Button { library.restoreBuiltIn() } label: {
-                            Label("Mitgelieferte wiederherstellen (\(library.hiddenCount))", systemImage: "arrow.uturn.backward")
+                            Label(L("Mitgelieferte wiederherstellen ({0})", library.hiddenCount), systemImage: "arrow.uturn.backward")
                         }
                     }
                     Divider()
-                    Button { showHelp = true } label: { Label("Hilfe", systemImage: "questionmark.circle") }
+                    Button { showHelp = true } label: { Label(L("Hilfe"), systemImage: "questionmark.circle") }
                 } label: {
-                    Label("Mehr", systemImage: "ellipsis.circle")
+                    Label(L("Mehr"), systemImage: "ellipsis.circle")
                 }
                 Button(action: onImport) {
-                    Label("Importieren", systemImage: "square.and.arrow.down")
+                    Label(L("Importieren"), systemImage: "square.and.arrow.down")
                 }
             }
         }
@@ -439,15 +439,15 @@ struct DeckListView: View {
     }
 
     private var deleteTitle: String {
-        pendingDelete.count == 1 ? "„\(pendingDelete[0].title)“ löschen?" : "\(pendingDelete.count) Präsentationen löschen?"
+        pendingDelete.count == 1 ? L("„{0}“ löschen?", pendingDelete[0].title) : L("{0} Präsentationen löschen?", pendingDelete.count)
     }
 
     private var deleteMessage: String {
         let builtIn = pendingDelete.contains { $0.builtIn }
         let imported = pendingDelete.contains { !$0.builtIn }
         var parts: [String] = []
-        if imported { parts.append("Importierte Präsentationen werden vom iPad gelöscht.") }
-        if builtIn { parts.append("Mitgelieferte holst du jederzeit über ⋯ → „Mitgelieferte wiederherstellen“ zurück.") }
+        if imported { parts.append(L("Importierte Präsentationen werden vom iPad gelöscht.")) }
+        if builtIn { parts.append(L("Mitgelieferte holst du jederzeit über ⋯ → „Mitgelieferte wiederherstellen“ zurück.")) }
         return parts.joined(separator: " ")
     }
 }
@@ -542,34 +542,34 @@ private struct HelpSheet: View {
     var body: some View {
         NavigationStack {
             List {
-                Section("Neu erstellen") {
-                    Label("Neue Präsentation: oben auf die Kachel mit dem Plus tippen, Thema, Dauer und Design wählen, „Auftrag für Claude kopieren“ und in Claude einfügen. Die fertige .json-Datei danach importieren. Später erstellt die App sie selbst.", systemImage: "plus.rectangle")
-                    Label("Vorlagen: Jede ist anders gebaut, nicht nur anders gefärbt. „Schlicht“ passt fast immer, die anderen Kategorien (Schule, Geschichte …) sind auf ein Fach zugeschnitten. Antippen, dann „Beispiel ansehen“.", systemImage: "square.grid.2x2")
+                Section(L("Neu erstellen")) {
+                    Label(L("Neue Präsentation: oben auf die Kachel mit dem Plus tippen, Thema, Dauer und Design wählen, „Auftrag für Claude kopieren“ und in Claude einfügen. Die fertige .json-Datei danach importieren. Später erstellt die App sie selbst."), systemImage: "plus.rectangle")
+                    Label(L("Vorlagen: Jede ist anders gebaut, nicht nur anders gefärbt. Die Kategorien sind nach Aussehen sortiert, „Schlicht“ passt fast immer. Antippen, dann „Beispiel ansehen“."), systemImage: "square.grid.2x2")
                 }
-                Section("Referentenansicht") {
-                    Label("Groß steht, was du jetzt sagst, darunter, was mit dem nächsten Klick kommt (auch „Übergabe an …“ bei Partnern). Rechts die Folien, der Ablauf und Rückfragen zur Folie.", systemImage: "text.alignleft")
-                    Label("Die Uhr startet mit dem ersten Weiter und zeigt, ob du hinter oder vor dem Plan bist. Mit Dauer in der Präsentation rechnet der Plan auf diese Zeit hin.", systemImage: "timer")
-                    Label("„Üben“ blendet den Text schrittweise aus: erst nur Anfangsbuchstaben, dann nur die Folie (antippen zeigt den Text kurz).", systemImage: "graduationcap")
+                Section(L("Referentenansicht")) {
+                    Label(L("Groß steht, was du jetzt sagst, darunter, was mit dem nächsten Klick kommt (auch „Übergabe an …“ bei Partnern). Rechts die Folien, der Ablauf und Rückfragen zur Folie."), systemImage: "text.alignleft")
+                    Label(L("Die Uhr startet mit dem ersten Weiter und zeigt, ob du hinter oder vor dem Plan bist. Mit Dauer in der Präsentation rechnet der Plan auf diese Zeit hin."), systemImage: "timer")
+                    Label(L("„Üben“ blendet den Text schrittweise aus: erst nur Anfangsbuchstaben, dann nur die Folie (antippen zeigt den Text kurz)."), systemImage: "graduationcap")
                 }
-                Section("Vortragen") {
-                    Label("Apple TV: Kontrollzentrum öffnen, „Bildschirmsynchronisierung“ antippen und das Apple TV wählen. Oder ein Kabel anstecken. Dann die Präsentation öffnen.", systemImage: "tv")
-                    Label("Der Fernseher zeigt nur die Folien, das iPad die Referentenansicht. Ohne Fernseher zeigt das iPad die Folien: rechts tippen für weiter, im linken Drittel für zurück.", systemImage: "ipad.landscape")
-                    Label("Referentenansicht ohne Fernseher, z. B. zum Üben: oben rechts auf den runden Knopf mit dem Zettel tippen. Zurück mit „Folien auf dem iPad zeigen“. Die App merkt sich deine Wahl. Sobald du den Bildschirm teilst, zeigt der Fernseher trotzdem automatisch nur die Folien.", systemImage: "note.text")
-                    Label("Partner: In der Präsentation oben auf „Partner“ tippen (ohne Fernseher: runder Knopf neben dem X). Dein Partner scannt den QR-Code und sieht die Referentenansicht auf seinem Handy, mit seinem eigenen Skript.", systemImage: "person.2")
+                Section(L("Vortragen")) {
+                    Label(L("Apple TV: Kontrollzentrum öffnen, „Bildschirmsynchronisierung“ antippen und das Apple TV wählen. Oder ein Kabel anstecken. Dann die Präsentation öffnen."), systemImage: "tv")
+                    Label(L("Der Fernseher zeigt nur die Folien, das iPad die Referentenansicht. Ohne Fernseher zeigt das iPad die Folien: rechts tippen für weiter, im linken Drittel für zurück."), systemImage: "ipad.landscape")
+                    Label(L("Referentenansicht ohne Fernseher, z. B. zum Üben: oben rechts auf den runden Knopf mit dem Zettel tippen. Zurück mit „Folien auf dem iPad zeigen“. Die App merkt sich deine Wahl. Sobald du den Bildschirm teilst, zeigt der Fernseher trotzdem automatisch nur die Folien."), systemImage: "note.text")
+                    Label(L("Partner: In der Präsentation oben auf „Partner“ tippen (ohne Fernseher: runder Knopf neben dem X). Dein Partner scannt den QR-Code und sieht die Referentenansicht auf seinem Handy, mit seinem eigenen Skript."), systemImage: "person.2")
                 }
-                Section("Präsentationen") {
-                    Label("Importieren: Knopf oben rechts, „Teilen → Praesi“ oder in der Dateien-App unter „Auf meinem iPad → Praesi“ ablegen.", systemImage: "square.and.arrow.down")
-                    Label("Suchen, sortieren (Datum, Name, zuletzt geöffnet) und zwischen Raster und Liste wechseln: oben rechts.", systemImage: "arrow.up.arrow.down")
-                    Label("Lange auf eine Präsentation drücken: Präsentieren, Teilen, PDF, Löschen. Mehrere auf einmal: ⋯ → Auswählen.", systemImage: "hand.tap")
-                    Label("PDF für die Lehrkraft: lange drücken → „PDF für Lehrkraft“. Nur die Folien, jede fertig aufgebaut, ohne Sprechtext. Danach per Mail, AirDrop oder „In Dateien sichern“ weitergeben.", systemImage: "doc.richtext")
-                    Label("Gelöschte mitgelieferte Präsentationen holst du über ⋯ → „Mitgelieferte wiederherstellen“ zurück.", systemImage: "arrow.uturn.backward")
+                Section(L("Präsentationen")) {
+                    Label(L("Importieren: Knopf oben rechts, „Teilen → Praesi“ oder in der Dateien-App unter „Auf meinem iPad → Praesi“ ablegen."), systemImage: "square.and.arrow.down")
+                    Label(L("Suchen, sortieren (Datum, Name, zuletzt geöffnet) und zwischen Raster und Liste wechseln: oben rechts."), systemImage: "arrow.up.arrow.down")
+                    Label(L("Lange auf eine Präsentation drücken: Präsentieren, Teilen, PDF, Löschen. Mehrere auf einmal: ⋯ → Auswählen."), systemImage: "hand.tap")
+                    Label(L("PDF für die Lehrkraft: lange drücken → „PDF für Lehrkraft“. Nur die Folien, jede fertig aufgebaut, ohne Sprechtext. Danach per Mail, AirDrop oder „In Dateien sichern“ weitergeben."), systemImage: "doc.richtext")
+                    Label(L("Gelöschte mitgelieferte Präsentationen holst du über ⋯ → „Mitgelieferte wiederherstellen“ zurück."), systemImage: "arrow.uturn.backward")
                 }
             }
-            .navigationTitle("Hilfe")
+            .navigationTitle(L("Hilfe"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Fertig") { dismiss() }
+                    Button(L("Fertig")) { dismiss() }
                 }
             }
         }
@@ -651,8 +651,8 @@ final class RootViewController: UIViewController, UIDocumentPickerDelegate {
         self.exporter = exporter
         ThumbnailStore.shared.paused = true
 
-        let alert = UIAlertController(title: "PDF wird erstellt", message: deck.title, preferredStyle: .alert)
-        alert.addAction(UIAlertAction(title: "Abbrechen", style: .cancel) { [weak self] _ in
+        let alert = UIAlertController(title: L("PDF wird erstellt"), message: deck.title, preferredStyle: .alert)
+        alert.addAction(UIAlertAction(title: L("Abbrechen"), style: .cancel) { [weak self] _ in
             exporter.cancel()
             self?.finishExport(exporter)
         })
@@ -661,7 +661,7 @@ final class RootViewController: UIViewController, UIDocumentPickerDelegate {
         Task {
             do {
                 let file = try await exporter.export(deck, in: self.view) { done, total in
-                    alert.message = "\(deck.title)\nFolie \(done) von \(total)"
+                    alert.message = L("{0}\nFolie {1} von {2}", deck.title, done, total)
                 }
                 guard !exporter.cancelled else { return }
                 self.finishExport(exporter)
@@ -670,7 +670,7 @@ final class RootViewController: UIViewController, UIDocumentPickerDelegate {
                 guard !exporter.cancelled, !(error is CancellationError) else { return }
                 self.finishExport(exporter)
                 self.closeAlert(alert) {
-                    let failed = UIAlertController(title: "PDF konnte nicht erstellt werden",
+                    let failed = UIAlertController(title: L("PDF konnte nicht erstellt werden"),
                                                    message: error.localizedDescription, preferredStyle: .alert)
                     failed.addAction(UIAlertAction(title: "OK", style: .default))
                     self.present(failed, animated: true)

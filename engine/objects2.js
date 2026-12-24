@@ -353,7 +353,7 @@ async function m3Heat(sc,cam,mats,use){const R=m3R(),tx=new Set();for(const m of
   await m3Wait(20);use();try{cam.aspect=1;cam.updateProjectionMatrix();cam.position.set(0,0,3);cam.lookAt(0,0,0);R.r.setViewport(0,0,32,32);R.r.setScissor(0,0,32,32);R.r.setScissorTest(true);R.r.render(sc,cam)}catch(e){}}
 /* Kann das Modell mit diesem Look ohne Stocken gezeigt werden? Wenn nicht, wird es ab jetzt vorbereitet. now = sofort (Standbild) */
 function m3Ready(key,s,now){const[src,look]=key.split('\n'),E=m3Model(src);if(!E.ok)return false;if(now)return true;const H=E.hot||(E.hot={});
-  if(!H[look]){H[look]=1;const L=l3Mats(E,look);m3Heat(E.sc,E.cam,L.mats.flat(),()=>l3Use(E,look,s,0)).then(()=>{H[look]=2})}return H[look]===2}
+  if(!H[look]){H[look]=1;const L=l3Mats(E,look);m3Heat(E.sc,E.cam,L.mats.flat(),()=>l3Use(E,look,s,0)).then(()=>{/* auch die Shader für Schatten und blasse Teile */if(E.teile&&look==='real')try{m3TeileEins(M3.r,E,{w:1920,h:1080,bg:[0,0,0],sil:{x:0,y:0,a:.1}},E.cam,new Map([[.5,E.teile]]));E.teile.forEach(t=>{t.g.visible=true})}catch(e){}H[look]=2})}return H[look]===2}
 /* Bild des Renderers mit weichem Rand auf die Bühne legen */
 function m3Put(g,R,W,H,x,y,w,h,f,round){f=cl(f,0,.45);
   /* runder, weicher Ausschnitt (Erde nah herangezoomt: wie durch eine Linse, statt hart abgeschnitten) */
@@ -448,8 +448,30 @@ function l3Rings(g,cx,cy,r,T,col){
   g.strokeStyle=C(col,.32);g.lineWidth=1.4;g.beginPath();for(let i=0;i<72;i++){const t=i/72*TAU+T*.05,l=i%6?7:16,r1=r*1.21;g.moveTo(cx+Math.cos(t)*r1,cy+Math.sin(t)*r1);g.lineTo(cx+Math.cos(t)*(r1+l),cy+Math.sin(t)*(r1+l))}g.stroke()}
 /* Einzelteile zeichnen. s.parts[j] = {x, y, z: Mitte des Teils (Bildhöhen, 0 = Bildmitte, y nach oben), k: Größe, rx, ry, rz: Drehung in Grad, a: Deckkraft}.
    Teile mit gleicher Deckkraft kommen in einem Durchgang aufs Bild, die blassen zuerst: So scheint kein Teil durch sich selbst hindurch. s.sil = Schlagschatten auf dem Grund {x, y, a} */
-function m3Teile(g,R,E,s,cam,W,H,al){const D=Math.PI/180,q=new THREE.Quaternion(),e=new THREE.Euler(),p=new THREE.Vector3(),k=new THREE.Vector3(),L=new Map();
+/* Schneller Weg für echte Materialien: alles in einem Bild auf der Grafikkarte, nur einmal auf die Bühne kopiert. Früher war jede Deckkraft ein eigenes Vollbild samt Schatten
+   (beim Klick bis zu neun, also 18 Kopien pro Bild), das ruckelte auf dem iPad. Jedes Netz bekommt dafür zwei Zwillinge: "blass" übermalt es mit der Hintergrundfarbe s.bg
+   (blasses Teil), "um" ist sein Umriss für den Schatten (Ebene 1). Der Schatten entsteht klein in einer Textur und wird dort weich gezeichnet */
+function m3Eins(E){if(E.eins)return E.eins;const B=o=>new THREE.MeshBasicMaterial({toneMapped:false,side:THREE.DoubleSide,transparent:true,depthWrite:false,...o}),zg=(o,f)=>new THREE.ShaderMaterial({depthTest:false,depthWrite:false,transparent:true,vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:'varying vec2 u;uniform sampler2D t;'+f,...o}),
+    rt=n=>new THREE.WebGLRenderTarget(160,90,{samples:n,depthBuffer:false}),a=rt(4),b=rt(0),sc=new THREE.Scene(),cam=new THREE.Camera(),
+    weich=zg({blending:THREE.NoBlending,uniforms:{t:{value:a.texture},p:{value:new THREE.Vector2(1/160,1/90)}}},'uniform vec2 p;void main(){float s=0.,n=0.;for(int i=-3;i<=3;i++)for(int j=-3;j<=3;j++){float w=exp(-float(i*i+j*j)/5.);s+=w*texture2D(t,u+vec2(i,j)*p).a;n+=w;}gl_FragColor=vec4(0.,0.,0.,s/n);}'),
+    drauf=zg({uniforms:{t:{value:b.texture},c:{value:new THREE.Vector3()},k:{value:0},o:{value:new THREE.Vector2()}}},'uniform vec3 c;uniform float k;uniform vec2 o;void main(){vec2 q=u-o;float a=q.x<0.||q.y<0.||q.x>1.||q.y>1.?0.:texture2D(t,q).a;gl_FragColor=vec4(c,a*k);}'),
+    quad=new THREE.Mesh(new THREE.PlaneGeometry(2,2),weich);quad.frustumCulled=false;sc.add(quad);
+  const T=new Map(E.teile.map(t=>{const blass=B({polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}),um=B({depthTest:false,blending:THREE.NoBlending}),Z=[],U=[];
+    for(const m of t.g.children.slice()){if(!m.isMesh)continue;for(const[mat,L]of[[blass,Z],[um,U]]){const z=new THREE.Mesh(m.geometry,mat);z.frustumCulled=false;z.matrixAutoUpdate=false;if(L===U)z.layers.set(1);else z.renderOrder=5;m.add(z);L.push(z)}}
+    return[t,{blass,um,Z,U}]}));
+  return E.eins={a,b,sc,cam,quad,weich,drauf,T}}
+function m3TeileEins(R,E,s,cam,L){const r=R.r,F=m3Eins(E),alt=r.autoClear,sil=s.sil&&s.sil.a>0,voll=[],matt=[];
+  for(const[a,T]of L)for(const t of T){const q=F.T.get(t);(a<1?matt:voll).push(t);q.um.opacity=a;q.U.forEach(z=>{z.renderOrder=a});q.Z.forEach(z=>{z.visible=a<1});if(a<1){q.blass.color.setRGB(s.bg[0]/255,s.bg[1]/255,s.bg[2]/255,THREE.SRGBColorSpace);q.blass.opacity=1-a}}
+  const nur=(T,v)=>T.forEach(t=>{t.g.visible=v});r.autoClear=false;
+  try{if(sil){nur(voll,true);nur(matt,true);cam.layers.set(1);r.setRenderTarget(F.a);r.clear();r.render(E.sc,cam);cam.layers.set(0);nur(voll,false);nur(matt,false);
+      F.quad.material=F.weich;r.setRenderTarget(F.b);r.clear();r.render(F.sc,F.cam);r.setRenderTarget(null)}
+    r.clear();if(sil){const c=K.rgb(s.sil.c||'#000000'),q=F.drauf.uniforms;q.c.value.set(c[0]/255,c[1]/255,c[2]/255);q.k.value=s.sil.a;q.o.value.set(s.sil.x/s.w,-s.sil.y/s.h);F.quad.material=F.drauf;r.render(F.sc,F.cam)}
+    /* Blasse zuerst, dann die vollen darüber */for(const T of[matt,voll]){if(!T.length)continue;nur(T,true);r.clearDepth();r.render(E.sc,cam);nur(T,false)}
+  }finally{cam.layers.set(0);r.setRenderTarget(null);r.autoClear=alt}}
+function m3Teile(g,R,E,s,cam,W,H,al,look){const D=Math.PI/180,q=new THREE.Quaternion(),e=new THREE.Euler(),p=new THREE.Vector3(),k=new THREE.Vector3(),L=new Map();
   E.teile.forEach((t,j)=>{const o=s.parts[j],a=o?Math.round(cl(o.a)*64)/64:0;t.g.visible=false;if(a<=0||!(o.k>0))return;e.set((o.rx||0)*D,(o.ry||0)*D,(o.rz||0)*D);q.setFromEuler(e);p.set(-t.c[0],-t.c[1],-t.c[2]).multiplyScalar(o.k).applyQuaternion(q);p.x+=o.x;p.y+=o.y;p.z+=o.z||0;t.g.matrix.compose(p,q,k.setScalar(o.k));t.g.matrixWorldNeedsUpdate=true;if(!L.has(a))L.set(a,[]);L.get(a).push(t)});
+  if(!L.size){E.teile.forEach(t=>{t.g.visible=true});return}
+  if(look==='real'){try{m3TeileEins(R,E,s,cam,L);g.globalAlpha=al;m3Put(g,R,W,H,s.x,s.y,s.w,s.h,0)}catch(err){console.warn('Einzelteile',err)}E.teile.forEach(t=>{t.g.visible=true});return}
   /* Jeder Durchgang braucht seine eigene kleine Leinwand: Safari zeichnet verzögert, bei einer gemeinsamen bekämen alle den Schatten des letzten */let nr=-1;for(const a of[...L.keys()].sort((x,y)=>x-y)){const T=L.get(a);nr++;T.forEach(t=>{t.g.visible=true});try{R.r.render(E.sc,cam);
       if(s.sil&&s.sil.a>0){/* Schatten: Umriss klein gerechnet, beim Vergrößern wird er weich */const z=14,w2=Math.ceil(W/z),h2=Math.ceil(H/z),SH=E.sh||(E.sh=[]),c=SH[nr]||(SH[nr]=document.createElement('canvas'));c.width=w2;c.height=h2;const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(R.c,0,R.H-H,W,H,0,0,w2,h2);x.globalCompositeOperation='source-in';x.fillStyle=s.sil.c||'#000';x.fillRect(0,0,w2,h2);g.save();g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.globalAlpha=al*a*s.sil.a;g.drawImage(c,s.x-s.w/2+s.sil.x,s.y-s.h/2+s.sil.y,s.w,s.h);g.restore()}
       g.globalAlpha=al*a;m3Put(g,R,W,H,s.x,s.y,s.w,s.h,0)}catch(err){}T.forEach(t=>{t.g.visible=false})}
@@ -503,7 +525,7 @@ draw(g,s,T,o){if(!begin(g,s))return;const w=s.w,h=s.h,al=cl(s.a);
     E.mats.forEach(q=>{const m=q.m;if(q.c){m.color.copy(q.c).lerp(tc,cl(s.tintA))}m.transparent=q.tr||wa>.01;m.opacity=q.op*(1-.85*wa);m.depthWrite=q.dw&&wa<.5;if(q.em)m.emissiveIntensity=q.ei*em});
     E.wires.forEach(x=>{x.visible=wa>.01;x.material.opacity=.55*wa;x.material.color.setRGB(s.wirec[0]/255,s.wirec[1]/255,s.wirec[2]/255)});
     l3Use(E,look,s,o.stat?0:T);if(look==='holo'&&s.hud>.01)l3Hud(g,s,w,h,o.stat?0:T,al*alpha*cl(s.hud),lookCol(s,'holo'),true);
-    if(s.parts&&E.teile){m3Teile(g,R,E,s,cam,W,H,al*alpha);return}
+    if(s.parts&&E.teile){m3Teile(g,R,E,s,cam,W,H,al*alpha,look);return}
     try{R.r.render(E.sc,cam);g.globalAlpha=al*alpha;m3Put(g,R,W,H,s.x,s.y,w,h,s.fade)}catch(e){}
     if(look==='holo'&&s.hud>.01)l3Hud(g,s,w,h,o.stat?0:T,al*alpha*cl(s.hud),lookCol(s,'holo'));
     /* Lichtschein um leuchtende Teile (Glühbirne an, Flamme), wie ein Blendenfleck in der Kamera */

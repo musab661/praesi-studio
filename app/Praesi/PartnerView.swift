@@ -76,7 +76,7 @@ struct PartnerSheet: View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 24) {
-                    Text("Dein Partner sieht die Referentenansicht auf seinem eigenen Gerät: Skript, nächste Folie und Timer, immer auf derselben Folie wie du.")
+                    Text(L("Dein Partner sieht die Referentenansicht auf seinem eigenen Gerät: Skript, nächste Folie und Timer, immer auf derselben Folie wie du."))
                         .multilineTextAlignment(.center)
                         .foregroundStyle(.secondary)
                     connection
@@ -86,11 +86,11 @@ struct PartnerSheet: View {
                 .frame(maxWidth: 560)
                 .frame(maxWidth: .infinity)
             }
-            .navigationTitle("Partner verbinden")
+            .navigationTitle(L("Partner verbinden"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Fertig", action: onDone)
+                    Button(L("Fertig"), action: onDone)
                 }
             }
         }
@@ -103,14 +103,14 @@ struct PartnerSheet: View {
             Label(problem, systemImage: "exclamationmark.triangle.fill")
                 .foregroundStyle(.red)
         } else if !session.running {
-            ProgressView("Startet …")
+            ProgressView(L("Startet …"))
         } else if let address = session.addresses.first {
             VStack(spacing: 16) {
                 QRCodeView(text: address + "#referent")
                     .frame(width: 240, height: 240)
                     .padding(14)
                     .background(.white, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-                    .accessibilityLabel("QR-Code mit der Adresse")
+                    .accessibilityLabel(L("QR-Code mit der Adresse"))
                 Text(address)
                     .font(address.count > 34 ? .body.monospaced().weight(.semibold) : .title3.monospaced().weight(.semibold))
                     .textSelection(.enabled)
@@ -118,11 +118,11 @@ struct PartnerSheet: View {
                 if let link = URL(string: address + "#referent") {
                     // Lange IPv6-Adressen tippt niemand ab: Link per AirDrop, Nachricht usw. schicken
                     ShareLink(item: link) {
-                        Label("Link senden, z. B. per AirDrop", systemImage: "square.and.arrow.up")
+                        Label(L("Link senden, z. B. per AirDrop"), systemImage: "square.and.arrow.up")
                     }
                 }
                 ForEach(session.addresses.dropFirst(), id: \.self) { other in
-                    Text("Falls das nicht klappt: \(other)")
+                    Text(L("Falls das nicht klappt: {0}", other))
                         .font(.footnote.monospaced())
                         .foregroundStyle(.secondary)
                         .multilineTextAlignment(.center)
@@ -132,10 +132,10 @@ struct PartnerSheet: View {
                     .foregroundStyle(session.connected > 0 ? Color.green : Color.secondary)
                     .font(.headline)
                 VStack(alignment: .leading, spacing: 4) {
-                    Toggle("Partner darf weiterschalten", isOn: $session.allowControl)
+                    Toggle(L("Partner darf weiterschalten"), isOn: $session.allowControl)
                     Text(session.allowControl
-                         ? "Ihr könnt beide umblättern."
-                         : "Dein Partner sieht alles mit, kann aber nicht umblättern.")
+                         ? L("Ihr könnt beide umblättern.")
+                         : L("Dein Partner sieht alles mit, kann aber nicht umblättern."))
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }
@@ -143,11 +143,11 @@ struct PartnerSheet: View {
                 .background(Color.secondary.opacity(0.12), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
             }
         } else if session.isolated {
-            Label("In diesem iPhone-Hotspot können sich Geräte gerade nicht direkt erreichen (ab iOS 18 geht das dort nur über IPv6, und der Hotspot hat gerade kein IPv6). Nimm ein anderes WLAN, z. B. das WLAN zu Hause oder einen Android-Hotspot.",
+            Label(L("In diesem iPhone-Hotspot können sich Geräte gerade nicht direkt erreichen (ab iOS 18 geht das dort nur über IPv6, und der Hotspot hat gerade kein IPv6). Nimm ein anderes WLAN, z. B. das WLAN zu Hause oder einen Android-Hotspot."),
                   systemImage: "wifi.exclamationmark")
                 .foregroundStyle(.orange)
         } else {
-            Label("Das iPad ist mit keinem WLAN verbunden. Verbinde das iPad und das Gerät deines Partners mit demselben WLAN oder Hotspot.",
+            Label(L("Das iPad ist mit keinem WLAN verbunden. Verbinde das iPad und das Gerät deines Partners mit demselben WLAN oder Hotspot."),
                   systemImage: "wifi.exclamationmark")
                 .foregroundStyle(.orange)
         }
@@ -155,20 +155,20 @@ struct PartnerSheet: View {
 
     private var connectedText: String {
         switch session.connected {
-        case 0: return "Noch kein Gerät verbunden"
-        case 1: return "1 Gerät verbunden"
-        default: return "\(session.connected) Geräte verbunden"
+        case 0: return L("Noch kein Gerät verbunden")
+        case 1: return L("1 Gerät verbunden")
+        default: return L("{0} Geräte verbunden", session.connected)
         }
     }
 
     private var steps: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("So geht’s").font(.headline)
-            step(1, "Beide Geräte ins selbe WLAN oder in denselben Hotspot, z. B. den Hotspot deines Handys.")
-            step(2, "Dein Partner scannt den Code mit der Kamera und tippt auf den Link. Oder du schickst ihm den Link per AirDrop.")
-            step(3, "Haben die Folien mehrere Vortragende, wählt er oben „Skript: Name“. Dann sieht er, wann er dran ist.")
-            step(4, "Tipp: Auf seinem Handy die automatische Sperre ausschalten, sonst geht der Bildschirm aus (iPhone: Einstellungen → Anzeige & Helligkeit → Automatische Sperre → Nie).")
-            Text("Dieses Fenster kannst du schließen. Die Verbindung bleibt, bis du die Präsentation beendest.")
+            Text(L("So geht’s")).font(.headline)
+            step(1, L("Beide Geräte ins selbe WLAN oder in denselben Hotspot, z. B. den Hotspot deines Handys."))
+            step(2, L("Dein Partner scannt den Code mit der Kamera und tippt auf den Link. Oder du schickst ihm den Link per AirDrop."))
+            step(3, L("Haben die Folien mehrere Vortragende, wählt er oben „Skript: Name“. Dann sieht er, wann er dran ist."))
+            step(4, L("Tipp: Auf seinem Handy die automatische Sperre ausschalten, sonst geht der Bildschirm aus (iPhone: Einstellungen → Anzeige & Helligkeit → Automatische Sperre → Nie)."))
+            Text(L("Dieses Fenster kannst du schließen. Die Verbindung bleibt, bis du die Präsentation beendest."))
                 .font(.footnote)
                 .foregroundStyle(.secondary)
         }

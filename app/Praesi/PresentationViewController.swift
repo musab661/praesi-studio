@@ -244,8 +244,8 @@ final class PresentationViewController: UIViewController {
         floating.imagePadding = connected > 0 ? 4 : 0
         floatingPartner.configuration = floating
         floatingPartner.accessibilityLabel = connected > 0
-            ? (connected == 1 ? "1 Partner verbunden" : "\(connected) Partner verbunden")
-            : "Partner verbinden"
+            ? (connected == 1 ? L("1 Partner verbunden") : L("{0} Partner verbunden", connected))
+            : L("Partner verbinden")
     }
 
     // MARK: Bedienelemente
@@ -266,12 +266,12 @@ final class PresentationViewController: UIViewController {
         tvLabel.font = .preferredFont(forTextStyle: .subheadline)
 
         var showHere = UIButton.Configuration.tinted()
-        showHere.title = "Folien auf dem iPad zeigen"
+        showHere.title = L("Folien auf dem iPad zeigen")
         showHereButton.configuration = showHere
         showHereButton.addTarget(self, action: #selector(showSlidesHere), for: .touchUpInside)
 
         var end = UIButton.Configuration.gray()
-        end.title = "Beenden"
+        end.title = L("Beenden")
         endButton.configuration = end
         endButton.addTarget(self, action: #selector(confirmEnd), for: .touchUpInside)
 
@@ -280,7 +280,7 @@ final class PresentationViewController: UIViewController {
         partnerConfig.image = UIImage(systemName: "person.2.fill")
         partnerConfig.imagePadding = 6
         partnerButton.configuration = partnerConfig
-        partnerButton.accessibilityHint = "Referentenansicht auf einem zweiten Gerät öffnen"
+        partnerButton.accessibilityHint = L("Referentenansicht auf einem zweiten Gerät öffnen")
         partnerButton.addTarget(self, action: #selector(showPartner), for: .touchUpInside)
 
         let spacer = UIView()
@@ -298,7 +298,7 @@ final class PresentationViewController: UIViewController {
         close.baseBackgroundColor = UIColor(white: 0.5, alpha: 0.35)
         close.baseForegroundColor = .white
         floatingClose.configuration = close
-        floatingClose.accessibilityLabel = "Präsentation beenden"
+        floatingClose.accessibilityLabel = L("Präsentation beenden")
         floatingClose.addTarget(self, action: #selector(confirmEnd), for: .touchUpInside)
         floatingClose.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(floatingClose)
@@ -309,7 +309,7 @@ final class PresentationViewController: UIViewController {
         partnerRound.baseBackgroundColor = UIColor(white: 0.5, alpha: 0.35)
         partnerRound.baseForegroundColor = .white
         floatingPartner.configuration = partnerRound
-        floatingPartner.accessibilityLabel = "Partner verbinden"
+        floatingPartner.accessibilityLabel = L("Partner verbinden")
         floatingPartner.addTarget(self, action: #selector(showPartner), for: .touchUpInside)
         floatingPartner.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(floatingPartner)
@@ -320,7 +320,7 @@ final class PresentationViewController: UIViewController {
         presenterRound.baseBackgroundColor = UIColor(white: 0.5, alpha: 0.35)
         presenterRound.baseForegroundColor = .white
         floatingPresenter.configuration = presenterRound
-        floatingPresenter.accessibilityLabel = "Referentenansicht zeigen"
+        floatingPresenter.accessibilityLabel = L("Referentenansicht zeigen")
         floatingPresenter.addTarget(self, action: #selector(showPresenterHere), for: .touchUpInside)
         floatingPresenter.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(floatingPresenter)
@@ -377,15 +377,15 @@ final class PresentationViewController: UIViewController {
         let tvConnected = tvView != nil
         // Farben passend zur Leiste (dunkel oder hell, je nach Präsentation)
         if tvConnected {
-            tvLabel.text = "● Fernseher verbunden"
+            tvLabel.text = L("● Fernseher verbunden")
             tvLabel.textColor = barIsDark ? UIColor(red: 0.62, green: 0.88, blue: 0.65, alpha: 1)
                                           : UIColor(red: 0.12, green: 0.45, blue: 0.25, alpha: 1)
         } else if tvWasConnected {
-            tvLabel.text = "● Fernseher getrennt"
+            tvLabel.text = L("● Fernseher getrennt")
             tvLabel.textColor = barIsDark ? UIColor(red: 1.0, green: 0.7, blue: 0.7, alpha: 1)
                                           : UIColor(red: 0.72, green: 0.18, blue: 0.16, alpha: 1)
         } else {
-            tvLabel.text = "Kein Fernseher"
+            tvLabel.text = L("Kein Fernseher")
             tvLabel.textColor = barIsDark ? UIColor(white: 0.65, alpha: 1) : UIColor(white: 0.38, alpha: 1)
         }
         showHereButton.isHidden = !(presenter && !tvConnected)
@@ -407,9 +407,9 @@ final class PresentationViewController: UIViewController {
     }
 
     @objc private func confirmEnd() {
-        let alert = UIAlertController(title: "Präsentation beenden?", message: nil, preferredStyle: .alert)
-        alert.addAction(UIAlertAction(title: "Abbrechen", style: .cancel))
-        alert.addAction(UIAlertAction(title: "Beenden", style: .destructive) { [weak self] _ in self?.end() })
+        let alert = UIAlertController(title: L("Präsentation beenden?"), message: nil, preferredStyle: .alert)
+        alert.addAction(UIAlertAction(title: L("Abbrechen"), style: .cancel))
+        alert.addAction(UIAlertAction(title: L("Beenden"), style: .destructive) { [weak self] _ in self?.end() })
         present(alert, animated: true)
     }
 

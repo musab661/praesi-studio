@@ -206,7 +206,7 @@ final class PartnerServer {
             }
             failures += 1
             guard failures <= 5, !stopped else {
-                status = .failed("Der Partner-Server läuft nicht (\(error.localizedDescription)). Präsentation beenden und neu öffnen.")
+                status = .failed(L("Der Partner-Server läuft nicht ({0}). Präsentation beenden und neu öffnen.", error.localizedDescription))
                 onChange?()
                 return
             }
@@ -226,7 +226,7 @@ final class PartnerServer {
         if portIndex < ports.count {
             listen()
         } else {
-            status = .failed("Kein freier Anschluss (Port) für den Partner-Server gefunden.")
+            status = .failed(L("Kein freier Anschluss (Port) für den Partner-Server gefunden."))
             onChange?()
         }
     }
@@ -312,7 +312,7 @@ final class PartnerServer {
     /// Die Präsentation, mit Startpunkt = aktuelle Folie und direkt als Referentenansicht (#referent)
     private func deckPage() -> Data {
         guard var data = deckData else {
-            return Data("<!DOCTYPE html><meta charset=\"utf-8\"><p>Präsentation nicht gefunden.</p>".utf8)
+            return Data("<!DOCTYPE html><meta charset=\"utf-8\"><p>\(L("Präsentation nicht gefunden."))</p>".utf8)
         }
         let script = "<script>window.__praesiStart=\(currentState().json);"
             + "if(!location.hash)history.replaceState(null,'','#referent')</script>"
@@ -385,10 +385,9 @@ final class PartnerServer {
     }
 
     private static let wrongAddressPage = """
-    <!DOCTYPE html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">\
+    <!DOCTYPE html><html lang="\(appLanguage)"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">\
     <title>Praesi</title><body style="font:18px/1.5 system-ui;padding:32px;background:#14161c;color:#eef0f6">\
-    <h1 style="font-size:26px">Praesi</h1><p>Diese Adresse stimmt nicht (mehr). Scanne den QR-Code auf dem iPad neu: \
-    In der Präsentation oben auf <b>Partner</b> tippen.</p></body></html>
+    <h1 style="font-size:26px">Praesi</h1><p>\(L("Diese Adresse stimmt nicht (mehr). Scanne den QR-Code auf dem iPad neu: In der Präsentation oben auf <b>Partner</b> tippen."))</p></body></html>
     """
 }
 

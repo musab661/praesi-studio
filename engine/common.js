@@ -1,5 +1,81 @@
 /* ===== Gemeinsamer Teil: Bühne, Referentenansicht, Synchronisation ===== */
 const $=s=>document.querySelector(s);
+/* Sprache der Oberfläche (Startseite, Referentenansicht): die des Geräts, nicht die der Präsentation. Deutsch bei deutschem Gerät, sonst Englisch.
+   Die App gibt ihre eingestellte Sprache mit window.__praesiUI vor. U(text, …) übersetzt, {0} {1} sind Platzhalter. Neuer Text: hier die englische Fassung ergänzen */
+const UIL=/^de/i.test(window.__praesiUI||navigator.language||'de')?'de':'en',UI_EN={
+  'Was soll dieses Fenster oder Gerät zeigen?':'What should this window or device show?',
+  'Publikum':'Audience',
+  'Nur die Folien. Für Fernseher, Beamer oder gespiegeltes iPad.':'Slides only. For a TV, projector or mirrored iPad.',
+  'Referent':'Presenter',
+  'Folie, nächste Folie, Skript und Timer. Nur für dich.':'Slide, next slide, script and timer. Only for you.',
+  'Nur die Folien als PDF, z. B. für die Lehrkraft':'Slides only as a PDF, e.g. for your teacher',
+  'Vollbild':'Full screen',
+  'Ohne Sprechtext. Im Druckfenster „Als PDF speichern“ wählen.':'Without speaking notes. Choose “Save as PDF” in the print dialog.',
+  'Drucken oder als PDF speichern':'Print or save as PDF',
+  'Uhr starten oder anhalten':'Start or stop the clock',
+  'Wessen Skript?':'Whose script?',
+  'Publikum nicht verbunden':'Audience not connected',
+  'Publikum verbunden':'Audience connected',
+  'Jetzt':'Now',
+  'Mit dem nächsten Klick':'On the next click',
+  'Als Nächstes':'Up next',
+  'Ausformuliert zeigen':'Show full text',
+  'Stichpunkte zeigen':'Show key points',
+  'Üben: erst Anfangsbuchstaben, dann nur die Folie':'Practise: first initials only, then just the slide',
+  'Üben':'Practise',
+  'Üben: Anfangsbuchstaben':'Practise: initials',
+  'Üben: nur Folie':'Practise: slide only',
+  'Rückfragen':'Questions',
+  'Übersicht':'Overview',
+  'Video starten oder anhalten':'Play or pause video',
+  'Text kleiner':'Smaller text',
+  'Text größer':'Larger text',
+  'Uhr auf 0':'Reset clock',
+  'Ja-Stimmen':'Yes votes',
+  'Klasse':'Class',
+  'Zurück':'Back',
+  'Weiter':'Next',
+  'Schließen':'Close',
+  'Ende':'End',
+  'Folie {0} von {1}':'Slide {0} of {1}',
+  ', Klick {0} von {1}':', click {0} of {1}',
+  'Klick {0} von {1}':'Click {0} of {1}',
+  'Folie {0}':'Slide {0}',
+  'Frei sprechen, die Folie ist dein Hinweis. Antippen zeigt den Text.':'Speak freely, the slide is your cue. Tap to show the text.',
+  'kürzbar':'can be cut',
+  'Zeit übrig':'if time allows',
+  'Du bist dran':'Your turn',
+  '{0} spricht':'{0} is speaking',
+  'Ende der Präsentation':'End of presentation',
+  'Das war der letzte Klick.':'That was the last click.',
+  'Gleich bist du dran':'You’re up next',
+  'Übergabe an {0}':'Hand over to {0}',
+  'Nächste Folie':'Next slide',
+  'Gleicher Sprechtext, die Folie baut nur weiter auf.':'Same text, the slide just keeps building.',
+  'Falls gefragt':'If asked',
+  'Ablauf':'Agenda',
+  'Zu dieser Folie':'About this slide',
+  'Allgemein':'General',
+  'Ziel {0}':'Target {0}',
+  'Ziel ≈ {0}':'Target ≈ {0}',
+  'Uhr startet mit dem ersten Weiter':'Clock starts with the first Next',
+  'Plan hier {0}':'Plan here {0}',
+  'Im Plan':'On schedule',
+  '{0} hinter Plan':'{0} behind',
+  '{0} vor Plan':'{0} ahead',
+  'Kürzbare Sätze ausgeblendet':'Optional sentences hidden',
+  'Zusätze eingeblendet':'Extras shown',
+  'Skript: alle':'Script: everyone',
+  'Skript: {0}':'Script: {0}',
+  'gleiches Safari':'same browser',
+  'Server getrennt':'server disconnected',
+  'keine Verbindung':'no connection',
+  'Weg: {0}':'Via: {0}',
+  'Zwei Fenster im selben Safari verbinden sich direkt. Andere Geräte brauchen den Server auf deinem PC.':'Two windows in the same browser connect directly. Other devices need the server on your PC.',
+  'Dieser Browser kann keine zwei Fenster direkt verbinden.':'This browser cannot connect two windows directly.'};
+const U=(t,...v)=>(UIL==='de'?t:UI_EN[t]??t).replace(/\{(\d)\}/g,(_,i)=>v[i]);
+if(UIL!=='de')for(const id of['start','aud','pdfv','pres','over','qa']){const e=document.getElementById(id);if(!e)continue;e.lang=UIL;const w=document.createTreeWalker(e,NodeFilter.SHOW_TEXT);for(let n;(n=w.nextNode());){const t=n.data.trim();if(UI_EN[t])n.data=n.data.replace(t,UI_EN[t])}
+  for(const q of e.querySelectorAll('[title],[aria-label]'))for(const a of['title','aria-label']){const t=q.getAttribute(a);if(t&&UI_EN[t])q.setAttribute(a,UI_EN[t])}}
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let poll={h:0,c:24},state={idx:0,step:0},mode=null;
 const stepsOf=i=>Core.slides[i].steps||0;
@@ -257,7 +333,7 @@ function startAudience(){
 let cStage,cBox,nBox,tRun=false,tAcc=0,tStart=0,stepE=0,lastKey='',pMode='normal',learn=0,peek=false,qZoom=-1,PLAN=null,run={s:{},saved:false},nfs=0;
 try{nfs=+localStorage.getItem('praesi-nfs2')||0;learn=+localStorage.getItem('praesi-learn')||0}catch(_){}
 if(!(learn>=0&&learn<=2))learn=0;
-const LATE=20,EARLY=-20,LEARN=['Üben','Üben: Anfangsbuchstaben','Üben: nur Folie'];
+const LATE=20,EARLY=-20,LEARN=['Üben','Üben: Anfangsbuchstaben','Üben: nur Folie'].map(t=>U(t));
 const secs=()=>(tAcc+(tRun?Date.now()-tStart:0))/1000;
 const clk=s=>{s=Math.max(0,Math.floor(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
 const mmss=s=>{s=Math.round(Math.abs(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
@@ -298,7 +374,7 @@ function showCur(now){const i=state.idx,k=state.step,same=cAt&&cAt.idx===i&&cAt.
 /* Rechts die Vorschau auf den nächsten Klick. Sie wird erst kurz nach dem Klick gezeichnet, damit sie die Bewegung links nicht ausbremst, und blendet über */
 let nT=0,nKey='';
 function showNext(now){const n=nextOf(state),i=state.idx,k=state.step,key=keyOf(state);if(key===nKey&&!now&&Core.live)return;const first=!nKey;nKey=key;clearTimeout(nT);
-  const draw=st=>{st.querySelectorAll('.endmask').forEach(x=>x.remove());if(n)Core.renderStatic(st,n.idx,n.step);else{Core.renderStatic(st,i,k);st.appendChild(el('div','endmask','Ende'))}};
+  const draw=st=>{st.querySelectorAll('.endmask').forEach(x=>x.remove());if(n)Core.renderStatic(st,n.idx,n.step);else{Core.renderStatic(st,i,k);st.appendChild(el('div','endmask',U('Ende')))}};
   if(now||first)nBox.show(draw,true);else nT=setTimeout(()=>nBox.show(draw),220)}
 /* Zwei Standbilder übereinander: Das neue blendet über dem alten ein. Kommt währenddessen ein weiteres, wartet es, bis die Blende fertig ist (sonst blitzte der Hintergrund auf) */
 function stillBox(box){const S=[makeStage(box,false)];let on=0,busy=false,next=null;
@@ -311,7 +387,7 @@ function renderPres(now){
   const i=state.idx,k=state.step,n=nextOf(state),key=keyOf(state);
   if(key!==lastKey){account();stepE=secs();lastKey=key;peek=false;qZoom=-1;if(PLAN&&key===PLAN.last&&tRun)saveRun()}
   showCur(now);showNext(now);
-  $('#count').textContent=`Folie ${i+1} von ${Core.slides.length}`+(stepsOf(i)?`, Klick ${k} von ${stepsOf(i)}`:'');
+  $('#count').textContent=U('Folie {0} von {1}',i+1,Core.slides.length)+(stepsOf(i)?U(', Klick {0} von {1}',k,stepsOf(i)):'');
   $('#stitle').textContent=slideTitle(i);
   $('#pollCtl').style.display=Core.slides[i].poll?'flex':'none';$('#pollH').textContent=poll.h;$('#pollC').textContent=poll.c;
   $('#vidBtn').style.display=Core.video?'':'none';
@@ -324,26 +400,26 @@ const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=
 const nfsNow=()=>nfs||Math.round(Math.max(22,Math.min(58,Math.min(innerWidth,innerHeight*1.45)*.034)));
 function textOf(N){return learn?N.long:(N.short&&N.long&&N.short!==N.long&&nShort?N.short:N.long)}
 function lines(box,text,dim){box.innerHTML='';
-  if(learn===2&&!peek){if(text.trim())box.appendChild(el('p','s-free','Frei sprechen, die Folie ist dein Hinweis. Antippen zeigt den Text.'));return}
+  if(learn===2&&!peek){if(text.trim())box.appendChild(el('p','s-free',U('Frei sprechen, die Folie ist dein Hinweis. Antippen zeigt den Text.')));return}
   lns(text).forEach(l=>{if(l.k==='pause'||(l.k==='opt'&&pMode==='late')||(l.k==='bonus'&&pMode!=='early'))return;
     const p=el('p','s-'+l.k+(l.hl?' s-hl':'')+(dim?' s-dim':''));
-    if(l.k==='opt'||l.k==='bonus')p.appendChild(el('span','s-tag',l.k==='opt'?'kürzbar':'Zeit übrig'));
+    if(l.k==='opt'||l.k==='bonus')p.appendChild(el('span','s-tag',U(l.k==='opt'?'kürzbar':'Zeit übrig')));
     p.append(learn===1&&l.k!=='regie'?initials(l.t):l.t);box.appendChild(p)})}
 function fitText(box,max,min){let px=max;box.style.fontSize=px+'px';while(px>min&&box.scrollHeight>box.clientHeight+1){px-=2;box.style.fontSize=px+'px'}}
 function showNotes(){const i=state.idx,k=state.step,n=nextOf(state),s=Core.slides[i],N=noteOf(i,k),mine=!who||!N.speaker||who===N.speaker;
-  const both=!!(N.short&&N.long&&N.short!==N.long),mb=$('#nMode');mb.style.display=both&&!learn?'':'none';mb.textContent=nShort?'Ausformuliert zeigen':'Stichpunkte zeigen';
+  const both=!!(N.short&&N.long&&N.short!==N.long),mb=$('#nMode');mb.style.display=both&&!learn?'':'none';mb.textContent=U(nShort?'Ausformuliert zeigen':'Stichpunkte zeigen');
   const lb=$('#learnBtn');lb.textContent=LEARN[learn];lb.classList.toggle('on',learn>0);
-  const nl=$('#nowLbl');nl.textContent='Jetzt';
-  if(N.speaker)nl.appendChild(el('span','p-who'+(mine?'':' other'),!who?N.speaker:mine?'Du bist dran':N.speaker+' spricht'));
+  const nl=$('#nowLbl');nl.textContent=U('Jetzt');
+  if(N.speaker)nl.appendChild(el('span','p-who'+(mine?'':' other'),!who?N.speaker:mine?U('Du bist dran'):U('{0} spricht',N.speaker)));
   const txt=textOf(N);lines($('#notes'),txt,!mine);
   /* Was nach dem nächsten Klick kommt */
   const xl=$('#nextLbl'),nb=$('#nnote');xl.textContent='';nb.innerHTML='';
-  if(!n){xl.textContent='Ende der Präsentation';nb.appendChild(el('p','s-free','Das war der letzte Klick.'))}
+  if(!n){xl.textContent=U('Ende der Präsentation');nb.appendChild(el('p','s-free',U('Das war der letzte Klick.')))}
   else{const NN=noteOf(n.idx,n.step),ns=n.idx!==i,ttl=slideTitle(n.idx),nmine=!who||!NN.speaker||who===NN.speaker;let t;
-    if(NN.speaker&&NN.speaker!==N.speaker)t=(who&&NN.speaker===who?'Gleich bist du dran':'Übergabe an '+NN.speaker)+(ns&&ttl?': '+ttl:'');
-    else t=ns?'Nächste Folie'+(ttl?': '+ttl:''):'Mit dem nächsten Klick';
-    xl.append(t);if(!ns)xl.appendChild(el('small','',`Klick ${n.step} von ${stepsOf(n.idx)}`));
-    const nt=textOf(NN);if(!ns&&NN.long===N.long)nb.appendChild(el('p','s-free','Gleicher Sprechtext, die Folie baut nur weiter auf.'));else lines(nb,nt,!nmine)}
+    if(NN.speaker&&NN.speaker!==N.speaker)t=(who&&NN.speaker===who?U('Gleich bist du dran'):U('Übergabe an {0}',NN.speaker))+(ns&&ttl?': '+ttl:'');
+    else t=ns?U('Nächste Folie')+(ttl?': '+ttl:''):U('Mit dem nächsten Klick');
+    xl.append(t);if(!ns)xl.appendChild(el('small','',U('Klick {0} von {1}',n.step,stepsOf(n.idx))));
+    const nt=textOf(NN);if(!ns&&NN.long===N.long)nb.appendChild(el('p','s-free',U('Gleicher Sprechtext, die Folie baut nur weiter auf.')));else lines(nb,nt,!nmine)}
   /* Quellen-Folie: die Rückfragen groß statt des nächsten Schritts */
   const qs=s.quellen?(Core.questions||[]):[],say=$('#say'),qc=$('#qcards');say.classList.toggle('qmode',qs.length>0);qc.innerHTML='';qc.classList.toggle('zoom',qZoom>=0);
   qs.forEach((x,j)=>{const b=el('button','qc'+(j===qZoom?' big':'')),h=el('b');h.append(el('i','',String(j+1)),x.q);b.append(h,el('span','',x.a||''));b.onclick=()=>{qZoom=qZoom===j?-1:j;showNotes()};qc.appendChild(b)});
@@ -352,22 +428,22 @@ function showNotes(){const i=state.idx,k=state.step,n=nextOf(state),s=Core.slide
     const ap=()=>cards.forEach(c=>{c.style.fontSize=px+'px'});ap();while(px>12&&cards.some(c=>c.scrollHeight>c.clientHeight+1)){px-=1;ap()}}}
 /* Rechts unten: Rückfragen zu dieser Folie, sonst der Ablauf ab hier (mit geplanter Startzeit) */
 function showFaq(){const i=state.idx,q=Core.slides[i].questions||[],f=$('#faq');f.innerHTML='';f.hidden=false;
-  if(q.length){f.appendChild(el('h4','','Falls gefragt'));const dl=el('dl');q.forEach(x=>{dl.append(el('dt','',x.q),el('dd','',x.a||''))});f.appendChild(dl);return}
-  const ol=el('ol','p-flow');for(let j=i;j<Math.min(Core.slides.length,i+8);j++){const li=el('li',j===i?'now':'');li.append(el('b','',String(j+1)),el('span','',slideTitle(j)||'Folie '+(j+1)));
+  if(q.length){f.appendChild(el('h4','',U('Falls gefragt')));const dl=el('dl');q.forEach(x=>{dl.append(el('dt','',x.q),el('dd','',x.a||''))});f.appendChild(dl);return}
+  const ol=el('ol','p-flow');for(let j=i;j<Math.min(Core.slides.length,i+8);j++){const li=el('li',j===i?'now':'');li.append(el('b','',String(j+1)),el('span','',slideTitle(j)||U('Folie {0}',j+1)));
     if(PLAN&&PLAN.ok)li.appendChild(el('time','',mmss(PLAN.at.get(j+':0')||0)));ol.appendChild(li)}
-  f.append(el('h4','','Ablauf'),ol);while(ol.children.length>2&&f.scrollHeight>f.clientHeight+1)ol.lastChild.remove()}
+  f.append(el('h4','',U('Ablauf')),ol);while(ol.children.length>2&&f.scrollHeight>f.clientHeight+1)ol.lastChild.remove()}
 function openQA(){const box=$('#qaBox');box.innerHTML='';
   const part=(title,list)=>{if(!list||!list.length)return;box.appendChild(el('h3','',title));list.forEach(x=>{const d=el('div','qa');d.append(el('b','',x.q),el('p','',x.a));box.appendChild(d)})};
-  part('Zu dieser Folie',Core.slides[state.idx].questions);part('Allgemein',Core.questions);$('#qa').style.display='block'}
+  part(U('Zu dieser Folie'),Core.slides[state.idx].questions);part(U('Allgemein'),Core.questions);$('#qa').style.display='block'}
 function tick(){const e=secs(),t=$('#timer');t.textContent=clk(e);t.classList.toggle('run',tRun);if(!PLAN)return;
   const pl=$('#plan'),pr=$('#prog'),D=$('#delta'),M=$('#pMode');
   if(!PLAN.ok&&!PLAN.fixed){pl.hidden=true;pr.hidden=true;M.hidden=true;return}
-  const k=keyOf(state),p0=PLAN.at.get(k)||0,pd=PLAN.d.get(k)||0,exp=PLAN.ok?p0+Math.min(Math.max(0,e-stepE),pd):e,d=e-exp,goal=(PLAN.fixed?'Ziel ':'Ziel ≈ ')+mmss(PLAN.T);
-  $('#planTxt').textContent=!tRun&&e<1?'Uhr startet mit dem ersten Weiter · '+goal:PLAN.ok?'Plan hier '+mmss(exp)+' · '+goal:goal;
-  const show=PLAN.ok&&(tRun||e>=1);D.hidden=!show;D.textContent=Math.abs(d)<5?'Im Plan':(d>0?'+':'−')+mmss(d)+(d>0?' hinter Plan':' vor Plan');D.className=d>LATE?'late':d<EARLY?'early':'';
+  const k=keyOf(state),p0=PLAN.at.get(k)||0,pd=PLAN.d.get(k)||0,exp=PLAN.ok?p0+Math.min(Math.max(0,e-stepE),pd):e,d=e-exp,goal=U(PLAN.fixed?'Ziel {0}':'Ziel ≈ {0}',mmss(PLAN.T));
+  $('#planTxt').textContent=!tRun&&e<1?U('Uhr startet mit dem ersten Weiter')+' · '+goal:PLAN.ok?U('Plan hier {0}',mmss(exp))+' · '+goal:goal;
+  const show=PLAN.ok&&(tRun||e>=1);D.hidden=!show;D.textContent=Math.abs(d)<5?U('Im Plan'):U(d>0?'{0} hinter Plan':'{0} vor Plan',(d>0?'+':'−')+mmss(d));D.className=d>LATE?'late':d<EARLY?'early':'';
   pr.querySelector('i').style.width=Math.min(100,e/PLAN.T*100)+'%';const u=pr.querySelector('u');u.hidden=!PLAN.ok;u.style.left=Math.min(100,exp/PLAN.T*100)+'%';
   const m=!show?'normal':!tRun?pMode:d>LATE?'late':d<EARLY?'early':'normal';
-  M.hidden=!PLAN.opt||m==='normal';M.className='p-mode '+m;M.textContent=m==='late'?'Kürzbare Sätze ausgeblendet':m==='early'?'Zusätze eingeblendet':'';
+  M.hidden=!PLAN.opt||m==='normal';M.className='p-mode '+m;M.textContent=m==='late'?U('Kürzbare Sätze ausgeblendet'):m==='early'?U('Zusätze eingeblendet'):'';
   if(m!==pMode){pMode=m;if(PLAN.opt)showNotes()}}
 function toggleTimer(force){const on=force===undefined?!tRun:force;if(on===tRun)return;if(on)tStart=Date.now();else tAcc+=Date.now()-tStart;tRun=on;tick()}
 function setPoll(h,c){c=Math.max(4,Math.min(40,c));poll={c,h:Math.max(0,Math.min(c,h))};renderPres();send({type:'poll',h:poll.h,c:poll.c})}
@@ -400,7 +476,7 @@ function startPresenter(){
   $('#notes').onclick=()=>{if(learn===2){peek=!peek;showNotes()}};
   if((Core.questions||[]).length||Core.slides.some(s=>(s.questions||[]).length)){$('#qBtn').style.display='';$('#qBtn').onclick=openQA}
   $('#qa').onclick=e=>{if(e.target.id==='qa'||e.target.id==='qaClose')$('#qa').style.display='none'};
-  const sp=Core.speakers||[],ws=$('#who');if(sp.length){ws.style.display='';ws.append(new Option('Skript: alle',''),...sp.map(s=>new Option('Skript: '+s,s)));ws.value=sp.includes(who)?who:'';who=ws.value;
+  const sp=Core.speakers||[],ws=$('#who');if(sp.length){ws.style.display='';ws.append(new Option(U('Skript: alle'),''),...sp.map(s=>new Option(U('Skript: {0}',s),s)));ws.value=sp.includes(who)?who:'';who=ws.value;
     ws.onchange=()=>{who=ws.value;try{localStorage.setItem('praesi-who-'+Core.id,who)}catch(_){}showNotes()}}else who='';
   renderPres();
   let rz=0;const RO=new ResizeObserver(()=>{cancelAnimationFrame(rz);rz=requestAnimationFrame(()=>{showNotes();showFaq()})});RO.observe($('#say'));RO.observe($('#faq'));
@@ -419,7 +495,7 @@ function saveF(){try{localStorage.setItem('praesi-nfs2',nfs)}catch(_){}document.
 /* Übersicht: einmal aufbauen (jede Vorschau ist eine eigene Bühne), danach nur die aktuelle Folie markieren */
 let ovBuilt=false;
 function openOverview(){const g=$('#ovGrid'),o=$('#over');o.style.display='block';
-  if(!ovBuilt){ovBuilt=true;Core.slides.forEach((s,i)=>{const b=el('button'),m=el('div','mini'),l=el('div');b.appendChild(m);l.append(el('b','',String(i+1)),slideTitle(i)||'Folie '+(i+1));b.appendChild(l);g.appendChild(b);
+  if(!ovBuilt){ovBuilt=true;Core.slides.forEach((s,i)=>{const b=el('button'),m=el('div','mini'),l=el('div');b.appendChild(m);l.append(el('b','',String(i+1)),slideTitle(i)||U('Folie {0}',i+1));b.appendChild(l);g.appendChild(b);
     b.onclick=()=>{o.style.display='none';go({idx:i,step:0})};Core.renderStatic(makeStage(m,false),i,stepsOf(i))})}
   [...g.children].forEach((b,i)=>b.classList.toggle('now',i===state.idx));requestAnimationFrame(()=>stages.forEach(fit))}
 /* Synchronisation */
@@ -441,14 +517,14 @@ function handle(m){if(!m||m.from===ID||(m.deck&&m.deck!==Core.id))return;
 function apply(s){if(!s||s.idx<0||s.idx>=Core.slides.length)return;const max=stepsOf(s.idx),now=s.step>max;state={idx:s.idx,step:Math.min(s.step||0,max)};if(mode==='audience')audShow(state.idx,state.step,now);if(mode==='presenter')renderPres(now)}
 function go(s){if(!s)return;apply(s);sendState()}
 setInterval(()=>{if(mode&&mode!=='pdf')send({type:'hello',role:mode})},2000);
-function status(){const ok=Date.now()-(peers.audience||0)<5000,a=$('#stAud'),way=[NATIVE?'App':null,bc&&!NATIVE?'gleiches Safari':null,server?(sseOk?'Server':'Server getrennt'):null].filter(Boolean).join(' + ')||'keine Verbindung';
-  a.textContent=ok?'Publikum verbunden':'Publikum nicht verbunden';a.className='chip '+(ok?'ok':'bad');a.title='Weg: '+way;$('#stWay').textContent='Weg: '+way}
+function status(){const ok=Date.now()-(peers.audience||0)<5000,a=$('#stAud'),way=[NATIVE?'App':null,bc&&!NATIVE?U('gleiches Safari'):null,server?(sseOk?'Server':U('Server getrennt')):null].filter(Boolean).join(' + ')||U('keine Verbindung');
+  a.textContent=U(ok?'Publikum verbunden':'Publikum nicht verbunden');a.className='chip '+(ok?'ok':'bad');a.title=U('Weg: {0}',way);$('#stWay').textContent=U('Weg: {0}',way)}
 let wl=null;async function wake(){try{wl=await navigator.wakeLock.request('screen')}catch(_){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&mode)wake()});
 document.addEventListener('keydown',e=>{if(!mode||mode==='pdf')return;if(['ArrowRight','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();if(mode==='presenter')toggleTimer(true);go(nextOf(state))}else if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){e.preventDefault();go(prevOf(state))}});
 const ready=(document.fonts&&document.fonts.load?Promise.all((Core.fonts||[]).map(f=>document.fonts.load(f))):Promise.resolve()).catch(()=>{});
 $('#goAud').onclick=()=>ready.then(startAudience);$('#goPres').onclick=()=>ready.then(startPresenter);$('#goPdf').onclick=()=>{history.replaceState(null,'','#pdf');ready.then(startPDF)};
-$('#startHint').textContent=bc?'Zwei Fenster im selben Safari verbinden sich direkt. Andere Geräte brauchen den Server auf deinem PC.':'Dieser Browser kann keine zwei Fenster direkt verbinden.';
+$('#startHint').textContent=U(bc?'Zwei Fenster im selben Safari verbinden sich direkt. Andere Geräte brauchen den Server auf deinem PC.':'Dieser Browser kann keine zwei Fenster direkt verbinden.');
 if(location.hash==='#publikum')ready.then(startAudience);else if(location.hash==='#referent')ready.then(startPresenter);else if(location.hash==='#pdf')ready.then(startPDF);
 /* Lesezugang für die automatische Prüfung (engine/check.py) */
 window.__praesi={core:Core,fx:typeof FX==='undefined'?null:FX,busy:()=>{const st=aStage||cStage;return Core.busy&&st?Core.busy(st):MO.busy()},get state(){return{idx:state.idx,step:state.step}},get mode(){return mode},lang:LANG,quellen:QS,sourcesTitle:Core.sourcesTitle||QL.h,

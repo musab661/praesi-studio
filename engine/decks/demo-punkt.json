@@ -1,19 +1,18 @@
 {
  "format": "stagelo-deck/1",
- "title": "Mars",
+ "title": "Titel der Präsentation",
  "lang": "de",
  "design": "punkt",
  "slides": [
-  {"layout": "title", "title": "Mars", "sub": "Der rote Punkt am Himmel", "notes": {"short": "• Einstieg", "long": "Am Himmel sieht man ihn als rötlichen Punkt."}},
-  {"layout": "text", "title": "Warum ist er rot?", "points": ["Im Boden steckt Eisen", "Das Eisen rostet", "Der Wind wirbelt den Staub auf"], "src": "Quelle: NASA", "notes": [{"short": "• Eisen", "long": "Im Gestein und im Staub steckt Eisen."}, {"short": "• Rost", "long": "Dieses Eisen rostet."}, {"short": "• Staub", "long": "Der Wind trägt den Staub in die Luft. Darum sieht der Planet rot aus."}]},
-  {"layout": "number", "value": "228 Mio. km", "label": "ist er im Schnitt von der Sonne entfernt", "src": "Quelle: NASA", "notes": {"short": "• 228 Mio. km", "long": "So weit ist er im Schnitt von der Sonne entfernt, anderthalbmal so weit wie wir."}},
-  {"layout": "question", "question": "Wie lang ist dort ein Tag?", "answer": "24,6 Stunden", "notes": [{"short": "• Frage", "long": "Was schätzt ihr?"}, {"short": "• 24,6 Stunden", "long": "Ein Marstag dauert fast genauso lang wie unserer."}]},
-  {"layout": "chart", "title": "Ein Jahr in Tagen", "bars": [{"label": "Erde", "value": 365}, {"label": "Mars", "value": 687, "hl": true}], "src": "Quelle: NASA, in Erdtagen", "notes": {"short": "• 687 Tage", "long": "Ein Jahr dauert dafür fast doppelt so lang."}},
-  {"layout": "compare", "title": "Wir und unser Nachbar", "left": {"head": "Erde", "points": ["Ein Mond", "Luft zum Atmen"]}, "right": {"head": "Mars", "points": ["Phobos und Deimos", "Vor allem Kohlendioxid"]}, "notes": [{"short": "• Vergleich", "long": "Was ist anders als bei uns?"}, {"short": "• Erde", "long": "Ein Mond und Luft zum Atmen."}, {"short": "• Mars", "long": "Zwei kleine Monde und Luft, die vor allem aus Kohlendioxid besteht."}]},
-  {"layout": "number", "value": "−153 °C", "label": "in der Kälte, im besten Fall 20 °C", "src": "Quelle: NASA", "notes": {"short": "• Minus 153", "long": "So kalt kann es werden. Im besten Fall sind es 20 Grad."}},
-  {"layout": "big", "text": "Von hier aus nur ein Punkt.", "notes": {"short": "• Schluss", "long": "Von hier aus nur ein Punkt."}}
+  {"layout": "title", "title": "Titel der Präsentation", "sub": "Untertitel · Dein Name", "notes": {"short": "• Stichpunkt 1", "long": "Hier steht dein Sprechtext."}},
+  {"layout": "text", "title": "Drei Punkte", "points": ["Erster Gedanke", "Zweiter Gedanke", "Dritter Gedanke"], "src": "Beispielquelle", "notes": [{"short": "• Stichpunkt 1", "long": "Hier steht dein Sprechtext."}, {"short": "• Stichpunkt 2", "long": "Hier geht dein Sprechtext weiter."}, {"short": "• Stichpunkt 3", "long": "Hier geht dein Sprechtext weiter."}]},
+  {"layout": "number", "value": "1.000", "label": "Lorem ipsum dolor sit amet", "src": "Beispielquelle", "notes": {"short": "• Stichpunkt 1", "long": "Hier steht dein Sprechtext."}},
+  {"layout": "question", "question": "Eine Frage an alle?", "answer": "Und hier die Antwort", "notes": [{"short": "• Stichpunkt 1", "long": "Hier steht dein Sprechtext."}, {"short": "• Stichpunkt 2", "long": "Hier geht dein Sprechtext weiter."}]},
+  {"layout": "chart", "title": "Ein Diagramm", "bars": [{"label": "A", "value": 25}, {"label": "B", "value": 50, "hl": true}], "src": "Beispielquelle", "notes": {"short": "• Stichpunkt 1", "long": "Hier steht dein Sprechtext."}, "suf": " %"},
+  {"layout": "compare", "title": "Ein Vergleich", "left": {"head": "Links", "points": ["Lorem ipsum dolor", "Sit amet elit"]}, "right": {"head": "Rechts", "points": ["Lorem ipsum dolor", "Sit amet elit"]}, "notes": [{"short": "• Stichpunkt 1", "long": "Hier steht dein Sprechtext."}, {"short": "• Stichpunkt 2", "long": "Hier geht dein Sprechtext weiter."}, {"short": "• Stichpunkt 3", "long": "Hier geht dein Sprechtext weiter."}]},
+  {"layout": "big", "text": "Ein Satz, der hängen bleibt.", "notes": {"short": "• Stichpunkt 1", "long": "Hier steht dein Sprechtext."}}
  ],
  "sources": [
-  {"title": "Mars: Facts", "site": "NASA Science", "url": "https://science.nasa.gov/mars/facts/", "accessed": "2026-12-23"}
+  {"title": "Beispielquelle", "author": "Name, Vorname", "site": "Beispiel", "url": "https://example.com", "accessed": "2026-12-24"}
  ]
 }

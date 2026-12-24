@@ -1,20 +1,17 @@
 {
  "format": "stagelo-deck/1",
- "title": "Wo ist die Nacht hin?",
+ "title": "Titel der Präsentation",
  "lang": "de",
  "design": "nachtlicht",
  "slides": [
-  {"layout": "title", "title": "Wo ist die Nacht hin?", "sub": "Warum wir immer weniger Sterne sehen", "notes": {"short": "• Einstieg", "long": "Wann habt ihr das letzte Mal die Milchstraße gesehen?"}},
-  {"layout": "number", "value": "83 %", "label": "der Menschen leben unter einem zu hellen Nachthimmel", "src": "Quelle: Falchi u. a. 2016", "notes": {"short": "• 83 Prozent", "long": "83 Prozent der Weltbevölkerung leben unter einem Himmel, der durch künstliches Licht aufgehellt ist. In Europa sind es sogar über 99 Prozent."}},
-  {"layout": "chart", "title": "Wer die Milchstraße nicht mehr sehen kann", "suf": " %", "bars": [{"label": "Europa", "value": 60}, {"label": "Nordamerika", "value": 80, "hl": true}], "src": "Quelle: Falchi u. a. 2016 (Nordamerika: fast 80 %)", "notes": {"short": "• 60 und fast 80 Prozent", "long": "Für 60 Prozent der Menschen in Europa ist die Milchstraße unsichtbar. In Nordamerika für fast 80 Prozent."}},
-  {"layout": "question", "question": "Ein Kind sieht 250 Sterne. Wie viele sind es, wenn es 18 ist?", "answer": "Noch etwa 100", "src": "Quelle: NOIRLab 2023", "notes": [{"short": "• Raten lassen", "long": "Stellt euch einen Ort vor, an dem man bei der Geburt eines Kindes 250 Sterne sieht. Wie viele sind es 18 Jahre später?"}, {"short": "• Etwa 100", "long": "Nur noch etwa 100, wenn der Himmel weiter so schnell heller wird."}]},
-  {"layout": "big", "text": "Der Nachthimmel wird jedes Jahr fast 10 % heller.", "src": "Quelle: NOIRLab 2023", "notes": {"short": "• 9,6 Prozent pro Jahr", "long": "Das zeigen über 50.000 Beobachtungen von Freiwilligen aus den Jahren 2011 bis 2022. Genau sind es 9,6 Prozent pro Jahr."}},
-  {"layout": "text", "title": "Was dagegen hilft", "points": ["Licht nur dort, wo man es braucht", "Lampen, die nach unten leuchten", "Bewegungsmelder statt Dauerlicht", "Warmes statt blaues Licht"], "src": "Quelle: DarkSky International", "notes": [{"short": "• Nur wo nötig", "long": "Die Organisation DarkSky hat dafür einfache Regeln. Erstens: Licht nur, wenn es einen Zweck hat."}, {"short": "• Nach unten", "long": "Zweitens: Lampen abschirmen, sodass sie nach unten leuchten und nicht in den Himmel."}, {"short": "• Bewegungsmelder", "long": "Drittens: Zeitschaltuhr oder Bewegungsmelder."}, {"short": "• Warmes Licht", "long": "Viertens: warmes Licht mit wenig Blauanteil."}]},
-  {"layout": "big", "text": "Mach heute Abend eine Lampe aus und schau nach oben.", "notes": {"short": "• Schluss", "long": "Lichtverschmutzung verschwindet in dem Moment, in dem das Licht ausgeht."}}
+  {"layout": "title", "title": "Titel der Präsentation", "sub": "Untertitel · Dein Name", "notes": {"short": "• Stichpunkt 1", "long": "Hier steht dein Sprechtext."}},
+  {"layout": "number", "value": "75 %", "label": "Lorem ipsum dolor sit amet", "src": "Beispielquelle", "notes": {"short": "• Stichpunkt 1", "long": "Hier steht dein Sprechtext."}},
+  {"layout": "chart", "title": "Ein Diagramm", "suf": " %", "bars": [{"label": "A", "value": 25}, {"label": "B", "value": 50, "hl": true}], "src": "Beispielquelle", "notes": {"short": "• Stichpunkt 1", "long": "Hier steht dein Sprechtext."}},
+  {"layout": "question", "question": "Eine Frage an alle?", "answer": "Und hier die Antwort", "src": "Beispielquelle", "notes": [{"short": "• Stichpunkt 1", "long": "Hier steht dein Sprechtext."}, {"short": "• Stichpunkt 2", "long": "Hier geht dein Sprechtext weiter."}]},
+  {"layout": "text", "title": "Vier Punkte", "points": ["Erster Gedanke", "Zweiter Gedanke", "Dritter Gedanke", "Vierter Gedanke"], "src": "Beispielquelle", "notes": [{"short": "• Stichpunkt 1", "long": "Hier steht dein Sprechtext."}, {"short": "• Stichpunkt 2", "long": "Hier geht dein Sprechtext weiter."}, {"short": "• Stichpunkt 3", "long": "Hier geht dein Sprechtext weiter."}, {"short": "• Stichpunkt 4", "long": "Hier geht dein Sprechtext weiter."}]},
+  {"layout": "big", "text": "Ein Satz, der hängen bleibt.", "src": "Beispielquelle", "notes": {"short": "• Stichpunkt 1", "long": "Hier steht dein Sprechtext."}}
  ],
  "sources": [
-  {"title": "The new world atlas of artificial night sky brightness (2016)", "author": "Falchi u. a.", "site": "Science Advances", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4928945", "accessed": "2026-12-23"},
-  {"title": "Stars Disappear Before Our Eyes, Citizen Scientists Report (2023)", "site": "NOIRLab", "url": "https://kpno.noirlab.edu/news/noirlab2302", "accessed": "2026-12-23"},
-  {"title": "Five Principles for Responsible Outdoor Lighting", "site": "DarkSky International", "url": "https://darksky.org/resources/guides-and-how-tos/lighting-principles/", "accessed": "2026-12-23"}
+  {"title": "Beispielquelle", "author": "Name, Vorname", "site": "Beispiel", "url": "https://example.com", "accessed": "2026-12-24"}
  ]
 }

@@ -2,7 +2,7 @@ import SwiftUI
 import UIKit
 
 /// Eine Vorlage in der Galerie des Startbildschirms: ein "design" der Engine mit eigener Bauweise.
-/// Kommt aus Player/gallery.json (erzeugt von `python3 engine/build.py --player` aus engine/galerie/galerie.json).
+/// Kommt aus Player/gallery/de|en/gallery.json (erzeugt von `python3 engine/build.py --player` aus engine/galerie/galerie.json).
 struct DesignTemplate: Identifiable, Hashable, Decodable {
     let id: String
     let name: String
@@ -27,9 +27,11 @@ enum TemplateGallery {
         let templates: [DesignTemplate]
     }
 
-    static let all = "Alle"
+    /// Die letzte Kategorie zeigt alle Vorlagen
+    static var all: String { groups.last ?? "" }
 
-    private static let player = Bundle.main.url(forResource: "Player", withExtension: nil)
+    /// Ordner der App-Sprache (gallery/de, gallery/en): Liste, Beispiele und Vorschaubilder
+    private static let player = Bundle.main.url(forResource: "Player", withExtension: nil)?.appendingPathComponent("gallery/\(appLanguage)")
     private static let catalog: Catalog? = {
         guard let url = player?.appendingPathComponent("gallery.json"),
               let data = try? Data(contentsOf: url) else { return nil }
@@ -45,7 +47,7 @@ enum TemplateGallery {
         group == all ? templates : templates.filter { $0.group == group }
     }
 
-    /// Titelfolie des Beispiel-Decks (Player/previews/NAME.jpg, erzeugt mit engine/previews.py)
+    /// Titelfolie des Beispiel-Decks (previews/NAME.jpg, erzeugt mit engine/previews.py)
     static func preview(_ template: DesignTemplate) -> UIImage? {
         if let image = previews[template.id] { return image }
         guard let url = player?.appendingPathComponent("previews/\(template.id).jpg"),
@@ -54,37 +56,37 @@ enum TemplateGallery {
         return image
     }
 
-    /// Baut das Beispiel-Deck eines Designs (Player/samples/NAME.json) als HTML in den Cache-Ordner
+    /// Baut das Beispiel-Deck eines Designs (samples/NAME.json) als HTML in den Cache-Ordner
     static func sampleDeck(_ template: DesignTemplate) throws -> Deck {
         guard let url = player?.appendingPathComponent("samples/\(template.id).json") else {
-            throw JSONDeckBuilder.BuildError(message: "Das Beispiel für „\(template.name)“ fehlt in der App.")
+            throw JSONDeckBuilder.BuildError(message: L("Das Beispiel für „{0}“ fehlt in der App.", template.name))
         }
         let built = try JSONDeckBuilder.build(fromJSON: Data(contentsOf: url))
         let folder = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
             .appendingPathComponent("Vorlagen", isDirectory: true)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        let file = folder.appendingPathComponent("beispiel-\(template.id).html")
+        let file = folder.appendingPathComponent("beispiel-\(template.id)-\(appLanguage).html")
         try built.html.write(to: file, atomically: true, encoding: .utf8)
         let now = Date()
-        return Deck(url: file, title: "Beispiel: \(template.name)", builtIn: true, added: now,
+        return Deck(url: file, title: L("Beispiel: {0}", template.name), builtIn: true, added: now,
                     lastOpened: nil, modified: now, size: built.html.utf8.count)
     }
 
     /// Auftrag für Claude (Skill praesi-studio). Später ersetzt die App das durch eigenes Erstellen.
     static func prompt(topic: String, subject: String, minutes: Int, template: DesignTemplate?, notes: String) -> String {
-        var lines = ["Erstelle mit dem Skill „praesi-studio“ eine Präsentation als JSON-Datei (Format stagelo-deck/1) für meine App."]
-        lines.append("Thema: \(topic)")
-        if !subject.isEmpty { lines.append("Fach oder Anlass: \(subject)") }
-        if minutes > 0 { lines.append("Dauer: \(minutes) Minuten") }
+        var lines = [L("Erstelle mit dem Skill „praesi-studio“ eine Präsentation als JSON-Datei (Format stagelo-deck/1) für meine App.")]
+        lines.append(L("Thema: {0}", topic))
+        if !subject.isEmpty { lines.append(L("Fach oder Anlass: {0}", subject)) }
+        if minutes > 0 { lines.append(L("Dauer: {0} Minuten", minutes)) }
         if let template {
-            lines.append("Design: \"design\": \"\(template.id)\" (\(template.name)).")
+            lines.append(L("Design: \"design\": \"{0}\" ({1}).", template.id, template.name))
         } else {
-            lines.append("Design: Such selbst das aus, das zum Thema passt (\"design\").")
+            lines.append(L("Design: Such selbst das aus, das zum Thema passt (\"design\")."))
         }
         if !notes.isEmpty {
-            lines.append("Meine Quellen und Notizen (nutze sie, recherchiere nur, was fehlt):\n\(notes)")
+            lines.append(L("Meine Quellen und Notizen (nutze sie, recherchiere nur, was fehlt):\n{0}", notes))
         }
-        lines.append("Schreib den Sprechtext so, dass ich frei vortragen kann, und gib mir am Ende die fertige .json-Datei.")
+        lines.append(L("Schreib den Sprechtext so, dass ich frei vortragen kann, und gib mir am Ende die fertige .json-Datei."))
         return lines.joined(separator: "\n")
     }
 }
@@ -111,7 +113,7 @@ struct CreateSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text("Neu erstellen")
+            Text(L("Neu erstellen"))
                 .font(.title2.bold())
                 .padding(.horizontal, 20)
             ScrollView(.horizontal, showsIndicators: false) {
@@ -133,7 +135,7 @@ struct CreateSection: View {
                             .background(Capsule().fill(active ? Color.accentColor : Color(.secondarySystemFill)))
                         }
                         .buttonStyle(.plain)
-                        .accessibilityLabel("\(name), \(count) Vorlagen")
+                        .accessibilityLabel(L("{0}, {1} Vorlagen", name, count))
                         .accessibilityAddTraits(active ? [.isSelected] : [])
                     }
                 }
@@ -176,9 +178,9 @@ private struct NewTile: View {
                 }
                 .aspectRatio(16.0 / 9.0, contentMode: .fit)
             VStack(alignment: .leading, spacing: 2) {
-                Text("Neue Präsentation")
+                Text(L("Neue Präsentation"))
                     .font(.headline)
-                Text("Thema eingeben, Design wählen")
+                Text(L("Thema eingeben, Design wählen"))
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
@@ -210,7 +212,7 @@ private struct TemplateTile: View {
         }
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
-        .accessibilityHint("Zeigt das Design")
+        .accessibilityHint(L("Zeigt das Design"))
     }
 }
 
@@ -272,7 +274,7 @@ struct TemplateSheet: View {
                             .font(.body)
                     }
                     if !template.fits.isEmpty {
-                        Text("**Passt zu:** \(template.fits)")
+                        (Text(L("Passt zu:")).bold() + Text(" " + template.fits))
                             .font(.body)
                             .foregroundStyle(.secondary)
                     }
@@ -280,7 +282,7 @@ struct TemplateSheet: View {
                         Button {
                             onCreate(template)
                         } label: {
-                            Label("Mit diesem Design erstellen", systemImage: "plus")
+                            Label(L("Mit diesem Design erstellen"), systemImage: "plus")
                                 .frame(maxWidth: .infinity)
                         }
                         .buttonStyle(.borderedProminent)
@@ -288,23 +290,23 @@ struct TemplateSheet: View {
                         Button {
                             onPreview(template)
                         } label: {
-                            Label("Beispiel ansehen", systemImage: "play.fill")
+                            Label(L("Beispiel ansehen"), systemImage: "play.fill")
                                 .frame(maxWidth: .infinity)
                         }
                         .buttonStyle(.bordered)
                         .controlSize(.large)
                     }
-                    Text("Das Beispiel ist ein kurzes, echtes Deck mit Quellen. Tippe dort oben rechts auf den Zettel-Knopf, um die Referentenansicht auszuprobieren.")
+                    Text(L("Das Beispiel zeigt die Vorlage mit Platzhaltern. Tippe dort oben rechts auf den Zettel-Knopf, um die Referentenansicht auszuprobieren."))
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }
                 .padding(24)
             }
-            .navigationTitle("Design")
+            .navigationTitle(L("Design"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Fertig") { dismiss() }
+                    Button(L("Fertig")) { dismiss() }
                 }
             }
         }
@@ -344,19 +346,19 @@ struct NewDeckSheet: View {
         NavigationStack {
             Form {
                 Section {
-                    TextField("Thema, z. B. Photosynthese", text: $topic)
+                    TextField(L("Thema, z. B. Photosynthese"), text: $topic)
                         .font(.title3)
-                    TextField("Fach oder Anlass (optional), z. B. Bio, Klasse 9", text: $subject)
+                    TextField(L("Fach oder Anlass (optional), z. B. Bio, Klasse 9"), text: $subject)
                 } header: {
-                    Text("Worum geht es?")
+                    Text(L("Worum geht es?"))
                 }
                 Section {
-                    Picker("Dauer", selection: $minutes) {
-                        Text("Offen").tag(0)
-                        ForEach([3, 5, 10, 15, 20, 30], id: \.self) { Text("\($0) Minuten").tag($0) }
+                    Picker(L("Dauer"), selection: $minutes) {
+                        Text(L("Offen")).tag(0)
+                        ForEach([3, 5, 10, 15, 20, 30], id: \.self) { Text(L("{0} Minuten", $0)).tag($0) }
                     }
-                    Picker("Design", selection: $styleID) {
-                        Text("Passend zum Thema").tag("")
+                    Picker(L("Design"), selection: $styleID) {
+                        Text(L("Passend zum Thema")).tag("")
                         ForEach(TemplateGallery.groups.filter { $0 != TemplateGallery.all }, id: \.self) { group in
                             Section(group) {
                                 ForEach(TemplateGallery.templates(in: group)) { Text($0.name).tag($0.id) }
@@ -369,15 +371,15 @@ struct NewDeckSheet: View {
                             .listRowInsets(EdgeInsets(top: 10, leading: 20, bottom: 10, trailing: 20))
                     }
                 } header: {
-                    Text("Rahmen")
+                    Text(L("Rahmen"))
                 }
                 Section {
                     TextEditor(text: $notes)
                         .frame(minHeight: 110)
                 } header: {
-                    Text("Quellen und Notizen (optional)")
+                    Text(L("Quellen und Notizen (optional)"))
                 } footer: {
-                    Text("Links, Stichpunkte oder Text aus dem Unterricht. Claude nutzt sie und recherchiert nur, was fehlt.")
+                    Text(L("Links, Stichpunkte oder Text aus dem Unterricht. Claude nutzt sie und recherchiert nur, was fehlt."))
                 }
                 Section {
                     Button {
@@ -386,7 +388,7 @@ struct NewDeckSheet: View {
                                                                              notes: notes.trimmingCharacters(in: .whitespacesAndNewlines))
                         copied = true
                     } label: {
-                        Label(copied ? "Auftrag kopiert" : "Auftrag für Claude kopieren", systemImage: copied ? "checkmark" : "doc.on.doc")
+                        Label(copied ? L("Auftrag kopiert") : L("Auftrag für Claude kopieren"), systemImage: copied ? "checkmark" : "doc.on.doc")
                             .frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.borderedProminent)
@@ -395,24 +397,24 @@ struct NewDeckSheet: View {
                     .listRowInsets(EdgeInsets(top: 12, leading: 16, bottom: 12, trailing: 16))
                     if let claude = URL(string: "https://claude.ai/new") {
                         Link(destination: claude) {
-                            Label("Claude öffnen", systemImage: "arrow.up.right.square")
+                            Label(L("Claude öffnen"), systemImage: "arrow.up.right.square")
                         }
                     }
                     Button {
                         dismiss()
                         onImport()
                     } label: {
-                        Label("Fertige .json-Datei importieren", systemImage: "square.and.arrow.down")
+                        Label(L("Fertige .json-Datei importieren"), systemImage: "square.and.arrow.down")
                     }
                 } footer: {
-                    Text("So geht es: 1. Auftrag kopieren. 2. In Claude einfügen, der Skill „praesi-studio“ baut die Präsentation. 3. Die .json-Datei hier importieren. Später erstellt die App die Präsentation direkt selbst.")
+                    Text(L("So geht es: 1. Auftrag kopieren. 2. In Claude einfügen, der Skill „praesi-studio“ baut die Präsentation. 3. Die .json-Datei hier importieren. Später erstellt die App die Präsentation direkt selbst."))
                 }
             }
-            .navigationTitle("Neue Präsentation")
+            .navigationTitle(L("Neue Präsentation"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Abbrechen") { dismiss() }
+                    Button(L("Abbrechen")) { dismiss() }
                 }
             }
             .onChange(of: topic) { copied = false }

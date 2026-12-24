@@ -1,0 +1,2 @@
+/* Deutsch steht direkt im Swift-Code: L("…"). Diese Datei sagt iOS nur, dass es die App auf Deutsch gibt */
+"OK" = "OK";

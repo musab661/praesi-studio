@@ -1,20 +1,18 @@
 {
  "format": "stagelo-deck/1",
- "title": "Ständig online?",
+ "title": "Titel der Präsentation",
  "lang": "de",
  "design": "chat",
  "slides": [
-  {"layout": "title", "title": "Ständig online?", "sub": "Was die JIM-Studie 2026 über uns sagt", "notes": {"short": "• Einstieg", "long": "Alle Zahlen kommen aus der JIM-Studie 2026. Befragt wurden 1.200 Jugendliche zwischen 12 und 19."}},
-  {"layout": "question", "question": "Wie lange seid ihr am Tag am Handy?", "answer": "Im Schnitt sind es 231 Minuten.", "notes": [{"short": "• Frage", "long": "Schaut ruhig mal in eure Einstellungen."}, {"short": "• 231 Minuten", "long": "Fast vier Stunden, genau wie im Vorjahr."}]},
-  {"layout": "chart", "title": "Minuten am Handy pro Tag", "bars": [{"label": "12 bis 13 Jahre", "value": 170}, {"label": "18 bis 19 Jahre", "value": 285, "hl": true}], "src": "Quelle: JIM-Studie 2026", "notes": {"short": "• Nach Alter", "long": "Mit 12 oder 13 sind es 170 Minuten, mit 18 oder 19 schon 285."}},
-  {"layout": "number", "value": "97 %", "label": "nutzen Messenger täglich oder mehrmals pro Woche", "src": "Quelle: JIM-Studie 2026", "notes": {"short": "• 97 Prozent", "long": "Fast alle nutzen Messenger täglich oder mehrmals pro Woche."}},
-  {"layout": "compare", "title": "Wer postet auf Instagram noch selbst?", "left": {"head": "2016", "text": "58 %"}, "right": {"head": "2026", "text": "28 %"}, "src": "Quelle: JIM-Studie 2026, überwiegend aktive Nutzung", "notes": [{"short": "• Instagram", "long": "Posten wir selbst oder schauen wir nur?"}, {"short": "• 2016", "long": "2016 waren 58 Prozent vor allem selbst aktiv."}, {"short": "• 2026", "long": "Heute sind es noch 28 Prozent."}]},
-  {"layout": "chart", "title": "Wofür nutzt ihr KI?", "suf": " %", "bars": [{"label": "Infos suchen", "value": 76, "hl": true}, {"label": "Hausaufgaben", "value": 75}, {"label": "Spaß", "value": 42}, {"label": "Sorgen besprechen", "value": 15}], "src": "Quelle: JIM-Studie 2026", "notes": {"short": "• KI", "long": "Am häufigsten für Infos und Hausaufgaben. 15 Prozent besprechen mit der KI auch Sorgen."}},
-  {"layout": "cards", "title": "Handyverbot in der Schule?", "cards": [{"head": "Pro", "text": "Weniger Ablenkung im Unterricht"}, {"head": "Contra", "text": "Man lernt den Umgang nur mit Handy"}, {"head": "Kompromiss", "text": "Aus im Unterricht, an in der Pause"}], "notes": [{"short": "• Pro", "long": "Ein Argument dafür."}, {"short": "• Contra", "long": "Ein Argument dagegen."}, {"short": "• Kompromiss", "long": "Und ein Vorschlag dazwischen."}]},
-  {"layout": "big", "text": "Und was meint ihr?", "notes": {"short": "• Schluss", "long": "Und jetzt ihr."}}
+  {"layout": "title", "title": "Titel der Präsentation", "sub": "Untertitel · Dein Name", "notes": {"short": "• Stichpunkt 1", "long": "Hier steht dein Sprechtext."}},
+  {"layout": "question", "question": "Eine Frage an alle?", "answer": "Und hier die Antwort", "notes": [{"short": "• Stichpunkt 1", "long": "Hier steht dein Sprechtext."}, {"short": "• Stichpunkt 2", "long": "Hier geht dein Sprechtext weiter."}]},
+  {"layout": "chart", "title": "Ein Diagramm", "bars": [{"label": "A", "value": 25}, {"label": "B", "value": 50, "hl": true}], "src": "Beispielquelle", "notes": {"short": "• Stichpunkt 1", "long": "Hier steht dein Sprechtext."}, "suf": " %"},
+  {"layout": "number", "value": "75 %", "label": "Lorem ipsum dolor sit amet", "src": "Beispielquelle", "notes": {"short": "• Stichpunkt 1", "long": "Hier steht dein Sprechtext."}},
+  {"layout": "compare", "title": "Ein Vergleich", "left": {"head": "Links", "text": "Lorem ipsum dolor sit amet"}, "right": {"head": "Rechts", "text": "Lorem ipsum dolor sit amet"}, "src": "Beispielquelle", "notes": [{"short": "• Stichpunkt 1", "long": "Hier steht dein Sprechtext."}, {"short": "• Stichpunkt 2", "long": "Hier geht dein Sprechtext weiter."}, {"short": "• Stichpunkt 3", "long": "Hier geht dein Sprechtext weiter."}]},
+  {"layout": "cards", "title": "Drei Karten", "cards": [{"head": "Eins", "text": "Lorem ipsum dolor"}, {"head": "Zwei", "text": "Sit amet elit"}, {"head": "Drei", "text": "Sed do eiusmod"}], "notes": [{"short": "• Stichpunkt 1", "long": "Hier steht dein Sprechtext."}, {"short": "• Stichpunkt 2", "long": "Hier geht dein Sprechtext weiter."}, {"short": "• Stichpunkt 3", "long": "Hier geht dein Sprechtext weiter."}]},
+  {"layout": "big", "text": "Ein Satz, der hängen bleibt.", "notes": {"short": "• Stichpunkt 1", "long": "Hier steht dein Sprechtext."}}
  ],
  "sources": [
-  {"title": "JIM-Studie 2026", "site": "Landesanstalt für Kommunikation Baden-Württemberg (LFK)", "url": "https://www.lfk.de/forschung/mediennutzungsstudien/jim-studie-2026", "accessed": "2026-12-23"},
-  {"title": "JIM 2026: Jugend, Information, Medien", "site": "Medienpädagogischer Forschungsverbund Südwest (mpfs)", "url": "https://mpfs.de/app/uploads/2026/11/JIM-2026_PDF_barrierearm.pdf", "accessed": "2026-12-23"}
+  {"title": "Beispielquelle", "author": "Name, Vorname", "site": "Beispiel", "url": "https://example.com", "accessed": "2026-12-24"}
  ]
 }

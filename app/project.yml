@@ -3,7 +3,7 @@
 name: Praesi
 options:
   bundleIdPrefix: io.github.musab661
-  developmentLanguage: de
+  developmentLanguage: en  # gilt, wenn das iPad weder Deutsch noch Englisch spricht. Texte: app/Praesi/Texte.swift
   deploymentTarget:
     iOS: "17.0"
 settings:
