@@ -9,6 +9,16 @@ import base64, glob, json, os, re, sys
 H = os.path.dirname(os.path.abspath(__file__))
 A = os.path.join(H, 'assets')
 OUT = os.path.join(H, '..', 'decks')
+def unpack():
+    """Skill-ZIP: claude.ai erlaubt höchstens 200 Dateien, darum stecken designs/, styles/ und die Schriften dort in paket.json (schreibt skill/sync.py). Fehlendes hier auspacken."""
+    p = os.path.join(H, 'paket.json')
+    if not os.path.exists(p): return
+    for rel, d in json.load(open(p, encoding='utf-8')).items():
+        f = os.path.join(H, *rel.split('/'))
+        if os.path.exists(f): continue
+        os.makedirs(os.path.dirname(f), exist_ok=True)
+        with open(f, 'wb') as o: o.write(base64.b64decode(d['b64']) if 'b64' in d else d['text'].encode('utf-8'))
+unpack()
 b64 = lambda f: base64.b64encode(open(os.path.join(A, f), 'rb').read()).decode()
 def ff(name, f, w='400', style='normal'):
     kind = 'woff2' if f.endswith('.woff2') else 'ttf'

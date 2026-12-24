@@ -10,17 +10,28 @@ Aufruf (im Projektordner):  python skill/sync.py
 
 Nach jeder Änderung an docs/DESIGN.md, docs/ENGINE.md oder der Engine einmal ausführen.
 SKILL.md, references/schriften.jpg und references/styles.jpg werden nicht überschrieben (die pflegt man direkt in skill/praesi-studio/)."""
-import os, shutil, sys, zipfile
+import base64, json, os, shutil, sys, zipfile
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 SK = os.path.join(ROOT, 'skill', 'praesi-studio')
 J = os.path.join
 ENGINE = ['shell.html', 'common.js', 'kit.js', 'objects.js', 'objects2.js', 'fx.js', 'fx.css', 'fx2.js', 'fx2.css', 'looks.css', 'formen.js', 'json.js', 'json.css', 'design.js', 'coreP.js', 'build.py', 'check.py', 'motion.py', 'snap.py', 'bogen.py', 'lib.py']
 FONTS = ['display.ttf', 'body.ttf', 'montserrat.ttf', 'world.js', 'three.js']  # world.js: Ländergrenzen für Erde, Globus und K.world; three.js: 3D (model, earth)
+PACK = ('scripts/engine/designs/', 'scripts/engine/styles/', 'scripts/engine/assets/fonts/')  # in den ZIP-Dateien zusammen in paket.json, build.py packt sie aus
+MAX_FILES = 200  # Grenze beim Hochladen auf claude.ai
 OLD_CORES = ['coreX.js', 'coreY.js', 'coreZ.js']
 
 def copy(src, dst_dir):
     os.makedirs(dst_dir, exist_ok=True); shutil.copy2(src, dst_dir)
+
+def pack(files):
+    out = {}
+    for rel in files:
+        d = open(J(SK, rel), 'rb').read()
+        try: e = {'text': d.decode('utf-8')}
+        except UnicodeDecodeError: e = {'b64': base64.b64encode(d).decode()}
+        out[rel[len('scripts/engine/'):]] = e
+    return json.dumps(out, ensure_ascii=False)
 
 def main():
     if not os.path.exists(J(SK, 'SKILL.md')): sys.exit('skill/praesi-studio/SKILL.md fehlt')
@@ -54,11 +65,14 @@ def main():
     # 3. ZIP-Dateien (Pfade immer mit /, SKILL.md als erster Eintrag)
     files = sorted(os.path.relpath(J(b, f), SK).replace(os.sep, '/') for b, _, fs in os.walk(SK) for f in fs)
     files = [f for f in files if not (f.startswith('scripts/engine/library/') and f.endswith('.glb'))]
+    packed = [f for f in files if f.startswith(PACK)]; files = [f for f in files if not f.startswith(PACK)]; paket = pack(packed)
+    if len(files) + 1 > MAX_FILES: sys.exit(f'ZIP hätte {len(files) + 1} Dateien, claude.ai erlaubt höchstens {MAX_FILES}: weitere Ordner in PACK aufnehmen')
     zips = (('praesi-studio-upload.zip', ''), ('praesi-studio.zip', 'praesi-studio/'))
     for name, prefix in zips:
         with zipfile.ZipFile(J(ROOT, 'skill', name), 'w', zipfile.ZIP_DEFLATED) as z:
             for rel in files: z.write(J(SK, rel), prefix + rel)
-    print(f'Skill aktualisiert: {len(files)} Dateien')
+            z.writestr(prefix + 'scripts/engine/paket.json', paket, zipfile.ZIP_DEFLATED)
+    print(f'Skill aktualisiert: {len(files) + len(packed)} Dateien, in der ZIP {len(files) + 1}')
     print(f'  installiert: {dst}')
     for name, prefix in zips:
         print(f'  ZIP: skill/{name} ({os.path.getsize(J(ROOT, "skill", name)) / 1e6:.1f} MB, oberste Ebene: {prefix or "SKILL.md und Ordner direkt"})')
