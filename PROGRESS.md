@@ -382,3 +382,13 @@ In den Vorlagen ist insgesamt zu viel los (Farben, Kontrast, großer Text, Objek
 - `DESIGN.grund()` in `design.js` liefert ruhige Folienvorlagen für Designs, deren Element neben dem Text steht. Schritt c kann sie mitbenutzen.
 - `"wild"`: laut auf Wunsch bei papierschnitt und cockpit, ruhig auf Wunsch (`false`) bei comic und schwerkraft.
 - Behoben: `fit()` in `design.js` lief endlos, wenn die größte Schrift Kommastellen hatte. Laufband blieb dadurch bei 5 Stichpunkten hängen (steckt in jeder IPA von builds\2026-12-24-4 und -5).
+- `DESIGN.balken()` in `design.js`: Balken wechseln Platz, Länge und Farbe weich, auch von Diagramm zu Diagramm und beim Verlassen der Folie.
+
+**Geprüft (Schritt b, Cloud)**
+- `check.py` auf den 6 Technologie-Beispielen und Papierschnitt: 0 Fehler, 0 Warnungen.
+- `snap.py` über alle 20 Folienarten der 6 Technologie-Vorlagen. Funde behoben (Farbsprung bei Diagrammen, Signalweg beim Vergleich in Schichten, Kontakte in Leiterbahn), die betroffenen Folien nachgeprüft. Stichproben: Comic, Schwerkraft, Laufband, Klartext, Kacheln, Faden, laute Fassung von Cockpit und Papierschnitt.
+- Volle Folie mit 5 Stichpunkten als Standbild, Kontrast gerechnet: gesagter Text mindestens 4,6:1.
+- Safari-Engine: je 1 bis 3 Folienwechsel, Referentenansicht von vier Vorlagen.
+- `"design": "pixel"` baut und läuft, die Meldungen dort sind dieselben wie in PR 20.
+
+**Nicht geprüft:** echtes iPad und Fernseher. Offen ist vor allem, ob Netz 3D dort flüssig dreht und ob die feinen Linien auf einem schwachen Beamer zu sehen sind.
