@@ -11,5 +11,5 @@
 .d-fenster .on,.d-fenster .h.on{--ink:#F6F3EE;--mute:#E4DFD7;--soft:#C9C3BA;color:var(--ink)}
 .d-fenster .q-h{left:700px;top:90px;font-size:76px}
 .d-fenster .q-col{left:700px!important;top:220px;width:1110px!important}.d-fenster .q-col:not(.q-wide){left:814px!important;top:256px;width:600px!important;zoom:.86}.d-fenster .q-col+.q-col{left:1480px!important}
-.d-fenster .q-f{left:700px;top:1016px}
+.d-fenster .q-f{left:700px;top:1000px}
 .d-fenster :is(.d-src,.d-tag).on .t{color:#F1EDE6;text-shadow:0 0 10px rgba(0,0,0,.7)}

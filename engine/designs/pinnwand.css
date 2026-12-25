@@ -35,6 +35,6 @@
 /* Quellen: die ganze Wand, davor das Blatt */
 .wand{position:absolute;inset:0}.pw-c{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0}
 .quellen.qb{left:1120px!important;top:50px!important;width:720px!important;height:980px!important;right:auto!important;bottom:auto!important;rotate:1deg;box-sizing:border-box}
-.qb .q-h{left:56px;top:62px;font-size:72px;color:#1E2125}.qb .q-col{left:56px!important;top:170px;width:610px!important}.qb .q-f{color:#565C62;left:56px;top:auto!important;bottom:40px;font-size:18px}
-.qb .q-e{padding-left:46px;margin-bottom:20px}.qb .q-n{font-size:18px;color:var(--accent)}.qb .q-m{font-size:23px;color:#1E2125}.qb .q-s{font-size:20px;color:#3B4046}.qb .q-u{font-size:18px;color:#565C62}
+.qb .q-h{left:56px;top:62px;font-size:72px;color:#1E2125}.qb .q-col{left:56px!important;top:170px;width:610px!important}.qb .q-f{color:#565C62;left:56px;top:auto!important;bottom:36px;font-size:22px}
+.qb .q-e{padding-left:46px;margin-bottom:20px}.qb .q-n{font-size:22px;color:var(--accent)}.qb .q-m{font-size:25px;color:#1E2125}.qb .q-s{font-size:22px;color:#3B4046}.qb .q-u{font-size:22px;color:#565C62}
 .quellen.qb.two{left:640px!important;width:1220px!important}.qb.two .q-col{width:530px!important}.qb.two .q-col+.q-col{left:640px!important}

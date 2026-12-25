@@ -1,5 +1,5 @@
 /* @style {"fonts": ["news"], "preload": ["500 100px News", "italic 400 60px News", "400 40px News"]} */
-/* Weißes Papier, in das nasse Farbe läuft, Fotos erscheinen im Farbfleck, feine Serifenschrift. Passt zu: Natur, Wasser, Kunst, Reise, Biologie, Klima, Literatur, ruhige Themen */
+/* Weißes Papier, in das ein blauer Fleck läuft, Fotos erscheinen im Farbfleck, feine Serifenschrift. Passt zu: Natur, Wasser, Kunst, Reise, Biologie, Klima, Literatur, ruhige Themen */
 :root{--bg:#FDFCFA;--ink:#14283A;--mute:#3E5566;--soft:#5A6F7E;--accent:#1D6D8C;--startbg:#FDFCFA;--startink:#14283A;--fd:News;--fdw:480;--fb:News;--h-track:-.02em}
 .d-aquarell .hell,.d-aquarell .foc{position:absolute;inset:0}.d-aquarell .hell{--ink:#FFFFFF;--mute:#F2FAFC}
 .d-aquarell .d-b{font-family:var(--fb),serif;color:var(--ink);font-weight:430;line-height:1.24;letter-spacing:-.006em}
