@@ -1,4 +1,4 @@
-# Designs: 42 Bauweisen für eine Präsentation (37 in der Galerie, 5 nur auf Wunsch)
+# Designs: 43 Bauweisen für eine Präsentation (38 in der Galerie, 5 nur auf Wunsch)
 
 Ein **Design** bestimmt, wie eine Präsentation gebaut ist: wo Text steht, was sich bewegt, wie eine Folie zur nächsten wird und welches Element sich durch alles zieht. Ein **Style** (`KATALOG.md`, Abschnitt 3) ändert nur Farben und Schrift beim klassischen Aufbau. Die Galerie der App zeigt nur noch Designs.
 
@@ -42,6 +42,7 @@ Die Kategorien sind dieselben wie in der Galerie der App und nach Aussehen sorti
 | Kamera & Raum | `tiefenfahrt` | ein Lot, an dem es nach unten geht | gleitende Fahrt | es gibt keine Folien, nur ein hohes Bild | Meer, Erde, Bergbau, Archäologie, Geschichte rückwärts, Psyche | eine Reihenfolge von oben nach unten |
 | Kamera & Raum | `vitrine` | ein 3D-Modell auf dem Drehteller | Kameraflug | Kamera fliegt zur nächsten Ansicht | Geräte, Anatomie, Kunstwerke, Erfindungen, Funde | ein passendes Modell |
 | Kamera & Raum | `einzelteile` | ein 3D-Modell, das sich in seine Teile zerlegt | Teile schweben auseinander und setzen sich wieder zusammen | ein Teil kommt groß nach vorn, der Rest verschwindet | Technik, Geräte, Aufbau und Funktion, Physik, Produkte | ein 3D-Modell aus mehreren Teilen |
+| Kamera & Raum | `modell` | ein 3D-Modell, das für dieses Thema gebaut ist, ruhig auf Dunkelblau | wird aufgeschnitten, zerlegt, beschriftet, dreht sich leise | das Modell dreht sich auf eine neue Seite oder verwandelt sich ins nächste | Technik, Biologie, Medizin, Chemie, Erdkunde, KI, alles mit einem Innenleben | ein Modell aus dem 3D-Baukasten, eine Datei mit Teilen oder ein Erklärmodell |
 | Kamera & Raum | `museum` | ein weicher Lichtkegel an der Wand eines hellen Ausstellungsraums | das Licht wandert zum aktuellen Punkt oder Rahmen | die Kamera dreht sich zur nächsten Wand | Kunst, Geschichte, Architektur, Literatur, Biografien | gut: 2–5 Bilder |
 | Kamera & Raum | `zoom` | ein kleines Feld, in dem die nächste Folie steckt, darin die übernächste | ruhig, nur das Feld wächst bei Anteilen | die Kamera fährt in das Feld hinein, zurück wieder heraus | Größenordnungen, Ursachen Schicht für Schicht, Biologie, Physik, Technik | nichts |
 | Laut & Plakativ | `plakat` | ein riesiges Wort oder eine Zahl | wuchtig, Buchstaben werden breit und schmal | Fahrt durch den Buchstaben | Thesen, Rekorde, Popkultur, Sport, kurze Vorträge | sehr wenig Text |
@@ -162,6 +163,13 @@ Beispiele: `engine/decks/demo-NAME.json`. Alle haben nur Platzhalter-Text: Aufba
 - Namen hat bisher nur `lib:microscope`: `tubus`, `tisch`, `revolver`, `triebknopf`, `fuss`, `kondensor`, `spiegel`, `spiegelarm`. Für andere Modelle Nummern nehmen, sie nach dem ersten Bau ansehen (`bogen.py`) oder am Deck benennen: `"object": {…, "names": {"griff": 3}}`.
 - Gut zerlegen lassen sich `microscope`, `multimeter`, `camera`, `compass`, `oillamp`, `gamepad` und `bulb`. `watch`, `laptop` und `circuit` gehen, haben aber viele winzige Teile. `"parts": 6` am `object` begrenzt die Zahl der Teile (Standard 8), kleine werden dann zusammengelegt.
 - Die Teile sind die Teile des 3D-Modells, kein technischer Plan. Behauptungen über den Aufbau immer mit einer Quelle prüfen.
+
+**modell.** Der Ort für den 3D-Baukasten (`JSON.md`): Unter `models` das passende Modell zum Thema bauen, `"object": {"obj": "model", "state": {"src": "bau:NAME"}}`, pro Klick ein Befehl in `obj`.
+- `stage` zeigt das Modell groß mit Überschrift (für Schnitt, Zerlegen, Beschriftung, Vektorraum). Sonst steht es rechts neben dem Text, bei `compare` über den beiden Seiten, bei `image` blendet es aus.
+- Auf jeder neuen Folie steht das Modell wieder ganz und ohne Beschriftung da. Innerhalb einer Folie gilt jeder Klick zusätzlich zu den vorigen.
+- Bei `text` zu jedem Punkt das Teil hervorheben, um das es geht: `"obj": [{"cut": 0.5, "hl": ["kathode"], "labels": ["kathode"]}, {"hl": ["anode"], "labels": ["anode"]}]`.
+- Mehrere Modelle pro Deck gehen (`"obj": {"src": "bau:ANDERES"}`), zwei bis drei reichen.
+- Unterschied zu `einzelteile` und `vitrine`: Die beiden zeigen fertige Scans von Gegenständen. `modell` nehmen, wenn man hineinschauen soll oder es den Gegenstand nicht als Datei gibt.
 
 **museum.**
 - `"img"` geht auch auf `title`, `text`, `quote`, `big` und `number`: Das Bild hängt dann gerahmt rechts neben dem Text, in seinem eigenen Seitenverhältnis. `image` macht es groß, mit `"fit": "full"` füllt es die Wand.

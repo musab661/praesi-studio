@@ -112,7 +112,7 @@ const el=(tag,v,cls='',at='')=>{const t=tx(v);return t?`<${tag}${cls?` class="${
    bau(SL,o)            → slide() eines Designs aus seinen Folienvorlagen SL = {title, text, …} → {h: HTML, k: Klicks, d: Zustände der eigenen Ebene}. o.src / o.tag = Platz (box) für Quelle und Schildchen, auch als Funktion (s, r)
    zeilen(P,o)          → Punkte untereinander: o = {x,w,y,h,row,max,min,rev,past,al,k}. rev = eine pro Klick, Gesagtes tritt auf past zurück
    spalte(c,i,o)        → eine Seite eines Vergleichs {head,text,points}: o = {x,w,y (Kopf unten), al, k (Klasse Kopf)}, i = 1 links, 2 rechts (data-foc) */
-const bau=(SL,o={})=>{SL.figure=SL.stage=s=>s.text&&!s.title?SL.big(s):SL.text(s);SL.custom=SL.custom||(s=>({h:s.html||'',k:s.steps||0}));
+const bau=(SL,o={})=>{SL.stage=SL.stage||(s=>s.text&&!s.title?SL.big(s):SL.text(s));SL.figure=SL.figure||SL.stage;SL.custom=SL.custom||(s=>({h:s.html||'',k:s.steps||0}));
   return(s,i,X)=>{const lay=s.layout||(s.html?'custom':'text');if(!SL[lay])throw new Error(`Folie ${i+1}: unbekannte Vorlage "${lay}"`);X.n=X.n||{};const n=X.n[lay]=(X.n[lay]??-1)+1,r=SL[lay](s,n,i),q=typeof o.src==='function'?o.src(s,r):o.src,src=s.src||s.credit,tag=typeof o.tag==='function'?o.tag(s,r):o.tag;
     return{html:r.h+(src&&q?box({k:'d-src',h:36,va:'m',max:25,min:18,dl:300,v:src,...q,...r.src}):'')+(s.tag&&tag?box({k:'d-tag',h:36,max:25,min:18,dl:0,v:s.tag,...tag}):''),steps:r.k||0,st:r.d||[{}]}}};
 const zeilen=(P,o)=>{const n=P.length,H=Math.min(o.row||150,o.h/n),y=o.y+(o.va==='m'?(o.h-H*n)/2:0);return P.map((p,i)=>box({v:p,x:o.x,w:o.w,y:Math.round(y+i*H),h:Math.round(H-(o.gap??18)),va:o.zva||'t',al:o.al,max:o.max||64,min:o.min||26,g:'zeile',k:o.k||'zl',step:o.rev?i:null,past:o.rev&&i<n-1?(o.past??.3):null,dl:o.rev?i?o.dl||0:180:140+i*80,attrs:` data-z="${i}"`})).join('')};
@@ -152,14 +152,14 @@ const grund=o=>{const PA=o.past??.66,R=o.rows,H0=(s,q)=>box({v:s.title,...o.head
 /* ---------- Deck ---------- */
 function add(name,def){REG[name]=def}
 function deck(spec){const def=REG[spec.design];if(!def)throw new Error(`Unbekanntes Design "${spec.design}". Vorhanden: ${Object.keys(REG).join(', ')}`);
-  CUR=def;D_.on=true;if(OBJ.clip)OBJ.clip.media=spec.media||{};if(OBJ.model){OBJ.model.media=spec.media||{};OBJ.model.views=spec.views||{}}if(OBJ.earth)OBJ.earth.media=spec.media||{};
+  CUR=def;D_.on=true;if(OBJ.clip)OBJ.clip.media=spec.media||{};BAU.deck(spec);if(OBJ.earth)OBJ.earth.media=spec.media||{};
   /* Laut oder ruhig: "wild" im Deck, sonst was das Design selbst vorgibt (def.wild). Klasse an <html> für das CSS (:root:where(.wild)), spec.wild für den Code */spec.wild=spec.wild??!!def.wild;document.documentElement.classList.toggle('wild',!!spec.wild);
   X=def.setup?def.setup(spec)||{}:{};X.spec=spec;
   const slides=spec.slides.map((s,i)=>{reset();const r=def.slide(s,i,X,spec)||{},base=Math.max(r.steps||0,s.steps||0,(r.st||[]).length-1),pn=PJ._.pens(s,base);
-    return Object.assign({html:(r.html||'')+(s.html&&s.layout!=='custom'?s.html:'')+pn.html,steps:pn.steps,notes:s.notes,questions:s.questions,speaker:s.speaker,title:PJ._.titleOf(s)},r.extra,{st:r.st||[{}]})});
+    return Object.assign({html:(r.html||'')+(s.html&&s.layout!=='custom'?s.html:'')+pn.html,steps:pn.steps,notes:s.notes,questions:s.questions,speaker:s.speaker,title:PJ._.titleOf(s),live:s._live},r.extra,{st:r.st||[{}]})});
   const e=def.end?def.end(X,spec):{};slides.push(Object.assign({quellen:true,notes:spec.sourcesNotes},e.extra,{st:e.st||[{}]}));
   const layers=Object.assign({},X.under),impl=def.layer&&def.layer(X);if(impl)layers.design={type:'design',impl};Object.assign(layers,X.over);
-  const sources=(spec.sources||[]).slice();
+  const sources=BAU.quellen(spec);
   return{id:spec.id||String(spec.title||'J').replace(/[^A-Za-z0-9]/g,'').slice(0,8)||'J',fonts:(spec.preload||[]).concat(spec.slides.some(s=>s.pen)?['600 52px Hand']:[]),stageClass:['design d-'+spec.design,(typeof def.grund==='function'?def.grund(spec):def.grund)&&'d-grund',spec.stageClass].filter(Boolean).join(' '),
     layers,way:def.way?def.way(X):{},slides,duration:spec.duration||0,speakers:spec.speakers,questions:spec.questions,sourceLevel:spec.sourceLevel,sources,sourcesTitle:spec.sourcesTitle,sourcesNotes:spec.sourcesNotes,sourcesPerSlide:spec.sourcesPerSlide}}
 /* Zustand der eigenen Ebene auf Folie i nach k Klicks */

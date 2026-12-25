@@ -338,7 +338,7 @@ function ahead(st){clearTimeout(st._ah);const i=st._i,pre=st._pre||(st._pre=new 
   for(const j of pre.keys())if(!near.includes(j))pre.delete(j);
   for(const j of near){if(j<i+2)todo.push(()=>{if(pre.has(j)||j===st._i)return true;const el=rawSec(j);pre.set(j,el);el.querySelectorAll('img').forEach(m=>{if(m.decode)m.decode().catch(()=>{})});return true});
     for(const[,L]of LAY)if(L.impl&&L.impl.warm)todo.push(()=>L.impl.warm(j,st._cv.width/1920));
-    for(const[id,L]of LAY)if(L.type==='object'){const o=OBJ[L.obj];if(!o||!o.warm)continue;const seen=new Set();for(let k=0;k<=(SL[j].steps||0);k++){const q=objTarget(id,L,j,k),key=q.src+'|'+q.look;if(!seen.has(key)){seen.add(key);todo.push(()=>o.warm(q,st._cv.width/1920))}}}}
+    for(const[id,L]of LAY)if(L.type==='object'){const o=OBJ[L.obj];if(!o||!o.warm)continue;const seen=new Set();for(let k=0;k<=(SL[j].steps||0);k++){const q=objTarget(id,L,j,k),key=q.src+'|'+q.look+(q.labels===true||q.labels&&q.labels.length?'|'+k:'');if(!seen.has(key)){seen.add(key);todo.push(()=>o.warm(q,st._cv.width/1920))}}}}
   let n=0;const go=()=>{if(st._i!==i||!st.isConnected||!todo.length)return;let wait=150;if(!busyStage(st)){let ok=true;try{ok=todo[0]()}catch(e){}if(ok!==false||++n>150){todo.shift();n=0;wait=40}}st._ah=setTimeout(go,wait)};st._ah=setTimeout(go,500)}
 
 return{id:D.id,fonts:D.fonts,slides:SL,video:D.video,speakers:D.speakers,questions:D.questions,duration:D.duration,htmlSlides:true,live:true,

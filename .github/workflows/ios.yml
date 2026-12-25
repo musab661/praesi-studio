@@ -65,6 +65,8 @@ jobs:
           # Modell-Bibliothek und Erde für "lib:NAME" und obj "earth"
           test -f build/Build/Products/Release-iphoneos/Praesi.app/Player/library/library.json
           test -f build/Build/Products/Release-iphoneos/Praesi.app/Player/library/bulb.glb
+          test -f build/Build/Products/Release-iphoneos/Praesi.app/Player/library/herz.glb
+          test -f build/Build/Products/Release-iphoneos/Praesi.app/Player/library/worte-de.bin
           test -f build/Build/Products/Release-iphoneos/Praesi.app/Player/library/earth-day.jpg
           # Beide Sprachen der Oberfläche
           test -f build/Build/Products/Release-iphoneos/Praesi.app/en.lproj/Localizable.strings

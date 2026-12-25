@@ -7,11 +7,18 @@ struct DeckState {
     var step = 0
     var pollYes: Int?
     var pollClass: Int?
+    /// Live eingegebene Wörter des Vektorraums: Foliennummer (ab 0) → Wörter
+    var live: [String: [String]] = [:]
 
     /// Für window.__praesiStart (siehe docs/ENGINE.md)
     var json: String {
         var parts = ["\"idx\":\(idx)", "\"step\":\(step)"]
         if let pollYes, let pollClass { parts += ["\"h\":\(pollYes)", "\"c\":\(pollClass)"] }
+        if !live.isEmpty, let data = try? JSONSerialization.data(withJSONObject: live),
+           let text = String(data: data, encoding: .utf8) {
+            // "</" darf im Skript der Seite nicht wie das Ende von <script> aussehen
+            parts.append("\"live\":" + text.replacingOccurrences(of: "</", with: "<\\/"))
+        }
         return "{" + parts.joined(separator: ",") + "}"
     }
 
@@ -28,6 +35,12 @@ struct DeckState {
            let total = (message["c"] as? NSNumber)?.intValue {
             pollYes = yes
             pollClass = total
+        }
+        // Wörter live eingeben: einzeln beim Eintippen, komplett mit jedem Stand
+        if type == "live", let slide = (message["i"] as? NSNumber)?.intValue {
+            live[String(slide)] = message["w"] as? [String]
+        } else if type == "state", let all = message["live"] as? [String: [String]] {
+            live = all
         }
     }
 }

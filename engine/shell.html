@@ -133,6 +133,13 @@ button{font:inherit;cursor:pointer}
 #pres .nav{grid-area:nav;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:10px}
 #pres .nav button{min-height:76px;border:0;border-radius:16px;font-size:24px;font-weight:700}
 #prev{background:var(--p-panel);box-shadow:inset 0 0 0 1px var(--p-line)}#pres #next{background:var(--p-acc);color:var(--p-on)}
+/* Wörter live eingeben (Vektorraum): steht oben, damit die Bildschirmtastatur nichts verdeckt */
+#live{position:fixed;top:max(12px,env(safe-area-inset-top));left:12px;width:min(600px,calc(100vw - 24px));z-index:19;padding:14px;border-radius:16px;background:var(--p-panel);box-shadow:0 12px 40px rgba(0,0,0,.35),inset 0 0 0 1px var(--p-line);display:grid;gap:10px}#live[hidden]{display:none}
+#live .lr{display:flex;flex-wrap:wrap;gap:8px;align-items:center}#live .lr:empty{display:none}#live .le{justify-content:flex-end}#live .le :first-child{margin-right:auto}
+#liveIn{flex:1;min-width:0;min-height:48px;padding:8px 14px;border:0;border-radius:10px;font:600 20px system-ui,-apple-system,sans-serif;background:var(--p-bg);color:var(--p-ink);box-shadow:inset 0 0 0 1px var(--p-line);-webkit-user-select:text;user-select:text}
+#liveW span{display:inline-flex;align-items:center;border-radius:10px;overflow:hidden;background:var(--p-bg);box-shadow:inset 0 0 0 1px var(--p-line)}#liveW span.ref{box-shadow:inset 0 0 0 2px var(--p-acc)}
+#pres #liveW button{min-height:44px;border:0;background:none;color:inherit;font:600 17px system-ui,-apple-system,sans-serif;padding:6px 4px 6px 14px}#pres #liveW button.x{padding:6px 14px 6px 8px;color:var(--p-mute)}
+#liveTip{color:var(--p-mute);font-size:16px}
 #pollCtl{display:none;gap:6px;align-items:center;padding:4px 8px;border-radius:12px;background:var(--p-panel);font-size:15px}
 #pollCtl b{min-width:2.2em;text-align:center;font-size:20px}#pollCtl .tbtn{min-width:44px;background:var(--p-bg)}
 #over{position:fixed;inset:0;display:none;overflow:auto;padding:20px;z-index:20;background:color-mix(in srgb,var(--p-bg) 97%,transparent);color:var(--p-ink);font-family:system-ui,-apple-system,sans-serif}
@@ -228,9 +235,16 @@ __THEME_CSS__
       <button class="tbtn ic" id="fMinus" aria-label="Text kleiner" title="Text kleiner">A−</button>
       <button class="tbtn ic" id="fPlus" aria-label="Text größer" title="Text größer">A+</button>
       <button class="tbtn" id="tReset">Uhr auf 0</button>
+      <button class="tbtn" id="liveBtn" style="display:none">Wörter eingeben</button>
       <div id="pollCtl">Ja-Stimmen <button class="tbtn" id="hMinus">−</button><b id="pollH">0</b><button class="tbtn" id="hPlus">+</button> Klasse <button class="tbtn" id="cMinus">−</button><b id="pollC">24</b><button class="tbtn" id="cPlus">+</button></div>
     </div>
     <div class="nav"><button id="prev">Zurück</button><button id="next">Weiter</button></div>
+  </div>
+  <div id="live" hidden>
+    <div class="lr" id="liveW"></div>
+    <form class="lr" id="liveF"><input id="liveIn" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go"><button class="tbtn" type="submit">Zeigen</button></form>
+    <div class="lr" id="liveTip"></div>
+    <div class="lr le"><button class="tbtn" id="liveBack">Wörter der Folie</button><button class="tbtn" id="liveClear">Leeren</button><button class="tbtn" id="liveClose">Fertig</button></div>
   </div>
 </div>
 <div id="over"><div class="grid" id="ovGrid"></div></div>
