@@ -489,7 +489,8 @@ function m3View(E,s,src,w,h,spin,k){const cam=E.cam,V=(OBJ.model.views||{})[src]
     cam.zoom=s._z||1;/* Bibliotheksmodelle haben eine gute Grundansicht (views); rotX, rotY, zoom, fx, fy im Deck gelten zusätzlich dazu */
     E.piv.rotation.set((s.rotX+(V.rotX||0))*rad,(s.rotY+(V.rotY||0)+(spin||0))*rad,0);
     /* fitw, fith: Das ganze Modell passt bei zoom 1 in einen Kasten dieser Größe (px), egal wie es gedreht ist. Sonst füllt es das Bild */
-    const halb=D=>box?Math.max(D[1]*h/(s.fith||h*.8),Math.max(D[0],D[2])*h/s.fitw)*.5/(V.focus?V.zoom||1:1):Math.max(D[1],D[0]*h/w)*.5*1.12/(V.zoom||1),ex=E.ex&&s.explode>0?Math.min(1,s.explode):0,half=ex?halb(E.dims)*(1-ex)+Math.max(halb(E.dims),halb(E.ex))*ex:halb(E.dims);
+    const halb=D=>box?Math.max(D[1]*h/(s.fith||h*.8),Math.max(D[0],D[2])*h/s.fitw)*.5/(V.focus?V.zoom||1:1):Math.max(D[1],D[0]*h/w)*.5*1.12/(V.zoom||1),ex=E.ex&&s.explode>0?Math.min(1,s.explode):0,/* Zerlegbare Modelle: Neigung und Tiefe mitrechnen, sonst ragt ein breites, flaches Modell (Vulkan, Landschaft) unten aus seinem Kasten */
+      Dk=D=>{if(!E.stk)return D;const r=Math.abs((s.rotX+(V.rotX||0))*rad),b=Math.max(D[0],D[2]),t=(b*Math.cos(r)+D[1]*Math.sin(r))*.1;return[b+t,D[1]*Math.cos(r)+b*Math.sin(r)*.9+t,b]},d0=Dk(E.dims),half=ex?halb(d0)*(1-ex)+Math.max(halb(d0),halb(Dk(E.ex)))*ex:halb(d0);
     const fit=half/Math.tan(cam.fov*rad/2)/Math.max(.2,s.zoom*k),tx=s.fx+(box?0:V.fx||0),ty=s.fy+(box?0:V.fy||0);
     /* fx/fy zeigen auf einen Teil des Modells (so, wie er in der Grundansicht zu sehen ist), in Anteilen der größten Abmessung des Modells. Dreht sich das Modell, bleibt dieser Teil in der Mitte:
        Die Kamera folgt dem Punkt, statt auf eine leere Stelle zu schauen (z. B. Gamepad mit langem Kabel). */

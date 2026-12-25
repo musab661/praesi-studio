@@ -48,7 +48,7 @@
   {
    "layout": "stage",
    "title": "Ein Modell aus einer Datei",
-   "obj": [{"src": "bau:herz", "rotY": 0, "rotX": 6}, {"labels": ["aorta", "lungenarterie", "hohlvene-oben", "vorhof-rechts", "kammern", "kranzarterien"]}, {"cut": 0.52, "labels": ["mitralklappe", "trikuspidalklappe", "kammern", "vorhof-links", "vorhof-rechts", "papillarmuskeln"]}],
+   "obj": [{"src": "bau:herz", "rotY": 0, "rotX": 6}, {"labels": ["aorta", "lungenarterie", "hohlvene-oben", "vorhof-rechts", "kammern", "kranzarterien"]}, {"cut": 0.32, "labels": ["mitralklappe", "trikuspidalklappe", "kammern", "vorhof-links", "vorhof-rechts", "papillarmuskeln"]}],
    "notes": [{"short": "• Stichpunkt 1", "long": "Hier steht dein Sprechtext."}, {"short": "• Stichpunkt 2", "long": "Hier geht dein Sprechtext weiter."}, {"short": "• Stichpunkt 3", "long": "Hier geht dein Sprechtext weiter."}]
   },
   {
