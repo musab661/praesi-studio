@@ -408,6 +408,11 @@ In den Vorlagen ist insgesamt zu viel los (Farben, Kontrast, großer Text, Objek
 **Nicht geprüft (Runde 1):** echtes iPad und Fernseher.
 
 **Geprüft (Schritt c, Runde 2, Cloud)**
-@@PRUEF@@
+- `check.py` auf den zehn Beispielen beider Kategorien und demo-pixel: 0 Fehler, 0 Warnungen. Funde vorher behoben: Quellen zu klein (Pinnwand, Vitrine), Text zu nah am Rand (Fenster).
+- `snap.py` über alle 20 Folienarten von aquarell, faltplan, karte, tiefenfahrt. Stichproben mit 2 bis 3 Folien: buch, tafel, fenster, pinnwand, vitrine, einzelteile und die laute Fassung der vier beruhigten. Funde behoben und nachgeprüft: Schatten sprang bei Faltplan (Folie 16 zurück), Text verschwand bei Tiefenfahrt mit einem Ruck (Folien 2 und 4 zurück).
+- Angesehen und so gelassen, 2 Fehlermeldungen: Karte Diagramm (die Prozentzahl zählt hoch, gewollt), Tafel Folie 13 beim sehr schnellen Durchklicken (der Schwamm wischt schnell zurück und deckt die Schrift in einem Zug auf; an dieser Bewegung wurde nichts geändert). Dazu 4 Warnungen „ohne weichen Anfang“: 3 Kamerafahrten der Karte, 1 Wischen der Tafel, beide Bewegungen wie vorher.
+- Kontrast jedes Textes auf jeder Folie und bei jedem Klick gerechnet: mindestens 4,5:1.
+- Safari-Engine: Stichproben bei karte, tiefenfahrt, aquarell, faltplan, vitrine. Drei Meldungen, alle ein Nachrücken um 1 Pixel am Ende, mit bloßem Auge nicht zu sehen.
+- Volle Folie mit 5 Stichpunkten bei allen zehn, Referentenansicht (4 Vorlagen), `"design": "pixel"` baut und läuft.
 
 **Nicht geprüft (Runde 2):** echtes iPad und Fernseher.
