@@ -424,6 +424,10 @@ In den Vorlagen ist insgesamt zu viel los (Farben, Kontrast, großer Text, Objek
 - Neu in `engine/design.js`: `kette()`. Folien liegen auf Plätzen nebeneinander, auch beim Sprung von Folie 2 zu Folie 9. Eine Folie, die übersprungen wird, bevor sie zu sehen war, bekommt trotzdem ihren Platz.
 
 **Geprüft (Cloud)**
-@@PRUEF@@
+- `check.py` auf beiden Beispielen: 0 Fehler, 0 Warnungen.
+- `snap.py` über alle 20 Folienarten beider Vorlagen (vor, zurück, schnell): 0 Fehler, 0 Warnungen. Nach der letzten Änderung an Zoom (Plätze nach einem Sprung) die Folien 2, 3 und 5 noch einmal.
+- Kontrast jedes Textes auf jeder Folie und bei jedem Klick: mindestens 4,5:1. Laute Fassung: Zoom ebenso, beim Museum zuletzt zwei kleine Zeilen auf der Quellenfolie knapp darunter, Farbe danach aufgehellt, nicht noch einmal gerechnet.
+- Safari-Engine: Museum Folien 1, 2, 3 und 6, Zoom Folien 2 bis 5, dazu schnelles Klicken. Keine Sprünge.
+- Schnelles Durchklicken und Sprünge über die Übersicht (Folie 1 zu 8, zu 3, zu 4) angesehen, Referentenansicht beider angesehen.
 
 **Nicht geprüft:** echtes iPad und Fernseher. Offen ist vor allem, ob die Drehung im Museum auf dem großen Bild angenehm ist und auf dem iPad flüssig läuft.
