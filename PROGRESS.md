@@ -482,7 +482,7 @@ In den Vorlagen ist insgesamt zu viel los (Farben, Kontrast, großer Text, Objek
 **Geprüft (Cloud, 25.12.2026)**
 - `check.py`: Wählen ab 16? 25 Zustände, 0 Fehler. Kernreaktor 27 Zustände, 0 Fehler. Ältere Decks mit demselben Code (libyen, vorlagen, demo-klartext, demo-trennlinie, demo-modell): 0 Fehler.
 - `motion.py` vor und zurück: Kernreaktor 52 Übergänge, Wählen ab 16? 48 Übergänge, je 0 Fehler.
-- `snap.py` (vor, zurück, schnell): Wählen ab 16? alle 15 Folien, 0 Funde. Kernreaktor: läuft noch.
+- `snap.py` (vor, zurück, schnell): Wählen ab 16? alle 15 Folien, 0 Funde. Kernreaktor alle 13 Folien, 0 Funde.
 - Safari-Engine: je ein Übergang (Kante, Balken neben dem Modell), sauber.
 - Beide Decks aus der entpackten Skill-ZIP gebaut, Ergebnis gleich.
 - Alle Zahlen und Zitate gegen die Quellen, Tabellen in `handouts/NAME-faktencheck.md` (nur lokal und in den Projektdateien).
