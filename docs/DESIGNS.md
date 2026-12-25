@@ -11,9 +11,53 @@ Ein **Design** bestimmt, wie eine Präsentation gebaut ist: wo Text steht, was s
 - Dieselbe Vorlage sieht beim zweiten Mal anders aus als beim ersten. Vorlagen trotzdem abwechseln.
 - `object`, `dots`, `line`, `shapes`, `road`, `field` und `place` gehören zum klassischen Aufbau. Designs bringen ihr Element selbst mit und lesen davon nur, was unten steht.
 
-## Welches Design passt
+## Vom Thema zum Design
 
-Nicht immer dasselbe nehmen. Erst das Thema ansehen (gibt es Orte, einen Gegenstand, viele Zahlen, zwei Seiten, Kapitel?), dann das Design wählen. Wenn der Vortrag selbst wirken soll oder unklar ist, was passt: eins aus „Schlicht“.
+Nicht vom Aussehen ausgehen („was sieht gut aus?“), sondern vom Inhalt: **Welche Form haben die Informationen?** Das Design ist richtig, wenn sein Element diese Form zeigt. Erst die Zeile suchen, die den Kern des Vortrags trifft, nicht nur eine einzelne Folie.
+
+| Der Kern des Vortrags ist … | zuerst ansehen | auch möglich | 3D |
+|---|---|---|---|
+| ein Gegenstand mit Innenleben, Schichten, „wie funktioniert …“ | `modell` | `einzelteile`, `tiefenfahrt`, `leiterbahn` | trägt alles: für das Thema bauen |
+| ein Gegenstand von außen: Fund, Kunstwerk, Gerät, Erfindung | `vitrine` | `museum`, `magazin` | trägt alles: Bibliothek oder `.glb` |
+| ein unsichtbares Prinzip: Molekül, Vektorraum, neuronales Netz | `modell` | `schichten`, `netz3d`, `schwarm` | trägt alles, wenn es ein Erklärmodell gibt |
+| Orte, Wege, Ausbreitung | `karte` | `faltplan`, `fenster`, klassisch mit `earth` | nur, wenn der Globus selbst etwas zeigt |
+| Größenordnungen, Ursache hinter der Ursache | `zoom` | `tiefenfahrt`, `papierschnitt` | höchstens einmal |
+| Tiefe oder Rückblick: Meer, Boden, Ausgrabung, Vorgeschichte | `tiefenfahrt` | `zoom`, `buch` | einmal als Fundstück |
+| zwei Seiten: Streitfrage, vorher und nachher, Vergleich | `trennlinie` | `tropfen`, `techhell`, `klartext` | nein |
+| Anteile, Umfragen, Mengen | `kacheln` | `tropfen`, `techhell`, `schwarm` (Show) | nein |
+| ein Verlauf über Jahre, eine Entwicklung | `faden` | `tageslicht`, `buch`, `karte` | nein |
+| ein Leben, eine Person | `buch` | `faden`, `magazin`, `museum`, `pinnwand` (Show) | höchstens einmal |
+| ein Ablauf in festen Schritten | `faltplan` | `leiterbahn`, `schichten`, `tafel` | höchstens einmal |
+| Zusammenhänge, Akteure, Abhängigkeiten | `netz` | `netz3d`, `pinnwand` (Show), `gliederung` | nein |
+| eine Herleitung, eine Rechnung | `tafel` | `techhell`, `klartext` | nein |
+| ein Text: Gedicht, Rede, Roman | `nachtlicht` | `buch`, `magazin`, `punkt` | nein |
+| Bilder: Reportage, Epoche, Kunst | `fenster` | `museum`, `magazin`, `aquarell` | nein |
+| Natur, Wasser, Klima, Landschaft | `aquarell` | `tageslicht`, `tropfen`, `papierschnitt` | nur mit eigenem Aufbau zum Zeigen |
+| Gefühle, Gesundheit, Erziehung | `tageslicht` | `papierschnitt`, `tropfen`, `klartext` | nein |
+| Begriffe und Argumente: Recht, Ethik, Politik | `klartext` | `gliederung`, `punkt`, `trennlinie` | nein |
+| Klang, Schwingung, Energie | `wellen` (Show, hier passt es) | `cockpit`, `techhell` | nein |
+
+„Zuerst ansehen“ ist ein Startpunkt, kein Automatismus. So wird entschieden:
+
+1. **Drei Kandidaten** aufschreiben, aus mindestens zwei Kategorien.
+2. **Aussortieren**, was an einer dieser Fragen scheitert:
+   - Zeigt das Element den Inhalt, oder bewegt es sich nur daneben? Satz ergänzen: „Der Faden (die Kante, das Feld …) **ist** hier …“
+   - Ist das Material da, das in der Spalte „Braucht“ steht (Fotos, Orte, Modell, Zahlen)?
+   - Passt es zu Raum und Anlass? Heller Raum mit schwachem Beamer: kein `nachtlicht`, `netz3d`, `cockpit`, `leiterbahn`, `modell` ohne Not. Ernstes Thema: nichts Verspieltes.
+   - War es bei einer der letzten Präsentationen schon dran? (`python engine/wahl.py`) Dann nur, wenn kein anderer Kandidat ähnlich gut passt.
+3. Bleiben zwei gleich gute, das nehmen, auf das man **nicht** als Erstes gekommen wäre. Der erste Einfall ist fast immer der, den jede Präsentation zu dem Thema hat.
+
+**3D ist eine eigene Entscheidung**, unabhängig vom Design:
+
+| | wann | wie |
+|---|---|---|
+| **3D trägt alles** | Man versteht das Thema besser, wenn man den Gegenstand sieht, dreht, aufschneidet oder zerlegt, und das auf mindestens jeder zweiten Folie | `modell`, `vitrine`, `einzelteile` |
+| **3D einmal** | Ein einziger Moment braucht den Gegenstand | `tiefenfahrt` mit `obj` auf einer Folie |
+| **kein 3D** | Alles andere, also die meisten Themen: Zahlen, Argumente, Texte, Verläufe, Zusammenhänge | jedes andere Design |
+
+Gegenprobe: Würde ohne das Modell ein Stück Erklärung fehlen? Wenn nur etwas Hübsches fehlt, kein 3D. Ein Megafon bei „Demokratie“ oder eine Glühbirne bei „Ideen“ ist Deko.
+
+## Alle Designs
 
 Die Kategorien sind dieselben wie in der Galerie der App und nach Aussehen sortiert, nicht nach Thema. Designs einer Kategorie sind Geschwister: gleiche Grundidee, aber eigener Aufbau, eigene Schrift und eigene Bewegung.
 
