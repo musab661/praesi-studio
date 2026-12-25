@@ -10,7 +10,7 @@ Zuerst lesen, wenn du an diesem Auftrag weiterarbeitest. Immer nur **eine Phase 
 | 3b | Galerie aufräumen: alte 28 raus, zehn neue Designs, Kategorien, „Schlicht“ | fertig, PR 14 gemergt (23.12.2026), Musab: „gefallen mir an sich, sind aber nicht endgültig“ |
 | 3c | Galerie nach Aussehen sortieren, 6 Vorlagen pro Kategorie | Runde 1 (Schlicht, Bewegte Formen, je 6): gebaut und in der Cloud geprüft, iPad-Test von Musab offen. Runde 2, Teil 1 (PR 17) gemergt, Rückmeldung dazu in PR 18. Runde 2: Liste am 24.12. freigegeben, eine Kategorie nach der anderen. Papier & Handgemacht (6) und das zerlegbare 3D-Modell gebaut, iPad-Test offen. PR 18 gemergt. Laut & Plakativ (6, PR 19) gemergt, iPad-Test offen. Digital (6) gebaut, seit 3d nur auf Wunsch. Zoom und Museum gebaut am 25.12.2026 (nach den Ruhe-Regeln), damit ist 3c fertig gebaut. iPad-Test offen |
 | 3d | Vorlagen beruhigen, „Digital“ wird „Technologie“ | Schritt a freigegeben, Schritt b (Technologie, Papierschnitt) und Schritt c, Runde 1 (Schlicht, Bewegte Formen) mit PR 20 am 25.12.2026 gemergt. Runde 2 (Papier & Handgemacht, Kamera & Raum) mit PR 21 am 25.12.2026 gemergt. iPad-Test von Musab offen |
-| 4 | Interaktive 3D-Modelle | gebaut am 25.12.2026 nach Musabs „Bau alle 3“, in der Cloud geprüft, PR offen, iPad-Test offen |
+| 4 | Interaktive 3D-Modelle | gebaut am 25.12.2026 nach Musabs „Bau alle 3“, in der Cloud geprüft, PR 23 offen, IPA in `builds\2026-12-25-3`, iPad-Test offen |
 | 5 | Skill praesi-studio anpassen, zwei Test-Präsentationen | offen |
 
 ## Regeln für alle Phasen (von Musab)
