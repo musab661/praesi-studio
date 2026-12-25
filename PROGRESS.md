@@ -10,7 +10,7 @@ Zuerst lesen, wenn du an diesem Auftrag weiterarbeitest. Immer nur **eine Phase 
 | 3b | Galerie aufräumen: alte 28 raus, zehn neue Designs, Kategorien, „Schlicht“ | fertig, PR 14 gemergt (23.12.2026), Musab: „gefallen mir an sich, sind aber nicht endgültig“ |
 | 3c | Galerie nach Aussehen sortieren, 6 Vorlagen pro Kategorie | Runde 1 (Schlicht, Bewegte Formen, je 6): gebaut und in der Cloud geprüft, iPad-Test von Musab offen. Runde 2, Teil 1 (PR 17) gemergt, Rückmeldung dazu in PR 18. Runde 2: Liste am 24.12. freigegeben, eine Kategorie nach der anderen. Papier & Handgemacht (6) und das zerlegbare 3D-Modell gebaut, iPad-Test offen. PR 18 gemergt. Laut & Plakativ (6, PR 19) gemergt, iPad-Test offen. Digital (6) gebaut, seit 3d nur auf Wunsch. Zoom und Museum gebaut am 25.12.2026 (nach den Ruhe-Regeln), damit ist 3c fertig gebaut. iPad-Test offen |
 | 3d | Vorlagen beruhigen, „Digital“ wird „Technologie“ | Schritt a freigegeben, Schritt b (Technologie, Papierschnitt) und Schritt c, Runde 1 (Schlicht, Bewegte Formen) mit PR 20 am 25.12.2026 gemergt. Runde 2 (Papier & Handgemacht, Kamera & Raum) mit PR 21 am 25.12.2026 gemergt. iPad-Test von Musab offen |
-| 4 | Interaktive 3D-Modelle | als Nächstes, erst nach Musabs Go |
+| 4 | Interaktive 3D-Modelle | gebaut am 25.12.2026 nach Musabs „Bau alle 3“, in der Cloud geprüft, PR offen, iPad-Test offen |
 | 5 | Skill praesi-studio anpassen, zwei Test-Präsentationen | offen |
 
 ## Regeln für alle Phasen (von Musab)
@@ -431,3 +431,19 @@ In den Vorlagen ist insgesamt zu viel los (Farben, Kontrast, großer Text, Objek
 - Schnelles Durchklicken und Sprünge über die Übersicht (Folie 1 zu 8, zu 3, zu 4) angesehen, Referentenansicht beider angesehen.
 
 **Nicht geprüft:** echtes iPad und Fernseher. Offen ist vor allem, ob die Drehung im Museum auf dem großen Bild angenehm ist und auf dem iPad flüssig läuft.
+
+### Phase 4: Interaktive 3D-Modelle (25.12.2026)
+**Musabs Auftrag (überholt den ursprünglichen Plan mit festen Modellen):** Zu jedem Thema soll das passende 3D-Modell mit der Präsentation gebaut oder geladen werden, interaktiv oder nicht. Sein Beispiel: Vektorraum als Kugel, daneben Wörter eingeben, Wasserflasche liegt nah an Thermoskanne und weit weg von Fußballtrikot. „Bau alle 3“ (Erklärmodelle, Technik mit Innenleben, Organisches aus Dateien), Wort-Eingabe live im Vortrag.
+
+**Gebaut**
+- `engine/bau.js`, **3D-Baukasten:** `models` im Deck beschreibt Teile (17 Formen, 8 Materialien) oder nennt ein Erklärmodell (Vektorraum, neuronales Netz, Molekül) oder eine Datei. Befehle pro Klick: `explode`, `cut`, `hl`, `show`, `focus`, `labels`, `flow`, `words`. Beschreibung in `docs/JSON.md`, Technik in `docs/ENGINE.md`.
+- Design `modell` (Kamera & Raum, jetzt 43 Designs, 38 in der Galerie). Nur eine neue Vorlage statt zwei: Der Baukasten geht in jedem Deck mit `model`.
+- `lib:herz`: 15 Teile mit echtem Innenleben aus BodyParts3D 4.0 (CC BY 4.0, Quelle setzt die Engine selbst), gebaut mit `engine/herz.py`. `lib:microscope` hat benannte Teile für den Baukasten.
+- Wortlisten Deutsch (30.564 Wörter) und Englisch (25.020), `engine/worte.py`, CC0. Nur in Decks mit Vektorraum eingebettet (rund 2 MB).
+- Referentenansicht: Knopf „Wörter eingeben“ auf Folien mit Vektorraum. App und Partner-Server reichen die Wörter weiter (`live`).
+
+**Entscheidungen**
+- Organisches wird nie aus Körpern nachgebaut, immer Datei. Technisches, Schichten und Erklärmodelle baut der Baukasten.
+- Die Zahlen im Vektorraum kommen aus echten Wortvektoren (gespeichert sind 64 von 300 Werten pro Wort, also leicht vereinfacht). Die Lage auf der Kugel ist nur angenähert: So viele Richtungen passen nicht verlustfrei auf eine Kugel. So auch im Vortrag sagen.
+
+PRUEFSTAND
