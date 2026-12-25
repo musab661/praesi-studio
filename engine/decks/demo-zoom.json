@@ -1,0 +1,18 @@
+{
+ "format": "stagelo-deck/1",
+ "title": "Titel der Präsentation",
+ "lang": "de",
+ "design": "zoom",
+ "slides": [
+  {"layout": "title", "title": "Titel der Präsentation", "sub": "Untertitel · Dein Name", "notes": {"short": "• Stichpunkt 1", "long": "Hier steht dein Sprechtext."}},
+  {"layout": "text", "title": "Drei Punkte", "points": ["Erster Gedanke", "Zweiter Gedanke", "Dritter Gedanke"], "src": "Beispielquelle", "notes": [{"short": "• Stichpunkt 1", "long": "Hier steht dein Sprechtext."}, {"short": "• Stichpunkt 2", "long": "Hier geht dein Sprechtext weiter."}, {"short": "• Stichpunkt 3", "long": "Hier geht dein Sprechtext weiter."}]},
+  {"layout": "number", "value": ["25 %", "50 %"], "label": "Lorem ipsum dolor sit amet", "src": "Beispielquelle", "notes": [{"short": "• Stichpunkt 1", "long": "Hier steht dein Sprechtext."}, {"short": "• Stichpunkt 2", "long": "Hier geht dein Sprechtext weiter."}]},
+  {"layout": "chart", "title": "Ein Diagramm", "suf": " %", "bars": [{"label": "A", "value": 25}, {"label": "B", "value": 50, "hl": true}], "src": "Beispielquelle", "notes": {"short": "• Stichpunkt 1", "long": "Hier steht dein Sprechtext."}},
+  {"layout": "compare", "title": "Ein Vergleich", "left": {"head": "Links", "text": "Lorem ipsum dolor sit amet"}, "right": {"head": "Rechts", "text": "Lorem ipsum dolor sit amet"}, "notes": [{"short": "• Stichpunkt 1", "long": "Hier steht dein Sprechtext."}, {"short": "• Stichpunkt 2", "long": "Hier geht dein Sprechtext weiter."}, {"short": "• Stichpunkt 3", "long": "Hier geht dein Sprechtext weiter."}]},
+  {"layout": "question", "question": "Eine Frage an alle?", "answer": "Und hier die Antwort", "notes": [{"short": "• Stichpunkt 1", "long": "Hier steht dein Sprechtext."}, {"short": "• Stichpunkt 2", "long": "Hier geht dein Sprechtext weiter."}]},
+  {"layout": "big", "text": "Ein Satz, der hängen bleibt.", "notes": {"short": "• Stichpunkt 1", "long": "Hier steht dein Sprechtext."}}
+ ],
+ "sources": [
+  {"title": "Beispielquelle", "author": "Name, Vorname", "site": "Beispiel", "url": "https://example.com", "accessed": "2026-12-24"}
+ ]
+}

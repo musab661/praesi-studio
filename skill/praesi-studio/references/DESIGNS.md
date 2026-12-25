@@ -1,4 +1,4 @@
-# Designs: 40 Bauweisen für eine Präsentation (35 in der Galerie, 5 nur auf Wunsch)
+# Designs: 42 Bauweisen für eine Präsentation (37 in der Galerie, 5 nur auf Wunsch)
 
 Ein **Design** bestimmt, wie eine Präsentation gebaut ist: wo Text steht, was sich bewegt, wie eine Folie zur nächsten wird und welches Element sich durch alles zieht. Ein **Style** (`KATALOG.md`, Abschnitt 3) ändert nur Farben und Schrift beim klassischen Aufbau. Die Galerie der App zeigt nur noch Designs.
 
@@ -42,6 +42,8 @@ Die Kategorien sind dieselben wie in der Galerie der App und nach Aussehen sorti
 | Kamera & Raum | `tiefenfahrt` | ein Lot, an dem es nach unten geht | gleitende Fahrt | es gibt keine Folien, nur ein hohes Bild | Meer, Erde, Bergbau, Archäologie, Geschichte rückwärts, Psyche | eine Reihenfolge von oben nach unten |
 | Kamera & Raum | `vitrine` | ein 3D-Modell auf dem Drehteller | Kameraflug | Kamera fliegt zur nächsten Ansicht | Geräte, Anatomie, Kunstwerke, Erfindungen, Funde | ein passendes Modell |
 | Kamera & Raum | `einzelteile` | ein 3D-Modell, das sich in seine Teile zerlegt | Teile schweben auseinander und setzen sich wieder zusammen | ein Teil kommt groß nach vorn, der Rest verschwindet | Technik, Geräte, Aufbau und Funktion, Physik, Produkte | ein 3D-Modell aus mehreren Teilen |
+| Kamera & Raum | `museum` | ein weicher Lichtkegel an der Wand eines hellen Ausstellungsraums | das Licht wandert zum aktuellen Punkt oder Rahmen | die Kamera dreht sich zur nächsten Wand | Kunst, Geschichte, Architektur, Literatur, Biografien | gut: 2–5 Bilder |
+| Kamera & Raum | `zoom` | ein kleines Feld, in dem die nächste Folie steckt, darin die übernächste | ruhig, nur das Feld wächst bei Anteilen | die Kamera fährt in das Feld hinein, zurück wieder heraus | Größenordnungen, Ursachen Schicht für Schicht, Biologie, Physik, Technik | nichts |
 | Laut & Plakativ | `plakat` | ein riesiges Wort oder eine Zahl | wuchtig, Buchstaben werden breit und schmal | Fahrt durch den Buchstaben | Thesen, Rekorde, Popkultur, Sport, kurze Vorträge | sehr wenig Text |
 | Laut & Plakativ | `comic` | die Comicseite mit schrägen Panels | laut, schnell, federnd | die Seite schneidet sich neu zu | Medien, Kunst, lustige Themen, jüngeres Publikum | kurze Texte |
 | Laut & Plakativ | `laufband` | schräge gelbe Bänder auf Schwarz, oben und unten läuft der Titel mit | schießt quer durchs Bild | die Bänder ziehen weiter und nehmen den Text mit | Sport, Musik, Protest, Stadt, Verkehr, Werbung | kurze Texte |
@@ -67,7 +69,7 @@ Diese fünf stehen nicht in der Galerie, laufen in Engine und App aber ganz norm
 | Nur auf Wunsch | `pixel` | eine Pixelfigur, die durch ein Level läuft | rennt, springt, sammelt ein | die Welt rollt weiter, der Text rollt mit | Spiele, Informatik, Motivation, Schritte und Etappen | kurze Texte |
 | Nur auf Wunsch | `anzeigetafel` | eine Klapptafel wie am Bahnhof | jeder Buchstabe blättert auf seinen Platz | alle Klappen werden leer und blättern neu | Reisen, Verkehr, Zeitgeschichte, Europa, Ablauf | sehr wenig Text |
 
-**Laut statt ruhig.** `"wild": true` am Deck holt die laute Fassung zurück: `papierschnitt` (bunte Bögen), `cockpit` (großes Instrument), `tageslicht` (riesige Sonne, kräftige Farben), `nachtlicht` (ein großer Textblock), `kacheln` (violette Wand auf dem Titel, Streifen am Rand), `trennlinie` (Kante mitten durch Titel und Zahl), `faden` (gelber Grund, dicker Faden), `tropfen` (Koralle, jeder Punkt in einem Tropfen), `aquarell` (satte Farben, mehrere Flecken, Titel weiß auf dunkler Farbe), `faltplan` (gelbe Felder, Knicke durch jedes Feld), `karte` (kräftige Karte, Text auf Schildern), `tiefenfahrt` (große Schrift, Schwebteilchen, dickes Lot). Umgekehrt macht `"wild": false` aus `comic` und `schwerkraft` eine ruhige Fassung. Bei allen anderen Designs ändert `wild` nichts. Kräftige eigene Farben gehen überall mit `colors` (`JSON.md`). Auch das nur, wenn es ausdrücklich gewünscht ist.
+**Laut statt ruhig.** `"wild": true` am Deck holt die laute Fassung zurück: `papierschnitt` (bunte Bögen), `cockpit` (großes Instrument), `tageslicht` (riesige Sonne, kräftige Farben), `nachtlicht` (ein großer Textblock), `kacheln` (violette Wand auf dem Titel, Streifen am Rand), `trennlinie` (Kante mitten durch Titel und Zahl), `faden` (gelber Grund, dicker Faden), `tropfen` (Koralle, jeder Punkt in einem Tropfen), `aquarell` (satte Farben, mehrere Flecken, Titel weiß auf dunkler Farbe), `faltplan` (gelbe Felder, Knicke durch jedes Feld), `karte` (kräftige Karte, Text auf Schildern), `tiefenfahrt` (große Schrift, Schwebteilchen, dickes Lot), `museum` (farbige Wände, Goldrahmen), `zoom` (jede Ebene eine kräftige Farbe). Umgekehrt macht `"wild": false` aus `comic` und `schwerkraft` eine ruhige Fassung. Bei allen anderen Designs ändert `wild` nichts. Kräftige eigene Farben gehen überall mit `colors` (`JSON.md`). Auch das nur, wenn es ausdrücklich gewünscht ist.
 
 ## Ruhe-Regeln
 
@@ -160,6 +162,13 @@ Beispiele: `engine/decks/demo-NAME.json`. Alle haben nur Platzhalter-Text: Aufba
 - Namen hat bisher nur `lib:microscope`: `tubus`, `tisch`, `revolver`, `triebknopf`, `fuss`, `kondensor`, `spiegel`, `spiegelarm`. Für andere Modelle Nummern nehmen, sie nach dem ersten Bau ansehen (`bogen.py`) oder am Deck benennen: `"object": {…, "names": {"griff": 3}}`.
 - Gut zerlegen lassen sich `microscope`, `multimeter`, `camera`, `compass`, `oillamp`, `gamepad` und `bulb`. `watch`, `laptop` und `circuit` gehen, haben aber viele winzige Teile. `"parts": 6` am `object` begrenzt die Zahl der Teile (Standard 8), kleine werden dann zusammengelegt.
 - Die Teile sind die Teile des 3D-Modells, kein technischer Plan. Behauptungen über den Aufbau immer mit einer Quelle prüfen.
+
+**museum.**
+- `"img"` geht auch auf `title`, `text`, `quote`, `big` und `number`: Das Bild hängt dann gerahmt rechts neben dem Text, in seinem eigenen Seitenverhältnis. `image` macht es groß, mit `"fit": "full"` füllt es die Wand.
+- `cards`: Alle Rahmen hängen schon, jeder Klick beleuchtet das nächste Blatt. Höchstens acht, ab fünf in zwei Reihen. Ein Anteil füllt ein gerahmtes Blatt von unten.
+- Mit `"wild": true` farbige Wände und Goldrahmen wie in einer alten Gemäldegalerie.
+
+**zoom.** Jede Folie hat von selbst einen anderen Ton (fünf der Reihe nach, hell bis dunkel), der Text passt sich an. Bei einem Anteil ist die Fläche des Feldes der Wert. Fotos sind schon vorher klein im Feld zu sehen, die Überraschung also nicht auf ein Foto setzen. Mit `"wild": true` kräftige Farben.
 
 **plakat.** Überschriften so kurz wie möglich (ein bis drei Wörter), der Rest gehört in `sub`, `text` oder den Sprechtext. Ein Anteil füllt das Zeichen bis zu seiner Höhe.
 
