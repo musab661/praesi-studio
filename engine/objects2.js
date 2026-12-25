@@ -533,10 +533,10 @@ draw(g,s,T,o){if(!begin(g,s))return;const w=s.w,h=s.h,al=cl(s.a);
     l3Use(E,look,s,o.stat?0:T);if(look==='holo'&&s.hud>.01)l3Hud(g,s,w,h,o.stat?0:T,al*alpha*cl(s.hud),lookCol(s,'holo'),true);
     if(s.parts&&E.teile){m3Teile(g,R,E,s,cam,W,H,al*alpha,look);return}
     let B=null;if(E.stk){const to=o.to||s;/* Beschriftungen zuerst planen: Das stellt das Modell kurz um */const view=q=>m3View(E,q,src,w,h,o.spin,k);if(to.labels&&(to.labels===true||to.labels.length)&&key===want){BAU.planOf(E,{...to,src},g,q=>m3View(E,q,src,w,h,0,1),R);R.r.setViewport(0,0,W,H);R.r.setScissor(0,0,W,H);R.r.setScissorTest(true);l3Use(E,look,s,o.stat?0:T)}
-      B=BAU.vor(E,s,to,M,o.stat||reduced||o.t>=60&&!o.dt?-1:o.dt||0,T);if(E.dyn)E.dyn.vor(E,s,to,B,B.dt,o);view(B.s);BAU.stellen(E,B.s,B.p,s.bg);BAU.fluss(E,s);if(E.dyn)E.dyn.stellen(E,B);if(look==='holo'||look==='ink')E.stk.forEach(t=>{if(t.v<.5)t.g.visible=false})}
+      B=BAU.vor(E,s,to,M,o.stat||reduced||o.t>=60&&!o.dt?-1:o.dt||0,T,key===want);if(E.dyn)E.dyn.vor(E,s,B.to,B,B.dt,o);view(B.s);BAU.stellen(E,B.s,B.p,s.bg);BAU.fluss(E,s);if(E.dyn)E.dyn.stellen(E,B);if(look==='holo'||look==='ink')E.stk.forEach(t=>{if(t.v<.5)t.g.visible=false})}
     try{R.r.render(E.sc,cam);g.globalAlpha=al*alpha;m3Put(g,R,W,H,s.x,s.y,w,h,s.fade,0,B?s.fadel*cl((B.s._z-1)*4):0)}catch(e){}
     if(look==='holo'&&s.hud>.01)l3Hud(g,s,w,h,o.stat?0:T,al*alpha*cl(s.hud),lookCol(s,'holo'));
-    if(B&&key===want){const to=o.to||s;BAU.schilder(g,E,B,s,{...to,src},cam,al*alpha,o,q=>m3View(E,q,src,w,h,0,1),R);if(E.dyn)E.dyn.ueber(g,E,B,B.s,to,cam,al*alpha,o)}
+    if(B){const to=B.to;BAU.schilder(g,E,B,s,{...to,src},cam,al*alpha,o,q=>m3View(E,q,src,w,h,0,1),R);if(E.dyn)E.dyn.ueber(g,E,B,B.s,to,cam,al*alpha,o)}
     /* Lichtschein um leuchtende Teile (Glühbirne an, Flamme), wie ein Blendenfleck in der Kamera */
     if(s.bloom>.01&&E.glowAt){const p=E.glowAt.clone().applyMatrix4(E.piv.matrixWorld).project(cam),gx=s.x-w/2+(p.x*.5+.5)*w,gy=s.y-h/2+(-p.y*.5+.5)*h;
       g.save();g.globalCompositeOperation='lighter';g.globalAlpha=al*alpha*cl(s.bloom);glow(g,gx,gy,Math.min(w,h)*.55,s.bloomc,1);glow(g,gx,gy,Math.min(w,h)*.16,s.bloomc,1);g.restore()}};

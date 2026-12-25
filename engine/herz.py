@@ -46,6 +46,22 @@ def verfeinern(V, I):
     alt = V * (1 - k * b) + nb * b; f = len(I); a, c, d = (n + zu[:f], n + zu[f:2 * f], n + zu[2 * f:])
     return np.concatenate([alt, neu]), np.concatenate([np.stack(t, 1) for t in ((I[:, 0], a, d), (I[:, 1], c, a), (I[:, 2], d, c), (a, c, d))])
 
+def naht(oben, unten, y, dicke=.0015):
+    """Zwei Röhren, die sich auf der Höhe y berühren, zu einer machen: Deckel weg, Ränder mit Dreiecken verbinden. Sonst bleibt dort eine sichtbare Rille"""
+    (A, F), (B, G) = oben, unten; m = B[np.abs(B[:, 1] - y) < dicke].mean(0)
+    def offen(V, I):
+        nah = (np.abs(V[:, 1] - y) < dicke) & (np.hypot(V[:, 0] - m[0], V[:, 2] - m[2]) < .02); I = I[~nah[I].all(1)]
+        K = {(a, b) for t in I for a, b in ((t[0], t[1]), (t[1], t[2]), (t[2], t[0]))}; N = {b: a for a, b in K if (b, a) not in K}; ring = [next(iter(N))]
+        while N[ring[-1]] != ring[0]: ring.append(N[ring[-1]])
+        return I, ring
+    F, r = offen(A, F); G, q = offen(B, G); V = np.concatenate([A, B]); q = [k + len(A) for k in q][::-1]
+    start = min(range(len(q)), key=lambda k: np.linalg.norm(V[q[k]] - V[r[0]])); q = q[start:] + q[:start]
+    T, i, j = [], 0, 0; R, Q = r + r[:1], q + q[:1]
+    while i < len(r) or j < len(q):
+        if j == len(q) or i < len(r) and np.linalg.norm(V[R[i + 1]] - V[Q[j]]) <= np.linalg.norm(V[Q[j + 1]] - V[R[i]]): T.append((R[i], R[i + 1], Q[j])); i += 1
+        else: T.append((R[i], Q[j + 1], Q[j])); j += 1
+    return V, np.concatenate([F, G + len(A), np.array(T)])
+
 def normalen(V, I):
     n = np.cross(V[I[:, 1]] - V[I[:, 0]], V[I[:, 2]] - V[I[:, 0]]); N = np.zeros_like(V)
     for j in range(3): np.add.at(N, I[:, j], n)
@@ -62,13 +78,10 @@ def main(src):
     fertig = {}
     for name, (farbe, ids, fein, grenzen) in TEILE.items():
         Vs, Is, o = [], [], 0
-        for i in ids(P) if callable(ids) else ids:
-            V, I = verschmelzen(*netz(i))
+        stuecke = [verschmelzen(*netz(i)) for i in (ids(P) if callable(ids) else ids)]
+        if name == 'aorta': stuecke = [naht(naht(stuecke[1], stuecke[0], 1.36), stuecke[2], 1.36)]  # Bogen + aufsteigender + absteigender Teil
+        for V, I in stuecke:
             if fein: V, I = verfeinern(V, I)
-            # Aorta: die drei Stücke etwas ineinanderschieben, sonst bleibt an den Nähten eine Rille
-            s = lambda t: np.clip(t, 0, 1) ** 2 * (3 - 2 * np.clip(t, 0, 1))
-            if i == 'FJ3411': V[:, 1] -= .005 * s((1.374 - V[:, 1]) / .013)
-            if i in ('FJ3413', 'FJ3427'): V[:, 1] += .005 * s((V[:, 1] - 1.347) / .013)
             for ax, (lo, hi) in grenzen.items(): V[:, ax] = np.clip(V[:, ax], lo, hi)
             Vs.append(V); Is.append(I + o); o += len(V)
         fertig[name] = (farbe, np.concatenate(Vs), np.concatenate(Is))
