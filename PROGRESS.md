@@ -10,8 +10,8 @@ Zuerst lesen, wenn du an diesem Auftrag weiterarbeitest. Immer nur **eine Phase 
 | 3b | Galerie aufräumen: alte 28 raus, zehn neue Designs, Kategorien, „Schlicht“ | fertig, PR 14 gemergt (23.12.2026), Musab: „gefallen mir an sich, sind aber nicht endgültig“ |
 | 3c | Galerie nach Aussehen sortieren, 6 Vorlagen pro Kategorie | Runde 1 (Schlicht, Bewegte Formen, je 6): gebaut und in der Cloud geprüft, iPad-Test von Musab offen. Runde 2, Teil 1 (PR 17) gemergt, Rückmeldung dazu in PR 18. Runde 2: Liste am 24.12. freigegeben, eine Kategorie nach der anderen. Papier & Handgemacht (6) und das zerlegbare 3D-Modell gebaut, iPad-Test offen. PR 18 gemergt. Laut & Plakativ (6, PR 19) gemergt, iPad-Test offen. Digital (6) gebaut, seit 3d nur auf Wunsch. Zoom und Museum gebaut am 25.12.2026 (nach den Ruhe-Regeln), damit ist 3c fertig gebaut. iPad-Test offen |
 | 3d | Vorlagen beruhigen, „Digital“ wird „Technologie“ | Schritt a freigegeben, Schritt b (Technologie, Papierschnitt) und Schritt c, Runde 1 (Schlicht, Bewegte Formen) mit PR 20 am 25.12.2026 gemergt. Runde 2 (Papier & Handgemacht, Kamera & Raum) mit PR 21 am 25.12.2026 gemergt. iPad-Test von Musab offen |
-| 4 | Interaktive 3D-Modelle | gebaut am 25.12.2026 nach Musabs „Bau alle 3“, in der Cloud geprüft, PR 23 offen, IPA in `builds\2026-12-25-3`, iPad-Test offen |
-| 5 | Skill praesi-studio anpassen, zwei Test-Präsentationen | offen |
+| 4 | Interaktive 3D-Modelle | fertig, PR 23 am 25.12.2026 gemergt, IPA in `builds\2026-12-25-3`, Musab nach dem iPad-Test: „alles klappt“ |
+| 5 | Skill praesi-studio anpassen, zwei Test-Präsentationen | gebaut am 25.12.2026, in der Cloud geprüft, Musabs Rückmeldung offen |
 
 ## Regeln für alle Phasen (von Musab)
 - Die 3D-Darstellung ist gut und bleibt. Gründlich arbeiten, Zeit ist egal.
@@ -123,8 +123,8 @@ Letzter Lauf: 0 Fehler, 2 Warnungen (teilt sich eine Fläche, wird ihr Rand im e
 | 1 | Trennlinie | zwei Flächen hell und dunkel, ihre Größe ist der Wert (70 zu 30), Text gespiegelt | Kante schiebt, kippt, dreht; eine Seite drückt die andere aus dem Bild | die Kante: Grenze, Waage, Horizont | nein |
 | 2 | Schwarm | Punkte randlos, nur eine ruhige Zeile unten Mitte | kein Folienwechsel, Punkte teilen sich, verschmelzen, ordnen sich neu | dieselben Punkte von Anfang bis Ende | nein |
 | 3 | Tiefenfahrt | ein einziges hohes Bild aus Schichten, Text abwechselnd links und rechts | nur senkrecht nach unten, wird dunkler, am Ende ein Zug nach oben | Lot mit Skala (Meter, Jahre, Ebenen) | einzelne Fundstücke |
-| 4 | Vitrine | Modell riesig, oft angeschnitten, Text hängt mit Linien an seinen Teilen | Kamera fliegt ums Modell, jede Folie ein Blickwinkel | das Modell | durchgehend |
-| 5 | Plakat | ein Wort oder eine Zahl füllt den Bildschirm, angeschnitten, Rest klein in den Lücken | schwer, Übergang zoomt durch das Loch eines Buchstabens | ein Zeichen, das wächst, sich füllt, zum nächsten wird | nein |
+| 4 | Interaktive 3D-Modelle | fertig, PR 23 am 25.12.2026 gemergt, IPA in `builds\2026-12-25-3`, Musab nach dem iPad-Test: „alles klappt“ |
+| 5 | Skill praesi-studio anpassen, zwei Test-Präsentationen | gebaut am 25.12.2026, in der Cloud geprüft, Musabs Rückmeldung offen |
 | 6 | Pinnwand | Fotos und Zettel schräg übereinander, Handschrift | anheften, umdrehen, einkreisen; Kamera fährt am Faden weiter | der Faden, am Ende die ganze Wand | nein |
 | 7 | Fenster | Foto oder Video in einem Ausschnitt mit wechselndem Format, Schrift wie Untertitel | langsam wie im Film, das Fenster ändert die Form | das Fenster, vom Schlitz bis Vollbild | nein |
 
@@ -456,3 +456,34 @@ In den Vorlagen ist insgesamt zu viel los (Farben, Kontrast, großer Text, Objek
 - Skill-ZIP entpackt und das Beispiel daraus gebaut (Herz fehlt dort wie alle Modelle, die App setzt es beim Import ein).
 
 **Nicht geprüft:** echtes iPad und Fernseher. Offen ist vor allem, ob das Herz flüssig läuft, ob die Eingabe mit der iPad-Tastatur neben dem Fernseher klappt und ob der Partner-Link die Wörter richtig weitergibt.
+
+### Phase 5: Skill anpassen, zwei Test-Präsentationen (25.12.2026)
+**Skill**
+- Weg vom Thema zum Design: Steckbrief (Kern, Form, Material, Rahmen), dann drei Kandidaten aus mindestens zwei Kategorien, dann eins mit Begründung im Feld `concept`. Tabelle „Form der Informationen → Design → 3D“ in `docs/DESIGNS.md`.
+- 3D nur, wenn ohne Modell ein Stück Erklärung fehlt. Damit `docs/DESIGN.md` und Skill sich nicht mehr widersprechen, heißt es dort jetzt „durchgehendes Element“ statt „Leitobjekt“.
+- `engine/wahl.py` zeigt, was die letzten Präsentationen benutzt haben, und meldet Wiederholungen.
+- `engine/pruefen.py NAME` macht alle Prüfungen in einem Lauf. `check.py` sucht dabei nach den Ursachen der Fehler aus Phase 1 (CSS-Übergänge, CSS-Animationen, große ungekörnte Verläufe).
+- Neu nach dem Testbau: Zählungen und Zuständigkeiten gezielt auf die letzte Änderung prüfen. „7 von 16 Ländern“ stand in zwei Quellen von 2026 und war trotzdem überholt (Nordrhein-Westfalen hat am 17.12.2025 beschlossen).
+
+**Zwei Test-Präsentationen** (Themen von Claude gewählt, Musab hatte keine genannt)
+| | Kernreaktor (Physik) | Wählen ab 16? (Politik) |
+|---|---|---|
+| Design | `modell`, dunkel, 3D trägt alles | `trennlinie`, hell, ohne 3D |
+| Element | der Druckbehälter: zu, aufgeschnitten, hinein bis zum Urankern, zurück zum Kraftwerk, wieder zu | die Kante ist die Altersgrenze: Sie wandert, teilt, kippt und bleibt am Ende offen |
+| Umfang | 11 Folien und Quellen, 1.051 Wörter | 13 Folien und Quellen, 879 Wörter |
+
+**Beim Testbau gefunden und allgemein behoben**
+- `modell`: Diagramme zeigten keine Balken, Anteile keine Linie, auf der Quellenfolie lag das Modell über der zweiten Spalte.
+- `trennlinie`: Quellenzeile lief durch die Kante (`big`, `compare`), Quellen in zwei Spalten waren mit 19 px zu klein, kurze Köpfe bei `cards` sind jetzt groß.
+- Alle JSON-Decks: Zahl und Einheit („75 %“, „326 °C“) brechen nicht mehr auseinander.
+- `motion.py` hielt abgeschnittenen Text für sichtbar und meldete bei `trennlinie` 60 falsche Fehler. `bogen.py --fertig` zeigt auch 3D-Decks in rund einer Minute.
+
+**Geprüft (Cloud, 25.12.2026)**
+- `check.py`: Wählen ab 16? 25 Zustände, 0 Fehler. Kernreaktor 27 Zustände, 0 Fehler. Ältere Decks mit demselben Code (libyen, vorlagen, demo-klartext, demo-trennlinie, demo-modell): siehe unten.
+- `motion.py` vor und zurück: Kernreaktor 52 Übergänge, Wählen ab 16? 48 Übergänge, je 0 Fehler.
+- `snap.py` (vor, zurück, schnell): Wählen ab 16? alle 15 Folien, 0 Funde. Kernreaktor: läuft noch.
+- Safari-Engine: je ein Übergang (Kante, Balken neben dem Modell), sauber.
+- Beide Decks aus der entpackten Skill-ZIP gebaut, Ergebnis gleich.
+- Alle Zahlen und Zitate gegen die Quellen, Tabellen in `handouts/NAME-faktencheck.md` (nur lokal und in den Projektdateien).
+
+**Nicht geprüft:** echtes iPad und Fernseher. Der Skill wurde nur in dieser Sitzung benutzt, nicht frisch auf claude.ai.

@@ -69,7 +69,7 @@ Im Zweifel die einfachere Stufe. `academic` nur, wenn der Anlass es klar verlang
 **Arbeitsweise:**
 - Suche im Web, wenn das möglich ist. Jede Quelle, die ins Verzeichnis kommt, hast du selbst geöffnet. Titel, Herausgeber, Autor, Datum und Link übernimmst du genau so, wie sie auf der Seite stehen. Nie einen Link raten oder zusammensetzen. Abrufdatum (`accessed`) ist der Tag der Recherche.
 - Wikipedia nur zur Orientierung, nicht ins Verzeichnis, außer die Person erlaubt es.
-- Prüfe, wie aktuell die Daten sind (heutiges Datum beachten), und nenne das Jahr der Daten.
+- Prüfe, wie aktuell die Daten sind (heutiges Datum beachten), und nenne das Jahr der Daten. Zählungen und Zuständigkeiten („7 von 16 Ländern“, „in Betrieb sind …“, Ämter, Gesetze) veralten am schnellsten: gezielt nach der letzten Änderung suchen und mit einer zweiten Quelle abgleichen. Widersprechen sich Quellen, eine dritte öffnen und den Widerspruch im Faktencheck festhalten.
 - Führe eine Faktenliste: Aussage, Zahl, Quelle. Jede Zahl und jedes Zitat auf einer Folie bekommt eine kurze Quellenzeile (`.src`, z. B. „Quelle: Destatis, 2025“). Sie nennt den Herausgeber oder das `short` eines Eintrags im Verzeichnis.
 - Nie Zahlen, Zitate, Datenreihen oder Karten-Umrisse erfinden. Was du nicht belegen kannst, lässt du weg oder kennzeichnest es klar als Schätzung mit Quelle.
 - Politische oder umstrittene Themen: Argumente beider Seiten, neutrale Sprache, keine eigene Wertung.
@@ -113,7 +113,7 @@ Die Gefahr ist hier, dass jede Präsentation gleich wird: immer das Lieblingsdes
 - **Woher das Modell kommt:** Technisches, Schichten und Prinzipien baust du mit dem 3D-Baukasten **für genau dieses Thema** (`"src": "bau:NAME"`, `JSON.md`), statt ein ungefähr passendes zu nehmen. Einen Gegenstand mit echter Oberfläche nimmst du aus der Bibliothek (`"src": "lib:NAME"`) oder als `.glb` mit freier Lizenz (`python engine/lib.py add ID NAME --title "…"` holt eins von Poly Haven). Organisches (Organe, Tiere, Menschen) nie nachbauen: `lib:herz` oder eine Datei.
 - **Es arbeitet auf jeder zweiten Folie mindestens einmal mit:** aufschneiden, zerlegen, ein Teil hervorheben oder heranholen, beschriften, sich verwandeln. Pro Klick ein Schritt. Auf Folien mit Zahlen oder Text tritt es zurück.
 - **Aufbau und Maße mit Quelle**, und ein vereinfachtes Schema auch so nennen.
-- **Ansehen, bevor du weiterbaust:** `python engine/bogen.py NAME` (braucht Pillow). Stimmen Proportionen, Lage der Teile, Schnitt und Beschriftung? Sieht es nach Klötzen aus, mehr Details pro Teil oder ein anderer Weg.
+- **Ansehen, bevor du weiterbaust:** `python engine/bogen.py NAME --fertig` (braucht Pillow). Stimmen Proportionen, Lage der Teile, Schnitt und Beschriftung? Sieht es nach Klötzen aus, mehr Details pro Teil oder ein anderer Weg.
 - Nie ein Objekt mit eigenem `draw` zeichnen, nie die alten gezeichneten Objekte (`book`, `globe`, `bulb` …): Das sieht nach Basic Shapes und KI aus.
 
 **Klassischer Weg ohne Design:** nur, wenn die Erde als Globus das Thema trägt (`earth`), ein echtes Video Leitobjekt sein soll oder Punkte, Linie, Flächen oder Straße etwas zeigen müssen, was kein Design kann. Dann gilt `KATALOG.md` (Styles, Effekte, Layouts, Mengen-Regeln).

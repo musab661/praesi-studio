@@ -194,7 +194,7 @@ Beispiele: `engine/decks/demo-NAME.json`. Alle haben nur Platzhalter-Text: Aufba
 
 **anzeigetafel.** Alles steht in Großbuchstaben auf Klappen. Nur kurze Texte: Überschriften bis etwa 40 Zeichen, Punkte bis etwa 45. `cards` stehen untereinander wie Abfahrten, links das Stichwort (kurz, z. B. eine Uhrzeit oder Jahreszahl), rechts der Text. `fx` wirkt hier nicht.
 
-**trennlinie.** Ein Anteil teilt die Fläche: `"value": "71 %"` = 71 % des Bildschirms. Mehrere Werte (`["20 %", "45 %"]`) schieben die Kante pro Klick, die Zahl steht immer auf der größeren Seite.
+**trennlinie.** Ein Anteil teilt die Fläche: `"value": "71 %"` = 71 % des Bildschirms. Mehrere Werte (`["20 %", "45 %"]`) schieben die Kante pro Klick, die Zahl steht immer auf der größeren Seite. `cards` mit kurzen Köpfen (höchstens 5 Zeichen: „14“, „1970“) zeigt sie groß auf der Kante, ideal für Altersgrenzen, Jahre und Mengen.
 
 **schwarm.** `"dots": {"n": 1500}` am Deck ändert die Zahl der Punkte (höchstens 2600). Zahlen, Balken, Anteile und Fotos entstehen aus denselben Punkten.
 
@@ -208,7 +208,7 @@ Beispiele: `engine/decks/demo-NAME.json`. Alle haben nur Platzhalter-Text: Aufba
 - Gut zerlegen lassen sich `microscope`, `multimeter`, `camera`, `compass`, `oillamp`, `gamepad` und `bulb`. `watch`, `laptop` und `circuit` gehen, haben aber viele winzige Teile. `"parts": 6` am `object` begrenzt die Zahl der Teile (Standard 8), kleine werden dann zusammengelegt.
 - Die Teile sind die Teile des 3D-Modells, kein technischer Plan. Behauptungen über den Aufbau immer mit einer Quelle prüfen.
 
-**modell.** Der Ort für den 3D-Baukasten (`JSON.md`): Unter `models` das passende Modell zum Thema bauen, `"object": {"obj": "model", "state": {"src": "bau:NAME"}}`, pro Klick ein Befehl in `obj`.
+**modell.** Der Ort für den 3D-Baukasten (`JSON.md`): Unter `models` das passende Modell zum Thema bauen, `"object": {"obj": "model", "state": {"src": "bau:NAME"}}`, pro Klick ein Befehl in `obj`. Balken (`chart`) und Anteile (`"33 %"`, `meter`) zeichnet das Design links neben dem Modell, auf der Quellenfolie steht das Modell klein oben rechts.
 - `stage` zeigt das Modell groß mit Überschrift (für Schnitt, Zerlegen, Beschriftung, Vektorraum). Sonst steht es rechts neben dem Text, bei `compare` über den beiden Seiten, bei `image` blendet es aus.
 - Auf jeder neuen Folie steht das Modell wieder ganz und ohne Beschriftung da. Innerhalb einer Folie gilt jeder Klick zusätzlich zu den vorigen.
 - Bei `text` zu jedem Punkt das Teil hervorheben, um das es geht: `"obj": [{"cut": 0.5, "hl": ["kathode"], "labels": ["kathode"]}, {"hl": ["anode"], "labels": ["anode"]}]`.
