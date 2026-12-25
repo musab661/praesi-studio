@@ -18,7 +18,7 @@
 .p-s>.bl{background:linear-gradient(175deg,#FFFFFF,#EFEFEB)}
 .p-f>.bl{background:linear-gradient(170deg,#FFFFFF,#F2F2EF)}
 .p-f img{left:28px;top:28px;object-fit:cover;display:block}
-.p-f .d-src .t{color:#6D737A;font-weight:500}
+.p-f .d-src .t{color:#33383D;font-weight:500}
 .d-pinnwand .h,.d-pinnwand .nr{font-family:Slab,serif;font-weight:800;color:var(--ink);line-height:1.02;margin:0;text-wrap:balance}
 .d-pinnwand .nr{letter-spacing:-.045em;line-height:.96;white-space:nowrap;font-variant-numeric:lining-nums}
 .d-pinnwand .t{font-family:Slab,serif;font-weight:600;color:var(--ink);line-height:1.2;margin:0;text-wrap:balance}
@@ -35,6 +35,6 @@
 /* Quellen: die ganze Wand, davor das Blatt */
 .wand{position:absolute;inset:0}.pw-c{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0}
 .quellen.qb{left:1120px!important;top:50px!important;width:720px!important;height:980px!important;right:auto!important;bottom:auto!important;rotate:1deg;box-sizing:border-box}
-.qb .q-h{left:56px;top:62px;font-size:72px;color:#1E2125}.qb .q-col{left:56px!important;top:170px;width:610px!important}.qb .q-f{left:56px;top:auto!important;bottom:40px;font-size:18px}
-.qb .q-e{padding-left:46px;margin-bottom:20px}.qb .q-n{font-size:18px;color:var(--accent)}.qb .q-m{font-size:23px;color:#1E2125}.qb .q-s{font-size:20px;color:#3B4046}.qb .q-u{font-size:17px;color:#6D737A}
+.qb .q-h{left:56px;top:62px;font-size:72px;color:#1E2125}.qb .q-col{left:56px!important;top:170px;width:610px!important}.qb .q-f{color:#565C62;left:56px;top:auto!important;bottom:40px;font-size:18px}
+.qb .q-e{padding-left:46px;margin-bottom:20px}.qb .q-n{font-size:18px;color:var(--accent)}.qb .q-m{font-size:23px;color:#1E2125}.qb .q-s{font-size:20px;color:#3B4046}.qb .q-u{font-size:18px;color:#565C62}
 .quellen.qb.two{left:640px!important;width:1220px!important}.qb.two .q-col{width:530px!important}.qb.two .q-col+.q-col{left:640px!important}

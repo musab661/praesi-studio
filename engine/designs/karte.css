@@ -1,6 +1,9 @@
 /* @style {"fonts": ["bricolage"], "preload": ["700 100px Bricolage", "500 40px Bricolage"]} */
 /* Echte Landkarte, über die geflogen wird, mit roter Route von Ort zu Ort. Passt zu: Erdkunde, Länder, Reisen, Klima, Natur, Migration, Entdecker, Handelswege */
-:root{--bg:#A9CFD6;--see:#A9CFD6;--w1:#BADAE0;--w2:#CBE5E9;--netz:#8FBCC5;--land:#F4F1E4;--hell:#FFD36B;--rand:#8A9A8C;--ink:#14323B;--mute:#46626B;--soft:#7C949B;--accent:#D7372C;--startbg:#A9CFD6;--startink:#14323B;--fd:Bricolage;--fdw:750;--fb:Bricolage;--h-track:-.03em}
+:root{--bg:#DCE8EA;--see:#DCE8EA;--w1:#E2ECEE;--w2:#E9F1F2;--netz:#CFDFE2;--land:#F8F6F0;--hell:#F3DDA6;--rand:#C3CBC4;--ink:#14323B;--mute:#46626B;--soft:#506A72;--accent:#B53A2B;--startbg:#DCE8EA;--startink:#14323B;--fd:Bricolage;--fdw:750;--fb:Bricolage;--h-track:-.03em}
+/* Mit "wild": true kräftige Karte und Text auf Schildern */
+:root:where(.wild){--bg:#A9CFD6;--see:#A9CFD6;--w1:#BADAE0;--w2:#CBE5E9;--netz:#8FBCC5;--land:#F4F1E4;--hell:#FFD36B;--rand:#8A9A8C;--soft:#7C949B;--accent:#D7372C;--startbg:#A9CFD6}
+:root:not(.wild) .d-karte :is(.gr,.hd){font-weight:660}:root:not(.wild) .d-karte .zahl{font-weight:660}
 .d-karte .d-b{font-family:var(--fb),sans-serif;color:var(--ink);font-weight:520;line-height:1.22;letter-spacing:-.014em}
 .d-karte .t{margin:0;color:inherit;font-size:1em;font-weight:inherit;line-height:inherit;letter-spacing:inherit}
 .d-karte .gr,.d-karte .hd{font-weight:760;letter-spacing:-.032em;line-height:1.08}
@@ -13,5 +16,5 @@
 .d-karte .blatt{position:absolute;background:#fff}.d-karte .foto{overflow:hidden}.d-karte .foto img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 42%}
 .d-karte .foc,.d-karte .foc>div,.d-karte .halt{position:absolute;inset:0}
 .d-karte .lauf{position:absolute;background:color-mix(in srgb,var(--ink) 9%,#fff)}.d-karte .lauf i{position:absolute;inset:0;background:color-mix(in srgb,var(--ink) 55%,#fff);transform-origin:0 0}.d-karte .lauf.hl i{background:var(--accent)}
-.d-karte .strecke{position:absolute;left:114px;top:930px;width:1200px;height:26px;background:#fff}.d-karte .strecke i{position:absolute;inset:0;background:var(--accent);transform-origin:0 0}
+.d-karte .strecke{position:absolute;left:114px;top:930px;width:1200px;height:26px;background:#fff}:root:not(.wild) .d-karte .strecke{width:820px;height:16px;background:color-mix(in srgb,var(--ink) 14%,#fff)}.d-karte .strecke i{position:absolute;inset:0;background:var(--accent);transform-origin:0 0}
 .d-karte .quellen::before{content:'';position:absolute;left:110px;top:70px;width:1700px;height:980px;background:#fff}

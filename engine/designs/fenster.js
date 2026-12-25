@@ -25,7 +25,7 @@ number(s,n){const q=shares(s),v=value(s),two=s.kind&&s.label&&s.title,L=two?s.la
 text(s,n){const P=list(s.points).slice(0,7),k=P.length;
   if(!k){if(n%2)return{h:T(s.title,{x:800,y:120,w:1010,h:340,max:120,min:44,va:'b'})+box({x:800,y:510,w:1010,h:460,max:62,min:28,v:s.text}),w:[[{r:[0,0,660,H]}]]};
     return{h:T(s.title,{x:110,y:630,w:760,h:370,max:112,min:40})+box({x:960,y:640,w:850,h:360,max:62,min:28,v:s.text}),w:[[{r:[0,0,1300,570]}]]}}
-  const rev=s.build!=='none'&&k>1,st=i=>rev?{step:i,past:.5,dl:i?260:200}:{dl:200+i*140},K_=rev?k:1;
+  const rev=s.build!=='none'&&k>1,st=i=>rev?{step:i,past:.62,dl:i?260:200}:{dl:200+i*140},K_=rev?k:1;
   /* Text oben schiebt das Fenster nach unten weg */
   if(n%2===0){const y0=s.text?290:200,rh=Math.min(126,(s.text?560:640)/k);return{h:T(s.title,{x:110,y:62,w:1700,h:116,max:88,min:40,va:'m'})+box({x:110,y:182,w:1700,h:78,max:52,min:28,v:s.text})+P.map((p,i)=>box({x:110,y:y0+i*rh,w:1700,h:rh-20,max:64,min:28,g:'p',va:'m',html:lineOf(p),...st(i)})).join(''),
     w:Array.from({length:K_},(_,j)=>{const y=y0+(rev?j+1:k)*rh+24;return[{r:[0,y,W,H-y]}]}),k:K_-1}}
@@ -39,7 +39,7 @@ quote(s,n){const Q=PJ._.QM[String(X_.lang||'de').slice(0,2)]||PJ._.QM.de,t=PJ._.
 question(s){const a=!!s.answer;return{h:T(s.question||s.title,{x:210,y:a?110:150,w:1500,h:a?390:500,max:140,min:48,al:'c',va:a?'b':'b'})+(a?box({x:210,y:626,w:1500,h:390,max:100,min:36,al:'c',va:'m',v:s.answer,cls:'h on',step:1,dl:620}):''),
   w:a?[[{r:[0,562,W,SLIT]}],[{r:[0,562,W,H-562],soft:.75,dim:.5}]]:[[{r:[0,730,W,190]}]],k:a?1:0}},
 /* Vergleich: Das Fenster, um das es gerade nicht geht, schließt sich zu einem Spalt */
-compare(s){const foc=s.build!=='none',C=[s.left||{},s.right||{}],m=Math.max(...C.map(c=>(c.text?plain(c.text).length>34?2:1:0)+list(c.points).length)),y=s.title?176:84,h=(m<2?620:m<3?550:470)+(s.title?0:92),X=[110,990],al=['1,1,.3','1,.3,1'],big=i=>[X[i],y,820,h],shut=i=>[i?X[1]+820-SLIT:X[0],y,SLIT,h];
+compare(s){const foc=s.build!=='none',C=[s.left||{},s.right||{}],m=Math.max(...C.map(c=>(c.text?plain(c.text).length>34?2:1:0)+list(c.points).length)),y=s.title?176:84,h=(m<2?620:m<3?550:470)+(s.title?0:92),X=[110,990],al=['1,1,.62','1,.62,1'],big=i=>[X[i],y,820,h],shut=i=>[i?X[1]+820-SLIT:X[0],y,SLIT,h];
   return{h:(s.title?T(s.title,{x:110,y:56,w:1700,h:88,max:64,min:34,al:'c',va:'m'}):'')+C.map((c,i)=>{const L=[c.text,...list(c.points)].filter(Boolean),at=foc?` data-al="${al[i]}"`:'';return(c.head?T(c.head,{x:X[i],y:y+h+28,w:820,h:96,max:76,min:36,g:'ch',va:'m',tag:'h3',attrs:at}):'')+(L.length?box({x:X[i],y:y+h+(c.head?136:36),w:820,h:1012-y-h-(c.head?136:36),max:52,min:26,g:'cp',html:L.map(p=>lineOf(p)).join(''),attrs:at}):'')}).join(''),
   w:(foc?[[1,1],[1,0],[0,1]]:[[1,1]]).map(o=>o.map((q,i)=>({r:q?big(i):shut(i),f:C[i].img?[X[i]-60,y-60,940,h+120]:null,src:C[i].img}))),k:foc?2:0}},
 cards(s){const C=list(s.cards).slice(0,6).map(c=>typeof c==='string'?{head:c}:c),k=C.length||1,all=s.build==='all',gap=k>4?28:44,w=(1700-gap*(k-1))/k,TOP=[40,150,0,110,30,130],t0=s.title?184:80,txt=C.some(c=>c.text),base=!txt?800:C.some(c=>c.text&&plain(c.text).length>w/13)?690:760;
@@ -93,7 +93,8 @@ slide(s,i,X){const lay=s.layout||(s.html?'custom':'text');if(!SL[lay])throw new 
   /* Hochkant-Bild in einem schmalen Fenster: Das Fenster zeigt das ganze Bild und nicht nur ein Stück Mitte */
   if(lay!=='image'&&st.length)st[0].w.forEach((_,j)=>{const L=st.map(q=>q.w[j]).filter(Boolean),ar=DESIGN.aspect(L[0].src),x0=Math.min(...L.map(q=>q.r[0])),y0=Math.min(...L.map(q=>q.r[1])),x1=Math.max(...L.map(q=>q.r[0]+q.r[2])),y1=Math.max(...L.map(q=>q.r[1]+q.r[3]));if(ar&&ar<1&&(x1-x0)/(y1-y0)<1.25)L.forEach(q=>{q.f=[x0,y0,x1-x0,y1-y0];if(!s.at)q.at=[.5,.45,1]})});
   const dark=st.some(q=>q.w.some(w=>w.r[1]+w.r[3]>1000&&w.r[0]<400&&w.r[2]>700));
-  return{html:`<div class="f-s${r.on?' on':''}">${r.h}</div>`+(s.src?box({k:'d-src'+(dark?' on':''),x:110,y:1008,w:1200,h:34,max:23,min:18,v:s.src,dl:700}):'')+(s.tag?box({k:'d-tag',x:110,y:22,w:1200,h:36,max:24,min:18,v:s.tag,dl:200}):''),steps:Math.max(r.k||0,stepsIn(s.title,s.sub,s.text,s.value,s.label)),st}},
+  /* Quelle liegt auf dem Bild: unten etwas abdunkeln, damit sie lesbar bleibt */if(dark&&s.src)st.forEach(q=>q.w.forEach(w=>{w.shade=w.shade||.75}));
+  return{html:`<div class="f-s${r.on?' on':''}">${r.h}</div>`+(s.src?box({k:'d-src'+(dark?' on':''),x:110,y:1008,w:1200,h:34,max:23,min:18,v:s.src,dl:700}):'')+(s.tag?box({k:'d-tag'+(st[0]&&st[0].w.some(w=>w.r[1]<40&&w.r[0]<110&&w.r[2]>400)?' on':''),x:110,y:22,w:1200,h:36,max:24,min:18,v:s.tag,dl:200}):''),steps:Math.max(r.k||0,stepsIn(s.title,s.sub,s.text,s.value,s.label)),st}},
 /* Quellen: Alle Bilder stehen noch einmal als schmale Streifen nebeneinander */
 end(X){const A=(X.all.length?X.all:['']).slice(0,8),m=A.length,w=(600-12*(m-1))/m;return{st:[{w:A.map((src,i)=>{const x=i*(w+12);return{r:[x,0,w,H],f:[x+w/2-420,0,840,H],at:[.5,.45,1],src}})}]}},
 layer:X=>({screen:true,
