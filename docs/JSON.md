@@ -34,11 +34,12 @@ Decks als Code (`NAME.js`, `ENGINE.md`) funktionieren weiter. Sie sind nur noch 
 | `slides` | ja | Folien, siehe unten. Die Quellen-Folie hängt die Engine selbst an. |
 | `sources` | ja | Quellenverzeichnis, Einträge wie in `ENGINE.md` („Quellenverzeichnis“): Web `{title, site, author, date, url, accessed, short}`, Buch `{type: "book", author, year, title, publisher}`, Studie `{type: "paper", …}`, mitgegeben `given: true` |
 | `lang` | | `de` (Standard), `en`, `fr`, `es` … |
-| `design` | | die Bauweise der Präsentation: schlicht: `klartext`, `gliederung`, `punkt`, `tageslicht`, `magazin`, `nachtlicht`; bewegte Formen: `schwarm`, `kacheln`, `trennlinie`, `faden`, `tropfen`, `wellen`; Papier: `tafel`, `buch`, `pinnwand`, `papierschnitt`, `aquarell`, `faltplan`; Kamera und Raum: `fenster`, `karte`, `tiefenfahrt`, `vitrine`, `einzelteile`, `museum`, `zoom`; laut: `plakat`, `comic`, `laufband`, `schlagzeile`, `siebdruck`, `schwerkraft`; Technologie: `netz`, `netz3d`, `schichten`, `cockpit`, `leiterbahn`, `techhell`; nur auf ausdrücklichen Wunsch: `chat`, `editor`, `desktop`, `pixel`, `anzeigetafel` (Auswahl und eigene Felder wie `geo`, `via`, `chapter`, `part`: `DESIGNS.md`). Bestimmt Aufbau, Bewegung, Folienübergang und das durchgehende Element. Ohne `design`: klassischer Aufbau mit Leitobjekt. |
+| `design` | | die Bauweise der Präsentation: schlicht: `klartext`, `gliederung`, `punkt`, `tageslicht`, `magazin`, `nachtlicht`; bewegte Formen: `schwarm`, `kacheln`, `trennlinie`, `faden`, `tropfen`, `wellen`; Papier: `tafel`, `buch`, `pinnwand`, `papierschnitt`, `aquarell`, `faltplan`; Kamera und Raum: `fenster`, `karte`, `tiefenfahrt`, `vitrine`, `einzelteile`, `modell`, `museum`, `zoom`; laut: `plakat`, `comic`, `laufband`, `schlagzeile`, `siebdruck`, `schwerkraft`; Technologie: `netz`, `netz3d`, `schichten`, `cockpit`, `leiterbahn`, `techhell`; nur auf ausdrücklichen Wunsch: `chat`, `editor`, `desktop`, `pixel`, `anzeigetafel` (Auswahl und eigene Felder wie `geo`, `via`, `chapter`, `part`: `DESIGNS.md`). Bestimmt Aufbau, Bewegung, Folienübergang und das durchgehende Element. Ohne `design`: klassischer Aufbau mit Leitobjekt. |
 | `wild` | | `true` = laute Fassung (`papierschnitt`, `cockpit`, `tageslicht`, `nachtlicht`, `kacheln`, `trennlinie`, `faden`, `tropfen`, `aquarell`, `faltplan`, `karte`, `tiefenfahrt`, `museum`, `zoom`), `false` = ruhige Fassung (`comic`, `schwerkraft`). Nur setzen, wenn es ausdrücklich gewünscht ist. Andere Designs ändert es nicht |
 | `style` | | einer der 28 Styles (`KATALOG.md`, Abschnitt 3). Ohne Style: Grundfarben. |
 | `colors` | | Farben überschreiben: `bg`, `ink`, `mute`, `soft`, `accent`, `accent2` (`"#hex"`) |
 | `object` | | Leitobjekt (optional): `{"obj": NAME, "state": {…Startwerte}, "ease": {…}}`. `model` = beliebiges 3D-Modell (`.glb` aus der Bibliothek `"lib:NAME"`, aus `media` oder direkt als Adresse `"https://…/x.glb"`, Abschnitt „3D-Leitobjekt“), `earth` (Erde, Abschnitt „Erde“) oder `clip` (Video). Beide 3D-Objekte gibt es in mehreren **Looks** (Abschnitt „Looks“): nicht jedes Thema will ein Foto-Objekt. **Nicht jedes Deck braucht ein 3D-Objekt:** Ohne `object` tragen Typografie, Zahlen, Diagramme, Bilder und Effekte die Präsentation. Die alten gezeichneten Objekte aus `ENGINE.md` laufen noch, sind aber nicht mehr empfohlen: Sie sehen nach Basic Shapes aus. |
+| `models` | | eigene 3D-Modelle für `"src": "bau:NAME"`, Abschnitt „3D-Baukasten“ |
 | `duration`, `speakers`, `questions`, `sourceLevel` | | wie in `ENGINE.md`. `duration` (Minuten) ist die Zielzeit: Die Referentenansicht streckt ihren Zeitplan darauf und zeigt „+0:40 hinter Plan“. Nur angeben, wenn die Zeit vorgegeben ist. `questions` erscheinen in der Referentenansicht auf der Quellen-Folie als Karten. |
 | `concept` | | das Konzept in zwei Sätzen (nur zum Nachlesen, wird nicht angezeigt) |
 | `media` | | Bilder: `{"FOTO": "foto.jpg"}`, Datei in `engine/decks/NAME/`. In Folien dann `"img": "FOTO"`. Auch `"img": "data:image/jpeg;base64,…"` geht. `build.py` bettet die Bilder ein. **In die App direkt importierte JSON-Dateien** brauchen Bilder als `data:`-Adresse in `media` (die App sieht keine Dateien daneben). |
@@ -75,7 +76,7 @@ Tipps: Clip vorher auf 1280 × 720, H.264, ohne Ton, 10–25 s kürzen (`ffmpeg 
 
 Ein **echtes 3D-Modell** (glTF/GLB) als Leitobjekt, live gerendert mit three.js: echtes Licht, echtes Material, Spiegelungen, weicher Schatten. Die Engine bindet three.js (0,8 MB) nur ein, wenn ein Deck `model` oder `earth` benutzt.
 
-**Zuerst in die Bibliothek schauen.** `engine/library/` hat 31 fertige Modelle (Poly Haven, CC0): Liste mit `python engine/lib.py` oder in `KATALOG.md` (Abschnitt 2a). Ein Bibliotheksmodell braucht keinen Eintrag in `media`, `build.py` bettet es selbst ein:
+**Zuerst in die Bibliothek schauen.** `engine/library/` hat 32 fertige Modelle (Poly Haven, CC0, dazu ein Herz mit Innenleben): Liste mit `python engine/lib.py` oder in `KATALOG.md` (Abschnitt 2a). Ein Bibliotheksmodell braucht keinen Eintrag in `media`, `build.py` bettet es selbst ein:
 
 ```json
 "object": {"obj": "model", "state": {"src": "lib:bulb", "spin": 4, "emit": 0}},
@@ -111,11 +112,95 @@ Jedes Bibliotheksmodell hat eine gute Grundansicht (`view` in `library.json`). `
 - eine `data:model/gltf-binary;base64,…`-Adresse
 Die Engine passt jedes Modell automatisch in den Ausschnitt (Größe und Mitte). Nur `.glb` (alles in einer Datei), kein `.gltf` mit getrennten Texturen. Lizenz der Quelle prüfen und ins Quellenverzeichnis schreiben.
 
-**Neues Modell holen, nie zeichnen:** Passt kein Bibliotheksmodell, eins von Poly Haven (polyhaven.com/models, CC0) in die Bibliothek holen:
+**Passt keins?** Technisches, Schichten und Erklärmodelle selbst bauen (Abschnitt „3D-Baukasten“). Gegenstände mit echter Oberfläche von Poly Haven (polyhaven.com/models, CC0) in die Bibliothek holen:
 `python engine/lib.py add POLYHAVEN-ID NAME --title "Deutscher Titel" --topics "thema1,thema2"`
 Das lädt das Modell in 1k, packt es zu einer `.glb`, verkleinert die Texturen und trägt es in `library.json` ein. Danach in `zz-lib` (Testdeck aller Modelle) prüfen und bei Bedarf eine Grundansicht (`view`) eintragen. Ziel: unter 2 MB pro Modell. Poly-Haven-Modelle sind CC0 (keine Namensnennung nötig), ins Quellenverzeichnis schreiben ist trotzdem fair.
 
 Eigene Modelle (Blender, Kenney, Quaternius, alle frei) gehen auch: `.glb` in `engine/decks/NAME/`, Eintrag in `media`, `"src": "SCHLUESSEL"`.
+
+## 3D-Baukasten (`models`): Modelle, die mit der Präsentation entstehen
+
+Passt kein fertiges Modell, **bau das passende**: Unter `"models"` am Deck steht, wie es aussieht, das Leitobjekt zeigt es mit `"src": "bau:NAME"`. Jedes Modell besteht aus benannten Teilen und lässt sich auf Klick zerlegen, aufschneiden, beschriften und hervorheben, vor und zurück. Am einfachsten mit `"design": "modell"`, geht aber überall, wo `model` geht.
+
+```json
+"design": "modell",
+"object": {"obj": "model", "state": {"src": "bau:vulkan"}},
+"models": {
+  "vulkan": {"parts": [
+    {"id": "kruste", "name": "Erdkruste", "shape": "cylinder", "r": 2.4, "h": 1.3, "at": [0, -0.65, 0], "color": "#6A5747", "mat": "stone"},
+    {"id": "kegel", "name": "Vulkankegel", "shape": "lathe", "smooth": true, "profile": [[0, 0], [2.1, 0], [1.05, 0.72], [0.4, 1.62], [0.2, 1.5], [0, 1.44]], "noise": [0.05, 2.6], "color": "#5E6A4B", "color2": "#5A514C", "blend": "height", "cap": "#7C6455", "mat": "stone"},
+    {"id": "schlot", "name": "Schlot", "shape": "tube", "points": [[0, -1, 0], [0.05, -0.4, 0], [0, 1.47, 0]], "r": 0.1, "color": "#F0682A", "mat": "glow"},
+    {"id": "kammer", "name": "Magmakammer", "shape": "sphere", "r": 0.5, "scale": [1.5, 0.5, 1.1], "at": [0, -0.95, 0], "color": "#E9511F", "mat": "glow"}
+  ]}
+},
+"slides": [
+  {"layout": "stage", "title": "So sieht er innen aus", "obj": [{}, {"cut": 0.5, "labels": true}], "notes": ["…", "…"]}
+]
+```
+
+### Drei Wege zum Modell
+
+| Weg | wofür | Eintrag |
+|---|---|---|
+| **Teile bauen** | Technik, Aufbau, Schichten, Geologie, Astronomie, Schema einer Zelle: alles, was man aus klaren Körpern zusammensetzen kann | `{"parts": [ … ]}` |
+| **Erklärmodell** | Vektorraum (Bedeutung von Wörtern), neuronales Netz, Molekül | `{"kind": "vectors"}`, `{"kind": "network", …}`, `{"kind": "molecule", …}` |
+| **Datei** | Organisches und Figuren (Herz, Knochen, Tiere, Personen). Nie aus Körpern nachbauen, das sieht nach Basic Shapes aus | `{"file": "lib:herz"}`, ein Schlüssel aus `media` oder `"https://…/x.glb"` |
+
+### Teile (`parts`)
+
+Einheit und Größe sind egal, das Modell wird eingepasst. y zeigt nach oben, z zum Publikum. Winkel in Grad.
+
+| Feld | Bedeutung |
+|---|---|
+| `id`, `name` | `id` = kurzer Name für die Befehle (Pflicht, eindeutig), `name` = Beschriftung. Beides auch zweisprachig: `{"de": "Gehäuse", "en": "Casing"}` |
+| `shape` oder `shapes` | eine Form, oder eine Liste von Formen, die zusammen ein Teil sind (jede mit eigenen `at`, `rot`, `color`, `mat`) |
+| `at`, `rot`, `scale` | Lage `[x, y, z]`, Drehung `[x, y, z]`, Größe (Zahl oder `[x, y, z]`) |
+| `color`, `color2` | Farbe. Mit `color2` fleckig gemischt (`grain` = Feinheit, Standard 3) oder mit `"blend": "height"` von unten nach oben |
+| `mat` | `matte` (Standard), `gloss`, `metal`, `rubber`, `stone`, `wet` (Organe), `glass` (durchsichtig), `glow` (leuchtet). Feiner: `rough` 0–1, `opacity` 0–1 |
+| `noise` | `[Stärke, Feinheit]`: unregelmäßige Oberfläche für Stein, Berghang, Zellhaut, z. B. `[0.05, 2.5]` |
+| `repeat` | `{"n": 8, "axis": "y"}` = im Kreis verteilt, `{"n": 5, "step": [0.4, 0, 0]}` = in einer Reihe, dazu `turn` = Drehung je Stück |
+| `out` | Weg beim Zerlegen `[x, y, z]`. Ohne: automatisch (entlang der längsten Achse, Schalen nebeneinander, sonst nach außen). Am Modell erzwingen: `"explode": "x"`, `"y"`, `"z"`, `"radial"`, `"schalen"` |
+| `cap` | Farbe der Schnittfläche (sonst `color`), `false` = hohl. `"cut": false` = dieses Teil wird nie geschnitten |
+
+| Form | Felder |
+|---|---|
+| `sphere` | `r` |
+| `box` | `size [x, y, z]`, `round` (Kantenradius) |
+| `cylinder` | `r`, `h`, `r2` (oberer Radius), `ri` (Innenradius = Rohr), `round`. `disc`, `ring`, `cone` sind Kurzformen |
+| `lathe` | Drehkörper: `profile [[Radius, Höhe], …]` von unten nach oben, `smooth: true` = weiche Kurve, `round` = gerundete Ecken, `arc: 270` = Teilstück (offene Erde, Tortenstück). Die wichtigste Form: Flaschen, Kegel, Kolben, Gehäuse |
+| `plate` | Platte mit beliebigem Umriss: `outline [[x, y], …]`, `depth`, `holes [{"x", "y", "r"}]`, `smooth`, `round` |
+| `tube` | Rohr, Kabel, Ader, Gang: `points [[x, y, z], …]`, `r`, `closed` |
+| `rod`, `arrow` | Stab und Pfeil: `from`, `to`, `r` |
+| `torus`, `capsule` | `r`, `w` (Dicke) / `r`, `h` |
+| `gear`, `spring` | `teeth`, `r`, `depth`, `spokes`, `hole` / `turns`, `r`, `h`, `w` |
+| `surface` | Gelände oder Funktion: `heights` = Zeilen mit Höhen (hinten → vorn), `size [Breite, Tiefe]`, `h` = Maßstab |
+| `dots` | viele kleine Kugeln: `points` oder `n` Stück in einer Kugel `r` (`shell: true` = nur außen), `w` = Größe |
+
+**Damit es gut aussieht:** 4 bis 8 Teile. Mehrere Körper pro Teil (`shapes`), damit jedes Teil Details hat (Rand, Nut, Bohrung, Schraube). Gedeckte Farben, höchstens eine kräftige für das, worum es geht. Schichten, die einzeln einen Namen verdienen, auch als einzelne Teile. Teile dürfen ineinanderstecken: Liegen zwei in derselben Ebene, ist immer das kleinere vorn. Maße und Aufbau an einer Quelle prüfen und sagen, wenn es ein vereinfachtes Schema ist.
+
+### Erklärmodelle
+
+- **Vektorraum:** `{"kind": "vectors"}`, die Wörter stehen im Zustand: `"obj": [{"src": "bau:raum", "words": ["Wasserflasche", "Thermoskanne"]}, {"words": ["Wasserflasche", "Thermoskanne", "Fußballtrikot"]}]`. Das erste Wort ist der Bezug, Bögen und Zahlen zeigen die Ähnlichkeit (1 = gleiche Bedeutung, 0 = nichts gemeinsam). Höchstens acht Wörter. Die Zahlen kommen aus echten Wortvektoren (spaCy, CC0, 30.000 deutsche und 25.000 englische Wörter liegen bei), die Lage auf der Kugel ist darauf angenähert: Mit vielen Wörtern stimmen die Abstände nur ungefähr, die Zahlen genau. **Live im Vortrag:** Auf solchen Folien hat die Referentenansicht den Knopf „Wörter eingeben“, das Publikum sieht jedes Wort sofort (`"live": 0` schaltet ihn ab). Wörter außerhalb der Liste meldet `build.py`.
+- **Neuronales Netz:** `{"kind": "network", "layers": [4, 6, 6, 3], "names": ["Eingabe", "Schicht 1", "Schicht 2", "Ausgabe"]}`. Teile `schicht1`, `schicht2` … und `kanten1` …, `"flow": 1` lässt das Signal durchlaufen. Farben `color`, `colors` (je Schicht), `edge`.
+- **Molekül:** `{"kind": "molecule", "atoms": [["O", 0, 0, 0], ["H", 0.76, -0.59, 0], ["H", -0.76, -0.59, 0]], "bonds": [[0, 1], [0, 2]], "names": {"O": "Sauerstoff", "H": "Wasserstoff"}}`. Koordinaten in Ångström (aus PubChem o. Ä.), dritte Zahl in `bonds` = Doppel- oder Dreifachbindung. Teile `O1`, `H1`, `H2`, `bindungen`.
+
+### Fertige Dateien
+
+`{"file": "lib:herz"}` hat schon benannte Teile: `kammern`, `vorhof-links`, `vorhof-rechts`, `aorta`, `lungenarterie`, `lungenvenen`, `hohlvene-oben`, `hohlvene-unten`, `kranzarterien`, `kranzvenen`, `mitralklappe`, `trikuspidalklappe`, `aortenklappe`, `pulmonalklappe`, `papillarmuskeln`. Die Quelle (CC BY 4.0) hängt die Engine selbst ans Quellenverzeichnis. Eigene `.glb` mit mehreren Netzen: `"parts": {"motor": {"node": "Mesh_012", "name": "Motor"}}` ordnet Namen zu (`node` auch als Liste). Die meisten Fotoscans haben innen nichts: Zerlegen und Schneiden lohnt nur bei Dateien mit echten Einzelteilen. Lizenz der Datei prüfen.
+
+### Befehle im Zustand (`obj`, ein Eintrag pro Klick)
+
+| Feld | Wirkung |
+|---|---|
+| `explode` | 0 → 1: Teile fahren auseinander, zurück auf 0 setzt sie zusammen |
+| `cut` | 0 → 1: Schnitt von vorn nach hinten, `0.5` = genau durch die Mitte. `cutdir [x, y, z]` = andere Richtung (`[0, 1, 0]` von oben, `[1, 0, 0]` von rechts) |
+| `labels` | `true` = alle Teile mit Namen, oder eine Liste `["schlot", {"part": "kammer", "text": "Hier sammelt sich Magma"}]`. Mehr als acht werden unübersichtlich. Die Schrift sucht sich selbst einen freien Platz, die Linie trifft immer eine sichtbare Stelle |
+| `hl` | diese Teile hervorheben, der Rest wird blass (`dim` 0–1, Standard 0.8) |
+| `show` | nur diese Teile zeigen, der Rest verschwindet |
+| `focus` | Kamera fährt an ein Teil heran (`"kolben"` oder Liste), `fz` = Vergrößerung zusätzlich. Leer = zurück |
+| `rotY`, `rotX` | Modell drehen, wie bei jedem `model` |
+
+Ein gutes Muster pro Folie: ganz zeigen → aufschneiden mit `labels` → ein Teil mit `hl` oder `focus` erklären. Pro Klick nur ein neuer Schritt. Zerlegen und Schneiden gleichzeitig ist unübersichtlich. Alle Befehle gehen auch bei `lib:microscope` (Teile `tubus`, `revolver`, `tisch`, `triebknopf`, `kondensor`, `spiegel`, `spiegelarm`, `fuss`) und bei anderen Dateien mit mehreren Netzen, dort heißen die Teile wie in der Datei.
 
 ## Erde (`earth`)
 
@@ -290,7 +375,7 @@ Jedes Textfeld ist ein String oder ein Objekt mit Effekt:
 - Wenig Text: Überschriften bis etwa 8 Wörter, Punkte bis etwa 6 Wörter, höchstens 5 Punkte.
 - Vorlagen abwechseln, nie zweimal dieselbe direkt hintereinander (außer bewusst).
 - Das Leitobjekt spielt auf jeder Folie mit (`obj`), nicht nur Deko. Auf `big` und `stage` ist es groß: Da passiert etwas.
-- Das Leitobjekt ist ein echtes Modell (Bibliothek, eigene `.glb` oder Adresse), die Erde oder ein Video, im passenden Look. Nie ein Objekt aus Grundformen zeichnen lassen (sieht nach Basic Shapes aus). Passt kein Objekt zum Thema, lieber ohne `object` arbeiten als ein beliebiges nehmen.
+- Das Leitobjekt ist ein echtes Modell (Bibliothek, `.glb`, oder mit dem 3D-Baukasten gebaut), die Erde oder ein Video, im passenden Look. Gebaute Modelle brauchen Details und echte Funktion (Schnitt, Teile, Beschriftung), ein Würfel mit Kugel drauf ist keins. Passt kein Objekt zum Thema, lieber ohne `object` arbeiten als ein beliebiges nehmen.
 - Ein Style, ein Leitobjekt, 2–3 Effekte, ein Bild-Look pro Deck. Lieber ruhig und sauber als viel.
 - Keine Muster von KI-Vorlagen: kein `tag` über jeder Folie, keine Großbuchstaben-Etiketten, kein einzeln eingefärbtes Wort in Überschriften, Nummern (01, 02 …) nur, wenn der Inhalt wirklich eine Reihenfolge ist.
 - Jede Zahl bekommt `src`, und `src` nennt einen Eintrag aus `sources` (`site` oder `short`).

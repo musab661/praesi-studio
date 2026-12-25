@@ -233,6 +233,20 @@ def model_errors(spec):
                     q = str(q.get('part') or q.get('id')) if isinstance(q, dict) else str(q)
                     if q and q != 'all' and q.lower() not in ids: err.append(f'Folie {i+1}: "{f}" nennt das Teil "{q}", das es in "{cur}" nicht gibt. Vorhanden: {", ".join(sorted(ids))}')
     return err
+def missing_words(spec):
+    """Vektorraum: Wörter, die nicht in der mitgelieferten Liste stehen, erscheinen nicht. Gleiche Regel wie wort() in bau.js (Grundform ohne Endung zählt)"""
+    M = spec.get('models') or {}; cur = None; miss = []
+    for st in obj_states(spec):
+        cur = st.get('src', cur); m = M.get(str(cur or '')[4:]) if str(cur or '').startswith('bau:') else None; W = st.get('words')
+        if not (isinstance(m, dict) and m.get('kind') == 'vectors' and W): continue
+        l = 'de' if str(m.get('lang') or spec.get('lang') or 'de').lower().startswith('de') else 'en'; f = os.path.join(LIBDIR, f'worte-{l}.bin')
+        if not os.path.exists(f): continue
+        b = open(f, 'rb').read(); n = int.from_bytes(b[:4], 'little'); have = set(b[4 + n:4 + n + json.loads(b[4:4 + n])['bytes']].decode().split('\n')); have |= {w.lower() for w in have}
+        ends = ('', 'es', 's', 'en', 'n', 'ern', 'er', 'e') if l == 'de' else ('', 'es', 's', 'ing', 'ed', 'ly', 'd')
+        for w in (W.get(l) or [] if isinstance(W, dict) else W):
+            t = re.sub(r'[.,;:!?"„“]', '', str(w).strip())
+            if not any((t[:len(t) - len(e)] in have or t[:len(t) - len(e)].lower() in have) for e in ends if t.endswith(e) and (not e or len(t) - len(e) > 2)): miss.append(w)
+    return list(dict.fromkeys(miss))
 def json_deck(name, path):
     """JSON-Deck (Format stagelo-deck/1, docs/JSON.md) prüfen und in Deck-Quelltext für den allgemeinen Kern verwandeln."""
     try: spec = json.load(open(path, encoding='utf-8-sig'))  # utf-8-sig: auch Dateien mit BOM (Windows-Editor) lesen
@@ -251,6 +265,7 @@ def json_deck(name, path):
         if im and not re.match(r'data:|https?:', im) and im not in (spec.get('media') or {}): err.append(f'Folie {i+1}: Bild "{im}" steht nicht in "media"')
     err += model_errors(spec)
     if err: sys.exit(f'{name}.json:\n  ' + '\n  '.join(err))
+    if (w := missing_words(spec)): print(f'  Hinweis: Diese Wörter stehen nicht in der Wortliste und fehlen im Vektorraum: {", ".join(w)}. Ein allgemeineres Wort nehmen.')
     # Bilder direkt als data:-Adresse in die Daten legen (die Präsentation läuft offline und ist eine einzige Datei)
     MIME = MIMES; embed_media(spec, name)
     # Dateien aus dem Netz ("src": "https://…/modell.glb", Bilder, Videos) einmal laden und einbetten: Die Präsentation läuft danach offline.

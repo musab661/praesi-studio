@@ -1,5 +1,5 @@
 {
- "_info": "3D-Modelle für das Leitobjekt \"model\": src \"lib:NAME\". Quelle Poly Haven (polyhaven.com), Lizenz CC0, heruntergeladen mit engine/lib.py (Powered by Poly Haven). \"view\" = gute Grundansicht (teile = Namen der Einzelteile, folge = in welcher Reihenfolge das Design \"einzelteile\" sie zeigt); rotX, rotY, zoom, fx, fy im Deck gelten zusätzlich. Erde (obj \"earth\"): earth-*.jpg, Solar System Scope (solarsystemscope.com/textures), CC BY 4.0, nach NASA-Daten.",
+ "_info": "3D-Modelle für das Leitobjekt \"model\": src \"lib:NAME\". Quelle Poly Haven (polyhaven.com), Lizenz CC0, heruntergeladen mit engine/lib.py (Powered by Poly Haven). Ausnahme: herz (BodyParts3D, CC BY 4.0, engine/herz.py), dessen Quelle die Engine selbst ins Quellenverzeichnis setzt (\"credit\"). \"parts\" = Namen der Teile für den 3D-Baukasten. \"view\" = gute Grundansicht (teile = Namen der Einzelteile, folge = in welcher Reihenfolge das Design \"einzelteile\" sie zeigt); rotX, rotY, zoom, fx, fy im Deck gelten zusätzlich. Erde (obj \"earth\"): earth-*.jpg, Solar System Scope (solarsystemscope.com/textures), CC BY 4.0, nach NASA-Daten.",
  "models": {
   "apple": {
    "file": "apple.glb",
@@ -391,6 +391,16 @@
      "kondensor": "condenser",
      "spiegel": "mirror_base",
      "spiegelarm": "mirror_arm"
+    },
+    "parts": {
+     "tubus": {"out": [-0.4, -0.2, 0], "node": "vintage_microscope_eye_piece", "name": {"de": "Tubus mit Okular", "en": "Tube with eyepiece"}},
+     "revolver": {"out": [0.42, 0.1, 0], "node": "vintage_microscope_revolver", "name": {"de": "Objektivrevolver", "en": "Revolving nosepiece"}},
+     "tisch": {"out": [0, 0.12, 0], "node": "vintage_microscope_rack_mount_support", "name": {"de": "Objekttisch mit Stativ", "en": "Stage and stand"}},
+     "triebknopf": {"out": [0.42, 0.12, 0], "node": "vintage_microscope_adjustment", "name": {"de": "Triebknopf", "en": "Focus knob"}},
+     "kondensor": {"out": [0.42, 0.06, 0], "node": "vintage_microscope_condenser", "name": {"de": "Kondensor", "en": "Condenser"}},
+     "spiegel": {"out": [0.42, -0.17, 0], "node": "vintage_microscope_mirror_base", "name": {"de": "Spiegel", "en": "Mirror"}},
+     "spiegelarm": {"out": [0.42, -0.03, 0], "node": "vintage_microscope_mirror_arm", "name": {"de": "Spiegelhalter", "en": "Mirror arm"}},
+     "fuss": {"out": [0, -0.08, 0], "node": "vintage_microscope_base", "name": {"de": "Fuß", "en": "Base"}}
     },
     "folge": [
      "tisch",

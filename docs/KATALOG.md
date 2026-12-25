@@ -6,7 +6,7 @@ Die Engine hat jetzt weit über 100 Bausteine. Das ist nur dann ein Vorteil, wen
 
 1. **Kernbild finden** (Abschnitt 2): Welches Bild steckt im Inhalt? Daraus folgt das Konzept und meist schon das Leitobjekt.
 2. **Style wählen** (Abschnitt 3): nach Epoche, Fach und Stimmung, nicht nach Lieblingsfarbe. Danach höchstens `--accent` und ein, zwei Farben im Deck-CSS anpassen.
-3. **Durchgehendes Element wählen**: genau eins, das sich durch alle Folien zieht und verwandelt. Das kann ein Leitobjekt sein, muss aber nicht: Punkte, eine Linie, Flächen, eine Straße oder die Buchstaben der Überschriften tragen eine Präsentation genauso (Abschnitt 2b). Wenn Leitobjekt, dann ein echtes: ein 3D-Modell aus der Bibliothek (`"obj": "model"`, `"src": "lib:NAME"`, Liste in Abschnitt 2a), die echte Erde (`"obj": "earth"`) oder ein Video (`"obj": "clip"`). Die alten gezeichneten Objekte (`book`, `gears`, `bulb`, `globe` …) nicht mehr verwenden: Sie sehen nach einfachen Formen und KI aus.
+3. **Durchgehendes Element wählen**: genau eins, das sich durch alle Folien zieht und verwandelt. Das kann ein Leitobjekt sein, muss aber nicht: Punkte, eine Linie, Flächen, eine Straße oder die Buchstaben der Überschriften tragen eine Präsentation genauso (Abschnitt 2b). Wenn Leitobjekt, dann ein echtes: ein 3D-Modell aus der Bibliothek (`"obj": "model"`, `"src": "lib:NAME"`, Liste in Abschnitt 2a) oder eins aus dem 3D-Baukasten (Ende von 2a), die echte Erde (`"obj": "earth"`) oder ein Video (`"obj": "clip"`). Die alten gezeichneten Objekte (`book`, `gears`, `bulb`, `globe` …) nicht mehr verwenden: Sie sehen nach einfachen Formen und KI aus.
 4. **Effekte wählen**: zwei bis drei Effekte, die eine Bedeutung tragen (Abschnitt 4). Jeder darf mehrmals vorkommen, aber nicht jeder auf jeder Folie.
 5. **Layouts pro Folie** (Abschnitt 5): Abwechslung, aber ein festes Raster für die ganze Präsentation.
 
@@ -61,7 +61,7 @@ Ein Konzept ist ein Bild, das sich durch die ganze Präsentation verwandelt und 
 Neues Konzept erfinden, wenn keins wirklich passt: Frag „Was würde ein Erklärvideo zu diesem Thema als durchgehendes Bild nehmen?“ und prüfe, ob das Objekt in **jedem** Abschnitt etwas Sinnvolles tun kann. Fehlt das passende Modell: `python engine/lib.py add POLYHAVEN_ID NAME --title "…" --topics "…"` (Poly Haven, CC0, kostenlos) oder ein Video als `clip` (Pexels). **Nie selbst zeichnen.**
 
 ### 2a. Bibliothek: echte 3D-Modelle (`"obj": "model"`, `"src": "lib:NAME"`)
-Alle von Poly Haven (Fotoscans und Modelle von echten Gegenständen, Lizenz CC0). Jedes Modell hat eine gute Grundansicht, `rotY`, `rotX`, `zoom`, `fx`, `fy` im Deck gelten zusätzlich. Liste im Terminal: `python engine/lib.py`.
+Alle außer `herz` von Poly Haven (Fotoscans und Modelle von echten Gegenständen, Lizenz CC0). Jedes Modell hat eine gute Grundansicht, `rotY`, `rotX`, `zoom`, `fx`, `fy` im Deck gelten zusätzlich. Liste im Terminal: `python engine/lib.py`.
 
 | src | Objekt | Themen |
 |---|---|---|
@@ -77,6 +77,7 @@ Alle von Poly Haven (Fotoscans und Modelle von echten Gegenständen, Lizenz CC0)
 | `lib:elephant` | Holzelefant | Tiere, Afrika, Indien, Artenschutz, Kultur |
 | `lib:gamepad` | Gamepad | Videospiele, Medien, Jugend, Unterhaltung, Digitalisierung |
 | `lib:gasmask` | Gasmaske | Erster Weltkrieg, Chemie, Krieg, Luftverschmutzung, Schutz |
+| `lib:herz` | Herz mit 15 Teilen, innen echt (Klappen, Kammern) | Biologie, Medizin, Kreislauf, Sport (BodyParts3D, CC BY 4.0, Quelle setzt die Engine selbst) |
 | `lib:horse` | Pferdekopf-Skulptur | Kunst, Antike, Pferde, Skulptur, Mythologie |
 | `lib:laptop` | Alter Laptop | Informatik, Internet, Digitalisierung, Computer, Technik |
 | `lib:megaphone` | Megafon | Protest, Demokratie, Politik, Rhetorik, Kommunikation |
@@ -97,6 +98,19 @@ Alle von Poly Haven (Fotoscans und Modelle von echten Gegenständen, Lizenz CC0)
 | `lib:vase` | Antike Vase | Antike, Griechenland, Kunst, Archäologie, Handwerk |
 | `lib:watch` | Taschenuhr | Zeit, Geschichte, Industrialisierung, Pünktlichkeit, Physik |
 | `earth` (eigenes obj) | Erde aus Satellitenbildern | Geografie, Länder, Migration, Handel, Klima, Raumfahrt (Texturen: Solar System Scope, CC BY 4.0) |
+
+**Nichts dabei? Selbst bauen** (`JSON.md`, „3D-Baukasten“, am besten mit `"design": "modell"`). Was gut geht:
+
+| Thema | Modell | Moment beim Klicken |
+|---|---|---|
+| Wie versteht eine KI Wörter? | Vektorraum (`kind: "vectors"`) | zwei Begriffe rein, dann einer, der nicht passt. Danach das Publikum Wörter rufen lassen |
+| Neuronale Netze | `kind: "network"` | Signal läuft durch (`flow`) |
+| Wasser, CO₂, Koffein | `kind: "molecule"` | Bindungen hervorheben |
+| Akku, Motor, Lautsprecher, Kamera | Drehkörper, Rohre, Platten als Teile | aufschneiden, dann zerlegen |
+| Erde, Vulkan, Boden, Gletscher | Schichten als `lathe` mit `arc: 270` oder ein Block mit `cut` | Schicht für Schicht mit `hl` |
+| Zelle, Virus, Atom | durchsichtige Hülle (`glass`), innen Teile, `dots` für Ribosomen oder Proteine | Hülle weg mit `show`, ein Teil mit `focus` |
+| Sonnensystem, Umlaufbahnen | Kugeln und `torus` | näher heran mit `focus` |
+| Herz, Organe, Tiere, Menschen | nie selbst bauen, `lib:herz` oder eine `.glb` mit freier Lizenz | aufschneiden, Klappen beschriften |
 
 ### 2b. Durchgehendes Element ohne 3D-Modell (`JSON.md`, „Punkte, Linie, Flächen“)
 
@@ -202,7 +216,7 @@ Ränder links und rechts 170–200 px, oben 70 (Etikett), unten 1000 (Quelle). I
 
 ## 6. Rezepte (fertige Kombinationen zum Abwandeln)
 
-Leitobjekte nur aus der Bibliothek (`lib:NAME`, Abschnitt 2a), die Erde (`earth`) oder ein echtes Video (`clip`).
+Leitobjekte nur aus der Bibliothek (`lib:NAME`, Abschnitt 2a) oder dem 3D-Baukasten, die Erde (`earth`) oder ein echtes Video (`clip`).
 
 - **Kalter Krieg (Geschichte)**: `dossier` · `lib:camera` (Spionage, dreht sich zur Linse) · `redact` + `stamp` + `calendar` · Bilder `img-mono img-grain` · Layouts L1, L5, L16, L7.
 - **Klimawandel (Erdkunde)**: `datajournal` · `earth` (dreht sich zu betroffenen Regionen, `night` für Energieverbrauch) · `race` + `ring` + `compare` · Bilder `img-round` · L2, L11, L12, L20.

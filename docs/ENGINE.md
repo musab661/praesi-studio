@@ -9,13 +9,14 @@
 - `engine/fx.js` + `engine/fx.css`: Effekte auf der Folie (Schreibmaschine, Fallblatt, Zählwerk, Buchstaben-Umbau, Karte, Spotlight).
 - `engine/fx2.js` + `engine/fx2.css`: 34 weitere Effekte (Text, Anmerken, Daten, Bild, Ablauf), siehe „Mehr Effekte“.
 - `engine/objects2.js`: 19 weitere Leitobjekte (Zahnräder, Rakete, Glühbirne, Atom, Münzen …), siehe „Mehr Leitobjekte“.
+- `engine/bau.js`: **3D-Baukasten** `BAU`: Modelle, die mit der Präsentation entstehen, und alles, was sich an benannten Teilen bewegt (Zerlegen, Schnitt, Hervorheben, Beschriftung, Vektorraum), siehe „3D-Baukasten“.
 - `engine/looks.css`: Bild-Behandlungen (`img-*`) und Hintergründe (`bg-*`), siehe „Looks“.
 - `engine/styles/NAME.css`: 28 Farbwelten (Farben, Schriften, Hintergrund) für den klassischen Aufbau, im Deck mit `"style": "NAME"`. Seit Phase 3b nicht mehr in der Galerie der App; ältere Decks laufen weiter damit. Neue Präsentationen nehmen ein Design (`docs/DESIGNS.md`).
 - `docs/KATALOG.md`: **welcher Baustein wofür**: Konzepte, Layouts, Auswahlregeln. Vor jeder neuen Präsentation lesen.
 - `engine/assets/world.js`: Ländergrenzen aller Staaten (Natural Earth 1:110 Mio., gemeinfrei). Wird nur eingebettet, wenn ein Deck `K.world(`, `"country"` oder `obj: 'globe'` benutzt.
 - `engine/formen.js`: fertige Formen für Punkte, Linie und Flächen (`FORM`), aus denen JSON-Decks ihr durchgehendes Element bauen (`docs/JSON.md`, „Punkte, Linie, Flächen“).
 - `engine/json.js` + `engine/json.css`: **JSON-Decks** (Format in `docs/JSON.md`): Folienvorlagen, die aus reinen Daten eine Präsentation bauen. **Neue Präsentationen entstehen so.**
-- `engine/design.js` + `engine/designs/`: **Designs** (`docs/DESIGNS.md`): 42 Bauweisen (37 in der Galerie, 5 nur auf Wunsch) mit eigenem Aufbau, eigener Bewegung, eigenem Folienübergang und eigenem durchgehenden Element, im JSON-Deck mit `"design": "NAME"`.
+- `engine/design.js` + `engine/designs/`: **Designs** (`docs/DESIGNS.md`): 43 Bauweisen (38 in der Galerie, 5 nur auf Wunsch) mit eigenem Aufbau, eigener Bewegung, eigenem Folienübergang und eigenem durchgehenden Element, im JSON-Deck mit `"design": "NAME"`.
 - `engine/decks/NAME.js` (+ optional `NAME.css`, Medien in `engine/decks/NAME/`): eine Präsentation als Code (nur noch für Sonderfälle, die JSON nicht kann). Neu: `engine/decks/NAME.json`.
 - `engine/build.py` baut alles nach `decks/`: eine HTML-Datei pro Präsentation, Schriften und Medien eingebettet, offline lauffähig.
 - `engine/motion.py` prüft jeden Übergang und Klick etwa 60-mal pro Sekunde: Überlappung von Alt und Neu, Leitobjekt über Text, Sprünge, Aufblitzen (`python engine/motion.py NAME`, Bericht in `checks/NAME/bewegung.txt`).
@@ -189,6 +190,16 @@ Setzt ein Design in `setup` `OBJ.model.split = 8` (höchstens so viele Teile), w
 
 Gezeichnet wird alles in einem Durchgang auf der Grafikkarte (`m3TeileEins`) und nur einmal auf die Bühne kopiert. Blasse Teile werden dafür mit `bg` übermalt, der Zustand braucht also die echte Hintergrundfarbe, und sie muss einfarbig sein. Nur mit einem anderen `look` als `real` gilt noch der alte Weg (`m3Teile`, ein Vollbild je Deckkraft): Der ruckelt auf dem iPad.
 
+### 3D-Baukasten (`bau.js`)
+Beschreibung der Felder für Decks: `docs/JSON.md`, „3D-Baukasten“. Hier, wie es funktioniert:
+- **Aufteilung:** `objects2.js` macht Kamera, Licht und Looks (`OBJ.model`), `bau.js` die Teile. `BAU.deck(spec)` macht die Modelle des Decks bekannt, `BAU.quellen(spec)` hängt Pflicht-Quellen an (`view.credit` in `library.json`). Ein Modell hat Teile (`E.stk`), wenn es unter `models` steht oder das Deck eins der Felder `explode`, `cut`, `hl`, `focus`, `labels`, `show` benutzt. Alle anderen Decks laufen unverändert.
+- **Bewegung:** Jeder Wert läuft auf einer eigenen Feder (`lauf`) vom sichtbaren Stand mit dem vorhandenen Schwung weiter, auch beim Zurückklicken. Zerlegen und Schnitt laufen je Modell, damit ein neues Modell nicht die halbe Bewegung des alten erbt.
+- **Schnitt:** eine Schnittebene je Teil. Die Schnittfläche entsteht im Schablonenspeicher: Rückseiten zählen +1, Vorderseiten −1, wo etwas übrig bleibt, liegt die Ebene im Inneren. Das klappt nur bei geschlossenen Netzen (`dicht` prüft das). Jede Form im Baukasten muss geschlossen sein, neue Formen damit prüfen.
+- **Gleiche Ebene:** Bei Teilen, die genau aufeinanderliegen, liegt immer das kleinere vorn (`t.rang`), sonst flackern dort beide Farben.
+- **Beschriftung:** `karte` zeichnet das Modell einmal klein und unsichtbar, jedes Teil in eigener Farbe. So trifft jede Linie eine Stelle, die man sieht. Berechnet wird nur bei einem neuen Zustand, nicht pro Bild.
+- **Wörter:** `library/worte-de.bin` und `worte-en.bin` (aus `engine/worte.py`, Vektoren von spaCy/Explosion, CC0) werden nur eingebettet, wenn ein Deck einen Vektorraum hat.
+- **Herz:** `engine/herz.py` baut `library/herz.glb` aus BodyParts3D 4.0 (CC BY 4.0).
+
 ### Mehr Leitobjekte (aus `objects2.js`)
 Wie die fertigen Objekte: `{type: 'object', obj: 'NAME', state: {…}, park: {a: 0}}`. Listen (`stacks`, `shells`) auf allen Folien gleich lang lassen. Die Objekte zeichnen keinen Text, Zahlen und Namen kommen als HTML daneben. Beispiele: `engine/decks/leitobjekte2.js`.
 - `gears` Zahnräder: `size, n` (1–4 Räder, neue wachsen aus dem Eingriff), `turn, spin, jam` (0 → 1 blockiert), Farben `c1–c4, hub`.
@@ -347,7 +358,7 @@ Aufbau im Querformat (iPad im Vollbild): links groß das Skript („Jetzt“ und
 - **Farben** kommen aus dem Deck (`--bg`, `--ink`, `--accent`; ältere Decks `--startbg`/`--startink`). `themeUI()` prüft den Kontrast: Schrift auf dem Weiter-Knopf wird schwarz oder weiß, ein zu schwacher Akzent fällt auf die Schriftfarbe zurück. In der App meldet die Seite `{type:'theme', bg, dark}`, damit die Leiste oben dieselbe Farbe bekommt.
 - **Zeitplan** pro Klick-Zustand: Wörter ÷ 2,3 pro Sekunde + Pausen (`@N`) + 1,5 s. Mit `duration` wird alles auf die Zielzeit gestreckt („Ziel 10:00“), ohne heißt es „Ziel ≈ m:ss“. Bei unter 20 Wörtern Sprechtext gibt es keinen Plan, nur die Uhr. Ein Probelauf, der bis zum Ende geht und mindestens 3/4 der Zielzeit dauert, wird gespeichert (`localStorage` `praesi-runs-ID`, die letzten 5); danach rechnet der Plan mit den gemessenen Zeiten.
 - **Abweichung:** „Im Plan“ (unter 5 s), sonst „+m:ss hinter Plan“ bzw. „−m:ss vor Plan“. Ab 20 s hinter dem Plan werden `~`-Zeilen ausgeblendet, ab 20 s davor `+`-Zeilen eingeblendet (Chip oben sagt es an). Die Uhr startet mit dem ersten Weiter; Antippen hält sie an, „Uhr auf 0“ setzt Uhr und Probelauf zurück.
-- **Werkzeuge:** Stichpunkte/Ausformuliert (Standard: ausformuliert), Üben (jedes Antippen schaltet weiter: nur Anfangsbuchstaben → nur die Folie, Antippen des Skripts zeigt den Text → aus; Übungen nutzen immer den ausformulierten Text), Rückfragen (alle als Liste), Übersicht (alle Folien mit Titel), Video, A−/A+ (Skript-Größe, gespeichert), Umfrage.
+- **Werkzeuge:** Stichpunkte/Ausformuliert (Standard: ausformuliert), Üben (jedes Antippen schaltet weiter: nur Anfangsbuchstaben → nur die Folie, Antippen des Skripts zeigt den Text → aus; Übungen nutzen immer den ausformulierten Text), Rückfragen (alle als Liste), Übersicht (alle Folien mit Titel), Video, A−/A+ (Skript-Größe, gespeichert), Umfrage, Wörter eingeben (nur auf Folien mit Vektorraum: Panel links oben, Vorschläge beim Tippen, das Publikum sieht jedes Wort sofort).
 - **Quellen-Folie:** Hat das Deck `questions`, zeigt das Skript dort statt des Sprechtexts die Rückfragen als Karten (Antippen vergrößert eine), weil dort meist die Diskussion beginnt.
 - **Folientitel** für Zähler und Ablauf: `title` der Folie, sonst die erste Überschrift (`h1, h2, .h, h3`). JSON-Decks setzen `title` selbst (aus `title`, `question`, `tag`, Zahl + Beschriftung …).
 - **Größen:** Hochformat (ab 601 px Breite): beide Folien oben nebeneinander, darunter Skript und Rückfragen. Handy (bis 600 px Breite, z. B. Partner per Link): Skript groß, Folien klein, ohne Rückfragen-Kasten. Querformat unter 500 px Höhe: ohne nächste Folie und Rückfragen.
@@ -366,7 +377,7 @@ Aufbau im Querformat (iPad im Vollbild): links groß das Skript („Jetzt“ und
 2. **Gleiches Safari** (zwei Fenster): BroadcastChannel `praesi-<id>`.
 3. **Server**: `GET sync/ping` → `ok`, `POST sync/msg`, `GET sync/events` (Server-Sent Events). Der Server merkt sich den letzten Stand pro Präsentation. Die Server nehmen IPv4 und IPv6 an (im iPhone-Hotspot ab iOS 18 erreichen sich Geräte nur über IPv6). So arbeiten `decks/server.py` am PC und der Partner-Server der iPad-App (Adresse mit Zugangscode, siehe `docs/APP.md`).
 
-Nachrichten: `{type:'state', idx, step, deck}`, `{type:'hello', role:'audience'|'presenter'}`, `{type:'ask'}`, `{type:'video'}`.
+Nachrichten: `{type:'state', idx, step, deck}`, `{type:'hello', role:'audience'|'presenter'}`, `{type:'ask'}`, `{type:'video'}`, `{type:'live', i, w}` (im Vektorraum eingetippte Wörter für Folie `i`, `w: null` = wieder die aus dem Deck). Jeder `state` trägt in `live` alle eingetippten Wörter mit, so bekommt sie auch, wer später dazukommt. In der App darf ein Partner, der nur zuschaut, keine Wörter schicken.
 
 **Dazukommen mitten im Vortrag:** Eine Referentenansicht fragt beim Start zuerst nach dem Stand (`ask`). Ihren eigenen Stand sendet sie nur, wenn nach 0,7 s niemand geantwortet hat. So springt nicht alles auf Folie 1, wenn ein Partner später dazukommt oder neu lädt.
 
@@ -377,7 +388,7 @@ Die App macht ihr PDF anders: Sie lädt `#referent` unsichtbar, schaltet jede Fo
 Wie sich die Referentenansicht an Handy, Hochformat und Querformat anpasst: „Referentenansicht“.
 
 ## Startposition
-Wer eine Ansicht mitten im Vortrag neu lädt (z. B. die App beim An- oder Abstecken des Fernsehers), setzt vor dem Laden der Seite `window.__praesiStart = {idx, step, h, c}` (in der App per `WKUserScript` zu Dokumentbeginn). Die Ansicht startet dann auf dieser Folie bzw. diesem Klick statt auf Folie 1. `h`/`c` sind optional (Umfrage-Werte). Ungültige Werte werden ignoriert.
+Wer eine Ansicht mitten im Vortrag neu lädt (z. B. die App beim An- oder Abstecken des Fernsehers), setzt vor dem Laden der Seite `window.__praesiStart = {idx, step, h, c}` (in der App per `WKUserScript` zu Dokumentbeginn). Die Ansicht startet dann auf dieser Folie bzw. diesem Klick statt auf Folie 1. `h`/`c` sind optional (Umfrage-Werte), `live` auch (eingetippte Wörter, `{Folie: [Wörter]}`). Ungültige Werte werden ignoriert.
 
 ## Lesezugang für Werkzeuge
 `window.__praesi = {core, state, mode, lang, quellen, sources()}` (nur lesen): `quellen` = Nummern der Quellen-Folien, `sources()` = Einträge fertig formatiert. Wird von `check.py` benutzt.

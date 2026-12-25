@@ -25,6 +25,7 @@
     "tiefenfahrt": {"name": "Tiefenfahrt", "group": "Kamera & Raum", "deck": "demo-tiefenfahrt"},
     "vitrine": {"name": "Vitrine", "group": "Kamera & Raum", "deck": "demo-vitrine"},
     "einzelteile": {"name": "Einzelteile", "group": "Kamera & Raum", "deck": "demo-einzelteile", "klicks": 2},
+    "modell": {"name": "Modell", "group": "Kamera & Raum", "deck": "demo-modell", "klicks": 9},
     "museum": {"name": "Museum", "group": "Kamera & Raum", "deck": "demo-museum"},
     "zoom": {"name": "Zoom", "group": "Kamera & Raum", "deck": "demo-zoom"},
     "plakat": {"name": "Plakat", "group": "Laut & Plakativ", "deck": "demo-plakat"},

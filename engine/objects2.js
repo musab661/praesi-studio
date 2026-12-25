@@ -326,12 +326,12 @@ function m3Split(piv,hold,max){piv.updateMatrixWorld(true);const inv=piv.matrixW
 function m3Model(src){if(M3.m[src])return M3.m[src];const R=m3R(),E={ok:false};M3.m[src]=E;if(!R)return E;
   /* "bau:NAME": Modell aus dem Baukasten (bau.js), entweder dort gebaut oder eine Datei mit benannten Teilen */
   const sp=src.startsWith('bau:')?(OBJ.model.bau||{})[src.slice(4)]:null;if(src.startsWith('bau:')&&!sp)throw new Error(`3D-Modell "${src}" steht nicht unter "models"`);const ref=sp&&sp.file||src;
-  const url=(OBJ.model.media||{})[ref]||ref,V0=(OBJ.model.views||{})[ref]||{},info=sp&&sp.file?Object.assign({},V0.parts,sp.parts):V0.parts;
+  const url=(OBJ.model.media||{})[ref]||ref,V0=(OBJ.model.views||{})[ref]||{},info=sp?sp.file?Object.assign({},V0.parts,sp.parts):null:V0.parts;
   const done=g=>{const sc=new THREE.Scene();sc.environment=R.env;sc.environmentIntensity=.85;const root=g.scene,box=new THREE.Box3().setFromObject(root),sz=box.getSize(new THREE.Vector3()),ct=box.getCenter(new THREE.Vector3()),k=1/Math.max(sz.x,sz.y,sz.z);
     root.position.sub(ct);const piv=new THREE.Group(),hold=new THREE.Group();hold.scale.setScalar(k);hold.add(root);piv.add(hold);sc.add(piv);
     /* Licht wie im Fotostudio: Hauptlicht schräg vorne, Gegenlicht von hinten für leuchtende Kanten, wenig Grundlicht */
     const key=new THREE.DirectionalLight(0xfff4e8,2.3),rim=new THREE.DirectionalLight(0xdfe8ff,0);sc.add(key,rim);sc.add(new THREE.AmbientLight(0xffffff,.12));
-    const dyn=root.userData.dyn,teile=OBJ.model.split&&!sp?m3Split(piv,hold,OBJ.model.split):null,stk=!teile&&(sp||info||OBJ.model.stk)?BAU.teile(piv,hold,info,{explode:sp&&sp.explode||V0.explode,ein:sp&&!sp.file?k:1}):null;/* Einfarbige Körper brauchen weniger Licht als Scans mit Fototexturen, sonst werden ihre Farben blass */if(sp||info){let bunt=true;root.traverse(o=>{if([].concat(o.material||[]).some(m=>m.map))bunt=false});if(bunt){sc.environmentIntensity=.5;key.intensity=1.75}}
+    const dyn=root.userData.dyn,teile=OBJ.model.split&&!sp?m3Split(piv,hold,OBJ.model.split):null,stk=!teile&&(sp||OBJ.model.stk)?BAU.teile(piv,hold,info,{explode:sp&&sp.explode||V0.explode,ein:sp&&!sp.file?k:1}):null;/* Einfarbige Körper brauchen weniger Licht als Scans mit Fototexturen, sonst werden ihre Farben blass */if(sp||info){let bunt=true;root.traverse(o=>{if([].concat(o.material||[]).some(m=>m.map))bunt=false});if(bunt){sc.environmentIntensity=.5;key.intensity=1.75}}
     const mats=[],wires=[],meshes=[],eb=new THREE.Box3();piv.traverse(o=>{if(o.isMesh)meshes.push(o)});
     meshes.forEach(o=>{const ms=[].concat(o.material);ms.forEach(m=>{if(mats.find(x=>x.m===m))return;
         /* Glas mit "transmission" sähe ohne Szene dahinter schwarz aus: als klares, spiegelndes Glas darstellen */
@@ -526,7 +526,8 @@ draw(g,s,T,o){if(!begin(g,s))return;const w=s.w,h=s.h,al=cl(s.a);
   if(s.shadow>.01&&ra>.004){g.save();g.translate(s.x,s.y+h*.47);g.scale(w*.42,h*.05);K.glow(g,0,0,1,[0,0,0],.45*s.shadow*ra,1);g.restore()}
   if(!R||!M.ls.length)return;
   const[W,H]=m3Size(g,R,w,h),rad=Math.PI/180;R.r.toneMappingExposure=1.05*Math.max(.2,s.exp);
-  const one=(key,alpha,k)=>{const[src,lk0]=key.split('\n'),look=lk0,E=m3Model(src);if(!E.ok||alpha<.01)return;if(s.pendel&&!o.stat)o={...o,spin:(o.spin||0)+s.pendel*Math.sin(T*.32)};const cam=m3View(E,s,src,w,h,o.spin,k);
+  /* leises Pendeln: einmal für alle Modelle, sonst springt das neue, sobald das alte weg ist */if(s.pendel&&!o.stat)o={...o,spin:(o.spin||0)+s.pendel*Math.sin(T*.32)};
+  const one=(key,alpha,k)=>{const[src,lk0]=key.split('\n'),look=lk0,E=m3Model(src);if(!E.ok||alpha<.01)return;const cam=m3View(E,s,src,w,h,o.spin,k);
     E.key.position.set(Math.sin(s.light*rad)*3,2.5,Math.cos(s.light*rad)*3);E.rim.position.set(-Math.sin(s.light*rad)*3,1.6,-3);E.rim.intensity=2.4*cl(s.rim,0,2);
     const tc=new THREE.Color(...s.tint.map(v=>v/255)),wa=cl(s.wire),em=Math.max(0,s.emit);
     E.mats.forEach(q=>{const m=q.m;if(q.c){m.color.copy(q.c).lerp(tc,cl(s.tintA))}m.transparent=q.tr||wa>.01;m.opacity=q.op*(1-.85*wa);m.depthWrite=q.dw&&wa<.5;if(q.em)m.emissiveIntensity=q.ei*em});
