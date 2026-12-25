@@ -446,4 +446,13 @@ In den Vorlagen ist insgesamt zu viel los (Farben, Kontrast, großer Text, Objek
 - Organisches wird nie aus Körpern nachgebaut, immer Datei. Technisches, Schichten und Erklärmodelle baut der Baukasten.
 - Die Zahlen im Vektorraum kommen aus echten Wortvektoren (gespeichert sind 64 von 300 Werten pro Wort, also leicht vereinfacht). Die Lage auf der Kugel ist nur angenähert: So viele Richtungen passen nicht verlustfrei auf eine Kugel. So auch im Vortrag sagen.
 
-PRUEFSTAND
+**Geprüft (Cloud, 25.12.2026)**
+- `check.py` auf demo-modell, demo-einzelteile, demo-vitrine, demo-tiefenfahrt, punkte, sternbild: 0 Fehler, 0 Warnungen.
+- `snap.py` (vor, zurück, schnell) auf demo-modell, demo-einzelteile, demo-vitrine, demo-tiefenfahrt: 0 Fehler. 3 Warnungen „ohne weichen Anfang“ bei demo-modell (Folie 3 und 4, erste 40 ms): angesehen, das Modell beschleunigt weich, die feinen Streifen der Wicklung ändern sich nur schon bei wenigen Pixeln stark.
+- Härtetest mit acht Modellen, die nicht im Beispiel stehen (Vulkan, Motor, Zahnräder, Umlaufbahnen, Zelle, Erdschichten, Wasser, Mikroskop). Gefunden und behoben: Rohre, Teilstücke und Gelände ohne Schnittfläche, `cut: 0.5` traf nicht die Mitte, breite Modelle ragten aus dem Bild, Flackern bei Schichten in einer Ebene, doppeltes Pendeln beim Modellwechsel (kleiner Sprung am Ende), Linien quer durch das Modell, dunkles Metall.
+- `motion.py` auf demo-modell: 15 Übergänge, 0 Fehler, 0 Warnungen.
+- Safari-Engine (WebKitGTK): 12 Klicks in demo-modell (Schnitt, Zerlegen, Herz, Wörter, Netz), kein Sprung.
+- Live-Eingabe zwischen Publikums- und Referentenansicht im Browser: Hinzufügen, Vorschläge, unbekanntes Wort, später geöffnete Ansicht, Zurücksetzen.
+- Skill-ZIP entpackt und das Beispiel daraus gebaut (Herz fehlt dort wie alle Modelle, die App setzt es beim Import ein).
+
+**Nicht geprüft:** echtes iPad und Fernseher. Offen ist vor allem, ob das Herz flüssig läuft, ob die Eingabe mit der iPad-Tastatur neben dem Fernseher klappt und ob der Partner-Link die Wörter richtig weitergibt.

@@ -137,6 +137,13 @@ button{font:inherit;cursor:pointer}
 #pres .nav{grid-area:nav;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:10px}
 #pres .nav button{min-height:76px;border:0;border-radius:16px;font-size:24px;font-weight:700}
 #prev{background:var(--p-panel);box-shadow:inset 0 0 0 1px var(--p-line)}#pres #next{background:var(--p-acc);color:var(--p-on)}
+/* Wörter live eingeben (Vektorraum): steht oben, damit die Bildschirmtastatur nichts verdeckt */
+#live{position:fixed;top:max(12px,env(safe-area-inset-top));left:12px;width:min(600px,calc(100vw - 24px));z-index:19;padding:14px;border-radius:16px;background:var(--p-panel);box-shadow:0 12px 40px rgba(0,0,0,.35),inset 0 0 0 1px var(--p-line);display:grid;gap:10px}#live[hidden]{display:none}
+#live .lr{display:flex;flex-wrap:wrap;gap:8px;align-items:center}#live .lr:empty{display:none}#live .le{justify-content:flex-end}#live .le :first-child{margin-right:auto}
+#liveIn{flex:1;min-width:0;min-height:48px;padding:8px 14px;border:0;border-radius:10px;font:600 20px system-ui,-apple-system,sans-serif;background:var(--p-bg);color:var(--p-ink);box-shadow:inset 0 0 0 1px var(--p-line);-webkit-user-select:text;user-select:text}
+#liveW span{display:inline-flex;align-items:center;border-radius:10px;overflow:hidden;background:var(--p-bg);box-shadow:inset 0 0 0 1px var(--p-line)}#liveW span.ref{box-shadow:inset 0 0 0 2px var(--p-acc)}
+#pres #liveW button{min-height:44px;border:0;background:none;color:inherit;font:600 17px system-ui,-apple-system,sans-serif;padding:6px 4px 6px 14px}#pres #liveW button.x{padding:6px 14px 6px 8px;color:var(--p-mute)}
+#liveTip{color:var(--p-mute);font-size:16px}
 #pollCtl{display:none;gap:6px;align-items:center;padding:4px 8px;border-radius:12px;background:var(--p-panel);font-size:15px}
 #pollCtl b{min-width:2.2em;text-align:center;font-size:20px}#pollCtl .tbtn{min-width:44px;background:var(--p-bg)}
 #over{position:fixed;inset:0;display:none;overflow:auto;padding:20px;z-index:20;background:color-mix(in srgb,var(--p-bg) 97%,transparent);color:var(--p-ink);font-family:system-ui,-apple-system,sans-serif}
@@ -469,9 +476,16 @@ html,body{height:auto;background:#fff}#pdfv{padding:0;background:none}#pdfv .bar
       <button class="tbtn ic" id="fMinus" aria-label="Text kleiner" title="Text kleiner">A−</button>
       <button class="tbtn ic" id="fPlus" aria-label="Text größer" title="Text größer">A+</button>
       <button class="tbtn" id="tReset">Uhr auf 0</button>
+      <button class="tbtn" id="liveBtn" style="display:none">Wörter eingeben</button>
       <div id="pollCtl">Ja-Stimmen <button class="tbtn" id="hMinus">−</button><b id="pollH">0</b><button class="tbtn" id="hPlus">+</button> Klasse <button class="tbtn" id="cMinus">−</button><b id="pollC">24</b><button class="tbtn" id="cPlus">+</button></div>
     </div>
     <div class="nav"><button id="prev">Zurück</button><button id="next">Weiter</button></div>
+  </div>
+  <div id="live" hidden>
+    <div class="lr" id="liveW"></div>
+    <form class="lr" id="liveF"><input id="liveIn" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go"><button class="tbtn" type="submit">Zeigen</button></form>
+    <div class="lr" id="liveTip"></div>
+    <div class="lr le"><button class="tbtn" id="liveBack">Wörter der Folie</button><button class="tbtn" id="liveClear">Leeren</button><button class="tbtn" id="liveClose">Fertig</button></div>
   </div>
 </div>
 <div id="over"><div class="grid" id="ovGrid"></div></div>
@@ -1233,27 +1247,52 @@ draw(g,s,T,o){if(!begin(g,s))return;const al=cl(s.a),w=s.w,h=s.h,M=o.mem||{},C0=
    fade = weicher Rand; halo = Studiolicht auf der Wand dahinter (0 → 1, Farbe haloc; Standard kommt vom Style). Ein anderes src auf einer späteren Folie blendet zum neuen Modell über (das Objekt verwandelt sich). */
 const M3={r:null,m:{}};
 function m3R(){if(M3.r!==null)return M3.r;if(typeof THREE==='undefined'){M3.r=false;return false}
-  try{const c=document.createElement('canvas'),r=new THREE.WebGLRenderer({canvas:c,alpha:true,antialias:true});r.setPixelRatio(1);r.setClearColor(0,0);
+  try{const c=document.createElement('canvas'),r=new THREE.WebGLRenderer({canvas:c,alpha:true,antialias:true,stencil:true});r.localClippingEnabled=true;r.setPixelRatio(1);r.setClearColor(0,0);
     r.outputColorSpace=THREE.SRGBColorSpace;r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=1.05;
     const pm=new THREE.PMREMGenerator(r),env=pm.fromScene(new RoomEnvironment(),.04).texture;M3.r={r,c,env,W:0,H:0}}catch(e){M3.r=false}return M3.r}
 const m3Buf=url=>{try{if(url.startsWith('data:')){const bin=atob(url.slice(url.indexOf(',')+1)),u=new Uint8Array(bin.length);for(let n=0;n<bin.length;n++)u[n]=bin.charCodeAt(n);return u.buffer}}catch(e){}return null};
+/* Modell in Einzelteile zerlegen (Design "einzelteile", OBJ.model.split = höchstens so viele). Hat das Modell mindestens fünf benannte Teile, gelten die.
+   Sonst wird es dort getrennt, wo sich seine Flächen nicht berühren (Schraube, Linse, Gehäuse …). Kleinkram kommt zum nächsten großen Teil.
+   Ergebnis: ein Group je Teil unter piv, Maße in der Einheit des Modells (größtes Maß 1) */
+function m3Split(piv,hold,max){piv.updateMatrixWorld(true);const inv=piv.matrixWorld.clone().invert(),R=[],B3=THREE.Box3,V3=THREE.Vector3,v=new V3();
+  hold.traverse(o=>{if(o.isMesh)R.push({o,n:o.parent&&o.parent.type==='Group'&&o.parent.children.length>1&&o.parent.children.every(q=>q.isMesh)&&/_\d+$/.test(o.name)?o.parent.name:o.name,M:inv.clone().multiply(o.matrixWorld)})});
+  const N=[...new Set(R.map(q=>q.n))],unit=(n,q,ix)=>{const P=q.o.geometry.attributes.position,bb=new B3(),seen=ix||Uint32Array.from({length:P.count},(_,i)=>i);for(let i=0;i<seen.length;i++)bb.expandByPoint(v.fromBufferAttribute(P,seen[i]).applyMatrix4(q.M));return{n,bb,L:[{q,ix}]}};let U=[];
+  if(N.length>4)U=N.map(n=>R.filter(q=>q.n===n).map(q=>unit(n,q,null)).reduce((a,b)=>{a.bb.union(b.bb);a.L.push(...b.L);return a}));
+  else for(const q of R){const G=q.o.geometry,P=G.attributes.position,I=G.index?G.index.array:Uint32Array.from({length:P.count},(_,i)=>i),id=new Map(),w=new Int32Array(P.count);G.computeBoundingBox();const b=G.boundingBox,z=90000/Math.max(1e-9,b.max.x-b.min.x,b.max.y-b.min.y,b.max.z-b.min.z);
+    for(let i=0;i<P.count;i++){const k=Math.round((P.getX(i)-b.min.x)*z)+131072*(Math.round((P.getY(i)-b.min.y)*z)+131072*Math.round((P.getZ(i)-b.min.z)*z));let j=id.get(k);if(j===undefined)id.set(k,j=id.size);w[i]=j}
+    const pa=Int32Array.from({length:id.size},(_,i)=>i),f=x=>{while(pa[x]!==x)x=pa[x]=pa[pa[x]];return x};for(let i=0;i<I.length;i+=3){const a=f(w[I[i]]);pa[f(w[I[i+1]])]=a;pa[f(w[I[i+2]])]=f(a)}
+    const T=new Map();for(let i=0;i<I.length;i+=3){const k=f(w[I[i]]);let l=T.get(k);if(!l)T.set(k,l=[]);l.push(I[i],I[i+1],I[i+2])}for(const l of T.values())U.push(unit(q.n,q,Uint32Array.from(l)))}
+  /* Kleinstes Teil zum nächsten legen, bis höchstens max übrig sind und keins mehr winzig ist */
+  const di=q=>q.bb.getSize(v).length(),gap=(a,b)=>{let s=0;for(const k of['x','y','z']){const d=Math.max(0,a.bb.min[k]-b.bb.max[k],b.bb.min[k]-a.bb.max[k]);s+=d*d}return Math.sqrt(s)};
+  while(U.length>1){U.sort((a,b)=>di(a)-di(b));const a=U[0];if(U.length<=max&&(N.length>4||di(a)>.1))break;let best=null,bs=1e9;for(let j=1;j<U.length;j++){const s=gap(a,U[j])+.12*di(U[j])+(U[j].n===a.n?0:.05);if(s<bs){bs=s;best=U[j]}}best.bb.union(a.bb);best.L.push(...a.L);U.shift()}
+  U.sort((a,b)=>di(b)-di(a));piv.remove(hold);
+  return U.map(u=>{const G=new THREE.Group(),c=u.bb.getCenter(new V3()),h=u.bb.getSize(new V3()).multiplyScalar(.5),by=new Map(),pt=[];G.matrixAutoUpdate=false;
+    /* Inseln desselben Netzes wieder zu einem Netz zusammenfassen */for(const l of u.L){if(!by.has(l.q))by.set(l.q,[]);by.get(l.q).push(l.ix)}
+    let n=0;for(const[q,L]of by){let g=q.o.geometry;if(L[0]){const A=new Uint32Array(L.reduce((s,a)=>s+a.length,0));let o=0;L.forEach(a=>{A.set(a,o);o+=a.length});const g2=new THREE.BufferGeometry();for(const k in g.attributes)g2.setAttribute(k,g.attributes[k]);g2.setIndex(new THREE.BufferAttribute(A,1));g=g2}
+      const m=new THREE.Mesh(g,q.o.material);m.frustumCulled=false;m.applyMatrix4(q.M);G.add(m);const P=g.attributes.position,I=g.index?g.index.array:null,t=I?I.length:P.count;for(let i=0,s=Math.max(1,Math.floor(t/260));i<t;i+=s){v.fromBufferAttribute(P,I?I[i]:i).applyMatrix4(q.M);pt.push(v.x-c.x,v.y-c.y,v.z-c.z)}n+=t/3}
+    piv.add(G);return{n:u.n,g:G,c:[c.x,c.y,c.z],h:[h.x,h.y,h.z],pt,tris:n}})}
 function m3Model(src){if(M3.m[src])return M3.m[src];const R=m3R(),E={ok:false};M3.m[src]=E;if(!R)return E;
-  const url=(OBJ.model.media||{})[src]||src;
+  /* "bau:NAME": Modell aus dem Baukasten (bau.js), entweder dort gebaut oder eine Datei mit benannten Teilen */
+  const sp=src.startsWith('bau:')?(OBJ.model.bau||{})[src.slice(4)]:null;if(src.startsWith('bau:')&&!sp)throw new Error(`3D-Modell "${src}" steht nicht unter "models"`);const ref=sp&&sp.file||src;
+  const url=(OBJ.model.media||{})[ref]||ref,V0=(OBJ.model.views||{})[ref]||{},info=sp?sp.file?Object.assign({},V0.parts,sp.parts):null:V0.parts;
   const done=g=>{const sc=new THREE.Scene();sc.environment=R.env;sc.environmentIntensity=.85;const root=g.scene,box=new THREE.Box3().setFromObject(root),sz=box.getSize(new THREE.Vector3()),ct=box.getCenter(new THREE.Vector3()),k=1/Math.max(sz.x,sz.y,sz.z);
     root.position.sub(ct);const piv=new THREE.Group(),hold=new THREE.Group();hold.scale.setScalar(k);hold.add(root);piv.add(hold);sc.add(piv);
     /* Licht wie im Fotostudio: Hauptlicht schräg vorne, Gegenlicht von hinten für leuchtende Kanten, wenig Grundlicht */
     const key=new THREE.DirectionalLight(0xfff4e8,2.3),rim=new THREE.DirectionalLight(0xdfe8ff,0);sc.add(key,rim);sc.add(new THREE.AmbientLight(0xffffff,.12));
-    const mats=[],wires=[],meshes=[],eb=new THREE.Box3();root.traverse(o=>{if(o.isMesh)meshes.push(o)});
+    const dyn=root.userData.dyn,teile=OBJ.model.split&&!sp?m3Split(piv,hold,OBJ.model.split):null,stk=!teile&&(sp||OBJ.model.stk)?BAU.teile(piv,hold,info,{explode:sp&&sp.explode||V0.explode,ein:sp&&!sp.file?k:1}):null;/* Einfarbige Körper brauchen weniger Licht als Scans mit Fototexturen, sonst werden ihre Farben blass */if(sp||info){let bunt=true;root.traverse(o=>{if([].concat(o.material||[]).some(m=>m.map))bunt=false});if(bunt){sc.environmentIntensity=.5;key.intensity=1.75}}
+    const mats=[],wires=[],meshes=[],eb=new THREE.Box3();piv.traverse(o=>{if(o.isMesh)meshes.push(o)});
     meshes.forEach(o=>{const ms=[].concat(o.material);ms.forEach(m=>{if(mats.find(x=>x.m===m))return;
         /* Glas mit "transmission" sähe ohne Szene dahinter schwarz aus: als klares, spiegelndes Glas darstellen */
         if(m.transmission>0){m.transmission=0;m.transparent=true;m.opacity=.2;m.depthWrite=false;m.roughness=Math.min(m.roughness??.1,.08);m.metalness=0;m.envMapIntensity=1.8;m.needsUpdate=true}
         const em=!!(m.emissiveMap||m.emissive&&m.emissive.getHex()>0&&m.emissiveIntensity>0);
         mats.push({m,c:m.color?m.color.clone():null,op:m.opacity,tr:m.transparent,dw:m.depthWrite,em,ei:m.emissiveIntensity||0})});
       if([].concat(o.material).some(m=>mats.find(x=>x.m===m&&x.em)))eb.expandByObject(o);
-      const wm=new THREE.MeshBasicMaterial({wireframe:true,transparent:true,opacity:0,depthWrite:false,color:0xffffff}),w=new THREE.Mesh(o.geometry,wm);w.visible=false;o.add(w);wires.push(w)});
+      if(o.userData.nowire)return;const wm=new THREE.MeshBasicMaterial({wireframe:true,transparent:true,opacity:0,depthWrite:false,color:0xffffff}),w=new THREE.Mesh(o.geometry,wm);w.visible=false;o.add(w);wires.push(w)});
     /* Mitte der leuchtenden Teile (Glühfaden, Flamme) für den Lichtschein */
     const glowAt=eb.isEmpty()?null:eb.getCenter(new THREE.Vector3()).sub(ct).multiplyScalar(k),amb=sc.children.find(x=>x.isAmbientLight);
-    Object.assign(E,{ok:true,sc,piv,key,rim,amb,mats,wires,glowAt,meshes,orig:meshes.map(o=>o.material),lk:{},extras:[],dims:[sz.x*k,sz.y*k,sz.z*k],cam:new THREE.PerspectiveCamera(28,1,.01,50)});dispatchEvent(new Event('praesi-asset'))};
+    Object.assign(E,{ok:true,teile,sc,piv,key,rim,amb,mats,wires,glowAt,meshes,orig:meshes.map(o=>o.material),lk:{},extras:[],dims:[sz.x*k,sz.y*k,sz.z*k],stk,dyn,cam:new THREE.PerspectiveCamera(28,1,.01,50)});
+    /* Maße des zerlegten Modells: So weit geht die Kamera beim Zerlegen zurück. rad = halbe Größe des ganzen Modells */if(stk){const b=new THREE.Box3(),q=new THREE.Vector3();for(const t of stk){b.expandByPoint(q.copy(t.c).add(t.out).add(t.h));b.expandByPoint(q.copy(t.c).add(t.out).sub(t.h))}E.ex=['x','y','z'].map(a=>Math.max(Math.abs(b.min[a]),Math.abs(b.max[a]))*2);E.rad=Math.hypot(...E.dims)/2}dispatchEvent(new Event('praesi-asset'))};
+  if(sp&&!sp.file){Promise.resolve().then(()=>done({scene:BAU.make(sp,src.slice(4))})).catch(e=>console.error(e));return E}
   /* Eingebettete Modelle (data:) liest der Browser im Hintergrund, nur wenn er das nicht kann, Zeichen für Zeichen hier */
   try{const L=new GLTFLoader(),parse=b=>L.parse(b,'',done,e=>console.warn('Modell nicht lesbar',e));
     if(url.startsWith('data:'))fetch(url).then(r=>r.arrayBuffer()).catch(()=>m3Buf(url)).then(b=>b&&parse(b)).catch(e=>console.warn('Modell',e));else L.load(url,done,undefined,e=>console.warn('Modell nicht ladbar',e))}catch(e){console.warn('Modell',e)}return E}
@@ -1266,9 +1305,10 @@ async function m3Heat(sc,cam,mats,use){const R=m3R(),tx=new Set();for(const m of
   await m3Wait(20);use();try{cam.aspect=1;cam.updateProjectionMatrix();cam.position.set(0,0,3);cam.lookAt(0,0,0);R.r.setViewport(0,0,32,32);R.r.setScissor(0,0,32,32);R.r.setScissorTest(true);R.r.render(sc,cam)}catch(e){}}
 /* Kann das Modell mit diesem Look ohne Stocken gezeigt werden? Wenn nicht, wird es ab jetzt vorbereitet. now = sofort (Standbild) */
 function m3Ready(key,s,now){const[src,look]=key.split('\n'),E=m3Model(src);if(!E.ok)return false;if(now)return true;const H=E.hot||(E.hot={});
-  if(!H[look]){H[look]=1;const L=l3Mats(E,look);m3Heat(E.sc,E.cam,L.mats.flat(),()=>l3Use(E,look,s,0)).then(()=>{H[look]=2})}return H[look]===2}
+  if(!H[look]){H[look]=1;const L=l3Mats(E,look);m3Heat(E.sc,E.cam,L.mats.flat(),()=>l3Use(E,look,s,0)).then(()=>{/* auch die Shader für Schatten und blasse Teile */if(E.teile&&look==='real')try{m3TeileEins(M3.r,E,{w:1920,h:1080,bg:[0,0,0],sil:{x:0,y:0,a:.1}},E.cam,new Map([[.5,E.teile]]));E.teile.forEach(t=>{t.g.visible=true})}catch(e){}H[look]=2})}return H[look]===2}
 /* Bild des Renderers mit weichem Rand auf die Bühne legen */
-function m3Put(g,R,W,H,x,y,w,h,f,round){f=cl(f,0,.45);
+function m3Put(g,R,W,H,x,y,w,h,f,round,left){f=cl(f,0,.45);
+  /* nur der linke Rand läuft weich aus (nah herangezoomt neben einem Text) */if(left>.004){const[t,q]=m3Tmp(R,W,H),b=W*Math.min(.4,left),gr=q.createLinearGradient(0,0,b,0);gr.addColorStop(0,'rgba(0,0,0,1)');gr.addColorStop(1,'rgba(0,0,0,0)');q.globalCompositeOperation='destination-out';q.fillStyle=gr;q.fillRect(0,0,b,H);g.drawImage(t,0,0,W,H,x-w/2,y-h/2,w,h);return}
   /* runder, weicher Ausschnitt (Erde nah herangezoomt: wie durch eine Linse, statt hart abgeschnitten) */
   if(round>.005){const[t,q]=m3Tmp(R,W,H);
     /* klare Kante (nur 1,5 % weich gegen Treppchen) und innen zum Rand hin etwas dunkler: wirkt wie eine gewölbte Linse, nicht wie ein verschwommener Fleck */
@@ -1293,7 +1333,7 @@ const m3Tmp=(R,W,H)=>{const t=R.t||(R.t=document.createElement('canvas'));if(t.w
    Leer = der Style entscheidet (CSS --look, sonst "real"). lc = Farbe des Looks (Leuchten, Linien, Ton), leer = passend zum Style
    (holo: --look-c oder Akzentfarbe, ink/toon: Schriftfarbe, clay: --look-c oder heller Ton). Ein anderer Look auf einer Folie blendet weich über. */
 const LOOKS={real:1,holo:1,toon:1,clay:1,ink:1,flat:1},LKC={};
-const lookOf=s=>{const v=String(s.look||'').trim();if(LOOKS[v])return v;if(LKC.look===undefined){const x=getComputedStyle(document.documentElement).getPropertyValue('--look').trim();LKC.look=LOOKS[x]?x:'real'}return LKC.look};
+const lookOf=s=>{const v=String(s.look||'').trim();if(LOOKS[v])return v;/* Modelle aus dem Baukasten haben eigene Farben, ein Style färbt sie nicht um */if(String(s.src||'').startsWith('bau:'))return'real';if(LKC.look===undefined){const x=getComputedStyle(document.documentElement).getPropertyValue('--look').trim();LKC.look=LOOKS[x]?x:'real'}return LKC.look};
 const lookCol=(s,look)=>{if(Array.isArray(s.lc)&&s.lc.length>2)return s.lc;if(LKC[look])return LKC[look];const cs=getComputedStyle(document.documentElement),g=n=>cs.getPropertyValue(n).trim(),ok=v=>/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(v)?v:'';
   const v=look==='holo'?ok(g('--look-c'))||ok(g('--accent'))||'#5FE1FF':look==='clay'?ok(g('--look-c'))||'#D9CCBA':ok(g('--ink'))||'#1d1d1f';return LKC[look]=K.rgb(v)};
 const bgLum=s=>{const b=Array.isArray(s.bg)&&s.bg.length>2?s.bg:null;return b?(.2126*b[0]+.7152*b[1]+.0722*b[2])/255:0};
@@ -1330,12 +1370,13 @@ function l3Extra(E,kind){const key='x_'+kind;if(E[key])return E[key];const S=l3S
     if(kind==='edges')x=new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry,28),S.line);else x=new THREE.Mesh(o.geometry,S.hull);
     x.visible=false;x.renderOrder=kind==='edges'?2:1;o.add(x);E.extras.push(x);return x});return E[key]}
 function l3Mats(E,look){if(E.lk[look])return E.lk[look];const S=l3Shared(),cache=new Map(),per=f=>E.orig.map(m=>[].concat(m).map(q=>{if(!cache.has(q))cache.set(q,f(q));return cache.get(q)})).map(a=>a.length>1?a:a[0]);
-  const L=E.lk[look]=look==='holo'?{mats:E.orig.map(()=>S.holo),show:['edges']}:
+  const L0=E.stk&&new Map(E.stk.flatMap(t=>t.M.map(m=>[m,t]))),L=E.lk[look]=look==='holo'?{mats:E.orig.map(()=>S.holo),show:['edges']}:
     look==='toon'?{mats:per(q=>new THREE.MeshToonMaterial({color:q.color?q.color.clone():0xffffff,map:q.map||null,gradientMap:S.grad,transparent:!!q.transparent,opacity:q.opacity??1,alphaTest:q.alphaTest||0})),show:['hull']}:
     look==='clay'?{mats:per(q=>{const m=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.9,metalness:0,normalMap:q.normalMap||null,envMapIntensity:.45});E.clay=E.clay||[];E.clay.push(m);return m}),show:[]}:
     look==='ink'?{mats:E.orig.map(()=>S.paper),show:['edges','hull']}:
     look==='flat'?{mats:per(q=>{const c0=l3Avg(q),lv=.2126*c0.r+.7152*c0.g+.0722*c0.b;if(lv<.07)c0.addScalar(.07-lv);/* sehr dunkle Flächen etwas anheben, sonst wird das Objekt zur Silhouette */
       const m=new THREE.MeshToonMaterial({color:c0,gradientMap:S.grad2,transparent:!!q.transparent,opacity:q.opacity??1,alphaTest:q.alphaTest||0});m.userData.c0=m.color.clone();E.flat=E.flat||[];E.flat.push(m);return m}),show:[]}:{mats:E.orig,show:[]};
+  if(L0&&look!=='real'&&look!=='holo'&&look!=='ink')for(const[q,m]of cache){const t=L0.get(q);if(t&&m!==q){m.transparent=true;m.clippingPlanes=[t.ebene];m.userData=Object.assign({},m.userData,{op:m.opacity,glas:q.userData.glas});BAU.farbig(m,t.U);t.M.push(m)}}
   L.show=L.show.flatMap(k=>l3Extra(E,k==='edges'?'edges':'hull'));return L}
 /* Look für einen Render-Durchgang einstellen (Materialien tauschen, Farben setzen) */
 function l3Use(E,look,s,T){const L=l3Mats(E,look);E.meshes.forEach((o,i)=>{o.material=L.mats[i]});E.extras.forEach(x=>{x.visible=false});L.show.forEach(x=>{x.visible=true});
@@ -1359,12 +1400,45 @@ function l3Hud(g,s,w,h,T,a,col,back){if(a<.01)return;const cx=s.x,cy=s.y,r=Math.
 function l3Rings(g,cx,cy,r,T,col){
   [[1,.32,1.1,3],[1.07,-.22,.7,1.6],[1.14,.14,1.6,1.2]].forEach(([k,sp,len,lw],i)=>{const a0=T*sp+i*2.1;g.lineWidth=lw;g.strokeStyle=C(col,.5-.1*i);g.beginPath();g.arc(cx,cy,r*k,a0,a0+len);g.stroke();g.beginPath();g.arc(cx,cy,r*k,a0+Math.PI,a0+Math.PI+len*.4);g.stroke()});
   g.strokeStyle=C(col,.32);g.lineWidth=1.4;g.beginPath();for(let i=0;i<72;i++){const t=i/72*TAU+T*.05,l=i%6?7:16,r1=r*1.21;g.moveTo(cx+Math.cos(t)*r1,cy+Math.sin(t)*r1);g.lineTo(cx+Math.cos(t)*(r1+l),cy+Math.sin(t)*(r1+l))}g.stroke()}
+/* Einzelteile zeichnen. s.parts[j] = {x, y, z: Mitte des Teils (Bildhöhen, 0 = Bildmitte, y nach oben), k: Größe, rx, ry, rz: Drehung in Grad, a: Deckkraft}.
+   Teile mit gleicher Deckkraft kommen in einem Durchgang aufs Bild, die blassen zuerst: So scheint kein Teil durch sich selbst hindurch. s.sil = Schlagschatten auf dem Grund {x, y, a} */
+/* Schneller Weg für echte Materialien: alles in einem Bild auf der Grafikkarte, nur einmal auf die Bühne kopiert. Früher war jede Deckkraft ein eigenes Vollbild samt Schatten
+   (beim Klick bis zu neun, also 18 Kopien pro Bild), das ruckelte auf dem iPad. Jedes Netz bekommt dafür zwei Zwillinge: "blass" übermalt es mit der Hintergrundfarbe s.bg
+   (blasses Teil), "um" ist sein Umriss für den Schatten (Ebene 1). Der Schatten entsteht klein in einer Textur und wird dort weich gezeichnet */
+function m3Eins(E){if(E.eins)return E.eins;const B=o=>new THREE.MeshBasicMaterial({toneMapped:false,side:THREE.DoubleSide,transparent:true,depthWrite:false,...o}),zg=(o,f)=>new THREE.ShaderMaterial({depthTest:false,depthWrite:false,transparent:true,vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:'varying vec2 u;uniform sampler2D t;'+f,...o}),
+    rt=n=>new THREE.WebGLRenderTarget(160,90,{samples:n,depthBuffer:false}),a=rt(4),b=rt(0),sc=new THREE.Scene(),cam=new THREE.Camera(),
+    weich=zg({blending:THREE.NoBlending,uniforms:{t:{value:a.texture},p:{value:new THREE.Vector2(1/160,1/90)}}},'uniform vec2 p;void main(){float s=0.,n=0.;for(int i=-3;i<=3;i++)for(int j=-3;j<=3;j++){float w=exp(-float(i*i+j*j)/5.);s+=w*texture2D(t,u+vec2(i,j)*p).a;n+=w;}gl_FragColor=vec4(0.,0.,0.,s/n);}'),
+    drauf=zg({uniforms:{t:{value:b.texture},c:{value:new THREE.Vector3()},k:{value:0},o:{value:new THREE.Vector2()}}},'uniform vec3 c;uniform float k;uniform vec2 o;void main(){vec2 q=u-o;float a=q.x<0.||q.y<0.||q.x>1.||q.y>1.?0.:texture2D(t,q).a;gl_FragColor=vec4(c,a*k);}'),
+    quad=new THREE.Mesh(new THREE.PlaneGeometry(2,2),weich);quad.frustumCulled=false;sc.add(quad);
+  const T=new Map(E.teile.map(t=>{const blass=B({polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}),um=B({depthTest:false,blending:THREE.NoBlending}),Z=[],U=[];
+    for(const m of t.g.children.slice()){if(!m.isMesh)continue;for(const[mat,L]of[[blass,Z],[um,U]]){const z=new THREE.Mesh(m.geometry,mat);z.frustumCulled=false;z.matrixAutoUpdate=false;if(L===U)z.layers.set(1);else z.renderOrder=5;m.add(z);L.push(z)}}
+    return[t,{blass,um,Z,U}]}));
+  return E.eins={a,b,sc,cam,quad,weich,drauf,T}}
+function m3TeileEins(R,E,s,cam,L){const r=R.r,F=m3Eins(E),alt=r.autoClear,sil=s.sil&&s.sil.a>0,voll=[],matt=[];
+  for(const[a,T]of L)for(const t of T){const q=F.T.get(t);(a<1?matt:voll).push(t);q.um.opacity=a;q.U.forEach(z=>{z.renderOrder=a});q.Z.forEach(z=>{z.visible=a<1});if(a<1){q.blass.color.setRGB(s.bg[0]/255,s.bg[1]/255,s.bg[2]/255,THREE.SRGBColorSpace);q.blass.opacity=1-a}}
+  const nur=(T,v)=>T.forEach(t=>{t.g.visible=v});r.autoClear=false;
+  try{if(sil){nur(voll,true);nur(matt,true);cam.layers.set(1);r.setRenderTarget(F.a);r.clear();r.render(E.sc,cam);cam.layers.set(0);nur(voll,false);nur(matt,false);
+      F.quad.material=F.weich;r.setRenderTarget(F.b);r.clear();r.render(F.sc,F.cam);r.setRenderTarget(null)}
+    r.clear();if(sil){const c=K.rgb(s.sil.c||'#000000'),q=F.drauf.uniforms;q.c.value.set(c[0]/255,c[1]/255,c[2]/255);q.k.value=s.sil.a;q.o.value.set(s.sil.x/s.w,-s.sil.y/s.h);F.quad.material=F.drauf;r.render(F.sc,F.cam)}
+    /* Blasse zuerst, dann die vollen darüber */for(const T of[matt,voll]){if(!T.length)continue;nur(T,true);r.clearDepth();r.render(E.sc,cam);nur(T,false)}
+  }finally{cam.layers.set(0);r.setRenderTarget(null);r.autoClear=alt}}
+function m3Teile(g,R,E,s,cam,W,H,al,look){const D=Math.PI/180,q=new THREE.Quaternion(),e=new THREE.Euler(),p=new THREE.Vector3(),k=new THREE.Vector3(),L=new Map();
+  E.teile.forEach((t,j)=>{const o=s.parts[j],a=o?Math.round(cl(o.a)*64)/64:0;t.g.visible=false;if(a<=0||!(o.k>0))return;e.set((o.rx||0)*D,(o.ry||0)*D,(o.rz||0)*D);q.setFromEuler(e);p.set(-t.c[0],-t.c[1],-t.c[2]).multiplyScalar(o.k).applyQuaternion(q);p.x+=o.x;p.y+=o.y;p.z+=o.z||0;t.g.matrix.compose(p,q,k.setScalar(o.k));t.g.matrixWorldNeedsUpdate=true;if(!L.has(a))L.set(a,[]);L.get(a).push(t)});
+  if(!L.size){E.teile.forEach(t=>{t.g.visible=true});return}
+  if(look==='real'){try{m3TeileEins(R,E,s,cam,L);g.globalAlpha=al;m3Put(g,R,W,H,s.x,s.y,s.w,s.h,0)}catch(err){console.warn('Einzelteile',err)}E.teile.forEach(t=>{t.g.visible=true});return}
+  /* Jeder Durchgang braucht seine eigene kleine Leinwand: Safari zeichnet verzögert, bei einer gemeinsamen bekämen alle den Schatten des letzten */let nr=-1;for(const a of[...L.keys()].sort((x,y)=>x-y)){const T=L.get(a);nr++;T.forEach(t=>{t.g.visible=true});try{R.r.render(E.sc,cam);
+      if(s.sil&&s.sil.a>0){/* Schatten: Umriss klein gerechnet, beim Vergrößern wird er weich */const z=14,w2=Math.ceil(W/z),h2=Math.ceil(H/z),SH=E.sh||(E.sh=[]),c=SH[nr]||(SH[nr]=document.createElement('canvas'));c.width=w2;c.height=h2;const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(R.c,0,R.H-H,W,H,0,0,w2,h2);x.globalCompositeOperation='source-in';x.fillStyle=s.sil.c||'#000';x.fillRect(0,0,w2,h2);g.save();g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.globalAlpha=al*a*s.sil.a;g.drawImage(c,s.x-s.w/2+s.sil.x,s.y-s.h/2+s.sil.y,s.w,s.h);g.restore()}
+      g.globalAlpha=al*a;m3Put(g,R,W,H,s.x,s.y,s.w,s.h,0)}catch(err){}T.forEach(t=>{t.g.visible=false})}
+  E.teile.forEach(t=>{t.g.visible=true})}
 /* Blick auf das Modell einstellen (Drehung des Modells und Kamera). Gibt die Kamera zurück */
 function m3View(E,s,src,w,h,spin,k){const cam=E.cam,V=(OBJ.model.views||{})[src]||{},rad=Math.PI/180,box=s.fitw>0;cam.aspect=w/h;
-    /* Bibliotheksmodelle haben eine gute Grundansicht (views); rotX, rotY, zoom, fx, fy im Deck gelten zusätzlich dazu */
+    /* Einzelteile: Die Kamera steht fest, eine Bildhöhe ist genau eine Einheit. Wo jedes Teil liegt, steht in s.parts */
+    if(s.parts&&E.teile){E.piv.rotation.set(0,0,0);cam.position.set(0,0,.5/Math.tan(cam.fov*rad/2));cam.lookAt(0,0,0);if(cam.view)cam.view.enabled=false;cam.updateProjectionMatrix();return cam}
+    cam.zoom=s._z||1;/* Bibliotheksmodelle haben eine gute Grundansicht (views); rotX, rotY, zoom, fx, fy im Deck gelten zusätzlich dazu */
     E.piv.rotation.set((s.rotX+(V.rotX||0))*rad,(s.rotY+(V.rotY||0)+(spin||0))*rad,0);
     /* fitw, fith: Das ganze Modell passt bei zoom 1 in einen Kasten dieser Größe (px), egal wie es gedreht ist. Sonst füllt es das Bild */
-    const half=box?Math.max(E.dims[1]*h/(s.fith||h*.8),Math.max(E.dims[0],E.dims[2])*h/s.fitw)*.5/(V.focus?V.zoom||1:1):Math.max(E.dims[1],E.dims[0]*h/w)*.5*1.12/(V.zoom||1);
+    const halb=D=>box?Math.max(D[1]*h/(s.fith||h*.8),Math.max(D[0],D[2])*h/s.fitw)*.5/(V.focus?V.zoom||1:1):Math.max(D[1],D[0]*h/w)*.5*1.12/(V.zoom||1),ex=E.ex&&s.explode>0?Math.min(1,s.explode):0,/* Zerlegbare Modelle: Neigung und Tiefe mitrechnen, sonst ragt ein breites, flaches Modell (Vulkan, Landschaft) unten aus seinem Kasten */
+      Dk=D=>{if(!E.stk)return D;const r=Math.abs((s.rotX+(V.rotX||0))*rad),y=(s.rotY+(V.rotY||0))*rad,dreht=Math.min(1,Math.abs(s.spin||0)),m=Math.max(D[0],D[2]),i=Math.hypot(Math.sin(y),.05),k=Math.hypot(Math.cos(y),.05),mix=v=>v*(1-dreht)+m*dreht,b=mix(D[0]*k+D[2]*i),z=mix(D[0]*i+D[2]*k),t=(z*Math.cos(r)+D[1]*Math.sin(r))*.08;return[b+t,D[1]*Math.cos(r)+z*Math.sin(r)*.9+t,0]},d0=Dk(E.dims),half=ex?halb(d0)*(1-ex)+Math.max(halb(d0),halb(Dk(E.ex)))*ex:halb(d0);
     const fit=half/Math.tan(cam.fov*rad/2)/Math.max(.2,s.zoom*k),tx=s.fx+(box?0:V.fx||0),ty=s.fy+(box?0:V.fy||0);
     /* fx/fy zeigen auf einen Teil des Modells (so, wie er in der Grundansicht zu sehen ist), in Anteilen der größten Abmessung des Modells. Dreht sich das Modell, bleibt dieser Teil in der Mitte:
        Die Kamera folgt dem Punkt, statt auf eine leere Stelle zu schauen (z. B. Gamepad mit langem Kabel). */
@@ -1372,22 +1446,23 @@ function m3View(E,s,src,w,h,spin,k){const cam=E.cam,V=(OBJ.model.views||{})[src]
     /* view.focus = [x, y, z]: genauer Punkt im Modell (z. B. das Gamepad am Ende seines Kabels), um den sich alles dreht */
     if(V.focus){fp.set(V.focus[0]||0,V.focus[1]||0,V.focus[2]||0).applyQuaternion(E.piv.quaternion);fp.x+=s.fx;fp.y+=s.fy}
     else if(tx||ty){er.set((V.rotX||0)*rad,(V.rotY||0)*rad,0);qr.setFromEuler(er).invert();fp.applyQuaternion(qr).applyQuaternion(E.piv.quaternion)}
-    cam.position.set(fp.x,fp.y,fp.z+fit+(box?0:E.dims[2]/2));cam.lookAt(fp.x,fp.y,fp.z);
+    /* Blick auf ein Teil (focus) */if(s._f){er.set(0,0,0);qr.identity();fp.add((E.f2||(E.f2=new THREE.Vector3())).set(s._f[0],s._f[1],s._f[2]).applyQuaternion(E.piv.quaternion))}cam.position.set(fp.x,fp.y,fp.z+fit+(box?0:E.dims[2]/2));cam.lookAt(fp.x,fp.y,fp.z);
     /* ox, oy: Lage im Bild verschieben (Anteile von Breite und Höhe), ohne die Perspektive zu ändern */
     if(s.ox||s.oy)cam.setViewOffset(w,h,-s.ox*w,-s.oy*h,w,h);else{if(cam.view)cam.view.enabled=false;cam.updateProjectionMatrix()}return cam}
-OBJ.model={dur:1.8,turn:360,state:{x:960,y:540,w:800,h:900,rotY:0,rotX:0,spin:6,zoom:1,fx:0,fy:0,ox:0,oy:0,fitw:0,fith:0,light:-35,rim:.5,exp:1,emit:1,bloom:0,bloomc:'#FFC46B',halo:0,haloc:'#ffffff',tint:'#ffffff',tintA:0,wire:0,wirec:'#8FB8F2',shadow:.5,fade:.12,look:'',lc:'',hud:1,bg:'#ffffff',src:'',a:1},
-ease:{rotY:'eio',rotX:'eio',zoom:'soft',wire:'eio',emit:'eio',bloom:'eio',halo:'eio'},
+OBJ.model={dur:1.8,turn:360,state:{x:960,y:540,w:800,h:900,rotY:0,rotX:0,spin:6,zoom:1,fx:0,fy:0,ox:0,oy:0,fitw:0,fith:0,light:-35,rim:.5,exp:1,emit:1,bloom:0,bloomc:'#FFC46B',halo:0,haloc:'#ffffff',tint:'#ffffff',tintA:0,wire:0,wirec:'#8FB8F2',shadow:.5,fade:.12,look:'',lc:'',hud:1,bg:'#ffffff',explode:0,cut:0,cutdir:[0,0,1],hl:[],dim:.8,show:[],focus:'',fz:1,labels:[],labs:34,labside:'',labbox:[],flow:0,words:[],live:1,list:[],pendel:0,fadel:0,src:'',a:1},
+ease:{rotY:'eio',rotX:'eio',explode:'eio',cut:'eio',flow:'eio',zoom:'soft',wire:'eio',emit:'eio',bloom:'eio',halo:'eio'},
 init(){return{}},
 /* Für Beschriftungen am Modell. p = Punkt im Modell [x, y, z] → Lage auf der Bühne [x, y, Abstand zur Kamera]; hit = welcher Punkt des Modells liegt an dieser Stelle der Bühne (null: keiner).
    dims = Maße des Modells (größtes Maß 1), null solange es lädt */
+teile(src){const E=m3R()&&src?m3Model(src):null;return E&&E.ok?E.teile:null},
 dims(src){const R=m3R(),E=R&&src?m3Model(src):null;return E&&E.ok?E.dims:null},
 points(s,spin,P){const E=m3Model(s.src);if(!E.ok)return null;const cam=m3View(E,s,s.src,s.w,s.h,spin,1),v=new THREE.Vector3();E.piv.updateMatrixWorld(true);cam.updateMatrixWorld(true);return P.map(p=>{v.set(p[0],p[1],p[2]).applyMatrix4(E.piv.matrixWorld);const d=v.distanceTo(cam.position);v.project(cam);return[s.x+v.x*s.w/2,s.y-v.y*s.h/2,d]})},
 hit(s,spin,x,y){const E=m3Model(s.src);if(!E.ok)return null;const cam=m3View(E,s,s.src,s.w,s.h,spin,1);E.sc.updateMatrixWorld(true);cam.updateMatrixWorld(true);const r=M3.ray||(M3.ray=new THREE.Raycaster());r.setFromCamera(new THREE.Vector2((x-s.x)/s.w*2,(s.y-y)/s.h*2),cam);const q=r.intersectObjects(E.meshes,false)[0];if(!q)return null;const p=E.piv.worldToLocal(q.point.clone());return[p.x,p.y,p.z]},
 /* Von der Bühne aufgerufen, solange sich nichts bewegt: Zustände der nächsten Folien. true = fertig vorbereitet */
-warm(s,f){const R=m3R();if(!R||!s.src||!(s.a>0))return true;const W=Math.max(256,Math.min(1280,Math.ceil(s.w*f)));m3Grow(R,W,Math.max(64,Math.round(W*s.h/s.w)));return m3Ready(s.src+'\n'+lookOf(s),s)},
+warm(s,f){const R=m3R();if(!R||!s.src||!(s.a>0))return true;const W=Math.max(256,Math.min(1280,Math.ceil(s.w*f)));m3Grow(R,W,Math.max(64,Math.round(W*s.h/s.w)));if(!m3Ready(s.src+'\n'+lookOf(s),s))return false;const E=m3Model(s.src);if(E.dyn&&!E.dyn.bereit())return false;/* Linien der Beschriftung suchen, bevor geklickt wird */if(E.stk&&(s.labels===true||s.labels&&s.labels.length)){BAU.planOf(E,s,M3.g||(M3.g=document.createElement('canvas').getContext('2d')),q=>m3View(E,q,q.src,q.w,q.h,0,1),R)}return true},
 draw(g,s,T,o){if(!begin(g,s))return;const w=s.w,h=s.h,al=cl(s.a);
   if(o.measure){g.fillStyle='#000';g.fillRect(s.x-w/2,s.y-h/2,w,h);return}
-  const R=m3R(),M=o.mem||{},wsrc=(!o.stat&&o.to&&o.to.src)||s.src,want=wsrc?wsrc+'\n'+lookOf({look:(!o.stat&&o.to&&o.to.look)||s.look}):'';
+  const R=m3R(),M=o.mem||{},wsrc=(!o.stat&&o.to&&o.to.src)||s.src,want=wsrc?wsrc+'\n'+lookOf({src:wsrc,look:(!o.stat&&o.to&&o.to.look)||s.look}):'';
   /* Modellwechsel: jedes Modell hat seine eigene Sichtbarkeit a. Ein neues blendet erst ein, wenn es geladen ist, solange bleibt das alte ganz stehen. Wird mittendrin weitergeklickt, geht es von den sichtbaren Werten aus weiter */
   const inst=o.stat||o.t>=60,LS=M.ls||(M.ls=[]),rdy=k=>m3Ready(k,s,inst);let me=LS.find(q=>q.k===want);if(want&&!me)LS.push(me={k:want,a:0});
   if(inst)M.ls=me&&rdy(want)?[Object.assign(me,{a:1})]:me?[me]:[];
@@ -1399,14 +1474,19 @@ draw(g,s,T,o){if(!begin(g,s))return;const w=s.w,h=s.h,al=cl(s.a);
   if(s.shadow>.01&&ra>.004){g.save();g.translate(s.x,s.y+h*.47);g.scale(w*.42,h*.05);K.glow(g,0,0,1,[0,0,0],.45*s.shadow*ra,1);g.restore()}
   if(!R||!M.ls.length)return;
   const[W,H]=m3Size(g,R,w,h),rad=Math.PI/180;R.r.toneMappingExposure=1.05*Math.max(.2,s.exp);
+  /* leises Pendeln: einmal für alle Modelle, sonst springt das neue, sobald das alte weg ist */if(s.pendel&&!o.stat)o={...o,spin:(o.spin||0)+s.pendel*Math.sin(T*.32)};
   const one=(key,alpha,k)=>{const[src,lk0]=key.split('\n'),look=lk0,E=m3Model(src);if(!E.ok||alpha<.01)return;const cam=m3View(E,s,src,w,h,o.spin,k);
     E.key.position.set(Math.sin(s.light*rad)*3,2.5,Math.cos(s.light*rad)*3);E.rim.position.set(-Math.sin(s.light*rad)*3,1.6,-3);E.rim.intensity=2.4*cl(s.rim,0,2);
     const tc=new THREE.Color(...s.tint.map(v=>v/255)),wa=cl(s.wire),em=Math.max(0,s.emit);
     E.mats.forEach(q=>{const m=q.m;if(q.c){m.color.copy(q.c).lerp(tc,cl(s.tintA))}m.transparent=q.tr||wa>.01;m.opacity=q.op*(1-.85*wa);m.depthWrite=q.dw&&wa<.5;if(q.em)m.emissiveIntensity=q.ei*em});
     E.wires.forEach(x=>{x.visible=wa>.01;x.material.opacity=.55*wa;x.material.color.setRGB(s.wirec[0]/255,s.wirec[1]/255,s.wirec[2]/255)});
     l3Use(E,look,s,o.stat?0:T);if(look==='holo'&&s.hud>.01)l3Hud(g,s,w,h,o.stat?0:T,al*alpha*cl(s.hud),lookCol(s,'holo'),true);
-    try{R.r.render(E.sc,cam);g.globalAlpha=al*alpha;m3Put(g,R,W,H,s.x,s.y,w,h,s.fade)}catch(e){}
+    if(s.parts&&E.teile){m3Teile(g,R,E,s,cam,W,H,al*alpha,look);return}
+    let B=null;if(E.stk){const to=o.to||s;/* Beschriftungen zuerst planen: Das stellt das Modell kurz um */const view=q=>m3View(E,q,src,w,h,o.spin,k);if(to.labels&&(to.labels===true||to.labels.length)&&key===want){BAU.planOf(E,{...to,src},g,q=>m3View(E,q,src,w,h,0,1),R);R.r.setViewport(0,0,W,H);R.r.setScissor(0,0,W,H);R.r.setScissorTest(true);l3Use(E,look,s,o.stat?0:T)}
+      B=BAU.vor(E,s,to,M,o.stat||reduced||o.t>=60&&!o.dt?-1:o.dt||0,T,key===want);if(E.dyn)E.dyn.vor(E,s,B.to,B,B.dt,o);view(B.s);BAU.stellen(E,B.s,B.p,s.bg);BAU.fluss(E,s);if(E.dyn)E.dyn.stellen(E,B);if(look==='holo'||look==='ink')E.stk.forEach(t=>{if(t.v<.5)t.g.visible=false})}
+    try{R.r.render(E.sc,cam);g.globalAlpha=al*alpha;m3Put(g,R,W,H,s.x,s.y,w,h,s.fade,0,B?s.fadel*cl((B.s._z-1)*4):0)}catch(e){}
     if(look==='holo'&&s.hud>.01)l3Hud(g,s,w,h,o.stat?0:T,al*alpha*cl(s.hud),lookCol(s,'holo'));
+    if(B){const to=B.to;BAU.schilder(g,E,B,s,{...to,src},cam,al*alpha,o,q=>m3View(E,q,src,w,h,0,1),R);if(E.dyn)E.dyn.ueber(g,E,B,B.s,to,cam,al*alpha,o)}
     /* Lichtschein um leuchtende Teile (Glühbirne an, Flamme), wie ein Blendenfleck in der Kamera */
     if(s.bloom>.01&&E.glowAt){const p=E.glowAt.clone().applyMatrix4(E.piv.matrixWorld).project(cam),gx=s.x-w/2+(p.x*.5+.5)*w,gy=s.y-h/2+(-p.y*.5+.5)*h;
       g.save();g.globalCompositeOperation='lighter';g.globalAlpha=al*alpha*cl(s.bloom);glow(g,gx,gy,Math.min(w,h)*.55,s.bloomc,1);glow(g,gx,gy,Math.min(w,h)*.16,s.bloomc,1);g.restore()}};
@@ -1496,6 +1576,255 @@ draw(g,s,T,o){if(!begin(g,s))return;const w=s.w,h=s.h,M=o.mem||{hlA:{}},inst=o.s
     g.strokeStyle=C(s.ptc,.9);g.lineWidth=Math.max(2,2.5*sc2);g.beginPath();g.arc(q[0],q[1],Math.max(11,16*sc2),0,TAU);g.stroke()}
   if(lens)g.restore();g.globalAlpha=1}};
 })();
+
+/* ===== 3D-Baukasten: Modelle, die mit der Präsentation entstehen =====
+   Im Deck steht unter "models", wie ein Modell aussieht, das Leitobjekt "model" zeigt es mit "src": "bau:NAME". Drei Wege:
+     {"parts": [{id, name, shape, …}]}            aus Körpern gebaut (kugel- bis zahnradförmig, siehe FORM_ unten)
+     {"kind": "vectors" | "network" | "molecule"}  fertige Erklärmodelle, die nur Daten brauchen
+     {"file": "HERZ" | "lib:heart" | "https://…"}  fertige Datei (.glb), "parts" ordnet ihren Teilen Namen zu
+   Alle drei haben danach benannte Teile und verstehen dieselben Befehle im Zustand: explode, cut, hl, show, focus, labels (Beschreibung: docs/JSON.md, „3D-Baukasten“).
+   Das Zeichnen selbst (Kamera, Licht, Looks) macht OBJ.model in objects2.js, hier entstehen die Teile und alles, was sich an ihnen bewegt. */
+const BAU=(()=>{
+const T3=()=>THREE,TAU=Math.PI*2,cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),arr=v=>v==null?[]:[].concat(v),v3=(a,d=0)=>Array.isArray(a)?new THREE.Vector3(a[0]||0,a[1]||0,a[2]||0):new THREE.Vector3(d,d,d);
+const rgb=c=>Array.isArray(c)?c:K.rgb(c),col3=c=>{const q=rgb(c);return new THREE.Color().setRGB(q[0]/255,q[1]/255,q[2]/255,THREE.SRGBColorSpace)};
+/* ---------- Formen ----------
+   Jede Form liefert ein Netz ohne Index. Kanten sind immer leicht gerundet: Scharfe Kanten verraten sofort das Computermodell. */
+const flat=g=>{const q=g.index?g.toNonIndexed():g;for(const k of Object.keys(q.attributes))if(!['position','normal','color'].includes(k))q.deleteAttribute(k);return q};
+/* Glatte Schattierung, aber Kanten über "grad" Grad bleiben Kanten */
+function crease(g,grad=35){g=flat(g);const P=g.attributes.position,n=P.count,F=new Float32Array(n),fn=[],cos=Math.cos(grad*Math.PI/180),M=new Map(),a=new THREE.Vector3(),b=new THREE.Vector3(),c=new THREE.Vector3();
+  for(let i=0;i<n;i+=3){a.fromBufferAttribute(P,i);b.fromBufferAttribute(P,i+1).sub(a);c.fromBufferAttribute(P,i+2).sub(a);const q=b.clone().cross(c);fn.push(q);for(let j=0;j<3;j++){const k=key(P,i+j);let L=M.get(k);if(!L)M.set(k,L=[]);L.push(i/3)}}
+  const un=fn.map(q=>q.clone().normalize()),N=new Float32Array(n*3);for(let i=0;i<n;i++){const f=i/3|0;a.set(0,0,0);for(const j of M.get(key(P,i)))if(un[j].dot(un[f])>=cos)a.add(fn[j]);if(a.lengthSq()<1e-24)a.copy(un[f]);a.normalize();N.set([a.x,a.y,a.z],i*3)}
+  g.setAttribute('normal',new THREE.BufferAttribute(N,3));return g}
+const key=(P,i)=>`${Math.round(P.getX(i)*2e4)},${Math.round(P.getY(i)*2e4)},${Math.round(P.getZ(i)*2e4)}`;
+/* Drehkörper aus einem Profil [[r, y], …] von unten nach oben. ring = Profil ist geschlossen (Rohr) */
+function dreh(L,o={}){const seg=o.seg||72,a=(o.arc||360)*Math.PI/180,P=L.map(([r,y])=>new THREE.Vector2(Math.max(0,r),y)),e=P[P.length-1];
+  /* Körper müssen geschlossen sein, sonst zeigt ein Schnitt keine Fläche: offenes Profil bis zur Achse führen, bei einem Teilstück (arc) beide Schnittseiten füllen */
+  if(P[0].distanceTo(e)>1e-6){if(P[0].x>1e-6)P.unshift(new THREE.Vector2(0,P[0].y));if(e.x>1e-6)P.push(new THREE.Vector2(0,e.y))}const g=new THREE.LatheGeometry(P,seg,0,a);if(a>TAU-1e-6)return crease(g,o.grad||32);
+  const Q=P.filter((p,i)=>!i||p.distanceTo(P[i-1])>1e-6);if(Q[0].distanceTo(Q[Q.length-1])<1e-6)Q.pop();const F=THREE.ShapeUtils.triangulateShape(Q,[]),V=[],nor=new THREE.Vector3(),u=new THREE.Vector3(),w=new THREE.Vector3();
+  for(const t of[0,a]){const s=Math.sin(t),c=Math.cos(t),pt=i=>new THREE.Vector3(Q[i].x*s,Q[i].y,Q[i].x*c),aus=t?new THREE.Vector3(c,0,-s):new THREE.Vector3(-1,0,0);for(const f of F){let[A,B,C]=f.map(pt);if(nor.crossVectors(u.subVectors(B,A),w.subVectors(C,A)).dot(aus)<0)[B,C]=[C,B];for(const v of[A,B,C])V.push(v.x,v.y,v.z)}}
+  const s=new THREE.BufferGeometry();s.setAttribute('position',new THREE.Float32BufferAttribute(V,3));s.setAttribute('normal',new THREE.Float32BufferAttribute(new Float32Array(V.length),3));return crease(merge([flat(g),s]),o.grad||32)}
+/* Ecken eines Profils runden, b = Radius */
+function rund(L,b,zu){if(!(b>0))return zu?[...L,L[0]]:L;const n=L.length,R=[];L.forEach((p,i)=>{if(!zu&&(i===0||i===n-1)){R.push(p);return}const a=L[(i-1+n)%n],c=L[(i+1)%n],u=[a[0]-p[0],a[1]-p[1]],w=[c[0]-p[0],c[1]-p[1]],lu=Math.hypot(...u),lw=Math.hypot(...w),d=Math.min(b,lu*.48,lw*.48);if(!(d>1e-5)){R.push(p);return}
+    const A=[p[0]+u[0]/lu*d,p[1]+u[1]/lu*d],B=[p[0]+w[0]/lw*d,p[1]+w[1]/lw*d];for(let j=0;j<=5;j++){const t=j/5;R.push([(1-t)*(1-t)*A[0]+2*t*(1-t)*p[0]+t*t*B[0],(1-t)*(1-t)*A[1]+2*t*(1-t)*p[1]+t*t*B[1]])}});if(zu)R.push(R[0]);return R}
+const umriss=(o)=>{const sh=new THREE.Shape(),L=o.outline;if(o.smooth)sh.setFromPoints(new THREE.CatmullRomCurve3(L.map(p=>new THREE.Vector3(p[0],p[1],0)),true,'centripetal').getPoints(Math.max(60,L.length*10)).slice(0,-1).map(p=>new THREE.Vector2(p.x,p.y)));else sh.setFromPoints(L.map(p=>new THREE.Vector2(p[0],p[1])));
+  for(const h of arr(o.holes)){const q=new THREE.Path();if(Array.isArray(h))q.setFromPoints(h.map(p=>new THREE.Vector2(p[0],p[1])));else q.absarc(h.x||0,h.y||0,h.r,0,TAU,true);sh.holes.push(q)}return sh};
+const platte=(sh,d,b,seg=24)=>{b=Math.min(b,d*.45);const g=new THREE.ExtrudeGeometry(sh,{depth:Math.max(1e-4,d-2*b),bevelEnabled:b>0,bevelThickness:b,bevelSize:b,bevelOffset:-b,bevelSegments:4,curveSegments:seg});g.translate(0,0,-d/2+b);return crease(g,38)};
+const rohr=(P,r,zu)=>{const c=new THREE.CatmullRomCurve3(P.map(p=>v3(p)),!!zu,'centripetal'),n=Math.min(400,Math.max(24,P.length*14)),T=new THREE.TubeGeometry(c,n,r,14,!!zu),q=T.attributes.position;if(zu)return flat(T);
+  /* Deckel auf beide Enden (ein offenes Rohr zeigt im Schnitt keine Fläche), darüber eine Kugel als rundes Ende */
+  const D=[0,1].map(t=>{const m=c.getPointAt(t),d=c.getTangentAt(t).multiplyScalar(t?1:-1),L=[],N=[],o=t?n*15:0,p=i=>new THREE.Vector3().fromBufferAttribute(q,o+i);
+    for(let j=0;j<14;j++){let u=p(j),w=p(j+1);if(u.clone().sub(m).cross(w.clone().sub(m)).dot(d)<0)[u,w]=[w,u];for(const v of[m,u,w]){L.push(v.x,v.y,v.z);N.push(d.x,d.y,d.z)}}
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(L,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));return g});
+  const E=[0,1].map(t=>{const g=new THREE.SphereGeometry(r,14,10),p=c.getPointAt(t);g.translate(p.x,p.y,p.z);return flat(g)});return merge([flat(T),...D,...E])};
+const stab=(a,b,r,r2)=>{a=v3(a);b=v3(b);const d=b.clone().sub(a),l=d.length(),g=dreh(rund([[0,0],[r,0],[r2??r,l],[0,l]],Math.min(r,r2||r)*.3),{seg:20});g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize()));g.translate(a.x,a.y,a.z);return g};
+const FORM_={
+sphere:o=>flat(new THREE.SphereGeometry(o.r||1,o.noise?128:72,o.noise?88:48)),
+box(o){const[x,y,z]=o.size||[1,1,1],b=Math.min(o.round??.04*Math.min(x,y,z)+.005,Math.min(x,y,z)*.49),w=x/2,h=y/2,e=Math.min(b*1.6,w*.98,h*.98),s=new THREE.Shape();s.moveTo(-w+e,-h);s.lineTo(w-e,-h);s.quadraticCurveTo(w,-h,w,-h+e);s.lineTo(w,h-e);s.quadraticCurveTo(w,h,w-e,h);s.lineTo(-w+e,h);s.quadraticCurveTo(-w,h,-w,h-e);s.lineTo(-w,-h+e);s.quadraticCurveTo(-w,-h,-w+e,-h);return platte(s,z,b,8)},
+/* Zylinder, Kegel (r2), Rohr (ri = Innenradius) */
+cylinder(o){const r=o.r??.5,t=o.r2??r,h=(o.h??1)/2,ri=o.ri||0,b=o.round??Math.min(r,h*2)*.05;return ri?dreh(rund([[ri,-h],[r,-h],[t,h],[o.ri2??ri,h]],b,true),o):dreh(rund([[0,-h],[r,-h],[t,h],[0,h]],b),o)},
+cone:o=>FORM_.cylinder({...o,r2:o.r2??0}),
+torus:o=>flat(new THREE.TorusGeometry(o.r||1,o.w||.2,28,96)),
+capsule:o=>flat(new THREE.CapsuleGeometry(o.r||.3,o.h||1,16,48)),
+lathe:o=>dreh(o.smooth?new THREE.CatmullRomCurve3(o.profile.map(p=>new THREE.Vector3(p[0],p[1],0)),false,'centripetal').getPoints(Math.max(40,o.profile.length*8)).map(p=>[p.x,p.y]):rund(o.profile,o.round||0),o),
+tube:o=>rohr(o.points,o.r||.05,o.closed),
+rod:o=>stab(o.from||[0,0,0],o.to||[0,1,0],o.r||.05,o.r2),
+arrow(o){const a=v3(o.from),b=v3(o.to||[0,1,0]),r=o.r||.03,l=a.distanceTo(b),k=Math.min(l*.45,r*7),m=b.clone().lerp(a,k/l);return merge([stab(a,m,r),stab(m,b,r*2.6,0)])},
+plate:o=>platte(umriss(o),o.depth||.1,o.round??Math.min(.03,(o.depth||.1)*.2)),
+gear(o){const n=o.teeth||16,r=o.r||1,t=o.tooth||r*.16,L=[];for(let i=0;i<n;i++)for(const[a,q]of[[0,0],[.22,0],[.34,1],[.66,1],[.78,0]])L.push([Math.cos((i+a)/n*TAU)*(r-t*(1-q)),Math.sin((i+a)/n*TAU)*(r-t*(1-q))]);return platte(umriss({outline:L,holes:[...(o.hole===0?[]:[{r:o.hole||r*.22}]),...Array.from({length:o.spokes||0},(_,i)=>({x:Math.cos(i/o.spokes*TAU)*r*.52,y:Math.sin(i/o.spokes*TAU)*r*.52,r:r*.16}))]}),o.depth||r*.25,o.round??r*.02)},
+spring(o){const n=o.turns||6,h=o.h||1,r=o.r||.3,P=[];for(let i=0;i<=n*16;i++){const t=i/(n*16);P.push([Math.cos(t*n*TAU)*r,(t-.5)*h,Math.sin(t*n*TAU)*r])}return rohr(P,o.w||.04)},
+/* Fläche aus Höhen: heights = Zeilen (hinten → vorn) mit Zahlen, size = [Breite, Tiefe], h = Maßstab der Höhe. Mit Boden, damit man sie schneiden kann */
+surface(o){const H=o.heights,m=H.length,n=H[0].length,[w,d]=o.size||[2,2],hs=o.h??1,lo=Math.min(...H.flat()),f=(u,v)=>{const x=u*(n-1),y=v*(m-1),i=Math.min(n-2,x|0),j=Math.min(m-2,y|0),s=x-i,t=y-j,a=s*s*(3-2*s),b=t*t*(3-2*t);return(H[j][i]*(1-a)+H[j][i+1]*a)*(1-b)+(H[j+1][i]*(1-a)+H[j+1][i+1]*a)*b},g=new THREE.PlaneGeometry(1,1,96,96),P=g.attributes.position,B=(o.floor??.12);
+  for(let i=0;i<P.count;i++){const u=P.getX(i)+.5,v=.5-P.getY(i);P.setXYZ(i,(u-.5)*w,(f(u,v)-lo)*hs+B,(v-.5)*d)}const L=[],q=96,V=[],pt=(i,j)=>{const k=j*(q+1)+i;return[P.getX(k),P.getY(k),P.getZ(k)]},wand=(a,b)=>{const A=[a[0],0,a[2]],C=[b[0],0,b[2]];V.push(...a,...A,...C,...a,...C,...b,...C,...A,0,0,0)};
+  for(let i=0;i<q;i++){wand(pt(i,q),pt(i+1,q));wand(pt(i+1,0),pt(i,0));wand(pt(q,i+1),pt(q,i));wand(pt(0,i),pt(0,i+1))}const s=new THREE.BufferGeometry();s.setAttribute('position',new THREE.Float32BufferAttribute(V,3));return crease(merge([flat(g),s]),50)},
+/* Punktwolke aus kleinen Kugeln: points = [[x, y, z], …] oder n Stück in einer Kugel (r), "shell": nur auf ihrer Oberfläche */
+dots(o){let P=o.points;if(!P){const r=K.rng(o.seed||3),n=o.n||60;P=[];for(let i=0;i<n;i++){const u=1-2*(i+.5)/n,a=i*2.399963+r()*.6,q=Math.sqrt(1-u*u),R=(o.r||1)*(o.shell?1:Math.cbrt(.05+.95*r()));P.push([R*q*Math.cos(a),R*u,R*q*Math.sin(a)])}}const w=o.w||.03,b=flat(new THREE.IcosahedronGeometry(w,P.length>300?1:2));return merge(P.slice(0,4000).map(p=>b.clone().translate(p[0],p[1],p[2])))}};
+FORM_.disc=o=>FORM_.cylinder({h:.06,...o});FORM_.ring=o=>FORM_.cylinder({h:.1,ri:(o.r||1)*.7,...o});
+/* Netze zusammenlegen */
+function merge(L){L=L.map(flat);const n=L.reduce((s,g)=>s+g.attributes.position.count,0),g=new THREE.BufferGeometry(),farbe=L.some(q=>q.attributes.color);for(const k of['position','normal',...(farbe?['color']:[])]){const A=new Float32Array(n*3);let o=0;for(const q of L){const a=q.attributes[k],c=q.attributes.position.count*3;if(a)A.set(a.array.subarray(0,c),o);else if(k==='color')A.fill(1,o,o+c);o+=c}g.setAttribute(k,new THREE.BufferAttribute(A,3))}return g}
+/* ---------- Rauschen: Steine, Berghänge, Haut. Wert −1 … 1 ---------- */
+const zu=(x,y,z)=>{let h=Math.imul(x,374761393)^Math.imul(y,668265263)^Math.imul(z,2147483647);h=Math.imul(h^h>>>13,1274126177);return((h^h>>>16)>>>0)/4294967295},w1=(x,y,z)=>{const i=Math.floor(x),j=Math.floor(y),k=Math.floor(z),s=t=>t*t*t*(t*(t*6-15)+10),a=s(x-i),b=s(y-j),c=s(z-k),m=(p,q,t)=>p+(q-p)*t,e=(u,v)=>m(zu(i,j+u,k+v),zu(i+1,j+u,k+v),a);return m(m(e(0,0),e(1,0),b),m(e(0,1),e(1,1),b),c)};
+const rau=(x,y,z)=>(w1(x,y,z)*.55+w1(x*2.1+7,y*2.1,z*2.1)*.28+w1(x*4.3,y*4.3+3,z*4.3)*.17)*2-1;
+/* ---------- Materialien ---------- */
+const MAT={matte:{roughness:.86},gloss:{roughness:.32},metal:{metalness:1,roughness:.3},rubber:{roughness:.96},stone:{roughness:1},wet:{roughness:.36,clearcoat:.55,clearcoatRoughness:.28},glass:{roughness:.06,transparent:true,opacity:.2,depthWrite:false,envMapIntensity:1.5},glow:{roughness:.6,emissiveIntensity:1.15}};
+function stoff(o){const m=MAT[o.mat||'matte'];if(!m)throw new Error(`3D-Baukasten: unbekanntes Material "${o.mat}". Vorhanden: ${Object.keys(MAT).join(', ')}`);const c=col3(o.color||'#B9BEC6');/* Metall lebt von Spiegelungen, im ruhigen Licht wirkt es sonst fast schwarz */if(o.mat==='metal'){const m=Math.max(c.r,c.g,c.b);c.multiplyScalar(Math.max(1,Math.min(1.7,.72/Math.max(m,.01))))}const V=!!o.color2,A={...m,color:V?0xffffff:c,vertexColors:V};if(o.mat==='glow')A.emissive=c;if(o.opacity!=null){A.opacity=o.opacity;A.transparent=o.opacity<1;A.depthWrite=o.opacity>=.95}if(o.rough!=null)A.roughness=o.rough;if(o.metal!=null)A.metalness=o.metal;return m.clearcoat?new THREE.MeshPhysicalMaterial(A):new THREE.MeshStandardMaterial(A)}
+/* Ein Körper mit Lage, Rauschen, Farbverlauf und Wiederholungen */
+function koerper(o,wo){const f=FORM_[o.shape];if(!f)throw new Error(`3D-Baukasten, Teil "${wo}": unbekannte Form "${o.shape}". Vorhanden: ${Object.keys(FORM_).join(', ')}`);let g=f(o);
+  if(o.noise){const[a,q=2]=arr(o.noise),P=g.attributes.position,N=g.attributes.normal,M=new Map(),v=new THREE.Vector3();/* Punkte an derselben Stelle müssen gemeinsam wandern, sonst reißt der Körper an seinen Kanten auf */for(let i=0;i<P.count;i++){const k=key(P,i);let m=M.get(k);if(!m)M.set(k,m=new THREE.Vector3());m.add(v.fromBufferAttribute(N,i))}const R=Array.from({length:P.count},(_,i)=>M.get(key(P,i)));for(const m of M.values())m.normalize();for(let i=0;i<P.count;i++){const x=P.getX(i),y=P.getY(i),z=P.getZ(i),n=rau(x*q+11,y*q+5,z*q+3)*a;P.setXYZ(i,x+R[i].x*n,y+R[i].y*n,z+R[i].z*n)}g=crease(g,70)}
+  if(o.color2){const P=g.attributes.position,A=col3(o.color||'#B9BEC6'),B=col3(o.color2),C=new Float32Array(P.count*3),c=new THREE.Color();g.computeBoundingBox();const b=g.boundingBox,hoch=o.blend==='height',q=o.grain||3;for(let i=0;i<P.count;i++){const t=hoch?cl((P.getY(i)-b.min.y)/(b.max.y-b.min.y||1)+rau(P.getX(i)*5,P.getY(i)*5,P.getZ(i)*5)*.08):cl(.5+rau(P.getX(i)*q,P.getY(i)*q,P.getZ(i)*q)*1.1);c.copy(A).lerp(B,t);C.set([c.r,c.g,c.b],i*3)}g.setAttribute('color',new THREE.BufferAttribute(C,3))}
+  const D=Math.PI/180,s=o.scale,m=new THREE.Matrix4().compose(v3(o.at),new THREE.Quaternion().setFromEuler(new THREE.Euler(...(o.rot||[0,0,0]).map(x=>x*D))),Array.isArray(s)?v3(s):new THREE.Vector3(s||1,s||1,s||1));g.applyMatrix4(m);
+  if(o.repeat){const r=o.repeat,n=r.n||2,ax={x:[1,0,0],y:[0,1,0],z:[0,0,1]}[r.axis||'y'],st=r.step||[0,0,0],tu=r.turn??(r.step?0:360/n),L=[];for(let i=0;i<n;i++)L.push(g.clone().applyMatrix4(new THREE.Matrix4().makeRotationAxis(v3(ax),tu*D*i)).translate(st[0]*i,st[1]*i,st[2]*i));g=merge(L)}
+  return g}
+/* Teil → Gruppe mit einem Netz pro Material */
+function teil(p,i){const G=new THREE.Group(),L=p.shapes?p.shapes.map(q=>({color:p.color,color2:q.color?undefined:p.color2,mat:p.mat,opacity:p.opacity,rough:p.rough,metal:p.metal,...q})):[p],by=new Map(),id=String(p.id||p.name||'teil'+(i+1));
+  for(const o of L){const k=JSON.stringify([o.mat,o.color,o.color2,o.opacity,o.rough,o.metal]);if(!by.has(k))by.set(k,{o,g:[]});by.get(k).g.push(koerper(o,id))}
+  for(const{o,g}of by.values())G.add(new THREE.Mesh(g.length>1?merge(g):g[0],stoff(o)));
+  if(p.shapes&&(p.at||p.rot||p.scale)){G.position.copy(v3(p.at));const D=Math.PI/180;if(p.rot)G.rotation.set(p.rot[0]*D,p.rot[1]*D,p.rot[2]*D);if(p.scale)Array.isArray(p.scale)?G.scale.set(...p.scale):G.scale.setScalar(p.scale)}
+  G.userData.teil={id,name:p.name,out:p.out,cap:p.cap??(['glass','glow'].includes(L[0].mat)&&L[0].mat==='glass'?false:null)??p.color??L[0].color??'#B9BEC6',cut:p.cut!==false,glas:L.every(o=>o.mat==='glass'||(o.opacity??1)<.6)};return G}
+/* ---------- fertige Erklärmodelle ---------- */
+const KIND={
+/* Neuronales Netz: layers [4, 6, 6, 2], names je Schicht. Zustand "flow" 0 → 1: das Signal läuft von links nach rechts */
+network(s){const N=s.layers||[4,6,6,2],n=N.length,mx=Math.max(...N),gx=s.gap||1.15,R=new THREE.Group(),r=s.r||.13,ro=K.rng(5),C=arr(s.colors),P=N.map((m,i)=>{const spal=m>8?2:1,z=Math.ceil(m/spal);return Array.from({length:m},(_,j)=>[(i-(n-1)/2)*gx,((z-1)/2-(j%z))*Math.min(.42,3/mx*.9),(spal>1?(j<z?-.32:.32):0)])});
+  P.forEach((L,i)=>{const g=teil({id:'schicht'+(i+1),name:arr(s.names)[i],color:C[i]||s.color||'#4C6FE0',mat:'gloss',shapes:L.map(p=>({shape:'sphere',r,at:p}))},i);g.userData.teil.stufe=i/(n-1);R.add(g)});
+  for(let i=0;i<n-1;i++){const S=[];for(const a of P[i])for(const b of P[i+1]){const w=ro();S.push({shape:'rod',from:a,to:b,r:.004+.011*w*w})}const g=teil({id:'kanten'+(i+1),color:s.edge||'#A7AEBB',mat:'matte',cap:false,shapes:S},i);g.userData.teil.stufe=(i+.5)/(n-1);g.userData.teil.out=[0,0,0];R.add(g)}
+  return R},
+/* Molekül: atoms [["O", x, y, z], …] in Ångström, bonds [[0, 1], [0, 2, 2], …] (dritte Zahl = Bindungen). Farben wie im Chemiebaukasten */
+molecule(s){const E={H:['#F2F3F5',.31],C:['#3A3F47',.55],N:['#3E63DD',.55],O:['#D8433B',.52],S:['#E3B52E',.72],P:['#E08A2C',.72],F:['#7CC95A',.5],Cl:['#4FB04A',.7],Br:['#9B3B2E',.78],Na:['#8E62C9',.8],K:['#7B4FBF',.95],Ca:['#5E9E6B',.9],Fe:['#C46A35',.8],Mg:['#6FA36B',.8]},A=s.atoms||[],R=new THREE.Group(),n={},U=s.names||{};
+  A.forEach(([e,x,y,z],i)=>{n[e]=(n[e]||0)+1;const[c,r]=E[e]||['#B9BEC6',.6];R.add(teil({id:e+n[e],name:U[e+n[e]]||U[e]||e,shape:'sphere',r:r*(s.size||1),at:[x,y,z],color:c,mat:'gloss'},i))});
+  const S=[];arr(s.bonds).forEach(([a,b,m=1])=>{const p=v3(A[a].slice(1)),q=v3(A[b].slice(1)),d=q.clone().sub(p).normalize(),o=new THREE.Vector3(0,0,1).cross(d);if(o.length()<.1)o.set(1,0,0);o.normalize();for(let j=0;j<m;j++){const k=(j-(m-1)/2)*.22;S.push({shape:'rod',from:p.clone().addScaledVector(o,k).toArray(),to:q.clone().addScaledVector(o,k).toArray(),r:m>1?.07:.1})}});
+  if(S.length)R.add(teil({id:'bindungen',name:U.bindungen,color:'#C3C8D0',mat:'matte',shapes:S,out:[0,0,0]},99));return R}};
+/* ---------- Teile bestimmen ----------
+   Ergebnis je Teil: {id, name, g (Gruppe unter piv), c (Mitte), h (halbe Größe), out (Weg beim Zerlegen), U (Werte für den Shader), ebene, …}. info = Angaben aus dem Deck für fertige Dateien: {id: {node: "Name" oder [Namen], name, out, cap}} */
+const SH='uniform float uDim;uniform vec3 uBg;uniform float uGl;uniform vec3 uGc;\n',ENDE='#include <dithering_fragment>\n gl_FragColor.rgb=mix(mix(gl_FragColor.rgb,uGc,uGl),uBg,uDim);';
+const farbig=(m,U)=>{m.onBeforeCompile=q=>{Object.assign(q.uniforms,U);q.fragmentShader=SH+q.fragmentShader.replace('#include <dithering_fragment>',ENDE)};m.customProgramCacheKey=()=>'bau';return m};
+const dicht=g=>{const P=g.attributes.position,I=g.index,n=I?I.count:P.count,M=new Map(),at=i=>key(P,I?I.getX(i):i);if(n>240000)return false;let bad=0;for(let i=0;i<n;i+=3){const a=at(i),b=at(i+1),c=at(i+2);if(a===b||b===c||a===c)continue;for(const[x,y]of[[a,b],[b,c],[c,a]]){const k=x<y?x+'|'+y:y+'|'+x;M.set(k,(M.get(k)||0)+(x<y?1:-1))}}for(const v of M.values())if(v)bad++;return bad<M.size*.004};
+const nm=n=>n&&typeof n==='object'?n[/^de/i.test(OBJ.model.lang||'de')?'de':'en']:n;
+function teile(piv,hold,info,o={}){piv.updateMatrixWorld(true);const inv=piv.matrixWorld.clone().invert(),by=new Map(),wer=new Map();if(info)for(const[id,q]of Object.entries(info))for(const n of arr(q.node||id))wer.set(String(n).toLowerCase().replace(/[^a-z0-9]/g,''),id);
+  const Q=[];hold.traverse(m=>{if(m.isMesh)Q.push(m)});
+  for(const m of Q){let id,q;for(let e=m;e&&e!==hold;e=e.parent){if(e.userData.teil){q=e.userData.teil;id=q.id;break}const n=wer.get(String(e.name||'').toLowerCase().replace(/[^a-z0-9]/g,''));if(n){id=n;q={id,...info[n]};break}}
+    if(!id){const n=m.parent&&m.parent.type==='Group'&&m.parent.children.length>1&&/_\d+$/.test(m.name)?m.parent.name:m.name;id=n||'teil';q={id}}if(!by.has(id))by.set(id,{q,L:[]});by.get(id).L.push([m,inv.clone().multiply(m.matrixWorld)])}
+  const v=new THREE.Vector3(),R=[...by.values()].map(({q,L})=>{const g=new THREE.Group(),bb=new THREE.Box3(),kl=new Map(),U={uDim:{value:0},uBg:{value:new THREE.Color(1,1,1)},uGl:{value:0},uGc:{value:new THREE.Color(1,1,1)}},pt=[];let ganz=true,farbe=null;const ebene=new THREE.Plane(new THREE.Vector3(0,0,-1),99);
+    for(const[m,M]of L){m.removeFromParent();m.matrixAutoUpdate=false;m.matrix.copy(M);g.add(m);const P=m.geometry.attributes.position,st=Math.max(1,Math.floor(P.count/400));for(let i=0;i<P.count;i++){v.fromBufferAttribute(P,i).applyMatrix4(M);bb.expandByPoint(v);if(i%st===0)pt.push(v.x,v.y,v.z)}
+      const neu=x=>{if(!kl.has(x)){const c=x.clone();c.userData.op=c.opacity;c.userData.glas=x.transparent&&x.opacity<.9;c.transparent=true;c.clippingPlanes=[ebene];farbig(c,U);kl.set(x,c);if(!farbe&&c.color&&!c.vertexColors)farbe='#'+c.color.getHexString()}return kl.get(x)};m.material=Array.isArray(m.material)?m.material.map(neu):neu(m.material);m.userData.nowire=true;m.renderOrder=50;if(q.cap!==false&&!dicht(m.geometry))ganz=false}
+    piv.add(g);const c=bb.getCenter(new THREE.Vector3()),h=bb.getSize(new THREE.Vector3()).multiplyScalar(.5);return{id:q.id,name:nm(q.name),g,c,h,pt,U,ebene,M:[...kl.values()],q,cap:q.cap===false?null:ganz?q.cap||farbe||'#B9BEC6':null,offen:!ganz,cut:q.cut!==false,stufe:q.stufe,glas:q.glas??[...kl.values()].every(m=>m.userData.glas)}});
+  piv.remove(hold);wege(R,o.explode,o.ein||1);
+  /* Liegen zwei Teile genau in einer Ebene (Erdschichten, Schnitt), gewinnt immer das kleinere. Ohne feste Reihenfolge flackern dort beide Farben */
+  R.slice().sort((a,b)=>b.h.x*b.h.y*b.h.z-a.h.x*a.h.y*a.h.z).forEach((t,i)=>{t.rang=i;for(const m of t.M){m.polygonOffset=true;m.polygonOffsetFactor=0;m.polygonOffsetUnits=-12*i}});
+  /* Offene Netze (Scans) haben keine Schnittfläche: Dort sieht man die Innenseite */for(const t of R)if(t.offen)t.M.forEach(m=>{m.side=THREE.DoubleSide});return R}
+/* Wohin fährt jedes Teil beim Zerlegen? Liegen die Mitten auf einer Achse, wird entlang dieser Achse auseinandergezogen, sonst nach außen. Ineinander liegende Schalen stellen sich nebeneinander */
+function wege(R,art,ein){const n=R.length;R.forEach(t=>{t.out=new THREE.Vector3()});if(n<2)return;const F=R.filter(t=>!Array.isArray(t.q.out)),A=['x','y','z'],m=new THREE.Vector3();F.forEach(t=>m.addScaledVector(t.c,1/F.length));const sp=A.map(a=>F.reduce((s,t)=>s+(t.c[a]-m[a])**2,0)/Math.max(1,F.length)),mx=Math.max(...sp),big=Math.max(...R.map(t=>Math.max(t.h.x,t.h.y,t.h.z)));
+  if(!art)art=mx<(big*.12)**2?'schalen':sp.filter(s=>s>mx*.35).length===1?A[sp.indexOf(mx)]:'radial';
+  if(art==='schalen'||A.includes(art)){const a=art==='schalen'?'x':art,L=F.slice().sort((p,q)=>art==='schalen'?q.h.length()-p.h.length():p.c[a]-q.c[a]),g=big*.14;let x=0;const X=L.map(t=>{const p=x+t.h[a];x=p+t.h[a]+g;return p}),mi=(x-g)/2,at=art==='schalen'?0:L.reduce((s,t)=>s+t.c[a],0)/L.length;L.forEach((t,i)=>{t.out[a]=X[i]-mi+at-t.c[a]})}
+  else F.forEach(t=>{const d=t.c.clone().sub(m),l=d.length();if(l>.02)t.out.copy(d.multiplyScalar((.42+l*.9)/l*.8))});
+  R.forEach(t=>{if(Array.isArray(t.q.out))t.out.copy(v3(t.q.out).multiplyScalar(ein))})}
+/* ---------- Schnittflächen ----------
+   Erst wird im Schablonenspeicher gezählt, wo die Schnittebene im Inneren eines Teils liegt (Rückseiten +1, Vorderseiten −1), dann wird genau dort eine Fläche gezeichnet. Das kleinere Teil liegt vorn (t.rang) */
+function deckel(E){if(E.deckel)return;E.deckel=true;E.stk.forEach((t,i)=>{if(!t.cap||!t.cut)return;const S=(side,op)=>{const m=new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false,depthFunc:THREE.AlwaysDepth,side,transparent:true,clippingPlanes:[t.ebene]});m.stencilWrite=true;m.stencilFunc=THREE.AlwaysStencilFunc;m.stencilFail=m.stencilZFail=m.stencilZPass=op;return m},b=S(THREE.BackSide,THREE.IncrementWrapStencilOp),f=S(THREE.FrontSide,THREE.DecrementWrapStencilOp);t.sch=[];
+    for(const m of t.g.children.slice()){if(!m.isMesh)continue;for(const mat of[b,f]){const q=new THREE.Mesh(m.geometry,mat);q.matrixAutoUpdate=false;q.matrix.copy(m.matrix);q.renderOrder=i*.01+1;q.frustumCulled=false;t.g.add(q);t.sch.push(q)}}
+    const M=farbig(new THREE.MeshStandardMaterial({color:col3(t.cap),roughness:.8,transparent:true,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:0,polygonOffsetUnits:-12*(t.rang+1)}),t.U);M.stencilWrite=true;M.stencilRef=0;M.stencilFunc=THREE.NotEqualStencilFunc;M.stencilFail=M.stencilZFail=M.stencilZPass=THREE.ZeroStencilOp;
+    const q=new THREE.Mesh(new THREE.PlaneGeometry(4,4),M);q.renderOrder=i*.01+1.005;q.frustumCulled=false;t.g.add(q);t.sch.push(q);t.fl=q})}
+/* ---------- Federn: laufen immer vom sichtbaren Stand mit dem vorhandenen Schwung weiter ---------- */
+const lauf=(q,to,dt,w=5)=>{/* dt < 0 = sofort am Ziel */if(dt<0||q.x===undefined){q.x=to;q.v=0;q.m=to;return q.x}/* Das Ziel selbst wandert weich mit, deshalb geht jede Bewegung sanft los */q.m+=(to-q.m)*(1-Math.exp(-w*2.2*dt));const e=Math.exp(-w*dt),d=q.x-q.m,c=q.v+w*d;q.x=q.m+(d+c*dt)*e;q.v=(q.v-w*c*dt)*e;return q.x};
+const hatId=(L,id)=>arr(L).some(q=>String(q&&q.part||q).toLowerCase()===String(id).toLowerCase()),find=(E,id)=>E.stk.find(t=>t.id.toLowerCase()===String(id).toLowerCase());
+/* Blick auf ein Teil: Mitte und Vergrößerung */
+const ziel=(E,s,ex)=>{const L=arr(s.focus).map(id=>find(E,id)).filter(Boolean);if(!L.length)return null;const b=new THREE.Box3();for(const t of L){const c=t.c.clone().addScaledVector(t.out,ex);b.expandByPoint(c.clone().add(t.h));b.expandByPoint(c.clone().sub(t.h))}const c=b.getCenter(new THREE.Vector3()),r=Math.max(.06,b.getSize(new THREE.Vector3()).length()/2);const R=E.rad*(1-Math.min(1,ex))+Math.hypot(...E.ex)/2*Math.min(1,ex);return{c,z:cl(Math.max(1,.62*R/r)*(s.fz||1),.7,8)}};
+/* Breite Modelle machen Platz für ihre Beschriftung (mit fitw bestimmt das Deck die Größe selbst) */
+const platz=(E,s)=>s.fitw>0||!(s.labels===true||arr(s.labels).length)||Math.max(E.dims[0],E.dims[1]*.4)/Math.max(E.dims[1],E.dims[0]*s.h/s.w)*s.h/s.w<.55?1:.7;
+/* Vor dem Zeichnen: Federn weiterlaufen lassen. Gibt den Zustand mit Blickpunkt zurück */
+/* hier = dieses Modell bleibt oder kommt. Ein Modell, das gerade ausblendet, behält seinen Zustand und verliert nur die Beschriftung */
+function vor(E,s,to,M,dt,T,hier){const B=M.bau||(M.bau=new Map()),neu=!B.has(E),m=B.get(E)||{p:new Map(),x:{},y:{},z:{},k:{},l:new Map(),d:{}};B.set(E,m);if(neu)dt=-1;m.dt=dt;if(hier||!m.to)m.to=to;else if(m.to!==m.weg)m.to=m.weg={...m.to,labels:[]};to=m.to;const hl=arr(to.hl),show=arr(to.show);
+  /* Zerlegen und Schnitt laufen je Modell: Ein neues Modell erbt nicht die halbe Bewegung des alten */m.ruhig=Math.abs((m.cu||(m.cu={x:to.cut||0,v:0,m:to.cut||0})).x-(to.cut||0))+Math.abs((m.ex||(m.ex={x:to.explode||0,v:0,m:to.explode||0})).x-(to.explode||0))<.04;const cut=lauf(m.cu,to.cut||0,dt,4.4),ex=Math.max(0,lauf(m.ex,to.explode||0,dt,4.4));
+  if(E.stk)for(const t of E.stk){let q=m.p.get(t);if(!q)m.p.set(t,q={d:{},v:{}});q.dim=cl(lauf(q.d,hl.length&&!hatId(hl,t.id)?(to.dim??.8):0,dt));q.vis=cl(lauf(q.v,show.length&&!hatId(show,t.id)?0:1,dt))}
+  const f=E.stk&&ziel(E,to,to.explode||0),e=f||{c:{x:0,y:0,z:0},z:platz(E,to)};const X=lauf(m.x,e.c.x,dt,4.2),Y=lauf(m.y,e.c.y,dt,4.2),Z=lauf(m.z,e.c.z,dt,4.2),k=Math.exp(lauf(m.k,Math.log(e.z),dt,4.2));m.s={...s,_f:[X,Y,Z],_z:k,explode:ex,cut};return m}
+const N0=[0,0,1];
+/* Teile an ihren Platz stellen, Schnittebene legen, abdimmen */
+function stellen(E,s,p,bg,o={}){const ex=s.explode||0,cut=Math.max(0,s.cut||0),n=E.nv||(E.nv=new THREE.Vector3()),c=n.set(...(Array.isArray(s.cutdir)&&s.cutdir.length===3?s.cutdir:N0));if(c.lengthSq()<1e-6)c.set(0,0,1);c.normalize();const weit=E.stk.reduce((m,t)=>Math.max(m,Math.abs(c.x)*(t.h.x+Math.abs(t.c.x))+Math.abs(c.y)*(t.h.y+Math.abs(t.c.y))+Math.abs(c.z)*(t.h.z+Math.abs(t.c.z))),.1)*1.02,/* cut 0.5 = genau durch die Mitte des Modells */d=weit*(1-2*cut),an=cut>.001,nm=E.nm||(E.nm=new THREE.Quaternion());if(an)deckel(E);E.piv.updateMatrixWorld(true);if(E.fq===undefined)E.fq=new THREE.Quaternion();E.fq.setFromUnitVectors(nm.v||(nm.v=new THREE.Vector3(0,0,1)),c);
+  for(const t of E.stk){const q=p&&p.get(t),v=q?q.vis:1;t.g.position.copy(t.out).multiplyScalar(ex);t.g.updateMatrixWorld(true);t.g.visible=v>.004;t.v=v;t.U.uDim.value=q?q.dim:0;t.U.uBg.value.setRGB(bg[0]/255,bg[1]/255,bg[2]/255);
+    t.ebene.normal.copy(c).negate();t.ebene.constant=an&&t.cut?d:99;t.ebene.applyMatrix4(t.g.matrixWorld);for(const m of t.M){m.opacity=(m.userData.op??1)*v;m.depthWrite=!m.userData.glas&&v>.5}
+    if(t.sch){const z=an&&v>.004;t.sch.forEach(x=>{x.visible=z});t.fl.position.copy(c).multiplyScalar(d);t.fl.quaternion.copy(E.fq);t.fl.material.opacity=v}
+    t.g.children.forEach(m=>{if(m.renderOrder>=50)m.renderOrder=t.glas?70:50})}}
+/* ---------- Beschriftung ----------
+   Wo zeigt die Linie hin? Dafür wird das Bild einmal klein und unsichtbar gezeichnet, jedes Teil in seiner eigenen Farbe: So trifft die Linie immer eine Stelle, die man wirklich sieht,
+   auch bei zerlegten und aufgeschnittenen Modellen. */
+const ZW=384;
+function karte(E,s,view,R){const w=ZW,h=Math.max(32,Math.round(ZW*s.h/s.w)),r=R.r,rt=E.rt||(E.rt=new THREE.WebGLRenderTarget(w,h,{stencilBuffer:true}));if(rt.width!==w||rt.height!==h)rt.setSize(w,h);const cam=view(s),alt=[];stellen(E,s,null,[255,255,255]);const show=arr(s.show);
+  E.stk.forEach((t,i)=>{const da=(!show.length||hatId(show,t.id))&&!t.glas;t.g.visible=da;const nr=(extra={})=>{const m=new THREE.MeshBasicMaterial({side:t.offen?THREE.DoubleSide:THREE.FrontSide,...extra});m.onBeforeCompile=q=>{q.uniforms.uNr={value:(i+1)/255};q.fragmentShader='uniform float uNr;\n'+q.fragmentShader.replace('#include <dithering_fragment>','float z=gl_FragCoord.z*255.;float a=floor(z);float b=floor((z-a)*255.);float c=floor(((z-a)*255.-b)*255.);gl_FragColor=vec4(uNr,a/255.,b/255.,c/255.);')};m.customProgramCacheKey=()=>'nr';m.blending=THREE.NoBlending;return m};
+    if(!t.nr){t.nr=nr({clippingPlanes:[t.ebene],polygonOffset:true,polygonOffsetFactor:0,polygonOffsetUnits:-12*t.rang});}if(t.fl&&!t.nr2){t.nr2=nr({side:THREE.DoubleSide,transparent:true,polygonOffset:true,polygonOffsetFactor:0,polygonOffsetUnits:-12*(t.rang+1)});const a=t.nr2,b=t.fl.material;for(const k of['stencilWrite','stencilRef','stencilFunc','stencilFail','stencilZFail','stencilZPass'])a[k]=b[k]}
+    t.g.children.forEach(m=>{if(m===t.fl){alt.push([m,m.material]);m.material=t.nr2}else if(m.isMesh&&!(t.sch||[]).includes(m)){alt.push([m,m.material]);m.material=t.nr}});E.extras.forEach(x=>{x.visible=false})});
+  const px=new Uint8Array(w*h*4),tm=r.toneMapping;r.toneMapping=THREE.NoToneMapping;let ok=true;try{r.setRenderTarget(rt);r.setScissorTest(false);r.setViewport(0,0,w,h);r.clear();r.render(E.sc,cam);r.readRenderTargetPixels(rt,0,0,w,h,px)}catch(e){ok=false;console.warn('Beschriftung',e)}
+  r.setRenderTarget(null);r.toneMapping=tm;for(const[m,a]of alt)m.material=a;E.stk.forEach(t=>{t.g.visible=true});if(!ok)return null;
+  const id=new Uint8Array(w*h),D=new Uint8Array(w*h);let x0=w,x1=0,y0=h,y1=0;for(let i=0;i<w*h;i++){id[i]=px[i*4];if(id[i]){const x=i%w,y=h-1-(i/w|0);x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}}
+  /* Abstand zum Rand des eigenen Bereichs */for(let i=0;i<w*h;i++){const x=i%w,y=i/w|0;D[i]=!id[i]||!x||!y||id[i-1]!==id[i]||id[i-w]!==id[i]?1:Math.min(60,Math.min(D[i-1],D[i-w])+1)}for(let i=w*h-1;i>=0;i--){const x=i%w,y=i/w|0;if(x===w-1||y===h-1||id[i+1]!==id[i]||id[i+w]!==id[i])D[i]=1;else D[i]=Math.min(D[i],D[i+1]+1,D[i+w]+1)}
+  const A=new Map(),Un=new Map(),iv=new THREE.Matrix4();E.stk.forEach((t,j)=>{let n=0,cx=0,cy=0;for(let i=0;i<w*h;i++)if(id[i]===j+1){n++;cx+=i%w;cy+=i/w|0}let p=null;if(n>3){cx/=n;cy/=n;let b=-1e9,bi=0;for(let i=0;i<w*h;i++)if(id[i]===j+1){const v=Math.min(7,D[i])-.12*Math.hypot(i%w-cx,(i/w|0)-cy);if(v>b){b=v;bi=i}}let u=null;for(let i=0;i<w*h&&u===null;i++)if(id[i]===j+1){const y=i/w|0;let c=i;for(let q=i;q<(y+1)*w;q++)if(id[q]===j+1&&Math.abs(q%w-cx)<Math.abs(c%w-cx))c=q;u=c}/* Punkt im Raum an dieser Stelle des Bildes */const raum=i=>new THREE.Vector3((i%w+.5)/w*2-1,((i/w|0)+.5)/h*2-1,(px[i*4+1]+px[i*4+2]/255+px[i*4+3]/65025)/255*2-1).unproject(cam);if(u!=null)Un.set(t.id,raum(u).applyMatrix4(iv.copy(t.g.matrixWorld).invert()));p=raum(bi)}
+    else{/* nicht zu sehen oder durchsichtig: der äußerste Punkt, der dem Rand am nächsten ist */let b=-1e9;const v=new THREE.Vector3();for(let i=0;i<t.pt.length;i+=3){v.set(t.pt[i],t.pt[i+1],t.pt[i+2]).addScaledVector(t.out,s.explode||0).applyMatrix4(E.piv.matrixWorld);const q=v.clone().project(cam),k=Math.abs(q.x)+q.y*.6;if(t.glas){/* durchsichtige Hüllen zählen beim Platz für die Schrift mit */const X=(q.x+1)/2*w,Y=(1-q.y)/2*h;x0=Math.min(x0,X);x1=Math.max(x1,X);y0=Math.min(y0,Y);y1=Math.max(y1,Y)}if(k>b){b=k;p=v.clone()}}}
+    if(p)A.set(t.id,p.applyMatrix4(iv.copy(t.g.matrixWorld).invert()))});
+  return{A,Un,box:[x0/w,y0/h,x1/w,y1/h]}}
+const STIL={},stil=()=>{if(STIL.ok)return STIL;const v=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();Object.assign(STIL,{ok:1,ink:cssCol(v('--ink'))||[20,24,32],mute:cssCol(v('--mute'))||[90,100,120],acc:cssCol(v('--accent'))||[46,72,201],soft:cssCol(v('--soft'))||[150,150,160],bg:cssCol(v('--bg'))||[255,255,255],f:v('--fb')||'sans-serif',fd:v('--fd')||v('--fb')||'sans-serif'});return STIL};
+const cssCol=c=>{if(!c)return null;const g=document.createElement('canvas').getContext('2d');g.fillStyle='#123456';g.fillStyle=c;const h=g.fillStyle;return h[0]==='#'?[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)):(h.match(/[\d.]+/g)||[]).slice(0,3).map(Number)};
+/* Wörter auf höchstens zwei Zeilen verteilen */
+const zeilen=(g,t,w)=>{const W=String(t).split(/\s+/);let L=[''];for(const q of W){const n=L[L.length-1]?L[L.length-1]+' '+q:q;if(g.measureText(n).width<=w||!L[L.length-1])L[L.length-1]=n;else L.push(q)}return L};
+function plan(E,s,g,view,R){const L=(s.labels===true||s.labels==='all'?E.stk.filter(t=>t.name):arr(s.labels)).map(q=>({id:q.part||q.id||q,t:nm(q.text||q.name)})).filter(q=>{const t=find(E,q.id);if(!t){console.warn(`3D-Baukasten: Teil "${q.id}" gibt es nicht. Vorhanden: ${E.stk.map(t=>t.id).join(', ')}`);return false}q.id=t.id;q.t=q.t||t.name||t.id;return true});if(!L.length)return[];
+  const K_=karte(E,s,view,R);if(!K_)return[];const S=stil(),fs=s.labs||34,gap=fs*1.25,F=arr(s.labbox).length===4?s.labbox:[s.x-s.w/2+14,s.y-s.h/2+70,s.w-28,s.h-140],bx=[s.x-s.w/2+K_.box[0]*s.w,s.x-s.w/2+K_.box[2]*s.w],lo=F[0],hi=F[0]+F[2],cam=view(s);g.save();g.font=`600 ${fs}px ${S.f}`;
+  for(const q of L){const a=K_.A.get(q.id);if(!a){q.weg=1;continue}q.a=a;const t=find(E,q.id),p=a.clone().applyMatrix4(t.g.matrixWorld).project(cam);q.px=s.x+p.x*s.w/2;q.py=s.y-p.y*s.h/2;q.b=g.measureText(q.t).width}
+  /* Breite, flache Modelle (Schichten eines Netzes, zerlegte Teile in einer Reihe): Die Namen stehen in einer Reihe darunter, jeder unter seinem Teil */
+  {const bw=bx[1]-bx[0],R_=L.filter(q=>!q.weg&&!L.some(p=>p!==q&&!p.weg&&Math.abs(p.px-q.px)<bw*.07&&p.py>q.py)).sort((a,b)=>a.px-b.px),yb=s.y-s.h/2+K_.box[3]*s.h,G=30,ges=R_.reduce((m,q)=>m+q.b+G,-G),weit=R_.length>1?Math.min(...R_.slice(1).map((q,i)=>q.px-R_[i].px)):0;
+    if(s.labside==='b'||!s.labside&&R_.length>2&&bw>(K_.box[3]-K_.box[1])*s.h*1.25&&ges<Math.min(F[2],bw*1.7)&&weit>bw*.07){R_.forEach(q=>{q.u=1;q.r=1;q.z=[q.t];q.x=q.px;q.a=K_.Un.get(q.id)||q.a;q.y=Math.min(F[1]+F[3]-gap*.6,yb+gap*1.7)});
+      for(let k=0;k<80;k++){let mv=0;for(let i=1;i<R_.length;i++){const d=(R_[i-1].b+R_[i].b)/2+G-(R_[i].x-R_[i-1].x);if(d>.1){R_[i-1].x-=d/2;R_[i].x+=d/2;mv=1}}for(const q of R_)q.x=cl(q.x,lo+q.b/2,hi-q.b/2);if(!mv)break}}}
+  const Q=L.filter(q=>!q.weg&&!q.u),mi=(bx[0]+bx[1])/2,seite=s.labside;Q.sort((a,b)=>a.px-b.px);const n=Q.length;
+  /* Was klar links oder rechts liegt, bekommt seinen Namen auf dieser Seite (sonst liefe die Linie quer durch das Modell). Was in der Mitte liegt, gleicht aus */
+  {const nah=(bx[1]-bx[0])*.2,L_=Q.filter(q=>q.px<mi-nah).length,R2=Q.filter(q=>q.px>mi+nah).length,voll=Math.max(L_,R2)>Math.max(2,Math.floor(F[3]/(gap+16))),k=voll?n/2:Math.max(L_,Math.min(n-R2,n/2));Q.forEach((q,i)=>{q.r=seite==='r'?1:seite==='l'?0:n<3?+(q.px>=mi):+(i>=k)})}
+  for(const r of[0,1]){const C=Q.filter(q=>q.r===r).sort((a,b)=>a.py-b.py);if(!C.length)continue;const platz=r?Math.max(150,hi-Math.max(bx[1]+46,s.x+60)):Math.max(150,Math.min(bx[0]-46,s.x-60)-lo),mx=Math.max(...C.map(q=>{q.z=zeilen(g,q.t,Math.max(platz,190));return Math.max(...q.z.map(z=>g.measureText(z).width))})),x=r?Math.min(Math.max(bx[1]+46,s.x+60),hi-mx):Math.max(Math.min(bx[0]-46,s.x-60),lo+mx);
+    C.forEach(q=>{q.x=x;q.h=q.z.length*gap;q.y=q.py});const G=16;for(let k=0;k<60;k++){let mv=0;for(let i=1;i<C.length;i++){const d=(C[i-1].h+C[i].h)/2+G-(C[i].y-C[i-1].y);if(d>.1){C[i-1].y-=d/2;C[i].y+=d/2;mv=1}}for(const q of C)q.y=cl(q.y,F[1]+q.h/2,F[1]+F[3]-q.h/2);if(!mv)break}}
+  g.restore();return L.filter(q=>!q.weg)}
+/* Beschriftung vorbereiten, bevor sie gebraucht wird (sonst stockt der Klick) */
+const planKey=s=>JSON.stringify([s.src,s.labels,s.explode,s.cut,s.cutdir,s.show,s.focus,s.fz,s.rotX,s.rotY,s.zoom,s.x,s.y,s.w,s.h,s.fitw,s.fith,s.ox,s.oy,s.labs,s.labside,s.labbox]);
+const planOf=(E,s,g,view,R)=>{const P=E.plan||(E.plan=new Map()),k=planKey(s);if(!P.has(k)){const f=ziel(E,s,s.explode||0),z={...s,_f:f?f.c.toArray():[0,0,0],_z:f?f.z:platz(E,s)};P.set(k,plan(E,z,g,view,R))}return P.get(k)};
+function schilder(g,E,m,s,to,cam,al,o,view,R){const an=to.labels===true||to.labels==='all'||arr(to.labels).length,L=an?planOf(E,to,g,view,R):[];if(an)view(m.s);const S=stil(),fs=s.labs||34;
+  for(const q of L)if(!m.l.has(q.id)){m.l.set(q.id,{q,a:{x:0,v:0,m:0},x:{},y:{},p:[{},{},{}],t:m.dt<0?0:m.ruhig?.4:.95})}
+  g.save();g.font=`600 ${fs}px ${S.f}`;g.textBaseline='middle';g.lineCap='round';
+  for(const[id,l]of m.l){const q=L.find(x=>x.id===id),dt=m.dt;if(q&&(q.r!==l.q.r||q.u!==l.q.u)&&l.a.x>.02&&dt>=0){/* Seite gewechselt: erst gehen, dann auf der anderen Seite kommen */lauf(l.a,0,dt,11);if(l.a.x<.03){l.q=q;l.a.x=l.a.v=l.a.m=0;l.x={};l.y={};l.p=[{},{},{}]}}else{if(q){if(q!==l.q&&l.a.x<.02){l.x={};l.y={};l.p=[{},{},{}]}l.q=q}if(q&&l.t>0&&dt>=0)l.t-=dt;else lauf(l.a,q?1:0,dt,q?6:10)}
+    const a=cl(l.a.x);if(a<.004){if(!q)m.l.delete(id);continue}const t=find(E,id),u=l.q,p=new THREE.Vector3(...['x','y','z'].map((c,i)=>lauf(l.p[i],u.a[c],dt,4.4))).applyMatrix4(t.g.matrixWorld).project(cam),px=s.x+p.x*s.w/2,py=s.y-p.y*s.h/2,x=lauf(l.x,u.x,dt),y=lauf(l.y,u.y,dt),e=u.r?-1:1,vx=u.u?x:x+e*10,sx=u.u?x:vx+e*22,sy=u.u?y-fs*.95:y,k=cl(a*1.6),z=cl(a*2-.9);
+    /* Linie wächst vom Teil zum Text */const W=Math.max(1,Math.hypot(sx-px,sy-py)),ges=W+(u.u?0:22),f=k*ges,j=Math.min(1,f/W);g.globalAlpha=al*Math.min(1,a*3);for(const[c,w]of[[K.css(S.bg,.85),7],[K.css(S.ink),2.4]]){g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(px,py);g.lineTo(px+(sx-px)*j,py+(sy-py)*j);if(f>W&&!u.u)g.lineTo(sx-e*(f-W),y);g.stroke()}
+    g.fillStyle=K.css(S.bg);g.beginPath();g.arc(px,py,9*cl(a*3),0,7);g.fill();g.fillStyle=K.css(S.acc);g.beginPath();g.arc(px,py,6.5*cl(a*3),0,7);g.fill();
+    g.globalAlpha=al*z;g.fillStyle=K.css(S.ink);g.textAlign=u.u?'center':u.r?'left':'right';u.z.forEach((w,i)=>g.fillText(w,x,y+(i-(u.z.length-1)/2)*fs*1.22+fs*.04))}
+  g.restore()}
+/* ---------- Wortvektoren ----------
+   Die Wortliste (engine/library/worte-SPRACHE.bin, gebaut von engine/worte.py) enthält für jedes Wort 64 Zahlen aus echten Wortvektoren. aehnlich(a, b) = Kosinus-Ähnlichkeit.
+   Auf der Kugel liegen die Wörter so, dass die Winkel zwischen ihnen möglichst genau zu den echten passen: bis drei Wörter exakt, danach die beste Näherung. */
+const WV={L:{}};
+function worte(lang){lang=/^de/i.test(lang||'de')?'de':'en';let q=WV.L[lang];if(q)return q;q=WV.L[lang]={ok:false,lang,ix:new Map(),W:[]};const url=(OBJ.model.media||{})['lib:worte-'+lang];if(!url){q.fehlt=true;return q}
+  const lies=b=>{const n=new DataView(b).getUint32(0,true),td=new TextDecoder(),h=JSON.parse(td.decode(new Uint8Array(b,4,n)));let o=4+n;q.W=td.decode(new Uint8Array(b,o,h.bytes)).split('\n');o+=h.bytes;q.d=h.dims;q.Q=new Int8Array(b,o,h.count*h.dims);q.r=new Uint8Array(b,o+h.count*h.dims,h.count);q.W.forEach((w,i)=>{q.ix.set(w,i);const k=w.toLowerCase();if(!q.ix.has(k))q.ix.set(k,i)});q.ok=true;dispatchEvent(new Event('praesi-asset'));dispatchEvent(new Event('praesi-worte'))};
+  fetch(url).then(r=>r.arrayBuffer()).catch(()=>{const s=atob(url.slice(url.indexOf(',')+1)),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u.buffer}).then(lies).catch(e=>console.warn('Wortliste',e));return q}
+/* Wort in der Liste suchen: genau, ohne Groß/klein, dann ohne Endung (Hunde → Hund). Gibt das Wort aus der Liste zurück oder null */
+function wort(L,t){t=String(t||'').trim().replace(/[.,;:!?"„“]/g,'');if(!t||!L.ok)return null;const f=w=>{const i=L.ix.get(w)??L.ix.get(w.toLowerCase());return i===undefined?null:L.W[i]};let r=f(t);if(r)return r;for(const e of L.lang==='de'?['es','s','en','n','ern','er','e']:['es','s','ing','ed','ly','d'])if(t.endsWith(e)&&t.length-e.length>2&&(r=f(t.slice(0,-e.length))))return r;return null}
+/* Vorschläge: Wörter, die so anfangen, sonst das längste bekannte Ende (Edelstahlflasche → Flasche) */
+function rat(L,t,n=4){t=String(t||'').trim().toLowerCase();if(t.length<2||!L.ok)return[];const R=L.W.filter(w=>w.toLowerCase().startsWith(t)).slice(0,n);if(!R.length)for(let i=1;i<t.length-3;i++){const w=wort(L,t.slice(i));if(w){R.push(w);break}}return R}
+const vec=(L,w)=>{const i=L.ix.get(w)??0,o=i*L.d;let s=0;const v=new Float64Array(L.d);for(let j=0;j<L.d;j++){v[j]=L.Q[o+j];s+=v[j]*v[j]}s=Math.sqrt(s)||1;for(let j=0;j<L.d;j++)v[j]/=s;return{v,r:L.r[i]/255}};
+function aehnlich(L,a,b){if(a===b)return 1;const A=vec(L,a),B=vec(L,b);let p=0;for(let j=0;j<L.d;j++)p+=A.v[j]*B.v[j];return cl(p*A.r*B.r+.8*Math.max(0,p)**3*Math.sqrt((1-A.r*A.r)*(1-B.r*B.r)),-1,1)}
+/* Lage auf der Kugel: gleiche Wörter → immer dieselbe Anordnung, auf jedem Gerät */
+const LAGE=new Map();function lage(L,W){const k=L.lang+W.join('|');if(LAGE.has(k))return LAGE.get(k);const n=W.length,S=W.map(a=>W.map(b=>aehnlich(L,a,b)));let best=null,be=1e9;
+  for(let v=0;v<6;v++){const r=K.rng(17+v*31),P=W.map(()=>{const p=[r()-.5,r()-.5,r()-.5],l=Math.hypot(...p)||1;return p.map(x=>x/l)});let e=0;for(let it=0;it<700;it++){e=0;const st=.22*(1-it/900);for(let i=0;i<n;i++){const g=[0,0,0];for(let j=0;j<n;j++)if(i!==j){const d=P[i][0]*P[j][0]+P[i][1]*P[j][1]+P[i][2]*P[j][2]-S[i][j];e+=d*d;for(let c=0;c<3;c++)g[c]+=d*P[j][c]}for(let c=0;c<3;c++)P[i][c]-=st*g[c]*2/Math.max(1,n-1)*1.5;const l=Math.hypot(...P[i])||1;for(let c=0;c<3;c++)P[i][c]/=l}}if(e<be-1e-7){be=e;best=P}}
+  /* so drehen, dass alle Wörter vorn liegen und sich in die Breite verteilen; das erste Wort liegt links */
+  if(n){const P=best.map(p=>new THREE.Vector3(...p)),m=P.reduce((a,p)=>a.add(p),new THREE.Vector3());if(m.length()<.05)m.set(0,0,1);const q=new THREE.Quaternion().setFromUnitVectors(m.normalize(),new THREE.Vector3(0,0,1));P.forEach(p=>p.applyQuaternion(q));let a=0,b=0,c=0;P.forEach(p=>{a+=p.x*p.x;b+=p.y*p.y;c+=p.x*p.y});let w=n>1?.5*Math.atan2(2*c,a-b):0;const z=new THREE.Vector3(0,0,1);P.forEach(p=>p.applyAxisAngle(z,-w));if(P[0].x>0)P.forEach(p=>p.applyAxisAngle(z,Math.PI));if(n>1)P.forEach(p=>p.applyAxisAngle(z,.32));best=P}
+  const R={P:best||[],S};LAGE.set(k,R);return R}
+/* Live eingetippte Wörter gelten für die Folie, auf der sie eingegeben wurden, und ersetzen dort die Wörter aus dem Deck. {Foliennummer: [Wörter]} */
+const LIVE={w:{},set(i,W){if(W)this.w[i]=W;else delete this.w[i];dispatchEvent(new Event('praesi-asset'))},/* Stand eines anderen Geräts übernehmen */alle(w){if(!w||JSON.stringify(w)===JSON.stringify(this.w))return false;this.w=w;dispatchEvent(new Event('praesi-asset'));return true}};
+const woerter=(L,to,i)=>{const live=to.live&&LIVE.w[i];return[...new Set((live||arr(nm(to.words))).map(w=>wort(L,w)).filter(Boolean))].slice(0,8)};
+KIND.vectors=s=>{const R=new THREE.Group(),c=s.grid||'#8A93A3';R.add(teil({id:'kugel',name:s.name,shape:'sphere',r:1,color:s.color||'#9FB0D8',mat:'glass',opacity:.1,cap:false,cut:false},0));const ring=(r,at,rot,w)=>({shape:'torus',r,w,at,rot}),G=[];for(const b of[-60,-30,0,30,60]){const a=b*Math.PI/180;G.push(ring(Math.cos(a),[0,Math.sin(a),0],[90,0,0],b?.0022:.0045))}for(let i=0;i<6;i++)G.push(ring(1,[0,0,0],[0,i*30,0],i%3?.0022:.0032));
+  R.add(teil({id:'netz',color:c,mat:'matte',cap:false,cut:false,opacity:.5,shapes:G},1));R.add(teil({id:'mitte',shape:'sphere',r:.026,color:s.ink||'#4A5262',mat:'matte'},2));R.userData.dyn=vektoren(s);return R};
+function vektoren(sp){const L=()=>worte(sp.lang||OBJ.model.lang);let pfeil=null;return{
+  bereit:()=>{const q=L();return q.ok||q.fehlt},liste:L,
+  /* Pfeile und Punkte: ein Vorrat von acht, jedes Wort behält seinen */
+  bau(E){const S=stil(),acc=sp.accent||S.acc,G=new THREE.Group();E.piv.add(G);pfeil=Array.from({length:8},()=>{const m=new THREE.MeshStandardMaterial({color:col3(acc),roughness:.45}),g=new THREE.Group(),a=new THREE.Mesh(stab([0,0,0],[0,1,0],.011),m),b=new THREE.Mesh(new THREE.SphereGeometry(.036,32,24),m);b.position.y=1;g.add(a,b);g.visible=false;a.renderOrder=b.renderOrder=60;G.add(g);return{g,a,b,m,w:null}});E.vk=E.dims[0]/2},
+  vor(E,s,to,m,dt,o){if(!pfeil)this.bau(E);const q=L();if(!q.ok)return;const W=woerter(q,to,o.i),A=lage(q,W),k=m.w||(m.w=new Map());m.W=W;m.S=A.S;
+    W.forEach((w,j)=>{let e=k.get(w);if(!e)k.set(w,e={a:{x:0,v:0,m:0},x:{},y:{},z:{},t:dt>0?.12*j:0});e.p=A.P[j];e.j=j;e.on=true});for(const[w,e]of k)if(!W.includes(w))e.on=false;
+    const S=stil(),R=[...k.values()];for(const[w,e]of k){if(e.t>0&&dt>=0)e.t-=dt;else lauf(e.a,e.on?1:0,dt,e.on?5:9);const d=[lauf(e.x,e.p.x,dt,4),lauf(e.y,e.p.y,dt,4),lauf(e.z,e.p.z,dt,4)],l=Math.hypot(...d)||1;e.d=d.map(x=>x/l);if(!e.on&&e.a.x<.004){if(e.f)e.f.w=null;k.delete(w);continue}if(!e.f){const f=pfeil.find(f=>!f.w||!k.has(f.w));if(f){f.w=w;e.f=f}}}
+    this.k=k},
+  /* direkt vor dem Zeichnen: Vorrat auf den Stand dieser Bühne bringen (Referentenansicht und Vorschau teilen sich ein Modell) */
+  stellen(E,m){if(!pfeil)return;const up=new THREE.Vector3(0,1,0),v=new THREE.Vector3(),S=stil();let i=0;pfeil.forEach(f=>{f.g.visible=false});if(!m.w)return;for(const e of m.w.values()){const f=pfeil[i++];if(!f||!e.d)continue;const a=cl(e.a.x);f.g.visible=a>.004;f.g.quaternion.setFromUnitVectors(up,v.set(...e.d));const r=E.vk;f.g.scale.set(r*cl(a*2),r*Math.max(.001,a),r*cl(a*2));f.b.scale.set(1,cl(a*2)/Math.max(.001,a),1);f.m.color.copy(col3(e.j===0?sp.accent||S.acc:sp.ink||S.ink))}},
+  /* Bögen, Namen, Zahlen und die Liste daneben */
+  ueber(g,E,m,s,to,cam,al,o){const q=L(),S=stil();if(!q.ok){if(q.fehlt&&!q.gesagt){q.gesagt=1;console.warn('Wortliste fehlt')}return}if(!m.w)return;const M=E.piv.matrixWorld,v=new THREE.Vector3(),r=E.vk,pr=(d,k=1)=>{v.set(d[0]*r*k,d[1]*r*k,d[2]*r*k).applyMatrix4(M).project(cam);return[s.x+v.x*s.w/2,s.y-v.y*s.h/2,v.z]},acc=sp.accent?rgb(sp.accent):S.acc,ref=[...m.w.values()].find(e=>e.on&&e.j===0),en=!/^de/i.test(sp.lang||OBJ.model.lang||'de'),zahl=x=>{const t=x.toFixed(1).replace('-','−').replace('−0.0','0.0');return en?t:t.replace('.',',')};
+    const fs=s.labs||34,V=[];g.save();g.lineCap='round';g.lineJoin='round';
+    for(const[w,e]of m.w){if(!e.d)continue;const a=cl(e.a.x);if(ref&&e!==ref&&a>.01){/* Bogen vom ersten Wort: je ähnlicher, desto kräftiger */const A=ref.d,B=e.d,c=cl(A[0]*B[0]+A[1]*B[1]+A[2]*B[2],-1,1),th=Math.acos(c),sn=Math.sin(th)||1e-6,n=40,sim=e.sim??0,pt=t=>{const p=Math.sin((1-t)*th)/sn,u=Math.sin(t*th)/sn;return[A[0]*p+B[0]*u,A[1]*p+B[1]*u,A[2]*p+B[2]*u]},en_=cl(a*1.4-.4)*cl(ref.a.x);if(e.on)e.sim=m.S[0][e.j];if(en_>.005&&th>.02){const f=K.mix(S.soft,acc,cl(((e.sim??0)-.15)/.5));g.globalAlpha=al*Math.min(1,en_*3);g.strokeStyle=K.css(f);g.lineWidth=3+5*cl(e.sim??0);g.beginPath();for(let i=0;i<=n;i++){const p=pr(pt(Math.min(i/n,en_)));i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]);if(i/n>=en_)break}g.stroke();const p=pr(pt(.5),1.0);V.push([p,zahl(e.sim??0),cl(en_*2.4-1.4),f])}}}
+    g.font=`600 ${fs}px ${S.f}`;g.textBaseline='middle';const mp=pr([0,0,0]);
+    for(const[w,e]of m.w){if(!e.d)continue;const a=cl(cl(e.a.x)*2-1);if(a<.01)continue;const p=pr(e.d,cl(e.a.x)),dx=p[0]-mp[0],dy=p[1]-mp[1],l=Math.hypot(dx,dy)||1,b=g.measureText(w).width,R=l>20,X=cl(p[0]+(R?dx/l:0)*(b/2+30),s.x-s.w/2+b/2+8,s.x+s.w/2-b/2-8),Y=cl(p[1]+(R?dy/l:-1)*(fs*.6+26),s.y-s.h/2+fs,s.y+s.h/2-fs);g.globalAlpha=al*a;g.textAlign='center';g.strokeStyle=K.css(S.bg,.9);g.lineWidth=9;g.strokeText(w,X,Y);g.fillStyle=K.css(e.j===0?acc:S.ink);g.fillText(w,X,Y)}
+    g.font=`600 ${Math.round(fs*.82)}px ${S.f}`;g.textAlign='center';for(const[p,t,a,f]of V)if(a>.01){const b=g.measureText(t).width+22,h=fs*1.25;g.globalAlpha=al*a;g.fillStyle=K.css(S.bg);g.beginPath();g.roundRect(p[0]-b/2,p[1]-h/2,b,h,h/2);g.fill();g.strokeStyle=K.css(f);g.lineWidth=2.5;g.stroke();g.fillStyle=K.css(S.ink);g.fillText(t,p[0],p[1]+1)}
+    /* Liste: Ähnlichkeit zum ersten Wort, nach Wert sortiert. list = [x, y, Breite] */
+    if(Array.isArray(to.list)&&to.list.length>2){const[x,y,w]=to.list,F=Math.round(fs*1.08),row=F*2.35;const O=[...m.w].filter(([,e])=>e.on&&e.j>0).sort((a,b)=>m.S[0][b[1].j]-m.S[0][a[1].j]).map(q=>q[0]);if(!m.lk)m.lk={x:0,v:0,m:0};const ka=cl(lauf(m.lk,O.length?1:0,m.dt,6));g.textBaseline='alphabetic';g.textAlign='left';
+      const kopf=ref&&[...m.w].find(q=>q[1]===ref)[0]||m.kopf||'';m.kopf=kopf;if(ka>.01){g.globalAlpha=al*ka;g.font=`500 ${Math.round(F*.86)}px ${S.f}`;g.fillStyle=K.css(S.mute);g.fillText((en?'Similarity to ':'Ähnlichkeit zu '),x,y);const b=g.measureText(en?'Similarity to ':'Ähnlichkeit zu ').width;g.font=`650 ${Math.round(F*.86)}px ${S.f}`;g.fillStyle=K.css(acc);g.fillText(kopf,x+b,y)}
+      for(const[t,e]of m.w){if(e.j===0)continue;const i=O.indexOf(t);if(!e.ly){e.ly={};e.lw={x:0,v:0,m:0}}if(i>=0)e.li=i;const Y=y+F*1.7+lauf(e.ly,(e.li||0)*row,m.dt,6),sim=e.sim??0,a=cl(e.a.x*1.5-.5),W=lauf(e.lw,e.on?cl(sim):0,m.dt,5);if(a<.01)continue;g.globalAlpha=al*a;g.fillStyle=K.css(S.ink);g.font=`600 ${F}px ${S.f}`;g.textAlign='left';g.fillText(t,x,Y);g.textAlign='right';g.fillText(zahl(sim),x+w,Y);g.globalAlpha=al*a*.22;g.fillStyle=K.css(S.soft);g.beginPath();g.roundRect(x,Y+F*.42,w,10,5);g.fill();g.globalAlpha=al*a;g.fillStyle=K.css(K.mix(S.soft,acc,cl((sim-.15)/.5)));g.beginPath();g.roundRect(x,Y+F*.42,Math.max(10,w*cl(W)),10,5);g.fill()}}
+    g.restore()}}}
+/* Signal im Netz: flow 0 → 1 läuft von der ersten zur letzten Schicht */
+function fluss(E,s){const f=s.flow||0,S=stil();for(const t of E.stk)if(t.stufe!=null){t.U.uGl.value=f>0?.7*cl(f*8)*cl(1-Math.abs(f-t.stufe)/.2):0;t.U.uGc.value.setRGB(S.acc[0]/255,S.acc[1]/255,S.acc[2]/255)}}
+function make(s,name){if(s.kind){if(!KIND[s.kind])throw new Error(`3D-Modell "${name}": unbekannte Art "${s.kind}". Vorhanden: ${Object.keys(KIND).join(', ')}`);const R=KIND[s.kind](s);arr(s.parts).forEach((p,i)=>R.add(teil(p,i)));return R}
+  if(!arr(s.parts).length)throw new Error(`3D-Modell "${name}": "parts" fehlt (oder "kind" / "file")`);const R=new THREE.Group();s.parts.forEach((p,i)=>R.add(teil(p,i)));return R}
+/* ---------- Deck: Modelle, Medien und Sprache bekannt machen ---------- */
+const FELD=['explode','cut','hl','focus','labels','show'],staende=spec=>[(spec.object||{}).state,...(spec.slides||[]).flatMap(s=>arr(s.obj))].filter(o=>o&&typeof o==='object');
+function deck(spec){const M=OBJ.model;M.media=spec.media||{};M.views=spec.views||{};M.bau=spec.models||{};/* gute Grundansicht: aus der Bibliothek, dazu die eigene des Modells */for(const[n,m]of Object.entries(M.bau)){const v=Object.assign({},M.views[m.file],m.view);if(Object.keys(v).length)M.views=Object.assign({},M.views,{['bau:'+n]:v})}M.lang=spec.lang||'de';/* Auch Modelle ohne Baukasten lassen sich zerlegen, sobald das Deck eins der Felder benutzt */M.stk=staende(spec).some(o=>FELD.some(f=>o[f]!==undefined));/* Beschriftete Modelle drehen sich nicht von selbst weiter */const st=spec.object&&spec.object.state;if(st&&st.spin===undefined&&(M.stk||Object.values(M.bau).some(m=>m.kind==='vectors')))st.spin=0;
+  /* Auf welchen Folien steht ein Vektorraum, in den man live Wörter eingeben kann? */let src=st&&st.src,live=st?st.live:1;(spec.slides||[]).forEach(s=>{for(const o of arr(s.obj)){src=o.src||src;live=o.live??live;const m=String(src||'').startsWith('bau:')&&M.bau[src.slice(4)];if(m&&m.kind==='vectors'&&(live??1))s._live=m.lang||M.lang}if(!s.obj){const m=String(src||'').startsWith('bau:')&&M.bau[src.slice(4)];if(m&&m.kind==='vectors'&&(live??1))s._live=m.lang||M.lang}});
+  if(Object.values(M.bau).some(m=>m.kind==='vectors'))WV.lang=Object.values(M.bau).find(m=>m.kind==='vectors').lang||M.lang}
+/* Quellenverzeichnis: Modelle und Wortdaten, deren Lizenz eine Nennung verlangt, hängt die Engine selbst an, wenn sie fehlen (credit in library.json) */
+function quellen(spec){const L=(spec.sources||[]).slice(),en=!/^de/i.test(spec.lang||'de'),V=spec.views||{},M=spec.models||{},da=new Set();for(const o of staende(spec)){const m=String(o.src||'').startsWith('bau:')?M[o.src.slice(4)]:null;da.add(m?m.file:o.src)}
+  for(const k of da){const c=k&&V[k]&&V[k].credit;if(c&&!L.some(q=>JSON.stringify(q).toLowerCase().includes(c.site.toLowerCase())))L.push({...c,title:c.title[en?'en':'de']||c.title})}return L}
+return{deck,quellen,make,teile,farbig,vor,stellen,schilder,planOf,fluss,worte,wort,rat,aehnlich,lage,woerter,LIVE,FORMEN:Object.keys(FORM_),MATS:Object.keys(MAT)}})();
 
 /* ===== Effekte auf der Folie (HTML): Schreibmaschine, Fallblatt-Anzeige, Zählwerk, Buchstaben-Umbau, Karte, Spotlight =====
    <p data-fx="type" data-in="300" data-v="Erst das|Dann das">: data-v = Zustände, getrennt mit |.
@@ -2586,7 +2915,7 @@ function ahead(st){clearTimeout(st._ah);const i=st._i,pre=st._pre||(st._pre=new 
   for(const j of pre.keys())if(!near.includes(j))pre.delete(j);
   for(const j of near){if(j<i+2)todo.push(()=>{if(pre.has(j)||j===st._i)return true;const el=rawSec(j);pre.set(j,el);el.querySelectorAll('img').forEach(m=>{if(m.decode)m.decode().catch(()=>{})});return true});
     for(const[,L]of LAY)if(L.impl&&L.impl.warm)todo.push(()=>L.impl.warm(j,st._cv.width/1920));
-    for(const[id,L]of LAY)if(L.type==='object'){const o=OBJ[L.obj];if(!o||!o.warm)continue;const seen=new Set();for(let k=0;k<=(SL[j].steps||0);k++){const q=objTarget(id,L,j,k),key=q.src+'|'+q.look;if(!seen.has(key)){seen.add(key);todo.push(()=>o.warm(q,st._cv.width/1920))}}}}
+    for(const[id,L]of LAY)if(L.type==='object'){const o=OBJ[L.obj];if(!o||!o.warm)continue;const seen=new Set();for(let k=0;k<=(SL[j].steps||0);k++){const q=objTarget(id,L,j,k),key=q.src+'|'+q.look+(q.labels===true||q.labels&&q.labels.length?'|'+k:'');if(!seen.has(key)){seen.add(key);todo.push(()=>o.warm(q,st._cv.width/1920))}}}}
   let n=0;const go=()=>{if(st._i!==i||!st.isConnected||!todo.length)return;let wait=150;if(!busyStage(st)){let ok=true;try{ok=todo[0]()}catch(e){}if(ok!==false||++n>150){todo.shift();n=0;wait=40}}st._ah=setTimeout(go,wait)};st._ah=setTimeout(go,500)}
 
 return{id:D.id,fonts:D.fonts,slides:SL,video:D.video,speakers:D.speakers,questions:D.questions,duration:D.duration,htmlSlides:true,live:true,
@@ -2637,6 +2966,83 @@ show(st,i,dir,k,now){k=k||0;const same=st._i===i,first=st._i<0,old=st._sec;st._i
 
 /* ===== Gemeinsamer Teil: Bühne, Referentenansicht, Synchronisation ===== */
 const $=s=>document.querySelector(s);
+/* Sprache der Oberfläche (Startseite, Referentenansicht): die des Geräts, nicht die der Präsentation. Deutsch bei deutschem Gerät, sonst Englisch.
+   Die App gibt ihre eingestellte Sprache mit window.__praesiUI vor. U(text, …) übersetzt, {0} {1} sind Platzhalter. Neuer Text: hier die englische Fassung ergänzen */
+const UIL=/^de/i.test(window.__praesiUI||navigator.language||'de')?'de':'en',UI_EN={
+  'Was soll dieses Fenster oder Gerät zeigen?':'What should this window or device show?',
+  'Publikum':'Audience',
+  'Nur die Folien. Für Fernseher, Beamer oder gespiegeltes iPad.':'Slides only. For a TV, projector or mirrored iPad.',
+  'Referent':'Presenter',
+  'Folie, nächste Folie, Skript und Timer. Nur für dich.':'Slide, next slide, script and timer. Only for you.',
+  'Nur die Folien als PDF, z. B. für die Lehrkraft':'Slides only as a PDF, e.g. for your teacher',
+  'Vollbild':'Full screen',
+  'Ohne Sprechtext. Im Druckfenster „Als PDF speichern“ wählen.':'Without speaking notes. Choose “Save as PDF” in the print dialog.',
+  'Drucken oder als PDF speichern':'Print or save as PDF',
+  'Uhr starten oder anhalten':'Start or stop the clock',
+  'Wessen Skript?':'Whose script?',
+  'Publikum nicht verbunden':'Audience not connected',
+  'Publikum verbunden':'Audience connected',
+  'Jetzt':'Now',
+  'Mit dem nächsten Klick':'On the next click',
+  'Als Nächstes':'Up next',
+  'Ausformuliert zeigen':'Show full text',
+  'Stichpunkte zeigen':'Show key points',
+  'Üben: erst Anfangsbuchstaben, dann nur die Folie':'Practise: first initials only, then just the slide',
+  'Üben':'Practise',
+  'Üben: Anfangsbuchstaben':'Practise: initials',
+  'Üben: nur Folie':'Practise: slide only',
+  'Rückfragen':'Questions',
+  'Übersicht':'Overview',
+  'Video starten oder anhalten':'Play or pause video',
+  'Text kleiner':'Smaller text',
+  'Text größer':'Larger text',
+  'Uhr auf 0':'Reset clock',
+  'Ja-Stimmen':'Yes votes',
+  'Wörter eingeben':'Enter words','Wort eingeben':'Enter a word','Zeigen':'Show','Wörter der Folie':'Words of the slide','Leeren':'Clear','Fertig':'Done','Entfernen':'Remove','„{0}“ steht nicht in der Wortliste.':'“{0}” is not in the word list.','Meinst du':'Did you mean','Höchstens 8 Wörter. Tippe auf ×, um eins zu entfernen.':'8 words at most. Tap × to remove one.','Das erste Wort ist der Vergleich. Tippe auf ein anderes, um damit zu vergleichen.':'The first word is the reference. Tap another one to compare with it.','Die Wortliste lädt noch.':'The word list is still loading.',
+  'Klasse':'Class',
+  'Zurück':'Back',
+  'Weiter':'Next',
+  'Schließen':'Close',
+  'Ende':'End',
+  'Folie {0} von {1}':'Slide {0} of {1}',
+  ', Klick {0} von {1}':', click {0} of {1}',
+  'Klick {0} von {1}':'Click {0} of {1}',
+  'Folie {0}':'Slide {0}',
+  'Frei sprechen, die Folie ist dein Hinweis. Antippen zeigt den Text.':'Speak freely, the slide is your cue. Tap to show the text.',
+  'kürzbar':'can be cut',
+  'Zeit übrig':'if time allows',
+  'Du bist dran':'Your turn',
+  '{0} spricht':'{0} is speaking',
+  'Ende der Präsentation':'End of presentation',
+  'Das war der letzte Klick.':'That was the last click.',
+  'Gleich bist du dran':'You’re up next',
+  'Übergabe an {0}':'Hand over to {0}',
+  'Nächste Folie':'Next slide',
+  'Gleicher Sprechtext, die Folie baut nur weiter auf.':'Same text, the slide just keeps building.',
+  'Falls gefragt':'If asked',
+  'Ablauf':'Agenda',
+  'Zu dieser Folie':'About this slide',
+  'Allgemein':'General',
+  'Ziel {0}':'Target {0}',
+  'Ziel ≈ {0}':'Target ≈ {0}',
+  'Uhr startet mit dem ersten Weiter':'Clock starts with the first Next',
+  'Plan hier {0}':'Plan here {0}',
+  'Im Plan':'On schedule',
+  '{0} hinter Plan':'{0} behind',
+  '{0} vor Plan':'{0} ahead',
+  'Kürzbare Sätze ausgeblendet':'Optional sentences hidden',
+  'Zusätze eingeblendet':'Extras shown',
+  'Skript: alle':'Script: everyone',
+  'Skript: {0}':'Script: {0}',
+  'gleiches Safari':'same browser',
+  'Server getrennt':'server disconnected',
+  'keine Verbindung':'no connection',
+  'Weg: {0}':'Via: {0}',
+  'Zwei Fenster im selben Safari verbinden sich direkt. Andere Geräte brauchen den Server auf deinem PC.':'Two windows in the same browser connect directly. Other devices need the server on your PC.',
+  'Dieser Browser kann keine zwei Fenster direkt verbinden.':'This browser cannot connect two windows directly.'};
+const U=(t,...v)=>(UIL==='de'?t:UI_EN[t]??t).replace(/\{(\d)\}/g,(_,i)=>v[i]);
+if(UIL!=='de')for(const id of['start','aud','pdfv','pres','over','qa']){const e=document.getElementById(id);if(!e)continue;e.lang=UIL;const w=document.createTreeWalker(e,NodeFilter.SHOW_TEXT);for(let n;(n=w.nextNode());){const t=n.data.trim();if(UI_EN[t])n.data=n.data.replace(t,UI_EN[t])}
+  for(const q of e.querySelectorAll('[title],[aria-label]'))for(const a of['title','aria-label']){const t=q.getAttribute(a);if(t&&UI_EN[t])q.setAttribute(a,UI_EN[t])}}
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let poll={h:0,c:24},state={idx:0,step:0},mode=null;
 const stepsOf=i=>Core.slides[i].steps||0;
@@ -2699,8 +3105,8 @@ if(QS.length&&!Core.htmlSlides){const show0=Core.show.bind(Core),stat0=Core.rend
   const off=(st,anim)=>{st.classList.remove('q-on');st.querySelectorAll(':scope>.q-over').forEach(q=>{q._gone=true;if(!anim||reduced){q.remove();return}glide(q,'q',{o:0},{duration:600,easing:EZ.out,done:()=>q.remove()})})};
   Core.show=(st,i,dir,k,now)=>{if(isQ(i)){over(st,i,!now,dir);return null}const was=!!st.querySelector(':scope>.q-over'),key=i+':'+(k||0);off(st,!now);if(was&&st._qb===key)return null;st._qb=key;return show0(st,i,dir,k,now)};
   Core.renderStatic=(st,i,k)=>{off(st,false);if(isQ(i)){stat0(st,base,stepsOf(base));over(st,i,false);return}stat0(st,i,k)}}
-/* Startposition von außen (App lädt eine Ansicht mitten im Vortrag neu): window.__praesiStart={idx,step,h,c} */
-{const s0=window.__praesiStart;if(s0&&Number.isInteger(s0.idx)&&s0.idx>=0&&s0.idx<Core.slides.length){state={idx:s0.idx,step:Math.min(Math.max(0,s0.step|0),stepsOf(s0.idx))};if(typeof s0.c==='number')poll={c:s0.c,h:Math.max(0,Math.min(s0.c,s0.h|0))}}}
+/* Startposition von außen (App lädt eine Ansicht mitten im Vortrag neu): window.__praesiStart={idx,step,h,c,live} */
+{const s0=window.__praesiStart;if(s0&&Number.isInteger(s0.idx)&&s0.idx>=0&&s0.idx<Core.slides.length){state={idx:s0.idx,step:Math.min(Math.max(0,s0.step|0),stepsOf(s0.idx))};if(typeof s0.c==='number')poll={c:s0.c,h:Math.max(0,Math.min(s0.c,s0.h|0))};if(s0.live&&typeof BAU!=='undefined')BAU.LIVE.w=s0.live}}
 const stages=new Set();
 const ro=new ResizeObserver(()=>stages.forEach(fit));
 function fit(st){const b=st.parentElement;if(!b)return;const s=Math.min(b.clientWidth/1920,b.clientHeight/1080)||.01;st.style.transform=`translate(-50%,-50%) scale(${s})`;if(st._redraw)st._redraw()}
@@ -2894,7 +3300,7 @@ function startAudience(){
 let cStage,cBox,nBox,tRun=false,tAcc=0,tStart=0,stepE=0,lastKey='',pMode='normal',learn=0,peek=false,qZoom=-1,PLAN=null,run={s:{},saved:false},nfs=0;
 try{nfs=+localStorage.getItem('praesi-nfs2')||0;learn=+localStorage.getItem('praesi-learn')||0}catch(_){}
 if(!(learn>=0&&learn<=2))learn=0;
-const LATE=20,EARLY=-20,LEARN=['Üben','Üben: Anfangsbuchstaben','Üben: nur Folie'];
+const LATE=20,EARLY=-20,LEARN=['Üben','Üben: Anfangsbuchstaben','Üben: nur Folie'].map(t=>U(t));
 const secs=()=>(tAcc+(tRun?Date.now()-tStart:0))/1000;
 const clk=s=>{s=Math.max(0,Math.floor(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
 const mmss=s=>{s=Math.round(Math.abs(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
@@ -2935,7 +3341,7 @@ function showCur(now){const i=state.idx,k=state.step,same=cAt&&cAt.idx===i&&cAt.
 /* Rechts die Vorschau auf den nächsten Klick. Sie wird erst kurz nach dem Klick gezeichnet, damit sie die Bewegung links nicht ausbremst, und blendet über */
 let nT=0,nKey='';
 function showNext(now){const n=nextOf(state),i=state.idx,k=state.step,key=keyOf(state);if(key===nKey&&!now&&Core.live)return;const first=!nKey;nKey=key;clearTimeout(nT);
-  const draw=st=>{st.querySelectorAll('.endmask').forEach(x=>x.remove());if(n)Core.renderStatic(st,n.idx,n.step);else{Core.renderStatic(st,i,k);st.appendChild(el('div','endmask','Ende'))}};
+  const draw=st=>{st.querySelectorAll('.endmask').forEach(x=>x.remove());if(n)Core.renderStatic(st,n.idx,n.step);else{Core.renderStatic(st,i,k);st.appendChild(el('div','endmask',U('Ende')))}};
   if(now||first)nBox.show(draw,true);else nT=setTimeout(()=>nBox.show(draw),220)}
 /* Zwei Standbilder übereinander: Das neue blendet über dem alten ein. Kommt währenddessen ein weiteres, wartet es, bis die Blende fertig ist (sonst blitzte der Hintergrund auf) */
 function stillBox(box){const S=[makeStage(box,false)];let on=0,busy=false,next=null;
@@ -2948,9 +3354,10 @@ function renderPres(now){
   const i=state.idx,k=state.step,n=nextOf(state),key=keyOf(state);
   if(key!==lastKey){account();stepE=secs();lastKey=key;peek=false;qZoom=-1;if(PLAN&&key===PLAN.last&&tRun)saveRun()}
   showCur(now);showNext(now);
-  $('#count').textContent=`Folie ${i+1} von ${Core.slides.length}`+(stepsOf(i)?`, Klick ${k} von ${stepsOf(i)}`:'');
+  $('#count').textContent=U('Folie {0} von {1}',i+1,Core.slides.length)+(stepsOf(i)?U(', Klick {0} von {1}',k,stepsOf(i)):'');
   $('#stitle').textContent=slideTitle(i);
   $('#pollCtl').style.display=Core.slides[i].poll?'flex':'none';$('#pollH').textContent=poll.h;$('#pollC').textContent=poll.c;
+  liveCtl();
   $('#vidBtn').style.display=Core.video?'':'none';
   document.documentElement.style.setProperty('--nfs',Math.round(nfsNow()*.62)+'px');
   showNotes();showFaq();tick();
@@ -2961,26 +3368,26 @@ const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=
 const nfsNow=()=>nfs||Math.round(Math.max(22,Math.min(58,Math.min(innerWidth,innerHeight*1.45)*.034)));
 function textOf(N){return learn?N.long:(N.short&&N.long&&N.short!==N.long&&nShort?N.short:N.long)}
 function lines(box,text,dim){box.innerHTML='';
-  if(learn===2&&!peek){if(text.trim())box.appendChild(el('p','s-free','Frei sprechen, die Folie ist dein Hinweis. Antippen zeigt den Text.'));return}
+  if(learn===2&&!peek){if(text.trim())box.appendChild(el('p','s-free',U('Frei sprechen, die Folie ist dein Hinweis. Antippen zeigt den Text.')));return}
   lns(text).forEach(l=>{if(l.k==='pause'||(l.k==='opt'&&pMode==='late')||(l.k==='bonus'&&pMode!=='early'))return;
     const p=el('p','s-'+l.k+(l.hl?' s-hl':'')+(dim?' s-dim':''));
-    if(l.k==='opt'||l.k==='bonus')p.appendChild(el('span','s-tag',l.k==='opt'?'kürzbar':'Zeit übrig'));
+    if(l.k==='opt'||l.k==='bonus')p.appendChild(el('span','s-tag',U(l.k==='opt'?'kürzbar':'Zeit übrig')));
     p.append(learn===1&&l.k!=='regie'?initials(l.t):l.t);box.appendChild(p)})}
 function fitText(box,max,min){let px=max;box.style.fontSize=px+'px';while(px>min&&box.scrollHeight>box.clientHeight+1){px-=2;box.style.fontSize=px+'px'}}
 function showNotes(){const i=state.idx,k=state.step,n=nextOf(state),s=Core.slides[i],N=noteOf(i,k),mine=!who||!N.speaker||who===N.speaker;
-  const both=!!(N.short&&N.long&&N.short!==N.long),mb=$('#nMode');mb.style.display=both&&!learn?'':'none';mb.textContent=nShort?'Ausformuliert zeigen':'Stichpunkte zeigen';
+  const both=!!(N.short&&N.long&&N.short!==N.long),mb=$('#nMode');mb.style.display=both&&!learn?'':'none';mb.textContent=U(nShort?'Ausformuliert zeigen':'Stichpunkte zeigen');
   const lb=$('#learnBtn');lb.textContent=LEARN[learn];lb.classList.toggle('on',learn>0);
-  const nl=$('#nowLbl');nl.textContent='Jetzt';
-  if(N.speaker)nl.appendChild(el('span','p-who'+(mine?'':' other'),!who?N.speaker:mine?'Du bist dran':N.speaker+' spricht'));
+  const nl=$('#nowLbl');nl.textContent=U('Jetzt');
+  if(N.speaker)nl.appendChild(el('span','p-who'+(mine?'':' other'),!who?N.speaker:mine?U('Du bist dran'):U('{0} spricht',N.speaker)));
   const txt=textOf(N);lines($('#notes'),txt,!mine);
   /* Was nach dem nächsten Klick kommt */
   const xl=$('#nextLbl'),nb=$('#nnote');xl.textContent='';nb.innerHTML='';
-  if(!n){xl.textContent='Ende der Präsentation';nb.appendChild(el('p','s-free','Das war der letzte Klick.'))}
+  if(!n){xl.textContent=U('Ende der Präsentation');nb.appendChild(el('p','s-free',U('Das war der letzte Klick.')))}
   else{const NN=noteOf(n.idx,n.step),ns=n.idx!==i,ttl=slideTitle(n.idx),nmine=!who||!NN.speaker||who===NN.speaker;let t;
-    if(NN.speaker&&NN.speaker!==N.speaker)t=(who&&NN.speaker===who?'Gleich bist du dran':'Übergabe an '+NN.speaker)+(ns&&ttl?': '+ttl:'');
-    else t=ns?'Nächste Folie'+(ttl?': '+ttl:''):'Mit dem nächsten Klick';
-    xl.append(t);if(!ns)xl.appendChild(el('small','',`Klick ${n.step} von ${stepsOf(n.idx)}`));
-    const nt=textOf(NN);if(!ns&&NN.long===N.long)nb.appendChild(el('p','s-free','Gleicher Sprechtext, die Folie baut nur weiter auf.'));else lines(nb,nt,!nmine)}
+    if(NN.speaker&&NN.speaker!==N.speaker)t=(who&&NN.speaker===who?U('Gleich bist du dran'):U('Übergabe an {0}',NN.speaker))+(ns&&ttl?': '+ttl:'');
+    else t=ns?U('Nächste Folie')+(ttl?': '+ttl:''):U('Mit dem nächsten Klick');
+    xl.append(t);if(!ns)xl.appendChild(el('small','',U('Klick {0} von {1}',n.step,stepsOf(n.idx))));
+    const nt=textOf(NN);if(!ns&&NN.long===N.long)nb.appendChild(el('p','s-free',U('Gleicher Sprechtext, die Folie baut nur weiter auf.')));else lines(nb,nt,!nmine)}
   /* Quellen-Folie: die Rückfragen groß statt des nächsten Schritts */
   const qs=s.quellen?(Core.questions||[]):[],say=$('#say'),qc=$('#qcards');say.classList.toggle('qmode',qs.length>0);qc.innerHTML='';qc.classList.toggle('zoom',qZoom>=0);
   qs.forEach((x,j)=>{const b=el('button','qc'+(j===qZoom?' big':'')),h=el('b');h.append(el('i','',String(j+1)),x.q);b.append(h,el('span','',x.a||''));b.onclick=()=>{qZoom=qZoom===j?-1:j;showNotes()};qc.appendChild(b)});
@@ -2989,25 +3396,45 @@ function showNotes(){const i=state.idx,k=state.step,n=nextOf(state),s=Core.slide
     const ap=()=>cards.forEach(c=>{c.style.fontSize=px+'px'});ap();while(px>12&&cards.some(c=>c.scrollHeight>c.clientHeight+1)){px-=1;ap()}}}
 /* Rechts unten: Rückfragen zu dieser Folie, sonst der Ablauf ab hier (mit geplanter Startzeit) */
 function showFaq(){const i=state.idx,q=Core.slides[i].questions||[],f=$('#faq');f.innerHTML='';f.hidden=false;
-  if(q.length){f.appendChild(el('h4','','Falls gefragt'));const dl=el('dl');q.forEach(x=>{dl.append(el('dt','',x.q),el('dd','',x.a||''))});f.appendChild(dl);return}
-  const ol=el('ol','p-flow');for(let j=i;j<Math.min(Core.slides.length,i+8);j++){const li=el('li',j===i?'now':'');li.append(el('b','',String(j+1)),el('span','',slideTitle(j)||'Folie '+(j+1)));
+  if(q.length){f.appendChild(el('h4','',U('Falls gefragt')));const dl=el('dl');q.forEach(x=>{dl.append(el('dt','',x.q),el('dd','',x.a||''))});f.appendChild(dl);return}
+  const ol=el('ol','p-flow');for(let j=i;j<Math.min(Core.slides.length,i+8);j++){const li=el('li',j===i?'now':'');li.append(el('b','',String(j+1)),el('span','',slideTitle(j)||U('Folie {0}',j+1)));
     if(PLAN&&PLAN.ok)li.appendChild(el('time','',mmss(PLAN.at.get(j+':0')||0)));ol.appendChild(li)}
-  f.append(el('h4','','Ablauf'),ol);while(ol.children.length>2&&f.scrollHeight>f.clientHeight+1)ol.lastChild.remove()}
+  f.append(el('h4','',U('Ablauf')),ol);while(ol.children.length>2&&f.scrollHeight>f.clientHeight+1)ol.lastChild.remove()}
 function openQA(){const box=$('#qaBox');box.innerHTML='';
   const part=(title,list)=>{if(!list||!list.length)return;box.appendChild(el('h3','',title));list.forEach(x=>{const d=el('div','qa');d.append(el('b','',x.q),el('p','',x.a));box.appendChild(d)})};
-  part('Zu dieser Folie',Core.slides[state.idx].questions);part('Allgemein',Core.questions);$('#qa').style.display='block'}
+  part(U('Zu dieser Folie'),Core.slides[state.idx].questions);part(U('Allgemein'),Core.questions);$('#qa').style.display='block'}
 function tick(){const e=secs(),t=$('#timer');t.textContent=clk(e);t.classList.toggle('run',tRun);if(!PLAN)return;
   const pl=$('#plan'),pr=$('#prog'),D=$('#delta'),M=$('#pMode');
   if(!PLAN.ok&&!PLAN.fixed){pl.hidden=true;pr.hidden=true;M.hidden=true;return}
-  const k=keyOf(state),p0=PLAN.at.get(k)||0,pd=PLAN.d.get(k)||0,exp=PLAN.ok?p0+Math.min(Math.max(0,e-stepE),pd):e,d=e-exp,goal=(PLAN.fixed?'Ziel ':'Ziel ≈ ')+mmss(PLAN.T);
-  $('#planTxt').textContent=!tRun&&e<1?'Uhr startet mit dem ersten Weiter · '+goal:PLAN.ok?'Plan hier '+mmss(exp)+' · '+goal:goal;
-  const show=PLAN.ok&&(tRun||e>=1);D.hidden=!show;D.textContent=Math.abs(d)<5?'Im Plan':(d>0?'+':'−')+mmss(d)+(d>0?' hinter Plan':' vor Plan');D.className=d>LATE?'late':d<EARLY?'early':'';
+  const k=keyOf(state),p0=PLAN.at.get(k)||0,pd=PLAN.d.get(k)||0,exp=PLAN.ok?p0+Math.min(Math.max(0,e-stepE),pd):e,d=e-exp,goal=U(PLAN.fixed?'Ziel {0}':'Ziel ≈ {0}',mmss(PLAN.T));
+  $('#planTxt').textContent=!tRun&&e<1?U('Uhr startet mit dem ersten Weiter')+' · '+goal:PLAN.ok?U('Plan hier {0}',mmss(exp))+' · '+goal:goal;
+  const show=PLAN.ok&&(tRun||e>=1);D.hidden=!show;D.textContent=Math.abs(d)<5?U('Im Plan'):U(d>0?'{0} hinter Plan':'{0} vor Plan',(d>0?'+':'−')+mmss(d));D.className=d>LATE?'late':d<EARLY?'early':'';
   pr.querySelector('i').style.width=Math.min(100,e/PLAN.T*100)+'%';const u=pr.querySelector('u');u.hidden=!PLAN.ok;u.style.left=Math.min(100,exp/PLAN.T*100)+'%';
   const m=!show?'normal':!tRun?pMode:d>LATE?'late':d<EARLY?'early':'normal';
-  M.hidden=!PLAN.opt||m==='normal';M.className='p-mode '+m;M.textContent=m==='late'?'Kürzbare Sätze ausgeblendet':m==='early'?'Zusätze eingeblendet':'';
+  M.hidden=!PLAN.opt||m==='normal';M.className='p-mode '+m;M.textContent=m==='late'?U('Kürzbare Sätze ausgeblendet'):m==='early'?U('Zusätze eingeblendet'):'';
   if(m!==pMode){pMode=m;if(PLAN.opt)showNotes()}}
 function toggleTimer(force){const on=force===undefined?!tRun:force;if(on===tRun)return;if(on)tStart=Date.now();else tAcc+=Date.now()-tStart;tRun=on;tick()}
 function setPoll(h,c){c=Math.max(4,Math.min(40,c));poll={c,h:Math.max(0,Math.min(c,h))};renderPres();send({type:'poll',h:poll.h,c:poll.c})}
+/* ---------- Wörter live eingeben (3D-Vektorraum, bau.js) ----------
+   Nur auf Folien, auf denen ein Vektorraum steht. Die Wörter gehen wie die Umfrage an alle Ansichten: {type:'live', i: Folie, w: [Wörter] | null (wieder die Wörter der Folie)} */
+const liveOn=()=>typeof BAU!=='undefined'&&Core.slides[state.idx]&&Core.slides[state.idx].live;
+/* Was steht gerade da? Live eingegebene Wörter, sonst die der Folie bei diesem Klick */
+const liveNow=()=>{const i=state.idx;if(BAU.LIVE.w[i])return BAU.LIVE.w[i].slice();const o=Core.slides[i].obj,s=typeof o==='function'?o(state.step):o;return BAU.woerter(BAU.worte(liveOn()),{words:s&&s.words},i)};
+function setLive(w){BAU.LIVE.set(state.idx,w);send({type:'live',i:state.idx,w});liveCtl()}
+function liveCtl(){const on=!!liveOn(),P=$('#live');$('#liveBtn').style.display=on?'':'none';if(!on){if(!P.hidden)liveShut();return}if(P.hidden)return;
+  const L=liveNow(),W=$('#liveW');W.replaceChildren(...L.map((w,j)=>{const s=el('span',j?'':'ref'),b=el('button','',w),x=el('button','x','×');b.type=x.type='button';x.setAttribute('aria-label',U('Entfernen')+' '+w);b.onclick=()=>setLive([w,...liveNow().filter(q=>q!==w)]);x.onclick=()=>setLive(liveNow().filter(q=>q!==w));s.append(b,x);return s}));
+  $('#liveBack').style.visibility=BAU.LIVE.w[state.idx]?'':'hidden'}
+const liveTip=(t,L=[])=>{const e=$('#liveTip');e.replaceChildren(...(t?[el('span','',t)]:[]),...L.map(w=>{const b=el('button','tbtn',w);b.type='button';b.onclick=()=>liveAdd(w);return b}))};
+function liveAdd(t){const q=BAU.worte(liveOn()),f=$('#liveIn');if(!q.ok){liveTip(U('Die Wortliste lädt noch.'));return}const w=BAU.wort(q,t),L=liveNow();
+  if(!w){const r=BAU.rat(q,t);liveTip(U('„{0}“ steht nicht in der Wortliste.',t.trim())+(r.length?' '+U('Meinst du'):''),r);return}
+  if(!L.includes(w)&&L.length>=8){liveTip(U('Höchstens 8 Wörter. Tippe auf ×, um eins zu entfernen.'));return}
+  f.value='';liveTip(L.length?U('Das erste Wort ist der Vergleich. Tippe auf ein anderes, um damit zu vergleichen.'):'');if(!L.includes(w))setLive([...L,w])}
+function liveShut(){$('#live').hidden=true;$('#liveBtn').classList.remove('on');$('#liveIn').blur();/* Safari schiebt die Seite für die Tastatur hoch */scrollTo(0,0)}
+function liveInit(){const f=$('#liveIn');f.placeholder=U('Wort eingeben');f.setAttribute('aria-label',U('Wort eingeben'));
+  $('#liveBtn').onclick=()=>{if(!$('#live').hidden){liveShut();return}$('#live').hidden=false;$('#liveBtn').classList.add('on');BAU.worte(liveOn());liveTip('');liveCtl();f.focus()};
+  $('#liveF').onsubmit=e=>{e.preventDefault();if(f.value.trim())liveAdd(f.value)};f.onblur=()=>scrollTo(0,0);
+  f.oninput=()=>{const q=liveOn()&&BAU.worte(liveOn()),t=f.value.trim();if(!q||!q.ok||t.length<2){liveTip('');return}const w=BAU.wort(q,t);liveTip('',w&&w.toLowerCase()===t.toLowerCase()?[]:BAU.rat(q,t))};
+  $('#liveBack').onclick=()=>{liveTip('');setLive(null)};$('#liveClear').onclick=()=>{liveTip('');setLive([])};$('#liveClose').onclick=liveShut;addEventListener('praesi-worte',()=>{if(mode==='presenter')liveCtl()})}
 /* Farben der Präsentation für die Bedienung: Schrift auf dem Akzent (Weiter-Knopf) schwarz oder weiß, Akzent als Schrift nur mit genug Kontrast */
 function themeUI(){const cv=document.createElement('canvas').getContext('2d'),cs=getComputedStyle(document.documentElement);
   const rgb=v=>{cv.fillStyle='#000';cv.fillStyle=v.trim()||'#000';const h=cv.fillStyle;if(h[0]==='#')return[1,3,5].map(j=>parseInt(h.slice(j,j+2),16));const m=h.match(/[\d.]+/g)||[0,0,0];return m.slice(0,3).map(Number)};
@@ -3037,12 +3464,12 @@ function startPresenter(){
   $('#notes').onclick=()=>{if(learn===2){peek=!peek;showNotes()}};
   if((Core.questions||[]).length||Core.slides.some(s=>(s.questions||[]).length)){$('#qBtn').style.display='';$('#qBtn').onclick=openQA}
   $('#qa').onclick=e=>{if(e.target.id==='qa'||e.target.id==='qaClose')$('#qa').style.display='none'};
-  const sp=Core.speakers||[],ws=$('#who');if(sp.length){ws.style.display='';ws.append(new Option('Skript: alle',''),...sp.map(s=>new Option('Skript: '+s,s)));ws.value=sp.includes(who)?who:'';who=ws.value;
+  const sp=Core.speakers||[],ws=$('#who');if(sp.length){ws.style.display='';ws.append(new Option(U('Skript: alle'),''),...sp.map(s=>new Option(U('Skript: {0}',s),s)));ws.value=sp.includes(who)?who:'';who=ws.value;
     ws.onchange=()=>{who=ws.value;try{localStorage.setItem('praesi-who-'+Core.id,who)}catch(_){}showNotes()}}else who='';
-  renderPres();
+  liveInit();renderPres();
   let rz=0;const RO=new ResizeObserver(()=>{cancelAnimationFrame(rz);rz=requestAnimationFrame(()=>{showNotes();showFaq()})});RO.observe($('#say'));RO.observe($('#faq'));
   let sx=null;p.addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});
-  p.addEventListener('touchend',e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx;sx=null;if(e.target.closest('#notes,#nnote,#qcards,#faq,.p-tools,button'))return;if(dx<-60){toggleTimer(true);go(nextOf(state))}else if(dx>60)go(prevOf(state))});
+  p.addEventListener('touchend',e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx;sx=null;if(e.target.closest('#notes,#nnote,#qcards,#faq,.p-tools,#live,button'))return;if(dx<-60){toggleTimer(true);go(nextOf(state))}else if(dx>60)go(prevOf(state))});
   /* Erst fragen, ob schon jemand vorträgt (z. B. Partner kommt mitten im Vortrag dazu). Nur wenn niemand antwortet, gilt der eigene Stand. */
   send({type:'ask'});setTimeout(()=>{if(!synced)sendState()},700);
 }
@@ -3056,7 +3483,7 @@ function saveF(){try{localStorage.setItem('praesi-nfs2',nfs)}catch(_){}document.
 /* Übersicht: einmal aufbauen (jede Vorschau ist eine eigene Bühne), danach nur die aktuelle Folie markieren */
 let ovBuilt=false;
 function openOverview(){const g=$('#ovGrid'),o=$('#over');o.style.display='block';
-  if(!ovBuilt){ovBuilt=true;Core.slides.forEach((s,i)=>{const b=el('button'),m=el('div','mini'),l=el('div');b.appendChild(m);l.append(el('b','',String(i+1)),slideTitle(i)||'Folie '+(i+1));b.appendChild(l);g.appendChild(b);
+  if(!ovBuilt){ovBuilt=true;Core.slides.forEach((s,i)=>{const b=el('button'),m=el('div','mini'),l=el('div');b.appendChild(m);l.append(el('b','',String(i+1)),slideTitle(i)||U('Folie {0}',i+1));b.appendChild(l);g.appendChild(b);
     b.onclick=()=>{o.style.display='none';go({idx:i,step:0})};Core.renderStatic(makeStage(m,false),i,stepsOf(i))})}
   [...g.children].forEach((b,i)=>b.classList.toggle('now',i===state.idx));requestAnimationFrame(()=>stages.forEach(fit))}
 /* Synchronisation */
@@ -3067,9 +3494,12 @@ const NATIVE=!!(window.webkit&&window.webkit.messageHandlers&&window.webkit.mess
 if(!NATIVE)try{bc=new BroadcastChannel('praesi-'+Core.id);bc.onmessage=e=>handle(e.data)}catch(_){}
 fetch('sync/ping',{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{if(t.trim()==='ok'){server=true;const es=new EventSource('sync/events');es.onopen=()=>{sseOk=true};es.onerror=()=>{sseOk=false};es.onmessage=e=>{try{handle(JSON.parse(e.data))}catch(_){}}}}).catch(()=>{});
 function send(m){m.from=ID;m.deck=Core.id;try{bc&&bc.postMessage(m)}catch(_){}try{if(NATIVE)window.webkit.messageHandlers.praesi.postMessage(JSON.stringify(m))}catch(_){}if(server)fetch('sync/msg',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(m)}).catch(()=>{})}
-function sendState(){send({type:'state',idx:state.idx,step:state.step,h:poll.h,c:poll.c})}
+const liveAll=()=>typeof BAU!=='undefined'&&Object.keys(BAU.LIVE.w).length?{live:BAU.LIVE.w}:{};
+function sendState(){send({type:'state',idx:state.idx,step:state.step,h:poll.h,c:poll.c,...liveAll()})}
 function handle(m){if(!m||m.from===ID||(m.deck&&m.deck!==Core.id))return;
   if((m.type==='state'||m.type==='poll')&&typeof m.c==='number'){const ch=m.h!==poll.h||m.c!==poll.c;poll={h:m.h,c:m.c};if(ch&&mode==='audience'&&Core.pollChanged)Core.pollChanged(aStage);if(ch&&mode==='presenter'&&m.type==='poll')renderPres()}
+  /* Live-Wörter: einzeln beim Eintippen, komplett mit jedem Stand (für Geräte, die später dazukommen) */
+  if(typeof BAU!=='undefined'){if(m.type==='live'&&Number.isInteger(m.i)){BAU.LIVE.set(m.i,Array.isArray(m.w)?m.w.map(String).slice(0,8):null);if(mode==='presenter')liveCtl()}else if(m.type==='state'&&m.live&&typeof m.live==='object'&&BAU.LIVE.alle(m.live)&&mode==='presenter')liveCtl()}
   if(m.type==='state'){synced=true;if(m.idx!==state.idx||(m.step||0)!==state.step)apply({idx:m.idx,step:m.step||0})}
   else if(m.type==='hello')peers[m.role]=Date.now();
   else if(m.type==='ask'){if(mode==='presenter')sendState()}
@@ -3078,17 +3508,17 @@ function handle(m){if(!m||m.from===ID||(m.deck&&m.deck!==Core.id))return;
 function apply(s){if(!s||s.idx<0||s.idx>=Core.slides.length)return;const max=stepsOf(s.idx),now=s.step>max;state={idx:s.idx,step:Math.min(s.step||0,max)};if(mode==='audience')audShow(state.idx,state.step,now);if(mode==='presenter')renderPres(now)}
 function go(s){if(!s)return;apply(s);sendState()}
 setInterval(()=>{if(mode&&mode!=='pdf')send({type:'hello',role:mode})},2000);
-function status(){const ok=Date.now()-(peers.audience||0)<5000,a=$('#stAud'),way=[NATIVE?'App':null,bc&&!NATIVE?'gleiches Safari':null,server?(sseOk?'Server':'Server getrennt'):null].filter(Boolean).join(' + ')||'keine Verbindung';
-  a.textContent=ok?'Publikum verbunden':'Publikum nicht verbunden';a.className='chip '+(ok?'ok':'bad');a.title='Weg: '+way;$('#stWay').textContent='Weg: '+way}
+function status(){const ok=Date.now()-(peers.audience||0)<5000,a=$('#stAud'),way=[NATIVE?'App':null,bc&&!NATIVE?U('gleiches Safari'):null,server?(sseOk?'Server':U('Server getrennt')):null].filter(Boolean).join(' + ')||U('keine Verbindung');
+  a.textContent=U(ok?'Publikum verbunden':'Publikum nicht verbunden');a.className='chip '+(ok?'ok':'bad');a.title=U('Weg: {0}',way);$('#stWay').textContent=U('Weg: {0}',way)}
 let wl=null;async function wake(){try{wl=await navigator.wakeLock.request('screen')}catch(_){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&mode)wake()});
-document.addEventListener('keydown',e=>{if(!mode||mode==='pdf')return;if(['ArrowRight','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();if(mode==='presenter')toggleTimer(true);go(nextOf(state))}else if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){e.preventDefault();go(prevOf(state))}});
+document.addEventListener('keydown',e=>{if(!mode||mode==='pdf')return;/* Beim Tippen schaltet keine Taste weiter */if(e.target&&e.target.closest&&e.target.closest('#live')){if(e.key==='Escape')liveShut();return}if(['ArrowRight','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();if(mode==='presenter')toggleTimer(true);go(nextOf(state))}else if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){e.preventDefault();go(prevOf(state))}});
 const ready=(document.fonts&&document.fonts.load?Promise.all((Core.fonts||[]).map(f=>document.fonts.load(f))):Promise.resolve()).catch(()=>{});
 $('#goAud').onclick=()=>ready.then(startAudience);$('#goPres').onclick=()=>ready.then(startPresenter);$('#goPdf').onclick=()=>{history.replaceState(null,'','#pdf');ready.then(startPDF)};
-$('#startHint').textContent=bc?'Zwei Fenster im selben Safari verbinden sich direkt. Andere Geräte brauchen den Server auf deinem PC.':'Dieser Browser kann keine zwei Fenster direkt verbinden.';
+$('#startHint').textContent=U(bc?'Zwei Fenster im selben Safari verbinden sich direkt. Andere Geräte brauchen den Server auf deinem PC.':'Dieser Browser kann keine zwei Fenster direkt verbinden.');
 if(location.hash==='#publikum')ready.then(startAudience);else if(location.hash==='#referent')ready.then(startPresenter);else if(location.hash==='#pdf')ready.then(startPDF);
 /* Lesezugang für die automatische Prüfung (engine/check.py) */
-window.__praesi={core:Core,fx:typeof FX==='undefined'?null:FX,busy:()=>{const st=aStage||cStage;return Core.busy&&st?Core.busy(st):MO.busy()},get state(){return{idx:state.idx,step:state.step}},get mode(){return mode},lang:LANG,quellen:QS,sourcesTitle:Core.sourcesTitle||QL.h,
+window.__praesi={core:Core,fx:typeof FX==='undefined'?null:FX,busy:()=>{const st=aStage||cStage;return Core.busy&&st?Core.busy(st):MO.busy()},get state(){return{idx:state.idx,step:state.step}},get mode(){return mode},get live(){return typeof BAU==='undefined'?null:{w:BAU.LIVE.w,ok:!!liveOn()&&BAU.worte(liveOn()).ok}},lang:LANG,quellen:QS,sourcesTitle:Core.sourcesTitle||QL.h,
   sources:()=>(Core.sources||[]).map(s=>{const e=qEntry(s);return{...e,text:qText(e)}})};
 
 }
