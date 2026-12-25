@@ -8357,7 +8357,9 @@ function startPDF(){
   mode='pdf';$('#start').style.display='none';const v=$('#pdfv');v.style.display='block';$('#pdfT').textContent=document.title;
   const pages=Core.slides.map((s,i)=>{const w=el('div','pw'),p=el('div','pg');w.appendChild(p);v.appendChild(w);Core.renderStatic(makeStage(p,false),i,stepsOf(i));return[w,p]});
   const sc=()=>{const s=Math.min(1,(v.clientWidth-32)/1280);pages.forEach(([w,p])=>{w.style.width=1280*s+'px';w.style.height=720*s+'px';p.style.transform=s<1?`scale(${s})`:''})};
-  sc();addEventListener('resize',sc);$('#pdfPrint').onclick=()=>print()}
+  /* Chrome druckt manche Zeichenflächen als Vektoren und löscht dabei den Hintergrund der Folie (weiß, meist bei den hinteren Folien). Darum steht beim Drucken an jeder Stelle ein fertiges Bild davon, danach wieder das Original */
+  let kopien=[];const fest=()=>{los();if(typeof OffscreenCanvas==='undefined')return;v.querySelectorAll('canvas').forEach(c=>{if(!c.width||!c.height)return;try{const o=new OffscreenCanvas(c.width,c.height);o.getContext('2d').drawImage(c,0,0);const k=c.cloneNode(false);k.getContext('bitmaprenderer').transferFromImageBitmap(o.transferToImageBitmap());c.replaceWith(k);kopien.push([k,c])}catch(_){}})},los=()=>{kopien.forEach(([k,c])=>k.replaceWith(c));kopien=[]};
+  sc();addEventListener('resize',sc);addEventListener('beforeprint',fest);addEventListener('afterprint',los);$('#pdfPrint').onclick=()=>print()}
 function saveF(){try{localStorage.setItem('praesi-nfs2',nfs)}catch(_){}document.documentElement.style.setProperty('--nfs',Math.round(nfsNow()*.62)+'px');showNotes()}
 /* Übersicht: einmal aufbauen (jede Vorschau ist eine eigene Bühne), danach nur die aktuelle Folie markieren */
 let ovBuilt=false;

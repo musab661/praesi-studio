@@ -477,9 +477,10 @@ In den Vorlagen ist insgesamt zu viel los (Farben, Kontrast, großer Text, Objek
 - `trennlinie`: Quellenzeile lief durch die Kante (`big`, `compare`), Quellen in zwei Spalten waren mit 19 px zu klein, kurze Köpfe bei `cards` sind jetzt groß.
 - Alle JSON-Decks: Zahl und Einheit („75 %“, „326 °C“) brechen nicht mehr auseinander.
 - `motion.py` hielt abgeschnittenen Text für sichtbar und meldete bei `trennlinie` 60 falsche Fehler. `bogen.py --fertig` zeigt auch 3D-Decks in rund einer Minute.
+- PDF für die Lehrkraft (Chrome, Edge): Bei den hinteren Folien fehlte der Hintergrund, bei dunklen Designs waren sie dadurch unlesbar. Zeichenflächen werden jetzt als fertiges Bild gedruckt, und `check.py --pdf` rechnet sie doppelt so fein. PDFs aus älteren Präsentationen mit dunklem Design lohnt es sich neu zu machen.
 
 **Geprüft (Cloud, 25.12.2026)**
-- `check.py`: Wählen ab 16? 25 Zustände, 0 Fehler. Kernreaktor 27 Zustände, 0 Fehler. Ältere Decks mit demselben Code (libyen, vorlagen, demo-klartext, demo-trennlinie, demo-modell): siehe unten.
+- `check.py`: Wählen ab 16? 25 Zustände, 0 Fehler. Kernreaktor 27 Zustände, 0 Fehler. Ältere Decks mit demselben Code (libyen, vorlagen, demo-klartext, demo-trennlinie, demo-modell): 0 Fehler.
 - `motion.py` vor und zurück: Kernreaktor 52 Übergänge, Wählen ab 16? 48 Übergänge, je 0 Fehler.
 - `snap.py` (vor, zurück, schnell): Wählen ab 16? alle 15 Folien, 0 Funde. Kernreaktor: läuft noch.
 - Safari-Engine: je ein Übergang (Kante, Balken neben dem Modell), sauber.

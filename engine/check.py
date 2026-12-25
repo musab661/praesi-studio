@@ -114,6 +114,8 @@ class Browser:
         """PDF über den eingebauten Druck des Browsers (über die Fernsteuerung lässt Edge nicht drucken)."""
         if os.path.exists(path): os.remove(path)
         subprocess.run([self.exe, '--headless=new', '--disable-gpu', '--no-pdf-header-footer', '--virtual-time-budget=8000',
+                        # Fenster so breit wie eine Seite und doppelt fein, sonst sind 3D-Modelle und Fotos auf den Zeichenflächen unscharf
+                        '--window-size=1400,900', '--force-device-scale-factor=2',
                         '--user-data-dir=' + tempfile.mkdtemp(prefix='praesi-pdf-'), '--print-to-pdf=' + os.path.abspath(path), url] + self.extra(), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=180)
         if not os.path.exists(path) or os.path.getsize(path) < 1000: raise RuntimeError('PDF konnte nicht erstellt werden')
     def close(self): self.proc.kill()
