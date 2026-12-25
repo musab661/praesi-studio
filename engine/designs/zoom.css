@@ -1,0 +1,13 @@
+/* @style {"fonts": ["mont"], "preload": ["600 100px Mont", "450 40px Mont"]} */
+/* Endloser Zoom: Die nächste Folie steckt schon klein in der jetzigen, die Kamera fährt hinein, jede Ebene hat einen anderen Ton. Passt zu: Größenordnungen, Ursachen Schicht für Schicht, Biologie, Physik, Technik, vom Großen ins Kleine */
+:root{--bg:#F2EEF2;--ink:#2B1E30;--mute:#54465A;--soft:#5F5165;--accent:#A9562F;--startbg:#F2EEF2;--startink:#2B1E30;--fd:Mont;--fdw:600;--fb:Mont;--h-track:-.026em}
+:root:where(.wild){--fdw:800;--accent:#FFD23F}
+.d-zoom .slide{transform-origin:0 0}
+.d-zoom .d-b{font-family:var(--fb),sans-serif;color:var(--ink);line-height:1.26;font-weight:480;letter-spacing:-.008em}
+.d-zoom .t{margin:0;color:inherit;font-size:1em;font-weight:inherit;line-height:inherit;letter-spacing:inherit;text-wrap:balance}
+.d-zoom .gr{font-weight:var(--fdw);line-height:1.08;letter-spacing:-.03em}
+.d-zoom .hd,.d-zoom .vk,.d-zoom .kk{font-weight:var(--fdw);letter-spacing:-.018em}
+.d-zoom .za,.d-zoom .wt{font-weight:var(--fdw);letter-spacing:-.04em;line-height:1;white-space:nowrap}
+.d-zoom .zi{line-height:1.22;font-weight:500}
+.d-zoom .nb,.d-zoom .d-src,.d-zoom .d-tag{color:var(--mute)}
+.d-zoom .foc{position:absolute;inset:0}

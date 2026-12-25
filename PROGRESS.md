@@ -8,9 +8,9 @@ Zuerst lesen, wenn du an diesem Auftrag weiterarbeitest. Immer nur **eine Phase 
 | 2 | Frühere Elemente zurückholen (Punkte, Linien …) | fertig, PR 13 gemergt (22.12.2026), Rückmeldung vom iPad offen |
 | 3 | Wirklich verschiedene Stile | fertig, PR 14 gemergt (23.12.2026) |
 | 3b | Galerie aufräumen: alte 28 raus, zehn neue Designs, Kategorien, „Schlicht“ | fertig, PR 14 gemergt (23.12.2026), Musab: „gefallen mir an sich, sind aber nicht endgültig“ |
-| 3c | Galerie nach Aussehen sortieren, 6 Vorlagen pro Kategorie | Runde 1 (Schlicht, Bewegte Formen, je 6): gebaut und in der Cloud geprüft, iPad-Test von Musab offen. Runde 2, Teil 1 (PR 17) gemergt, Rückmeldung dazu in PR 18. Runde 2: Liste am 24.12. freigegeben, eine Kategorie nach der anderen. Papier & Handgemacht (6) und das zerlegbare 3D-Modell gebaut, iPad-Test offen. PR 18 gemergt. Laut & Plakativ (6, PR 19) gemergt, iPad-Test offen. Digital (6) gebaut, iPad-Test offen. Danach: der Rest von Kamera & Raum (Zoom, Museum) |
-| 3d | Vorlagen beruhigen, „Digital“ wird „Technologie“ | Schritt a freigegeben, Schritt b (Technologie, Papierschnitt) und Schritt c, Runde 1 (Schlicht, Bewegte Formen) mit PR 20 am 25.12.2026 gemergt. Runde 2 (Papier & Handgemacht, Kamera & Raum) gebaut am 25.12.2026. iPad-Test von Musab offen. Zoom, Museum und Phase 4 pausieren |
-| 4 | Interaktive 3D-Modelle | pausiert, bis 3d fertig ist, erst nach Musabs Go |
+| 3c | Galerie nach Aussehen sortieren, 6 Vorlagen pro Kategorie | Runde 1 (Schlicht, Bewegte Formen, je 6): gebaut und in der Cloud geprüft, iPad-Test von Musab offen. Runde 2, Teil 1 (PR 17) gemergt, Rückmeldung dazu in PR 18. Runde 2: Liste am 24.12. freigegeben, eine Kategorie nach der anderen. Papier & Handgemacht (6) und das zerlegbare 3D-Modell gebaut, iPad-Test offen. PR 18 gemergt. Laut & Plakativ (6, PR 19) gemergt, iPad-Test offen. Digital (6) gebaut, seit 3d nur auf Wunsch. Zoom und Museum gebaut am 25.12.2026 (nach den Ruhe-Regeln), damit ist 3c fertig gebaut. iPad-Test offen |
+| 3d | Vorlagen beruhigen, „Digital“ wird „Technologie“ | Schritt a freigegeben, Schritt b (Technologie, Papierschnitt) und Schritt c, Runde 1 (Schlicht, Bewegte Formen) mit PR 20 am 25.12.2026 gemergt. Runde 2 (Papier & Handgemacht, Kamera & Raum) mit PR 21 am 25.12.2026 gemergt. iPad-Test von Musab offen |
+| 4 | Interaktive 3D-Modelle | als Nächstes, erst nach Musabs Go |
 | 5 | Skill praesi-studio anpassen, zwei Test-Präsentationen | offen |
 
 ## Regeln für alle Phasen (von Musab)
@@ -237,8 +237,8 @@ Musab: „Ja, du kannst eigentlich alle machen. Ich will aber nur auf jeden Fall
 | | Faltplan | großes gefaltetes Blatt, jeder Klick klappt ein Feld auf, Gelb/Weiß, schmale Schrift | gebaut |
 | | Pinnwand | Kork statt graugrünem Stoff (war der Tafel zu ähnlich) | geändert |
 | Kamera & Raum | Einzelteile | 3D-Modell zerlegt sich, einzelne Teile groß, der Rest weg | gebaut |
-| | Zoom | nächste Folie steckt winzig in der jetzigen, endloser Zoom, jede Ebene eine andere Farbe | offen |
-| | Museum | heller Raum mit Bildern, Kamera geht von Wand zu Wand | offen |
+| | Zoom | nächste Folie steckt winzig in der jetzigen, endloser Zoom, jede Ebene ein anderer Ton (Pflaume, hell bis dunkel) | gebaut |
+| | Museum | heller Raum mit Bildern, Kamera dreht sich von Wand zu Wand, das Licht wandert mit | gebaut |
 | Laut & Plakativ | Laufband | schräge Bänder mit riesigem Text, Schwarz/Gelb | gebaut |
 | | Schlagzeile | Titelseite einer Boulevardzeitung, neue Ausgabe knallt drauf, Weiß/Rot | gebaut |
 | | Siebdruck | Fotos als grobes Raster, Farbe für Farbe gedruckt | gebaut |
@@ -416,3 +416,14 @@ In den Vorlagen ist insgesamt zu viel los (Farben, Kontrast, großer Text, Objek
 - Volle Folie mit 5 Stichpunkten bei allen zehn, Referentenansicht (4 Vorlagen), `"design": "pixel"` baut und läuft.
 
 **Nicht geprüft (Runde 2):** echtes iPad und Fernseher.
+
+### Phase 3c, Rest: Zoom und Museum (25.12.2026)
+- `museum`: Raum, Boden und Licht zeichnet die Ebene, alles an der Wand ist HTML und wird mit derselben Kamera verzerrt (`matrix3d`). `img` geht auch auf Titel, Text, Zahl, Satz und Zitat.
+- `zoom`: Die nächste Folie steckt als Feld in der jetzigen. Bei einem Anteil ist die Fläche des Feldes der Wert.
+- Beide sind von sich aus ruhig, `"wild": true` macht sie farbig. 42 Designs, 37 in der Galerie, Kamera & Raum hat jetzt 7.
+- Neu in `engine/design.js`: `kette()`. Folien liegen auf Plätzen nebeneinander, auch beim Sprung von Folie 2 zu Folie 9. Eine Folie, die übersprungen wird, bevor sie zu sehen war, bekommt trotzdem ihren Platz.
+
+**Geprüft (Cloud)**
+@@PRUEF@@
+
+**Nicht geprüft:** echtes iPad und Fernseher. Offen ist vor allem, ob die Drehung im Museum auf dem großen Bild angenehm ist und auf dem iPad flüssig läuft.

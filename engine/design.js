@@ -73,6 +73,15 @@ const weg=o=>{const I={x:0,y:26,o:0,d:620,ease:'in',...o.in},O={x:0,y:0,o:0,d:36
     out(e){fade(e,false,0,O.d);if(O.x||O.y)glide(e,'in',{x:O.x,y:O.y},{duration:O.d,easing:EZ[O.ease]})},
     leave(st,el,dir){const f=dir<0?-1:1;glide(el,'sec',{o:L.o,x:L.x*f,y:L.y*f},{duration:L.d,easing:EZ[L.ease],done(){if(el._out)el.remove()}})},
     back(st,old,el){glide(el,'sec',{},{duration:L.d*1.3,easing:EZ.in})}}};
+/* ---------- Folien als Kette von Plätzen (museum: Wände, zoom: Ebenen) ----------
+   Eine Kamera steht auf einer Kommazahl q: 3 = Platz 3, 3,4 = unterwegs zu Platz 4. Nachbarfolien liegen immer nebeneinander, auch beim Sprung von Folie 2 zu Folie 9.
+   k.geh(i,q) → Platz, zu dem die Kamera soll. Ein Platz, der gerade zu sehen ist, wird nie mit einer anderen Folie belegt. k.auf = Platz → Folie, k.s = Ziel, k.i = Folie dort */
+const kette=()=>({auf:new Map(),s:0,i:-1,start(i){this.auf.clear();this.auf.set(0,i);this.s=0;this.i=i},
+  geh(i,q,weit=1.3){if(i===this.i)return this.s;const sicht=n=>Math.abs(n-q)<weit;let t=null;for(const[n,j]of this.auf)if(j===i&&(sicht(n)||Math.abs(n-this.s)===1))t=n;
+    if(t==null){const d=i>this.i?1:-1;t=this.s+d;while(sicht(t)&&this.auf.has(t)&&this.auf.get(t)!==i)t+=d;this.auf.set(t,i)}
+    const a=Math.min(q,t)-weit,z=Math.max(q,t)+weit;for(const n of[...this.auf.keys()])if((n<=a||n>=z)&&n!==this.s)this.auf.delete(n);this.s=t;this.i=i;return t},
+  /* Platz eines Folien-Elements: einmal vergeben, bleibt er. null = die Folie wurde übersprungen, bevor sie zu sehen war */platz(el){if(el._i===this.i&&!el._out)el._pl=this.s;else if(el._pl==null)for(const[n,j]of this.auf)if(j===el._i)el._pl=n;return el._pl??null},
+  /* Kommt die Kamera an diesem Platz noch vorbei? */kommt(n,q){return n!=null&&(n-q)*(this.s-q)>0&&Math.abs(n-q)<=Math.abs(this.s-q)}});
 /* Zustand der eigenen Ebene auf der Bühne, zu der ein Element gehört */
 const lay=e=>{const s=e.closest('.stage');return s&&s._L&&s._L.design};
 /* Was sich auf der Folie mit den Klicks ändert, für alle Designs gleich. act(sec,k,now), k = Klick, now = sofort:
@@ -155,4 +164,4 @@ function deck(spec){const def=REG[spec.design];if(!def)throw new Error(`Unbekann
     layers,way:def.way?def.way(X):{},slides,duration:spec.duration||0,speakers:spec.speakers,questions:spec.questions,sourceLevel:spec.sourceLevel,sources,sourcesTitle:spec.sourcesTitle,sourcesNotes:spec.sourcesNotes,sourcesPerSlide:spec.sourcesPerSlide}}
 /* Zustand der eigenen Ebene auf Folie i nach k Klicks */
 const stOf=(i,k)=>{const L=Core.slides[i]&&Core.slides[i].st||[{}];return L[Math.min(k,L.length-1)]||{}};
-const D_={add,deck,plain,md,box,reset,stepsIn,fit,col,num,shares,value,list,stOf,photo,crop,aspect,lum,contrast,onto,feder,balken,weg,lay,rect,textRect,bars,fmtV,quoteHTML,el,act,bau,zeilen,spalte,grund,mengen,on:false,names:()=>Object.keys(REG)};return D_})();
+const D_={add,deck,plain,md,box,reset,stepsIn,fit,col,num,shares,value,list,stOf,photo,crop,aspect,lum,contrast,onto,feder,balken,weg,kette,lay,rect,textRect,bars,fmtV,quoteHTML,el,act,bau,zeilen,spalte,grund,mengen,on:false,names:()=>Object.keys(REG)};return D_})();
