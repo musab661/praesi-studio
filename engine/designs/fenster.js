@@ -18,14 +18,14 @@ number(s,n){const q=shares(s),v=value(s),two=s.kind&&s.label&&s.title,L=two?s.la
   if(q){const lo=Math.min(...q),hi=Math.max(...q);
     if(n%2&&hi<=58)return{h:num({x:110,y:650,w:860,h:320,max:330})+box({x:1010,y:two?740:700,w:800,h:two?230:262,max:58,min:30,va:'b',v:L})+head(1010,650,800),w:q.map(p=>[{r:[0,0,W,10.8*p]}])};
     if(hi<=66){const x=19.2*hi+90,w=W-x-90;return{h:head(x,150,w)+num({x,y:300,w,h:400,max:380})+box({x,y:730,w,h:240,max:56,min:28,v:L}),w:q.map(p=>[{r:[0,0,19.2*p,H]}])}}
-    if(hi<=76){const w=19.2*(100-hi)-130;return{h:head(70,150,w)+num({x:70,y:360,w,h:300,max:300,min:60})+box({x:70,y:690,w,h:300,max:50,min:26,v:L}),w:q.map(p=>[{r:[W-19.2*p,0,19.2*p,H]}])}}
+    if(hi<=76){const w=19.2*(100-hi)-150;return{h:head(96,150,w)+num({x:96,y:360,w,h:300,max:300,min:60})+box({x:96,y:690,w,h:300,max:50,min:26,v:L}),w:q.map(p=>[{r:[W-19.2*p,0,19.2*p,H]}])}}
     return{on:1,h:head(110,500,1100)+num({x:110,y:540,w:1100,h:290,max:320})+box({x:110,y:880,w:1100,h:130,max:56,min:28,v:L}),w:q.map(p=>[{r:[0,0,19.2*p,H],shade:1}])}}
   if(n%2)return{h:num({x:160,y:630,w:1600,h:250,max:250,al:'c',va:'m'})+box({x:310,y:890,w:1300,h:110,max:52,min:28,al:'c',v:L}),w:[[{r:[610,80,700,520],f:[430,-40,1060,760]}]]};
   return{h:num({x:110,y:640,w:1080,h:340,max:340,va:'m'})+box({x:1240,y:660,w:570,h:300,max:58,min:30,va:'m',v:L}),w:[[{r:[620,0,1300,600]}]]}},
 text(s,n){const P=list(s.points).slice(0,7),k=P.length;
   if(!k){if(n%2)return{h:T(s.title,{x:800,y:120,w:1010,h:340,max:120,min:44,va:'b'})+box({x:800,y:510,w:1010,h:460,max:62,min:28,v:s.text}),w:[[{r:[0,0,660,H]}]]};
     return{h:T(s.title,{x:110,y:630,w:760,h:370,max:112,min:40})+box({x:960,y:640,w:850,h:360,max:62,min:28,v:s.text}),w:[[{r:[0,0,1300,570]}]]}}
-  const rev=s.build!=='none'&&k>1,st=i=>rev?{step:i,past:.5,dl:i?260:200}:{dl:200+i*140},K_=rev?k:1;
+  const rev=s.build!=='none'&&k>1,st=i=>rev?{step:i,past:.62,dl:i?260:200}:{dl:200+i*140},K_=rev?k:1;
   /* Text oben schiebt das Fenster nach unten weg */
   if(n%2===0){const y0=s.text?290:200,rh=Math.min(126,(s.text?560:640)/k);return{h:T(s.title,{x:110,y:62,w:1700,h:116,max:88,min:40,va:'m'})+box({x:110,y:182,w:1700,h:78,max:52,min:28,v:s.text})+P.map((p,i)=>box({x:110,y:y0+i*rh,w:1700,h:rh-20,max:64,min:28,g:'p',va:'m',html:lineOf(p),...st(i)})).join(''),
     w:Array.from({length:K_},(_,j)=>{const y=y0+(rev?j+1:k)*rh+24;return[{r:[0,y,W,H-y]}]}),k:K_-1}}
@@ -39,7 +39,7 @@ quote(s,n){const Q=PJ._.QM[String(X_.lang||'de').slice(0,2)]||PJ._.QM.de,t=PJ._.
 question(s){const a=!!s.answer;return{h:T(s.question||s.title,{x:210,y:a?110:150,w:1500,h:a?390:500,max:140,min:48,al:'c',va:a?'b':'b'})+(a?box({x:210,y:626,w:1500,h:390,max:100,min:36,al:'c',va:'m',v:s.answer,cls:'h on',step:1,dl:620}):''),
   w:a?[[{r:[0,562,W,SLIT]}],[{r:[0,562,W,H-562],soft:.75,dim:.5}]]:[[{r:[0,730,W,190]}]],k:a?1:0}},
 /* Vergleich: Das Fenster, um das es gerade nicht geht, schließt sich zu einem Spalt */
-compare(s){const foc=s.build!=='none',C=[s.left||{},s.right||{}],m=Math.max(...C.map(c=>(c.text?plain(c.text).length>34?2:1:0)+list(c.points).length)),y=s.title?176:84,h=(m<2?620:m<3?550:470)+(s.title?0:92),X=[110,990],al=['1,1,.3','1,.3,1'],big=i=>[X[i],y,820,h],shut=i=>[i?X[1]+820-SLIT:X[0],y,SLIT,h];
+compare(s){const foc=s.build!=='none',C=[s.left||{},s.right||{}],m=Math.max(...C.map(c=>(c.text?plain(c.text).length>34?2:1:0)+list(c.points).length)),y=s.title?176:84,h=(m<2?620:m<3?550:470)+(s.title?0:92),X=[110,990],al=['1,1,.62','1,.62,1'],big=i=>[X[i],y,820,h],shut=i=>[i?X[1]+820-SLIT:X[0],y,SLIT,h];
   return{h:(s.title?T(s.title,{x:110,y:56,w:1700,h:88,max:64,min:34,al:'c',va:'m'}):'')+C.map((c,i)=>{const L=[c.text,...list(c.points)].filter(Boolean),at=foc?` data-al="${al[i]}"`:'';return(c.head?T(c.head,{x:X[i],y:y+h+28,w:820,h:96,max:76,min:36,g:'ch',va:'m',tag:'h3',attrs:at}):'')+(L.length?box({x:X[i],y:y+h+(c.head?136:36),w:820,h:1012-y-h-(c.head?136:36),max:52,min:26,g:'cp',html:L.map(p=>lineOf(p)).join(''),attrs:at}):'')}).join(''),
   w:(foc?[[1,1],[1,0],[0,1]]:[[1,1]]).map(o=>o.map((q,i)=>({r:q?big(i):shut(i),f:C[i].img?[X[i]-60,y-60,940,h+120]:null,src:C[i].img}))),k:foc?2:0}},
 cards(s){const C=list(s.cards).slice(0,6).map(c=>typeof c==='string'?{head:c}:c),k=C.length||1,all=s.build==='all',gap=k>4?28:44,w=(1700-gap*(k-1))/k,TOP=[40,150,0,110,30,130],t0=s.title?184:80,txt=C.some(c=>c.text),base=!txt?800:C.some(c=>c.text&&plain(c.text).length>w/13)?690:760;
@@ -53,9 +53,9 @@ chart(s){if(['ring','waffle','meter'].includes(s.kind)&&shares(s))return SL.numb
 image(s,n){const src=PJ._.imgSrc(s.img,X_),ar=DESIGN.aspect(src)||1.5,P=list(s.points),cap=s.title,t=s.text,cr=(x,y,w,al)=>s.credit?box({k:'d-src',x,y,w,h:30,max:22,min:16,al:al||'r',v:s.credit,dl:700}):'',look=[...(s.at||[.5,.42]),s.zoom||1];
   const shot=p=>p&&p.at?[p.at[0],p.at[1],p.zoom||p.at[2]||2]:look,first=cap||t?1:0,k=P.length?P.length-1+first:0,ws=q=>P.length?Array.from({length:k+1},(_,j)=>[{...q,at:shot(P[j-first])}]):[[{...q,at:look}]];
   const subs=o=>P.map((p,i)=>box({min:28,al:'c',va:'m',...o,html:lineOf(p),step:i+first||null,until:i<P.length-1?i+first+1:null,dl:i+first?700:200})).join(''),un=P.length&&first?{until:1}:{};
-  if(s.fit==='full'){const x=110,w=1360;return{on:1,h:(cap?T(cap,{x,y:t?760:820,w,h:t?150:170,max:112,min:44,va:'b',...un}):'')+box({x,y:924,w,h:80,max:48,min:28,v:t,...un})+subs({x:210,y:860,w:1500,h:150,max:62,va:'b'})+cr(1310,1034,580),w:ws({r:[0,0,W,H],shade:1}),k}}
-  if(ar<.95&&!P.length){const ww=Math.round(H*Math.max(.55,ar)),f=n%2,x=f?W-ww-170:170,tx=f?110:x+ww+90,w=f?x-200:W-tx-110;return{h:(cap?T(cap,{x:tx,y:330,w,h:t?380:420,max:120,min:44,va:t?'b':'m'}):'')+box({x:tx,y:740,w,h:230,max:50,min:26,v:t})+cr(tx,1034,w,'l'),w:[[{r:[x,0,ww,H],f:[x,0,ww,H],at:look}]]}}
-  /* abwechselnd randlos breit und als freistehendes Bild in seinem eigenen Format */const own=n%2&&ar<2,h=own?760:Math.min(850,Math.max(560,W/Math.max(1.4,ar))),w=own?h*ar:W,x=(W-w)/2,y=own?70:(850-h)/2;return{h:(cap?T(cap,{x:160,y:t?868:884,w:1600,h:t?86:120,max:t?70:88,min:32,al:'c',va:'m',...un}):'')+box({x:210,y:956,w:1500,h:62,max:42,min:24,al:'c',va:'m',v:t,...un})+subs({x:210,y:872,w:1500,h:142,max:62})+cr(1310,1040,580),w:ws({r:[x,y,w,h],f:[x,y,w,h]}),k}},
+  if(s.fit==='full'){const x=110,w=1360;return{on:1,h:(cap?T(cap,{x,y:t?760:820,w,h:t?150:170,max:112,min:44,va:'b',...un}):'')+box({x,y:924,w,h:80,max:48,min:28,v:t,...un})+subs({x:210,y:860,w:1500,h:150,max:62,va:'b'})+cr(1260,1008,580),w:ws({r:[0,0,W,H],shade:1}),k}}
+  if(ar<.95&&!P.length){const ww=Math.round(H*Math.max(.55,ar)),f=n%2,x=f?W-ww-170:170,tx=f?110:x+ww+90,w=f?x-200:W-tx-110;return{h:(cap?T(cap,{x:tx,y:330,w,h:t?380:420,max:120,min:44,va:t?'b':'m'}):'')+box({x:tx,y:740,w,h:230,max:50,min:26,v:t})+cr(tx,1008,w,'l'),w:[[{r:[x,0,ww,H],f:[x,0,ww,H],at:look}]]}}
+  /* abwechselnd randlos breit und als freistehendes Bild in seinem eigenen Format */const own=n%2&&ar<2,h=own?760:Math.min(850,Math.max(560,W/Math.max(1.4,ar))),w=own?h*ar:W,x=(W-w)/2,y=own?70:(850-h)/2;return{h:(cap?T(cap,{x:160,y:t?868:884,w:1600,h:t?86:120,max:t?70:88,min:32,al:'c',va:'m',...un}):'')+box({x:210,y:956,w:1500,h:62,max:42,min:24,al:'c',va:'m',v:t,...un})+subs({x:210,y:872,w:1500,h:142,max:62})+cr(1260,1012,580),w:ws({r:[x,y,w,h],f:[x,y,w,h]}),k}},
 custom(s){return{h:s.html||'',w:[[{r:[0,H-90,W,90]}]],k:s.steps||0}}};
 SL.figure=SL.stage=(s,n)=>s.text&&!s.title?SL.big(s,n):SL.text(s,n);
 /* ---------- Bilder ---------- */
@@ -93,7 +93,8 @@ slide(s,i,X){const lay=s.layout||(s.html?'custom':'text');if(!SL[lay])throw new 
   /* Hochkant-Bild in einem schmalen Fenster: Das Fenster zeigt das ganze Bild und nicht nur ein Stück Mitte */
   if(lay!=='image'&&st.length)st[0].w.forEach((_,j)=>{const L=st.map(q=>q.w[j]).filter(Boolean),ar=DESIGN.aspect(L[0].src),x0=Math.min(...L.map(q=>q.r[0])),y0=Math.min(...L.map(q=>q.r[1])),x1=Math.max(...L.map(q=>q.r[0]+q.r[2])),y1=Math.max(...L.map(q=>q.r[1]+q.r[3]));if(ar&&ar<1&&(x1-x0)/(y1-y0)<1.25)L.forEach(q=>{q.f=[x0,y0,x1-x0,y1-y0];if(!s.at)q.at=[.5,.45,1]})});
   const dark=st.some(q=>q.w.some(w=>w.r[1]+w.r[3]>1000&&w.r[0]<400&&w.r[2]>700));
-  return{html:`<div class="f-s${r.on?' on':''}">${r.h}</div>`+(s.src?box({k:'d-src'+(dark?' on':''),x:110,y:1008,w:1200,h:34,max:23,min:18,v:s.src,dl:700}):'')+(s.tag?box({k:'d-tag',x:110,y:22,w:1200,h:36,max:24,min:18,v:s.tag,dl:200}):''),steps:Math.max(r.k||0,stepsIn(s.title,s.sub,s.text,s.value,s.label)),st}},
+  /* Quelle liegt auf dem Bild: unten etwas abdunkeln, damit sie lesbar bleibt */if(dark&&s.src)st.forEach(q=>q.w.forEach(w=>{w.shade=w.shade||.75}));
+  return{html:`<div class="f-s${r.on?' on':''}">${r.h}</div>`+(s.src?box({k:'d-src'+(dark?' on':''),x:110,y:1008,w:1200,h:34,max:23,min:18,v:s.src,dl:700}):'')+(s.tag?box({k:'d-tag'+(st[0]&&st[0].w.some(w=>w.r[1]<40&&w.r[0]<110&&w.r[2]>400)?' on':''),x:110,y:22,w:1200,h:36,max:24,min:18,v:s.tag,dl:200}):''),steps:Math.max(r.k||0,stepsIn(s.title,s.sub,s.text,s.value,s.label)),st}},
 /* Quellen: Alle Bilder stehen noch einmal als schmale Streifen nebeneinander */
 end(X){const A=(X.all.length?X.all:['']).slice(0,8),m=A.length,w=(600-12*(m-1))/m;return{st:[{w:A.map((src,i)=>{const x=i*(w+12);return{r:[x,0,w,H],f:[x+w/2-420,0,840,H],at:[.5,.45,1],src}})}]}},
 layer:X=>({screen:true,

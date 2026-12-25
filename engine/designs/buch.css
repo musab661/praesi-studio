@@ -1,6 +1,6 @@
 /* @style {"fonts": ["garamond"], "preload": ["500 60px Garamond", "italic 500 60px Garamond", "700 60px Garamond"]} */
 /* Aufgeschlagenes Buch mit echten Doppelseiten, die umgeblättert werden, und einem Lesebändchen. Passt zu: Geschichte, Literatur, Buchvorstellung, Religion, Biografie, Philosophie */
-:root{--bg:#26302E;--tisch:#26302E;--deckel:#5C1F25;--papier:#F3EDDD;--ink:#2B221B;--mute:#65564A;--soft:#9A8B7A;--accent:#8C2830;--gold:#E3C07C;--startbg:#26302E;--startink:#F3EDDD;--fd:Garamond;--fdw:600;--fb:Garamond;--h-track:-.015em}
+:root{--bg:#26302E;--tisch:#26302E;--deckel:#5C1F25;--papier:#F3EDDD;--ink:#2B221B;--mute:#65564A;--soft:#75675A;--accent:#8C2830;--gold:#E3C07C;--startbg:#26302E;--startink:#F3EDDD;--fd:Garamond;--fdw:600;--fb:Garamond;--h-track:-.015em}
 .d-buch .slide{z-index:auto}
 .d-buch .pg{position:absolute;top:50px;width:850px;height:980px;overflow:hidden;background:var(--papier);backface-visibility:hidden}
 .d-buch .pg.l{left:110px;transform-origin:100% 50%;border-radius:4px 0 0 4px}.d-buch .pg.r{left:960px;transform-origin:0 50%;border-radius:0 4px 4px 0}

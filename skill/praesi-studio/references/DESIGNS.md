@@ -35,10 +35,10 @@ Die Kategorien sind dieselben wie in der Galerie der App und nach Aussehen sorti
 | Papier & Handgemacht | `buch` | ein Buch mit Lesebändchen | schwer, wie Papier | echte Seiten werden umgeblättert | Geschichte, Literatur, Biografie, Religion | nichts (gut: Bilder) |
 | Papier & Handgemacht | `pinnwand` | eine Korkwand, der rote Faden von Nadel zu Nadel | von Hand: anpinnen, umdrehen, einkreisen | Kamera fährt über die Wand | Kriminalfälle, Biografien, Geschichte, Projekte, Zusammenhänge | gut: 2–4 Fotos |
 | Papier & Handgemacht | `papierschnitt` | Bögen aus buntem Papier mit ausgeschnittenen Löchern | Löcher gehen weich auf und zu | der Bogen wird aufgeschnitten, darunter liegt der nächste | Umwelt, Kinder und Erziehung, Kunst, Märchen, Gesundheit, Vorstellung | kurze Texte |
-| Papier & Handgemacht | `aquarell` | nasse Farbe auf weißem Papier, jede Folie ihr eigener Fleck | läuft aus und trocknet am Rand | alte Farbe wird ausgewaschen, neue läuft hinein | Natur, Wasser, Kunst, Reise, Biologie, Klima, Literatur | gut: 1–3 Fotos |
-| Papier & Handgemacht | `faltplan` | ein großes gefaltetes Blatt in Gelb und Weiß | Felder klappen an ihrer Kante auf | alles faltet sich zusammen, das Blatt wird umgedreht | Stadt, Verkehr, Anleitungen, Ablauf in Schritten, Projekte, Erdkunde | nichts |
+| Papier & Handgemacht | `aquarell` | ein Fleck nasser blauer Farbe auf weißem Papier, auf jeder Folie an einer anderen Stelle | läuft aus und trocknet am Rand | alte Farbe wird ausgewaschen, neue läuft hinein | Natur, Wasser, Kunst, Reise, Biologie, Klima, Literatur | gut: 1–3 Fotos |
+| Papier & Handgemacht | `faltplan` | ein großes gefaltetes Blatt in Weiß, ein schmaler gelber Streifen zeigt, worum es geht | Felder klappen an ihrer Kante auf | alles faltet sich zusammen, das Blatt wird umgedreht | Stadt, Verkehr, Anleitungen, Ablauf in Schritten, Projekte, Erdkunde | nichts |
 | Kamera & Raum | `fenster` | ein Bildausschnitt, der sein Format wechselt | langsam wie im Film | Fenster schließt sich zum Spalt und öffnet sich neu | Orte, Reisen, Natur, Geschichte mit Fotos, Reportage | mindestens 4 gute Fotos oder Videos |
-| Kamera & Raum | `karte` | eine echte Weltkarte mit roter Route | Kameraflug von Ort zu Ort | Blätter schieben sich vom Rand auf die Karte | Erdkunde, Reisen, Migration, Entdecker, Handel | Orte (`geo`) |
+| Kamera & Raum | `karte` | eine echte, blasse Weltkarte mit roter Route zum aktuellen Ort | Kameraflug von Ort zu Ort | Blätter schieben sich vom Rand auf die Karte | Erdkunde, Reisen, Migration, Entdecker, Handel | Orte (`geo`) |
 | Kamera & Raum | `tiefenfahrt` | ein Lot, an dem es nach unten geht | gleitende Fahrt | es gibt keine Folien, nur ein hohes Bild | Meer, Erde, Bergbau, Archäologie, Geschichte rückwärts, Psyche | eine Reihenfolge von oben nach unten |
 | Kamera & Raum | `vitrine` | ein 3D-Modell auf dem Drehteller | Kameraflug | Kamera fliegt zur nächsten Ansicht | Geräte, Anatomie, Kunstwerke, Erfindungen, Funde | ein passendes Modell |
 | Kamera & Raum | `einzelteile` | ein 3D-Modell, das sich in seine Teile zerlegt | Teile schweben auseinander und setzen sich wieder zusammen | ein Teil kommt groß nach vorn, der Rest verschwindet | Technik, Geräte, Aufbau und Funktion, Physik, Produkte | ein 3D-Modell aus mehreren Teilen |
@@ -67,7 +67,7 @@ Diese fünf stehen nicht in der Galerie, laufen in Engine und App aber ganz norm
 | Nur auf Wunsch | `pixel` | eine Pixelfigur, die durch ein Level läuft | rennt, springt, sammelt ein | die Welt rollt weiter, der Text rollt mit | Spiele, Informatik, Motivation, Schritte und Etappen | kurze Texte |
 | Nur auf Wunsch | `anzeigetafel` | eine Klapptafel wie am Bahnhof | jeder Buchstabe blättert auf seinen Platz | alle Klappen werden leer und blättern neu | Reisen, Verkehr, Zeitgeschichte, Europa, Ablauf | sehr wenig Text |
 
-**Laut statt ruhig.** `"wild": true` am Deck holt die laute Fassung zurück: `papierschnitt` (bunte Bögen), `cockpit` (großes Instrument), `tageslicht` (riesige Sonne, kräftige Farben), `nachtlicht` (ein großer Textblock), `kacheln` (violette Wand auf dem Titel, Streifen am Rand), `trennlinie` (Kante mitten durch Titel und Zahl), `faden` (gelber Grund, dicker Faden), `tropfen` (Koralle, jeder Punkt in einem Tropfen). Umgekehrt macht `"wild": false` aus `comic` und `schwerkraft` eine ruhige Fassung. Bei allen anderen Designs ändert `wild` nichts. Kräftige eigene Farben gehen überall mit `colors` (`JSON.md`). Auch das nur, wenn es ausdrücklich gewünscht ist.
+**Laut statt ruhig.** `"wild": true` am Deck holt die laute Fassung zurück: `papierschnitt` (bunte Bögen), `cockpit` (großes Instrument), `tageslicht` (riesige Sonne, kräftige Farben), `nachtlicht` (ein großer Textblock), `kacheln` (violette Wand auf dem Titel, Streifen am Rand), `trennlinie` (Kante mitten durch Titel und Zahl), `faden` (gelber Grund, dicker Faden), `tropfen` (Koralle, jeder Punkt in einem Tropfen), `aquarell` (satte Farben, mehrere Flecken, Titel weiß auf dunkler Farbe), `faltplan` (gelbe Felder, Knicke durch jedes Feld), `karte` (kräftige Karte, Text auf Schildern), `tiefenfahrt` (große Schrift, Schwebteilchen, dickes Lot). Umgekehrt macht `"wild": false` aus `comic` und `schwerkraft` eine ruhige Fassung. Bei allen anderen Designs ändert `wild` nichts. Kräftige eigene Farben gehen überall mit `colors` (`JSON.md`). Auch das nur, wenn es ausdrücklich gewünscht ist.
 
 ## Ruhe-Regeln
 
@@ -123,7 +123,7 @@ Beispiele: `engine/decks/demo-NAME.json`. Alle haben nur Platzhalter-Text: Aufba
 
 **karte.**
 - Ort pro Folie: `"geo": "Rom"`, `"geo": "Brasilien"` (Land wird hervorgehoben) oder `"geo": {"name": "Mactan", "at": [123.97, 10.3]}` (Länge, Breite). Kennt die Karte einen Namen nicht, bricht der Bau mit Hinweis ab. `"zoom"` von 1 (Welt) bis 8 (Region).
-- Die rote Route verbindet die Orte in der Reihenfolge der Folien und nimmt den kürzeren Weg um die Erde. `"via": [[-20, 8], [-33, -9]]` führt sie über Zwischenpunkte (Seeweg statt quer übers Land). `"geo": "alle"` zeigt die ganze Strecke, gut für die letzte Folie.
+- Die rote Route verbindet die Orte in der Reihenfolge der Folien und nimmt den kürzeren Weg um die Erde. Zu sehen ist nur der Weg zum aktuellen Ort, mit `"wild": true` die ganze bisherige Strecke. `"via": [[-20, 8], [-33, -9]]` führt sie über Zwischenpunkte (Seeweg statt quer übers Land). `"geo": "alle"` zeigt die ganze Strecke, gut für die letzte Folie.
 - Orte gehen auch an `cards[]`, `left`/`right` und `bars[]`. Ein Diagramm, dessen Balken alle Ortsnamen haben, wird zu Kreisen auf der Karte.
 - Ganz ohne Orte wandert die Karte nur ruhig mit. Dann lieber ein anderes Design.
 
@@ -153,7 +153,7 @@ Beispiele: `engine/decks/demo-NAME.json`. Alle haben nur Platzhalter-Text: Aufba
 
 **tiefenfahrt.** Am Deck `"depth": {"unit": " m", "world": "meer"}` (oder `"erde"`), pro Folie `"depth": 200`: die Zahl läuft beim Hinabfahren mit. Auch Text geht (`"depth": "Bronzezeit"`) und eine Liste mit einem Wert pro Klick. Ein 3D-Modell nur auf einer Folie: `"obj": {"src": "lib:shell"}`.
 
-**vitrine.** Am Deck `"object": {"obj": "model", "state": {"src": "lib:microscope"}}`. Punkte und Karten zeigen auf ein Teil: `{"text": "Okular", "at": [0.4, 0.1]}` (0, 0 = links oben am Modell in der Grundansicht). Eigene Ansicht pro Folie: `"obj": {"rotY": 90, "zoom": 2, "fx": 0, "fy": 0.3}`.
+**vitrine.** Am Deck `"object": {"obj": "model", "state": {"src": "lib:microscope"}}`. Punkte und Karten zeigen auf ein Teil: `{"text": "Okular", "at": [0.4, 0.1]}` (0, 0 = links oben am Modell in der Grundansicht). Höchstens drei Punkte oder Karten hängen mit Linien am Modell. Ab vier stehen sie als Liste daneben, `at` wird dann nicht gebraucht. Eigene Ansicht pro Folie: `"obj": {"rotY": 90, "zoom": 2, "fx": 0, "fy": 0.3}`.
 
 **einzelteile.** Am Deck `"object": {"obj": "model", "state": {"src": "lib:microscope"}}`.
 - `"part"` an Punkt, Karte, Seite (`left`/`right`) oder Folie bestimmt, welches Teil zu sehen ist: `{"text": "Hier schaut man hinein", "part": "tubus"}`. Entweder ein Name oder eine Nummer (1 = größtes Teil). Ohne `part` kommt das nächste Teil dran.
@@ -165,7 +165,7 @@ Beispiele: `engine/decks/demo-NAME.json`. Alle haben nur Platzhalter-Text: Aufba
 
 **papierschnitt.** Jede Folie hat von selbst einen anderen Bogen (Petrol, Creme, helles Mint, Weiß, Mint der Reihe nach), der Text passt sich an. Mit `"wild": true` sind es kräftige Farben (Blau, Orange, Gelb). Säulen, Karten, Ringe und Fotos sind Ausschnitte. Höchstens sechs Karten, `chart` höchstens acht Säulen.
 
-**aquarell.** Fotos bekommen einen Rand wie ausgelaufene Farbe, darum nichts Wichtiges an den Bildrand. `title` und `big` stehen weiß auf dunkler Farbe und wirken stark: `big` höchstens zweimal. Ein Diagramm hat höchstens sieben Balken.
+**aquarell.** Fotos bekommen einen Rand wie ausgelaufene Farbe, darum nichts Wichtiges an den Bildrand. Text steht neben dem Fleck auf dem Papier. Mit `"wild": true` stehen `title` und `big` weiß auf dunkler Farbe, dann `big` höchstens zweimal. Ein Diagramm hat höchstens sieben Balken.
 
 **faltplan.** Jeder Punkt und jede Karte ist ein eigenes Feld, das aufklappt. Gut für Schritte in fester Reihenfolge. `question` mit `answer` klappt die Antwort auf. Höchstens acht Punkte, sechs Karten.
 

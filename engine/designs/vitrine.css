@@ -1,6 +1,6 @@
 /* @style {"fonts": ["news", "archivo"], "preload": ["420 100px News", "500 40px Archivo"]} */
 /* Ein Ausstellungsstück, groß und von allen Seiten, Text hängt mit feinen Linien an seinen Teilen. Passt zu: Technik, Geräte, Anatomie, Kunstwerke, Erfindungen, Funde. Braucht ein 3D-Modell ("object") */
-:root{--bg:#CFD5D8;--ink:#14191C;--mute:#3C464B;--soft:#66737A;--accent:#0A6B52;--startbg:#CFD5D8;--startink:#14191C;--fd:News;--fdw:420;--fb:Archivo;--h-track:-.022em;--teller:#DEE3E5}
+:root{--bg:#CFD5D8;--ink:#14191C;--mute:#3C464B;--soft:#4F5C63;--accent:#0A6B52;--startbg:#CFD5D8;--startink:#14191C;--fd:News;--fdw:420;--fb:Archivo;--h-track:-.022em;--teller:#DEE3E5}
 .d-vitrine .h{line-height:1.08;text-wrap:balance}
 .d-vitrine .t{line-height:1.32;font-weight:480}
 .d-vitrine .nr{font-family:var(--fd);font-weight:340;line-height:1;letter-spacing:-.045em;white-space:nowrap;color:var(--ink)}
@@ -8,4 +8,4 @@
 .d-vitrine .q{font-family:var(--fd);font-weight:380;line-height:1.16;color:var(--ink);letter-spacing:-.015em}
 .d-vitrine .cp .h{font-size:1em;margin:0 0 .3em}.d-vitrine .cp .t{font-size:.52em;margin:0 0 .3em;color:var(--ink)}
 .d-vitrine .v-onimg{--ink:#fff;--mute:rgba(255,255,255,.88);--soft:rgba(255,255,255,.75)}
-.d-vitrine .q-h{left:110px;top:90px;font-size:88px}.d-vitrine .q-col{zoom:.74}.d-vitrine .q-col.q-wide{zoom:.8}
+.d-vitrine .quellen{--q-acc:var(--mute)}.d-vitrine .q-h{left:110px;top:90px;font-size:88px}.d-vitrine .q-col{zoom:.74}.d-vitrine .q-col.q-wide{zoom:.8}.d-vitrine :is(.q-n,.q-s,.q-u){font-size:30px}.d-vitrine .q-m{font-size:33px}.d-vitrine .q-n{top:8px}
