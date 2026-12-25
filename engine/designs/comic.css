@@ -1,6 +1,8 @@
 /* @style {"fonts": ["comic", "comictext"], "preload": ["400 100px Comic", "700 50px ComicText"]} */
 /* Comicseiten: schräge Panels, die sich bei jeder Folie neu zuschneiden, Explosionen und Sprechblasen. Passt zu: Kunst, Medien, Superhelden, Werbung, lustige Themen, jüngeres Publikum */
-:root{--bg:#FFFFFF;--papier:#FFFFFF;--ink:#141418;--mute:#3D3D45;--soft:#70707A;--accent:#E83842;--startbg:#FFD23F;--startink:#141418;--fd:Comic;--fdw:400;--fb:ComicText;--h-track:.01em}
+:root{--bg:#FAF8F3;--papier:#FAF8F3;--ink:#262B3A;--mute:#474D5E;--soft:#6B7080;--accent:#C2571F;--startbg:#FDECBE;--startink:#262B3A;--fd:ComicText;--fdw:700;--fb:ComicText;--h-track:0}
+/* "wild": true → volle Farben, dicke Ränder, Raster und Strahlen */
+:root:where(.wild){--bg:#FFFFFF;--papier:#FFFFFF;--ink:#141418;--mute:#3D3D45;--soft:#70707A;--accent:#E83842;--startbg:#FFD23F;--startink:#141418;--fd:Comic;--fdw:400;--fb:ComicText;--h-track:.01em}
 .d-comic .d-b{font-family:var(--fb),sans-serif;color:var(--ink);font-weight:700;line-height:1.18}
 .d-comic .t{margin:0;font-family:inherit;color:inherit;font-size:1em;font-weight:inherit;line-height:inherit;letter-spacing:inherit}
 .d-comic .laut,.d-comic .wucht{font-family:Comic,sans-serif;font-weight:400;text-transform:uppercase;letter-spacing:.015em;line-height:1}
@@ -10,3 +12,8 @@
 .d-comic .kp{display:inline-block;background:#FFF1B0;border:6px solid var(--ink);padding:.1em .42em .14em;box-shadow:7px 8px 0 var(--ink)}.d-comic .laut .kp{padding:.16em .4em .1em}.d-comic .kp.weiss{background:#fff}
 .d-comic .d-src span{background:#fff;padding:.05em .4em;color:var(--mute)}
 .d-comic .foc,.d-comic .wert{position:absolute;inset:0}
+:root:not(.wild) .d-comic .laut,:root:not(.wild) .d-comic .wucht{font-family:ComicText,sans-serif;font-weight:700;text-transform:none;letter-spacing:-.01em;line-height:1.12;color:var(--ink)}
+:root:not(.wild) .d-comic .wucht .t{-webkit-text-stroke:0;text-shadow:none;padding:0;line-height:1.08}
+:root:not(.wild) .d-comic .kp,:root:not(.wild) .d-comic .laut .kp{background:none;border:0;box-shadow:none;padding:0}
+:root:not(.wild) .d-comic .d-src span{background:none}
+:root:not(.wild) .d-comic .rot{color:var(--accent)}

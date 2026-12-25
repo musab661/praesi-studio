@@ -8,8 +8,9 @@ Zuerst lesen, wenn du an diesem Auftrag weiterarbeitest. Immer nur **eine Phase 
 | 2 | Frühere Elemente zurückholen (Punkte, Linien …) | fertig, PR 13 gemergt (22.12.2026), Rückmeldung vom iPad offen |
 | 3 | Wirklich verschiedene Stile | fertig, PR 14 gemergt (23.12.2026) |
 | 3b | Galerie aufräumen: alte 28 raus, zehn neue Designs, Kategorien, „Schlicht“ | fertig, PR 14 gemergt (23.12.2026), Musab: „gefallen mir an sich, sind aber nicht endgültig“ |
-| 3c | Galerie nach Aussehen sortieren, 6 Vorlagen pro Kategorie | Runde 1 (Schlicht, Bewegte Formen, je 6): gebaut und in der Cloud geprüft, iPad-Test von Musab offen. Runde 2, Teil 1 (PR 17) gemergt, Rückmeldung dazu in PR 18. Runde 2: Liste am 24.12. freigegeben, eine Kategorie nach der anderen. Papier & Handgemacht (6) und das zerlegbare 3D-Modell gebaut, iPad-Test offen. PR 18 gemergt. Laut & Plakativ (6) gebaut, iPad-Test offen. Danach: Digital, dann der Rest von Kamera & Raum |
-| 4 | Interaktive 3D-Modelle | offen, nach 3c, erst nach Musabs Go |
+| 3c | Galerie nach Aussehen sortieren, 6 Vorlagen pro Kategorie | Runde 1 (Schlicht, Bewegte Formen, je 6): gebaut und in der Cloud geprüft, iPad-Test von Musab offen. Runde 2, Teil 1 (PR 17) gemergt, Rückmeldung dazu in PR 18. Runde 2: Liste am 24.12. freigegeben, eine Kategorie nach der anderen. Papier & Handgemacht (6) und das zerlegbare 3D-Modell gebaut, iPad-Test offen. PR 18 gemergt. Laut & Plakativ (6, PR 19) gemergt, iPad-Test offen. Digital (6) gebaut, iPad-Test offen. Danach: der Rest von Kamera & Raum (Zoom, Museum) |
+| 3d | Vorlagen beruhigen, „Digital“ wird „Technologie“ | Schritt a freigegeben, Schritt b (Technologie, Papierschnitt) gebaut am 24.12.2026, wartet auf Musabs iPad-Test. Schritt c erst nach seinem Go. PR 20 nicht mergen, Umbau auf demselben Branch. Zoom, Museum und Phase 4 pausieren |
+| 4 | Interaktive 3D-Modelle | pausiert, bis 3d fertig ist, erst nach Musabs Go |
 | 5 | Skill praesi-studio anpassen, zwei Test-Präsentationen | offen |
 
 ## Regeln für alle Phasen (von Musab)
@@ -242,10 +243,10 @@ Musab: „Ja, du kannst eigentlich alle machen. Ich will aber nur auf jeden Fall
 | | Schlagzeile | Titelseite einer Boulevardzeitung, neue Ausgabe knallt drauf, Weiß/Rot | gebaut |
 | | Siebdruck | Fotos als grobes Raster, Farbe für Farbe gedruckt | gebaut |
 | | Schwerkraft | Wörter fallen als schwere Blöcke, stapeln sich, Blau/Limette | gebaut |
-| Digital | Editor | der Vortrag als Code-Datei, Cursor tippt | offen |
-| | Desktop | Fenster und Taskleiste eines alten Computers, Türkis/Grau | offen |
-| | Pixel | 8-Bit-Spiel, Figur läuft durchs Level (braucht eine gute CC0-Figur, sonst Musab Bescheid sagen statt selbst zeichnen) | offen |
-| | Anzeigetafel | Klapptafel wie am Bahnhof, Schwarz/Weiß/Gelb | offen |
+| Digital | Editor | der Vortrag als Code-Datei, Cursor tippt, Violett/Gelb | gebaut |
+| | Desktop | Fenster und Taskleiste eines alten Computers, Türkis/Grau | gebaut |
+| | Pixel | 8-Bit-Spiel, Figur läuft durchs Level (Figur: Generic RPG Pack, CC0) | gebaut |
+| | Anzeigetafel | Klapptafel wie am Bahnhof, Schwarz/Weiß/Gelb | gebaut |
 
 **Gebaut (Papier und Einzelteile)**
 - Engine: 3D-Modelle lassen sich in Teile zerlegen (`docs/ENGINE.md`, „3D-Modelle in Teile zerlegen“). Andere Decks bleiben unverändert.
@@ -319,3 +320,90 @@ Musab nach dem ersten Ansehen: Einzelteile „hängt noch extrem“, alle Beispi
 **Nicht geprüft**
 - Echtes iPad und Fernseher. Offen vor allem, ob alle vier dort flüssig laufen. Siebdruck rechnet die Rasterpunkte vor, solange nichts läuft (rund 60 ms am Rechner). Wer sehr schnell durchklickt, erwischt die Rechnung mitten in der Bewegung.
 - Siebdruck mit dunklen Fotos: wird sehr dunkel, darum helle Fotos nehmen.
+
+### Digital (24.12.2026)
+**Gebaut:** Editor, Desktop, Pixel, Anzeigetafel (jetzt 35 Vorlagen). Beispiele mit den üblichen Platzhaltern, deutsch und englisch. Figuren, Bäume, Kisten und Boden in Pixel stammen aus dem „Generic RPG Pack“ von Bakudas und Gabe Fern (CC0). Neue Schriften: Jersey 10 und Arimo (beide OFL).
+
+| Vorlage | Aufbau | Element | Bewegung | Schrift | Farben |
+|---|---|---|---|---|---|
+| Cockpit | Werte rund um ein Instrument | Rundskala | dreht und rastet ein | Grotesk | Schwarz, Cyan |
+| Chat | Nachrichten links und rechts | Verlauf | läuft nach oben | DM Sans | Hellblau |
+| Editor | Codezeilen | Zeilennummern, Schreibmarke, Übersicht | tippen, markieren, löschen | JetBrains Mono | Violett, Gelb |
+| Desktop | Fenster | Leiste und Mauszeiger | Fenster gehen auf und schrumpfen | Arimo | Türkis, Grau |
+| Pixel | Level von der Seite | laufende Figur | die Welt rollt seitlich | Jersey (Pixel) | Gelborange, Pflaume |
+| Anzeigetafel | Reihen aus Klappen | gelbes Schild mit Zähler | Klappen blättern | Archivo | Schwarz, Gelb |
+
+**Gelernt**
+- Pixelbilder rasten auf ganzen Bildpunkten ein. Eine Feder kriecht am Ende, das sah wie einzelne Rucke aus. `auslauf` in `pixel.js` bremst auf den letzten Punkten gleichmäßig ab und kommt wirklich an.
+- Text und Zeichenfläche, die zusammen rollen, müssen ihre Lage aus demselben Wert im selben Bild bekommen (`rueck` in `pixel.js`).
+- Tippen geht mit einer Schablone (`clip-path`) über dem fertigen Text. So verrutscht nichts und `check.py` sieht ganze Sätze statt einzelner Buchstaben.
+
+**Geprüft (nur in der Cloud, 24.12.2026)**
+- `check.py` auf den vier Beispielen: 0 Fehler, 0 Warnungen.
+- `snap.py` (vor, zurück, schnell) auf Test-Decks mit allen 20 Folienarten. Funde behoben und Stichproben der betroffenen Folien nachgeprüft: Welt ruckte beim Anhalten (Pixel), Schreibmarke startete und stoppte zu hart (Editor).
+- Bei Pixel bleiben Meldungen, wenn die Figur von Laufen auf Stehen wechselt oder nach einem Sprung landet. Das ist ein Bildwechsel wie in einem echten Spiel und gewollt.
+- Safari-Engine (WebKitGTK): je zwei bis drei Folienwechsel mit allen Klicks, kein Sprung außer den Figurenbildern.
+- Endzustand aller Beispielfolien auf Deutsch und Englisch und die Referentenansicht angesehen.
+
+**Nicht geprüft**
+- Echtes iPad und Fernseher, vor allem ob Pixel (die ganze Welt rollt) und Anzeigetafel (bis zu 200 Klappen gleichzeitig) dort flüssig laufen.
+- Sehr lange Texte in Anzeigetafel: Sie passen nur klein auf die Klappen, darum kurz halten.
+
+### Phase 3d: Vorlagen beruhigen, „Technologie“ (Auftrag vom 24.12.2026)
+In den Vorlagen ist insgesamt zu viel los (Farben, Kontrast, großer Text, Objekte, Bewegung). Jede muss in einem normalen Referat funktionieren: krass, aber edel und aufgeräumt.
+
+**Ruhe-Regeln (Standard für Vorlagen, keine Sperre in der Engine)**
+- Farben: ruhiger Grund, eine Akzentfarbe auf kleinen Flächen. Nichts Knalliges über die ganze Folie, keine zwei grellen Farben nebeneinander.
+- Kontrast: Text auch auf schwachem Beamer lesbar, alles andere zurückhaltend. Keine dicken Umrandungen, keine harten Schlagschatten.
+- Text: nur EIN großes Element pro Folie, höchstens 3 Schriftgrößen, normale Schnitte, nichts schräg.
+- Objekte: ein Hauptelement, sonst höchstens ein kleines Detail. Keine Muster hinter Text.
+- Platz: rund ein Drittel frei, klare Ränder, gemeinsame Kanten.
+- Bewegung: pro Klick eine Sache, kurz und weich, danach Stillstand. Text tippt, fliegt und wackelt nicht.
+- Überschrift plus 3 bis 5 Stichpunkte müssen passen, auch lange Wörter. Prüfen mit `python engine/testdeck_designs.py --voll NAME`.
+
+**Dazu**
+- Höchstens 2 Vorlagen pro Kategorie dürfen wild sein, Label „Show“ in der Galerie (`"show": true` in `galerie.json`). Beruhigt behält jede ihre Idee. **Ausnahme (Musab, 24.12., 17:20): „Laut & Plakativ“ bleibt komplett laut und behält den Namen.**
+- **3D-Objekte sind nie „zu viel“** (Musab, 24.12.): Bei Vitrine und Einzelteile höchstens Text und Kontrast verbessern.
+- „Raus“ heißt nur raus aus der Galerie. Kein Code und kein Beispiel-Deck wird gelöscht. In Skill und `docs/DESIGNS.md` stehen sie unter „Nur auf Wunsch“, Claude schlägt sie nie von selbst vor. Am Ende prüfen: `"design": "pixel"` baut und läuft.
+- Die laute Fassung bleibt über `"wild": true` im Deck erreichbar (Klasse `wild` an `<html>`, CSS `:root:where(.wild)`, im Code `spec.wild`). Keine doppelten Dateien.
+- Technologie: Netz, Neuronales Netz 3D, Schichten, Jarvis (aus `cockpit`), Leiterbahn, Tech Hell. Wenige Knoten, gedämpft, Netz nie voll hinter Text, mindestens 2 hell, 3 von 5 Punkten verschieden.
+- Reihenfolge: a) Tabelle und Standbilder, OK abwarten. b) Technologie und die 3 Vorlagen fertig, Stopp für iPad-Test. c) nach Go der Rest, höchstens zwei Kategorien pro Runde.
+
+**Liste (freigegeben am 24.12.2026)**
+- passt, nur Kleinigkeiten: klartext (Überschrift verschwindet bei 5 Punkten), gliederung, punkt (roter Kreis kleiner), magazin (Titel nicht über die Farbkante), tafel, buch (Text bei 5 Punkten größer), fenster
+- Show: schwarm, wellen, pinnwand (Text auf den Zetteln größer)
+- bleibt laut: plakat, comic, laufband, schlagzeile, siebdruck, schwerkraft
+- nur auf Wunsch: chat, editor, desktop, pixel, anzeigetafel
+- fertig in Schritt b: netz, netz3d, schichten, cockpit (heißt in der Galerie „Leuchtring“), leiterbahn, techhell, papierschnitt
+- fertig in Schritt c, Runde 1 (Schlicht, Bewegte Formen): tageslicht, nachtlicht, kacheln, trennlinie, faden, tropfen (alle mit `"wild": true` für die laute Fassung), dazu die Kleinigkeiten bei klartext, gliederung, punkt, magazin und lesbarer gesagter Text bei schwarm, wellen
+- noch offen (Schritt c, Runde 2: Papier & Handgemacht, Kamera & Raum):
+  - tafel nur Kontrast; buch Text bei 5 Punkten größer; pinnwand Text auf den Zetteln größer
+  - aquarell: ein Farbfleck statt drei, blasser (wild); faltplan: wenig Gelb, Titel kleiner, Falze nicht hinter Text (wild)
+  - karte: blasser, keine Kästen hinter dem Titel, nur eine Route (wild); tiefenfahrt: Punkte kleiner, Partikel weg, feinere Skala (wild)
+  - vitrine: höchstens 3 Zeilen, sonst Liste daneben, winziger Text weg; einzelteile nur Text und Kontrast; fenster nur Kontrast
+- Gilt für alle aus Schritt c: Gesagte Stichpunkte sind auf hellem Grund zu blass (gemessen 1,8:1 bis 2,4:1), Ziel mindestens 4,5:1.
+
+**Stand im Code nach Schritt b**
+- `DESIGN.grund()` in `design.js` liefert ruhige Folienvorlagen für Designs, deren Element neben dem Text steht. Schritt c kann sie mitbenutzen.
+- `"wild"`: laut auf Wunsch bei papierschnitt, cockpit, tageslicht, nachtlicht, kacheln, trennlinie, faden und tropfen, ruhig auf Wunsch (`false`) bei comic und schwerkraft.
+- Behoben: `fit()` in `design.js` lief endlos, wenn die größte Schrift Kommastellen hatte. Laufband blieb dadurch bei 5 Stichpunkten hängen (steckt in jeder IPA von builds\2026-12-24-4 und -5).
+- `DESIGN.balken()` in `design.js`: Balken wechseln Platz, Länge und Farbe weich, auch von Diagramm zu Diagramm und beim Verlassen der Folie.
+
+**Geprüft (Schritt b, Cloud)**
+- `check.py` auf den 6 Technologie-Beispielen und Papierschnitt: 0 Fehler, 0 Warnungen.
+- `snap.py` über alle 20 Folienarten der 6 Technologie-Vorlagen. Funde behoben (Farbsprung bei Diagrammen, Signalweg beim Vergleich in Schichten, Kontakte in Leiterbahn), die betroffenen Folien nachgeprüft. Stichproben: Comic, Schwerkraft, Laufband, Klartext, Kacheln, Faden, laute Fassung von Cockpit und Papierschnitt.
+- Volle Folie mit 5 Stichpunkten als Standbild, Kontrast gerechnet: gesagter Text mindestens 4,6:1.
+- Safari-Engine: je 1 bis 3 Folienwechsel, Referentenansicht von vier Vorlagen.
+- `"design": "pixel"` baut und läuft, die Meldungen dort sind dieselben wie in PR 20.
+
+**Nicht geprüft:** echtes iPad und Fernseher. Offen ist vor allem, ob Netz 3D dort flüssig dreht und ob die feinen Linien auf einem schwachen Beamer zu sehen sind.
+
+**Geprüft (Schritt c, Runde 1, Cloud)**
+- `check.py` auf den 12 Beispielen von Schlicht und Bewegte Formen: 0 Fehler, 0 Warnungen.
+- `snap.py` über alle 20 Folienarten von tageslicht, nachtlicht, klartext, kacheln, trennlinie, faden, tropfen. Stichproben: gliederung, punkt, magazin, schwarm, wellen und die laute Fassung der sechs beruhigten.
+- Kontrast jedes Textes auf jeder Folie und bei jedem Klick gerechnet: mindestens 4,5:1 (eine Ausnahme: Bildtitel bei schwarm mit 4,47:1).
+- Safari-Engine: je 1 bis 3 Folienwechsel der sieben Vorlagen. Fund behoben: Bei Faden rückte die Strichstärke am Ende in einer sichtbaren Stufe.
+- Volle Folie mit 5 Stichpunkten, Referentenansicht (4 Vorlagen), `"design": "pixel"` baut und läuft.
+- Nebenbei behoben: Quellenfolie von Trennlinie zeigte die Zeile „Alle Links abgerufen am …“ nicht. `previews.py` wartet jetzt, bis alle Bilder der Übersicht geladen sind.
+
+**Nicht geprüft (Runde 1):** echtes iPad und Fernseher.

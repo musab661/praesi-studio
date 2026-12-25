@@ -1,14 +1,16 @@
-/* @style {"fonts": ["grotesk"], "preload": ["600 100px Grotesk", "400 40px Grotesk"]} */
-/* Großes Instrument auf Dunkel, das sich dreht, misst und auf die aktuelle Zeile zeigt. Passt zu: Technik, Informatik, KI, Raumfahrt, Autos, Energie, Physik */
-:root{--bg:#060E16;--ink:#EAF6FA;--mute:#A3BFCA;--soft:#6D8A97;--accent:#4FD5EE;--warn:#FFB84D;--startbg:#060E16;--startink:#EAF6FA;--fd:Grotesk;--fdw:600;--fb:Grotesk;--h-track:-.03em}
-.d-cockpit .d-b{font-family:var(--fb),sans-serif;color:var(--ink);font-weight:450;line-height:1.2;letter-spacing:-.018em}
-.d-cockpit .t{margin:0;color:inherit;font-size:1em;font-weight:inherit;line-height:inherit;letter-spacing:inherit}
-.d-cockpit .gr{font-weight:640;line-height:1.05;letter-spacing:-.04em;text-wrap:balance}
-.d-cockpit .hd{font-weight:640;letter-spacing:-.03em;line-height:1.08}
-.d-cockpit .nb,.d-cockpit .d-src,.d-cockpit .d-tag{color:var(--mute)}
-.d-cockpit .akz{color:var(--accent);font-weight:560}.d-cockpit .warn{color:var(--warn);font-weight:600}
-.d-cockpit .zahl{font-weight:640;line-height:1;letter-spacing:-.055em}.d-cockpit .zahl2{font-weight:600;letter-spacing:-.03em}
-.d-cockpit .foc,.d-cockpit .rad{position:absolute;inset:0}.d-cockpit .rad{transform-origin:960px 2300px}
-.d-cockpit .foto{position:absolute;overflow:hidden}.d-cockpit .foto img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 42%}
-.d-cockpit .ecken{position:absolute}.d-cockpit .ecken i{position:absolute;width:70px;height:70px;border:5px solid var(--accent)}
-.d-cockpit .ecken i:nth-child(1){left:0;top:0;border-right:0;border-bottom:0}.d-cockpit .ecken i:nth-child(2){right:0;top:0;border-left:0;border-bottom:0}.d-cockpit .ecken i:nth-child(3){right:0;bottom:0;border-left:0;border-top:0}.d-cockpit .ecken i:nth-child(4){left:0;bottom:0;border-right:0;border-top:0}
+/* @style {"fonts": ["grotesk"], "preload": ["600 100px Grotesk", "400 40px Grotesk", "350 60px Grotesk"]} */
+/* Ein einziger feiner Leuchtring auf Dunkel, der den Titel fasst, misst und auf die aktuelle Zeile zeigt. Passt zu: Technik, Informatik, KI, Raumfahrt, Autos, Energie, Physik */
+:root{--bg:#0C1318;--ink:#E8F1F2;--mute:#AEBFC4;--soft:#87999F;--accent:#86C7D0;--hell:#DDF3F5;--startbg:#0C1318;--startink:#E8F1F2;--fd:Grotesk;--fdw:400;--fb:Grotesk;--wt:380;--wk:500;--h-track:-.025em}
+/* "wild": true → das große Instrument mit Skalen, Zeiger und Kranz */
+:root:where(.wild){--bg:#060E16;--ink:#EAF6FA;--mute:#A3BFCA;--soft:#6D8A97;--accent:#4FD5EE;--warn:#FFB84D;--startbg:#060E16;--startink:#EAF6FA;--fd:Grotesk;--fdw:600;--fb:Grotesk;--h-track:-.03em}
+.wild .d-cockpit .d-b{font-family:var(--fb),sans-serif;color:var(--ink);font-weight:450;line-height:1.2;letter-spacing:-.018em}
+.wild .d-cockpit .t{margin:0;color:inherit;font-size:1em;font-weight:inherit;line-height:inherit;letter-spacing:inherit}
+.wild .d-cockpit .gr{font-weight:640;line-height:1.05;letter-spacing:-.04em;text-wrap:balance}
+.wild .d-cockpit .hd{font-weight:640;letter-spacing:-.03em;line-height:1.08}
+.wild .d-cockpit .nb,.wild .d-cockpit .d-src,.wild .d-cockpit .d-tag{color:var(--mute)}
+.wild .d-cockpit .akz{color:var(--accent);font-weight:560}.wild .d-cockpit .warn{color:var(--warn);font-weight:600}
+.wild .d-cockpit .zahl{font-weight:640;line-height:1;letter-spacing:-.055em}.wild .d-cockpit .zahl2{font-weight:600;letter-spacing:-.03em}
+.wild .d-cockpit .foc,.wild .d-cockpit .rad{position:absolute;inset:0}.wild .d-cockpit .rad{transform-origin:960px 2300px}
+.wild .d-cockpit .foto{position:absolute;overflow:hidden}.wild .d-cockpit .foto img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 42%}
+.wild .d-cockpit .ecken{position:absolute}.wild .d-cockpit .ecken i{position:absolute;width:70px;height:70px;border:5px solid var(--accent)}
+.wild .d-cockpit .ecken i:nth-child(1){left:0;top:0;border-right:0;border-bottom:0}.wild .d-cockpit .ecken i:nth-child(2){right:0;top:0;border-left:0;border-bottom:0}.wild .d-cockpit .ecken i:nth-child(3){right:0;bottom:0;border-left:0;border-top:0}.wild .d-cockpit .ecken i:nth-child(4){left:0;bottom:0;border-right:0;border-top:0}

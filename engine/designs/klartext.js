@@ -1,12 +1,13 @@
 /* ===== Design "klartext": nur Schrift, eine Lesestelle =====
-   Alles steht in einer einzigen Spalte. Die Zeile, um die es gerade geht, steht immer auf derselben Höhe, neben ihr ein kurzer Strich in Akzentfarbe: das durchgehende Element.
-   Jeder Klick schiebt die Spalte eine Zeile weiter, Gesagtes tritt zurück. Beim Folienwechsel läuft dieselbe Spalte weiter, als wäre der Vortrag ein langer Text.
+   Alles steht in einer einzigen Spalte. Neben der Zeile, um die es gerade geht, steht ein kurzer Strich in Akzentfarbe: das durchgehende Element.
+   Die Zeile kommt auf die Lesestelle in der Mitte, solange die Überschrift dabei im Bild bleibt.
+   Jeder Klick schiebt die Spalte weiter, Gesagtes tritt zurück. Beim Folienwechsel läuft dieselbe Spalte weiter, als wäre der Vortrag ein langer Text.
    Es gibt nur wenige Größen: Inhalt, dazu groß die eine Zahl oder der Titel. */
 DESIGN.add('klartext',(()=>{
 const {box,list,shares,value,stepsIn,plain,el}=DESIGN,MID=545,DUR=950,RIDE=K.bez(.5,0,.12,1);let X_={};
 /* Zeile: k = Art, s = Klick, bei dem sie kommt (und ab dem Nächsten zurücktritt), stay = tritt nie zurück */
 const MEAS=new Map(),dash=(i,k)=>{const d=MEAS.get(i);return d?d[Math.min(k,d.length-1)]:MID};
-const Z=(html,o)=>{o=o||{};return html?`<div class="z${o.k?' z-'+o.k:''}${o.hl?' hl':''}" data-in="${o.dl??0}"${o.s!=null?` data-step="${o.s}"`:''}${o.style?` style="${o.style}"`:''}><div${o.s!=null&&!o.stay?' data-past=".26"':''}>${html}</div></div>`:''};
+const Z=(html,o)=>{o=o||{};return html?`<div class="z${o.k?' z-'+o.k:''}${o.hl?' hl':''}" data-in="${o.dl??0}"${o.s!=null?` data-step="${o.s}"`:''}${o.style?` style="${o.style}"`:''}><div${o.s!=null&&!o.stay?' data-past=".66"':''}>${html}</div></div>`:''};
 const flat=e=>e?`<div class="bal"><i data-w="${e.map(v=>(v/100).toFixed(4)).join(',')}"></i></div>`:'';
 const SL={
 title:(s,n)=>({h:Z(el(n?'h2':'h1',s.title),{k:'L'})+Z(el('p',s.sub),{k:'S',dl:180}),k:stepsIn(s.title,s.sub)}),
@@ -26,7 +27,7 @@ SL.figure=SL.stage=s=>s.text&&!s.title?SL.big(s):SL.text(s);
 /* Verschiebung der Spalte bei jedem Klick: Die neueste Zeile steht auf der Lesestelle. Kommt mit einem Klick keine neue, bleibt alles stehen */
 function measure(sec){const b=sec.querySelector('.band');if(!b)return;const Z_=[...b.children],V=Z_.map(z=>({z,t:z.offsetTop,h:z.offsetHeight,s:z.dataset.step===undefined?-1:+z.dataset.step})),K_=Math.max(0,...V.map(v=>v.s));sec._V=V;sec._y=[];sec._d=[];
   for(let k=0;k<=K_;k++){let F=V.filter(v=>v.s===k);if(!F.length&&k){sec._y.push(sec._y[k-1]);sec._d.push(sec._d[k-1]);continue}if(!K_||!F.length)F=V;const a=Math.min(...F.map(v=>v.t)),e=Math.max(...F.map(v=>v.t+v.h));
-    /* ganze Folie auf einmal: in der Mitte. Beim ersten Klick bleibt die Überschrift darüber im Bild */let y=MID-(a+e)/2;const top=V[0].t+y,end=e+y;if(end>985)y-=end-985;if(!k&&V[0].t+y<84)y=84-V[0].t;y=Math.round(y);sec._y.push(y);
+    /* ganze Folie auf einmal: in der Mitte. Beim ersten Klick bleibt die Überschrift darüber im Bild */let y=MID-(a+e)/2;const top=V[0].t+y,end=e+y;if(end>985)y-=end-985;/* Passt die ganze Spalte auf die Folie, bleibt die Überschrift immer im Bild */if(V[0].t+y<84&&(!k||V[V.length-1].t+V[V.length-1].h-V[0].t<=901))y=84-V[0].t;y=Math.round(y);sec._y.push(y);
     /* Der Strich zeigt auf die erste Zeile von dem, worum es geht: neue Zeile, hervorgehobener Balken, Bildtext, sonst die Hauptzeile */
     const m=K_&&F!==V?F[0].z:Z_.find(z=>/hl/.test(z.className))||Z_.find(z=>/z-(L|N)/.test(z.className))||(/z-P/.test(Z_[0].className)&&Z_[1])||(Z_.length>1&&Z_[0].querySelector('.h2')&&!b.querySelector('.z-2,.z-B')?Z_[1]:Z_[0]),lh=parseFloat(getComputedStyle(m).lineHeight)||m.offsetHeight;
     sec._d.push(m.offsetTop+y+Math.min(m.offsetHeight,lh)/2)}
@@ -36,7 +37,7 @@ const run=(sec,y,dur,o)=>{const b=sec.querySelector('.band');if(b)mvOn(b);return
 /* Balken und Vergleich */
 function act(el,k,now){for(const e of el.querySelectorAll('[data-w]')){const w=e.dataset.w.split(',').map(Number),W=e.offsetWidth||1,v=e.nextElementSibling,/* auf ganze Pixel, sonst rückt der Wert am Ende seines Zählwerks um einen Bruchteil */to=Math.round(w[Math.min(k,w.length-1)]*W)/W;if(e._to===to&&!now)continue;const fresh=e._to==null;e._to=to;
     flow(e,'breit',to,now?0:1100,x=>{e.style.transform=`scaleX(${Math.max(0,x[0]).toFixed(5)})`;if(v)v.style.transform=`translateX(${(e.offsetWidth*x[0]+20).toFixed(2)}px)`},{from:fresh&&!now?0:undefined,dl:fresh?520:0,ease:EZ.firm})}
-  for(const e of el.querySelectorAll('[data-foc]')){const o=k&&k!==+e.dataset.foc?.24:1;if(e._fo===o&&!now)continue;e._fo=o;glide(e,'fokus',{o},{duration:now?0:600,easing:EZ.in,flat:true})}}
+  for(const e of el.querySelectorAll('[data-foc]')){const o=k&&k!==+e.dataset.foc?.74:1;if(e._fo===o&&!now)continue;e._fo=o;glide(e,'fokus',{o},{duration:now?0:600,easing:EZ.in,flat:true})}}
 return{zahl:'blend',
 setup(spec){X_=spec;return{}},
 slide(s,i,X){const lay=s.layout||(s.html?'custom':'text');if(!SL[lay])throw new Error(`Folie ${i+1}: unbekannte Vorlage "${lay}"`);X.n=X.n||{};const n=X.n[lay]=(X.n[lay]??-1)+1,r=SL[lay](s,n);
@@ -44,7 +45,7 @@ slide(s,i,X){const lay=s.layout||(s.html?'custom':'text');if(!SL[lay])throw new 
 end(){return{st:[{dash:0}]}},
 mount(sec){const b=sec.querySelector('.band');if(!b)return;/* so groß wie möglich: höchstens drei Zeilen je Gedanke und nichts breiter als die Spalte */const L=[...b.querySelectorAll('.z-B>div>span:first-child')];
   for(const f of[92,84,76,68,60,52,46]){b.style.fontSize=f+'px';if(L.length){b.style.setProperty('--lw','max-content');const w=Math.max(...L.map(e=>e.offsetWidth));b.style.setProperty('--lw',Math.min(620,w)+'px')}
-    const Z_=[...b.children];if(Z_.every(z=>z.scrollWidth<=b.clientWidth+1&&(z.className.includes('z-P')||z.offsetHeight<=(z.dataset.step!==undefined?f*3.9:z.className.includes('z-2')?620:z.className.includes('z-L')?640:f*4.9)))&&(b.querySelector('[data-step]')||b.offsetHeight<=900))break}
+    const Z_=[...b.children];if(Z_.every(z=>z.scrollWidth<=b.clientWidth+1&&(z.className.includes('z-P')||z.offsetHeight<=(z.dataset.step!==undefined?f*3.9:z.className.includes('z-2')?620:z.className.includes('z-L')?640:f*4.9)))&&b.offsetHeight<=900)break}
   /* Platz für den Wert hinter dem längsten Balken */const V=[...b.querySelectorAll('.z-B .v')];if(V.length){const w=Math.max(...V.map(e=>e.offsetWidth))+30;b.querySelectorAll('.z-B i').forEach(i=>{i.style.width=`calc(100% - ${w}px)`})}
   measure(sec);const S=DESIGN.lay(sec);if(S&&S.i===sec._n)S.f.to(1,dash(S.i,S.k))},
 layer:()=>({screen:true,

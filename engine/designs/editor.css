@@ -1,0 +1,36 @@
+/* @style {"fonts": ["mono"], "preload": ["500 60px Mono", "700 100px Mono"]} */
+/* Der Vortrag als Code-Datei: Die Schreibmarke tippt jeden Satz, alter Text wird markiert und gelöscht. Passt zu: Programmieren, Informatik, KI, Webseiten, Sprache und Schreiben, Logik, Verschlüsselung */
+:root{--bg:#2B2160;--ink:#F6F2FF;--mute:#D3CBF5;--soft:#B3A8E3;--accent:#FFD23F;--startbg:#2B2160;--startink:#FFD23F;--fd:Mono;--fdw:700;--fb:Mono;--h-track:-.03em}
+.d-editor .d-b{font-family:Mono,monospace;font-weight:500;color:var(--ink);line-height:1.22;letter-spacing:-.025em;font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+.d-editor .t{margin:0;font:inherit;color:inherit;line-height:inherit;letter-spacing:inherit;font-feature-settings:inherit}
+.d-editor .p{color:#FF8BD2;font-weight:500}
+.d-editor .ti{color:#FFD23F;font-weight:700}
+.d-editor .gb{color:#FFD23F;font-weight:700;letter-spacing:-.045em;line-height:1.1}
+.d-editor .gb .t,.d-editor .st .t{text-wrap:balance}
+.d-editor .cu{position:absolute;left:0;top:0;width:56px;height:100px;background:#FFD23F;transform-origin:0 0;z-index:3;pointer-events:none}
+.d-editor .kw{color:#FF8BD2}
+.d-editor .ko,.d-editor .ko .p{color:#B8ACF0}
+.d-editor .le{color:var(--mute)}
+.d-editor .st{color:#9CF5C4}
+.d-editor .za{color:#FFA95C;font-weight:700;letter-spacing:-.07em;line-height:1;white-space:nowrap}
+.d-editor .zl{--an:1;position:absolute;left:120px;width:1620px;background:color-mix(in srgb,#453793 calc(var(--an)*100%),#2B2160)}
+.d-editor .zl.an{background:#3A2E80}
+.d-editor .zl.ka{background:color-mix(in srgb,#4E3FA6 calc(var(--an)*100%),#352A75)}
+.d-editor .foc{position:absolute;inset:0}
+.d-editor .hf{position:absolute}
+.d-editor .h1{background:#4A2A6E;box-shadow:inset 8px 0 0 #FF8BD2}.d-editor .h2{background:#24406F;box-shadow:inset 8px 0 0 #6FE3FF}
+.d-editor .fk{font-weight:700}.d-editor .f1,.d-editor .f1 .p{color:#FF9DD9}.d-editor .f2,.d-editor .f2 .p{color:#83E8FF}
+.d-editor .lk{position:absolute;height:120px;display:flex;align-items:center;gap:20px;font:500 128px/1 Mono,monospace;color:#FF8BD2}
+.d-editor .lk b{font-weight:500;margin-top:-22px}
+.d-editor .bk{flex:1;height:96px;display:flex;gap:8px}
+.d-editor .bk i{flex:1;background:#453793}
+.d-editor .bk u{display:block;height:100%;background:#FFA95C;transform-origin:0 50%}
+.d-editor .ba{position:absolute;background:#FFA95C;transform-origin:0 50%}
+.d-editor .ba.ma{background:#7F6BD6}
+.d-editor .wx{position:absolute;inset:0}
+.d-editor .bi{position:absolute;overflow:hidden;background:#231A50}
+.d-editor .ph{width:100%;height:100%;object-fit:cover;display:block}
+.d-editor .d-src{color:#fff;font-weight:500}
+.d-editor .d-tag{color:var(--soft)}
+.d-editor .za .t{white-space:nowrap}
+.d-editor .q-f{bottom:auto;top:938px}

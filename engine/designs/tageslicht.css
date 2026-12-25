@@ -1,8 +1,9 @@
 /* @style {"fonts": ["rounded"], "preload": ["800 100px Rounded", "600 40px Rounded"]} */
-/* Weiche Farben, runde Schrift: Eine große Sonne zieht vom Morgen bis zum Abend über den ganzen Vortrag. Passt zu: Vorstellung, Gesundheit, Psychologie, Umwelt, Religion und Ethik, Grundschule, persönliche Themen */
-:root{--bg:#FFE4D2;--ink:#2A2145;--mute:#564B70;--soft:#8D83A3;--accent:#B93A68;--startbg:#FFE4D2;--startink:#2A2145;--fd:Rounded;--fdw:800;--fb:Rounded;--h-track:-.02em;
+/* Weiche Farben, runde Schrift: Eine Sonne zieht vom Morgen bis zum Abend über den ganzen Vortrag. Passt zu: Vorstellung, Gesundheit, Psychologie, Umwelt, Religion und Ethik, Grundschule, persönliche Themen */
+:root{--bg:#FBF2EB;--ink:#2E2745;--mute:#564E6C;--soft:#6B6382;--accent:#A34A6B;--startbg:#FBF2EB;--startink:#2A2145;--fd:Rounded;--fdw:700;--fb:Rounded;--h-track:-.02em;
 /* Himmel, Sonne, hinterer und vorderer Hügel: morgens (0), vormittags (1), mittags (2), abends (3) */
---h0:#FFE4D2;--s0:#FF9F78;--a0:#F9CFB9;--v0:#F4B8A1;--h1:#FCF1CB;--s1:#FFB95E;--a1:#EFE3AC;--v1:#DDD394;--h2:#D6EEF6;--s2:#FFD04E;--a2:#BCE3DB;--v2:#9DD3C1;--h3:#E1D5EF;--s3:#F27C97;--a3:#CDBCE4;--v3:#B9A4D9}
+--h0:#FBF2EB;--s0:#F3B79C;--a0:#F6E3D8;--v0:#F0D5C7;--h1:#FBF7E8;--s1:#F4CB8C;--a1:#F2ECD0;--v1:#E7DFBB;--h2:#EFF6F8;--s2:#F3D585;--a2:#DDEDE9;--v2:#CAE2DB;--h3:#F2EEF7;--s3:#E9ABBB;--a3:#E4DCEE;--v3:#D6CBE5}
+:root:where(.wild){--bg:#FFE4D2;--ink:#2A2145;--mute:#564B70;--soft:#8D83A3;--accent:#B93A68;--startbg:#FFE4D2;--startink:#2A2145;--fdw:800;--h0:#FFE4D2;--s0:#FF9F78;--a0:#F9CFB9;--v0:#F4B8A1;--h1:#FCF1CB;--s1:#FFB95E;--a1:#EFE3AC;--v1:#DDD394;--h2:#D6EEF6;--s2:#FFD04E;--a2:#BCE3DB;--v2:#9DD3C1;--h3:#E1D5EF;--s3:#F27C97;--a3:#CDBCE4;--v3:#B9A4D9}
 .d-tageslicht .d-b{font-family:var(--fb),sans-serif;color:var(--ink);font-weight:640;line-height:1.2;letter-spacing:-.012em}
 .d-tageslicht .t{margin:0;color:inherit;font-size:1em;font-weight:inherit;line-height:inherit;letter-spacing:inherit;text-wrap:balance}
 .d-tageslicht .gr,.d-tageslicht .zahl{font-weight:860;line-height:1.04;letter-spacing:-.032em}
@@ -12,4 +13,6 @@
 .d-tageslicht .d-src,.d-tageslicht .d-tag{font-weight:560;letter-spacing:0}
 .d-tageslicht .auf{color:var(--ink)}
 .d-tageslicht .foc{position:absolute;inset:0}
+:root:not(.wild) .d-tageslicht .d-b{font-weight:520}:root:not(.wild) .d-tageslicht :is(.gr,.zahl){font-weight:720;letter-spacing:-.024em}:root:not(.wild) .d-tageslicht :is(.hd,.vk){font-weight:680}:root:not(.wild) .d-tageslicht :is(.nb,.vp,.d-src,.d-tag){font-weight:480}
+.d-tageslicht .foc .nb{color:var(--ink)}
 .d-tageslicht .q-h{left:150px}.d-tageslicht .q-f{color:var(--ink)}

@@ -1,6 +1,6 @@
 /* @style {"fonts": ["playfair", "manrope"], "preload": ["500 100px Playfair", "italic 400 100px Playfair", "500 40px Manrope"]} */
 /* Wie ein edles Magazin: große feine Serifen, viel Weiß und eine Spalte aus Bild oder Farbe, die wie ein Vorhang Breite und Platz wechselt. Passt zu: Kunst, Mode, Film, Architektur, Literatur, Porträts, Themen mit guten Fotos */
-:root{--bg:#FBFBFA;--ink:#161514;--mute:#5B5855;--soft:#97938F;--accent:#E6B9B4;--spalte:#ECC8C3;--startbg:#FBFBFA;--startink:#161514;--fd:Playfair;--fdw:500;--fb:Manrope;--h-track:-.02em}
+:root{--bg:#FBFBFA;--ink:#161514;--mute:#5B5855;--soft:#736F6B;--accent:#E6B9B4;--spalte:#ECC8C3;--startbg:#FBFBFA;--startink:#161514;--fd:Playfair;--fdw:500;--fb:Manrope;--h-track:-.02em}
 .d-magazin .d-b{font-family:Manrope,sans-serif;color:var(--ink);font-weight:460;line-height:1.36;letter-spacing:-.008em}
 .d-magazin .t{margin:0;font-family:inherit;color:inherit;font-size:1em;font-weight:inherit;line-height:inherit;letter-spacing:inherit}
 .d-magazin .gr,.d-magazin .zahl,.d-magazin .hd,.d-magazin .vk,.d-magazin .zl,.d-magazin .kursiv{font-family:Playfair,serif;font-weight:460;letter-spacing:-.022em;line-height:1.08;text-wrap:balance}

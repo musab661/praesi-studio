@@ -1,6 +1,7 @@
 /* @style {"fonts": ["mont"], "preload": ["800 100px Mont", "600 40px Mont"]} */
-/* Weiße Tropfen auf Koralle, die sich teilen und wieder verschmelzen, der Text steht in ihnen. Passt zu: Biologie, Zellen, Wasser, Ernährung, Gesundheit, Anteile, lockere Themen */
-:root{--bg:#FF7059;--ink:#3A0B17;--mute:#5E1524;--soft:#7E3A3C;--accent:#3A0B17;--blass:#FFB7A8;--startbg:#FF7059;--startink:#3A0B17;--fd:Mont;--fdw:800;--fb:Mont;--h-track:-.03em}
+/* Weiche Tropfen, die wandern, sich teilen und wieder verschmelzen: Der Gedanke, um den es gerade geht, steht in einem Tropfen. Passt zu: Biologie, Zellen, Wasser, Ernährung, Gesundheit, Anteile, lockere Themen */
+:root{--bg:#FDFAF9;--ink:#3B1A22;--mute:#6B454C;--soft:#7C5A60;--accent:#3B1A22;--tropf:#F8D3CA;--blass:#FBEAE5;--startbg:#FDFAF9;--startink:#3B1A22;--fd:Mont;--fdw:700;--fb:Mont;--h-track:-.03em}
+:root:where(.wild){--bg:#FF7059;--ink:#3A0B17;--mute:#5E1524;--soft:#7E3A3C;--accent:#3A0B17;--tropf:#FFFFFF;--blass:#FFB7A8;--startbg:#FF7059;--startink:#3A0B17;--fdw:800}
 .d-tropfen .d-b{font-family:Mont,sans-serif;color:var(--ink);font-weight:600;line-height:1.26;letter-spacing:-.016em}
 .d-tropfen .t{margin:0;color:inherit;font-size:1em;font-weight:inherit;line-height:inherit;letter-spacing:inherit;font-family:inherit}
 .d-tropfen .gr{font-weight:800;line-height:1.04;letter-spacing:-.04em;text-wrap:balance}
@@ -9,5 +10,6 @@
 .d-tropfen .zahl .t{white-space:nowrap}
 .d-tropfen .zahl{font-weight:800;letter-spacing:-.055em;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
 .d-tropfen .nb{font-weight:600}.d-tropfen .d-src,.d-tropfen .d-tag{color:var(--mute);font-weight:600}
+:root:not(.wild) .d-tropfen .d-b{font-weight:480}:root:not(.wild) .d-tropfen :is(.gr,.zahl){font-weight:690;letter-spacing:-.034em}:root:not(.wild) .d-tropfen :is(.hd,.vk){font-weight:650;letter-spacing:-.024em}:root:not(.wild) .d-tropfen .zl{font-weight:520}:root:not(.wild) .d-tropfen .nb{font-weight:460}
 .d-tropfen .foc{position:absolute;inset:0}
-.d-tropfen .quellen{--mute:#6B4A4E;--soft:#8A6A6D;--q-acc:#C2412C}
+.d-tropfen .quellen{--mute:#6B4A4E;--soft:#7C5A60;--q-acc:#B0402C}

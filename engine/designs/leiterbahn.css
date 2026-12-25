@@ -1,0 +1,3 @@
+/* @style {"fonts": ["plexmono", "body"], "preload": ["500 100px PlexMono", "440 40px Body"]} */
+/* Dünne Leiterbahnen führen von einem Baustein zum aktuellen Punkt, wie auf einer Platine. Passt zu: Elektronik, Informatik, Technik, Energie, Robotik, Physik, Maschinenbau */
+:root{--bg:#17302B;--ink:#EDF1EA;--mute:#B6C5BC;--soft:#8FA59A;--accent:#D9AA7C;--bahn:#7F9A8C;--chip:#1F3E37;--startbg:#17302B;--startink:#EDF1EA;--fd:PlexMono;--fdw:500;--fb:Body;--wt:440;--wk:560;--h-track:-.05em;--t-track:.002em}

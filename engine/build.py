@@ -74,6 +74,8 @@ FONTS = {
     'archivo':   ('Archivo', F + 'Archivo-VF.woff2', '100 900'),          # Archivo: Grotesk mit Breiten-Achse (font-variation-settings "wdth" 62–125), schmal bis breit
     'jost':      ('Jost', F + 'Jost-VF.woff2', '100 900'),                # Jost: geometrisch wie Futura, wirkt wie ein Filmtitel, auch klein gut lesbar
     'plexmono':  ('PlexMono', [(F + 'IBMPlexMono-Regular.woff2', '400', 'normal'), (F + 'IBMPlexMono-Medium.woff2', '500', 'normal'), (F + 'IBMPlexMono-SemiBold.woff2', '600', 'normal')]),  # IBM Plex Mono: Daten, Technik, Beschriftungen
+    'jersey':    ('Jersey', F + 'Jersey10-Regular.woff2', '400'),        # Jersey 10: kräftige Pixelschrift, auch als Text gut lesbar (Spiele)
+    'arimo':     ('Arimo', F + 'Arimo-VF.woff2', '400 700'),             # Arimo: sachlich wie Arial, alte Computer, Formulare
 }
 def fontface(key):
     fam, f, *rest = FONTS[key]
@@ -334,7 +336,7 @@ def gallery(lang='de'):
             if did not in en['designs']: miss.add('designs: ' + did); continue
             spec = {**to_english(spec, en['texts'], miss), 'lang': 'en'}; e = en['designs'][did]; name, group, look, fits = e['name'], en['groups'][group], e['look'], e['fits']
         templates.append({'id': did, 'name': name, 'group': group, 'look': look.strip().rstrip('. '), 'fits': fits.strip().rstrip('.'),
-                          'title': spec['title'], 'bg': col('bg'), 'ink': col('ink'), 'accent': col('accent')})
+                          'title': spec['title'], 'bg': col('bg'), 'ink': col('ink'), 'accent': col('accent'), 'show': bool(d.get('show'))})
         samples[did] = spec
     if miss: sys.exit('engine/galerie/en.json: Übersetzung fehlt für ' + ', '.join(f'"{m}"' for m in sorted(miss)))
     return {'groups': [en['groups'][x] for x in g['groups']] if en else g['groups'], 'templates': templates}, samples

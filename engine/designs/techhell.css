@@ -1,0 +1,3 @@
+/* @style {"fonts": ["archivo"], "preload": ["600 100px Archivo", "440 40px Archivo"]} */
+/* Weiß mit feinem Raster am Rand und einer blauen Zelle, die mit jedem Klick ein Feld weiterrückt. Passt zu: Uni, Informatik, Mathematik, Wirtschaft, Statistik, Technik, seriöse Vorträge */
+:root{--bg:#FFFFFF;--ink:#14181F;--mute:#4C5563;--soft:#6A7381;--accent:#2B59C3;--zelle:#C9D6F0;--raster:#E1E6EE;--startbg:#FFFFFF;--startink:#14181F;--fd:Archivo;--fdw:600;--fb:Archivo;--wt:440;--wk:580;--h-track:-.025em}

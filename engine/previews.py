@@ -30,12 +30,16 @@ def overview(b):
     tiles = [n + '.jpg' for n in order if os.path.exists(os.path.join(OUT, n + '.jpg'))]
     page = ('<!DOCTYPE html><meta charset="utf-8"><style>body{margin:0;background:#14161c;font:600 20px system-ui,sans-serif;color:#e6e8ee}'
             '.g{display:grid;grid-template-columns:repeat(4,480px);gap:12px;padding:12px}img{width:480px;height:270px;display:block}p{margin:6px 2px 4px}</style>'
-            '<div class="g">' + ''.join(f'<div><img src="{url_of(os.path.join(OUT, f))}"><p>{f[:-4]}</p></div>' for f in tiles) + '</div>')
+            '<div class="g">' + ''.join(f'<div><img decoding="sync" src="{url_of(os.path.join(OUT, f))}"><p>{f[:-4]}</p></div>' for f in tiles) + '</div>')
     os.makedirs(SRC, exist_ok=True)
     p = os.path.join(SRC, 'styles.html')
     open(p, 'w', encoding='utf-8').write(page)
     b.size(1980, 1080); b.go(url_of(p)); b.wait(0.8)
-    b.size(1980, int(b.js('document.documentElement.scrollHeight') or 1080)); b.wait(0.4)
+    b.size(1980, int(b.js('document.documentElement.scrollHeight') or 1080))
+    for _ in range(60):  # bei vollem Rechner sind nach kurzer Zeit noch nicht alle Bilder da
+        if b.js('[...document.images].every(i=>i.complete&&i.naturalWidth)'): break
+        b.wait(0.25)
+    b.wait(0.4)
     b.shot(SHEET)
     print(f'Übersicht: {os.path.relpath(SHEET, ROOT)} ({len(tiles)} Designs)')
 

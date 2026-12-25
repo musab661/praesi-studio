@@ -1,0 +1,19 @@
+/* @style {"fonts": ["jersey"], "preload": ["400 100px Jersey"]} */
+/* Ein 8-Bit-Spiel: Eine Pixelfigur läuft durchs Level, sammelt Punkte ein und stößt Karten aus Kisten. Passt zu: Spiele und Games, Informatik, Belohnung und Motivation, Schritte und Etappen, Jugendkultur, Mathe spielerisch */
+:root{--bg:#FFD155;--ink:#2B1533;--mute:#4A2B52;--soft:#5A3A60;--accent:#A00B4B;--startbg:#FFD155;--startink:#2B1533;--fd:Jersey;--fdw:400;--fb:Jersey;--h-track:0}
+.d-pixel .d-b{font-family:Jersey,sans-serif;font-weight:400;color:var(--ink);line-height:1.04}
+.d-pixel .t{margin:0;font:inherit;color:inherit;line-height:inherit;letter-spacing:inherit;text-wrap:balance}
+.d-pixel .t b,.d-pixel .t strong{font-weight:400;color:var(--accent)}
+.d-pixel .ti{line-height:.88}.d-pixel .za{line-height:.8;color:var(--accent)}
+.d-pixel .foc{position:absolute;inset:0}
+/* Kasten mit Pixel-Ecken: vier harte Schatten statt eines Rahmens lassen die Ecken frei */
+.d-pixel .pf{position:absolute;background:#FFF9E8;box-shadow:0 -10px 0 #2B1533,0 10px 0 #2B1533,-10px 0 0 #2B1533,10px 0 0 #2B1533}
+.d-pixel .pf.an{background:#7BF3F0}
+.d-pixel .pf.ka{--an:1;background:color-mix(in srgb,#7BF3F0 calc(var(--an)*100%),#FFF9E8)}
+.d-pixel .zi{position:absolute;bottom:-10px;width:60px;height:10px;background:inherit}
+.d-pixel .zi::before{content:"";position:absolute;left:-10px;top:0;width:80px;height:50px;background:#2B1533;clip-path:polygon(0 0,10px 0,10px 0,70px 0,80px 0,80px 20px,60px 20px,60px 30px,40px 30px,40px 40px,20px 40px,20px 50px,0 50px)}
+.d-pixel .zi::after{content:"";position:absolute;left:0;top:0;width:60px;height:40px;background:inherit;clip-path:polygon(0 0,60px 0,60px 10px,40px 10px,40px 20px,20px 20px,20px 30px,10px 30px,10px 40px,0 40px)}
+.d-pixel .wert{position:absolute;left:0;width:1920px;height:0}
+.d-pixel .erd,.d-pixel .erd .t{color:#2B1533}
+.d-pixel .d-src{font-size:30px}
+.d-pixel .za .t{white-space:nowrap}
