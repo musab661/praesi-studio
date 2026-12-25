@@ -162,10 +162,15 @@ def obj_states(spec):
         ob = sl.get('obj')
         states += [x for x in (ob if isinstance(ob, list) else [ob]) if isinstance(x, dict)]
     return states
+def deck_models(spec): return [m for m in (spec.get('models') or {}).values() if isinstance(m, dict)]
 def lib_refs(spec):
     o = spec.get('object') or {}
     states = obj_states(spec)
     refs = {st['src'] for st in states if isinstance(st.get('src'), str) and st['src'].startswith('lib:')}
+    # 3D-Baukasten ("models"): fertige Dateien ("file": "lib:NAME") und die Wortliste des Vektorraums
+    for m in deck_models(spec):
+        if str(m.get('file') or '').startswith('lib:'): refs.add(m['file'])
+        if m.get('kind') == 'vectors': refs.add('lib:worte-' + ('de' if str(m.get('lang') or spec.get('lang') or 'de').lower().startswith('de') else 'en'))
     if o.get('obj') == 'earth': refs |= set(EARTH_TEX)
     return refs
 def lib_cat():
@@ -173,10 +178,10 @@ def lib_cat():
     return json.load(open(f, encoding='utf-8')) if os.path.exists(f) else {'models': {}}
 def lib_data(key, name):
     n = key[4:]
-    for ext, mime in (('.glb', 'model/gltf-binary'), ('.jpg', 'image/jpeg')):
+    for ext, mime in (('.glb', 'model/gltf-binary'), ('.jpg', 'image/jpeg'), ('.bin', 'application/octet-stream')):
         f = os.path.join(LIBDIR, n + ext)
         if os.path.exists(f): return f'data:{mime};base64,' + base64.b64encode(open(f, 'rb').read()).decode()
-    if n in lib_cat().get('models', {}):
+    if n in lib_cat().get('models', {}) or n in ('worte-de', 'worte-en'):
         # Skill ohne Modell-Dateien (claude.ai): Das Modell steht im Katalog, die Datei fehlt nur hier. Die App setzt es beim Import selbst ein.
         print(f'  Hinweis: {key} steht im Katalog, die Datei fehlt hier. Die Vorschau zeigt das Modell nicht, die App setzt es beim Import der .json selbst ein.')
         return None
@@ -203,6 +208,31 @@ def embed_media(spec, name):
     """Dateien aus "media" als data:-Adressen in die Daten legen"""
     spec['media'] = {k: f if re.match(r'data:|https?:', f) else f'data:{MIMES.get(f.rsplit(".", 1)[-1].lower(), "image/jpeg")};base64,' + base64.b64encode(open(media_file(f, name), 'rb').read()).decode()
                      for k, f in (spec.get('media') or {}).items()}
+def model_errors(spec):
+    """3D-Baukasten: "src": "bau:NAME" muss unter "models" stehen, Teile in hl, focus, labels und show müssen einen Namen haben, den es gibt"""
+    M = spec.get('models') or {}; err = []
+    for k, m in M.items():
+        if not isinstance(m, dict) or not (m.get('parts') or m.get('kind') or m.get('file')): err.append(f'"models": "{k}" braucht "parts", "kind" oder "file"')
+        elif isinstance(m.get('parts'), list) and not m.get('file'):
+            ids = [str(p.get('id') or p.get('name') or '') for p in m['parts']]
+            if len(set(ids)) < len(ids) or '' in ids: err.append(f'"models": "{k}": jedes Teil braucht eine eigene "id"')
+    cur = ((spec.get('object') or {}).get('state') or {}).get('src')
+    for i, sl in enumerate(spec.get('slides') or []):
+        ob = sl.get('obj')
+        for st in (ob if isinstance(ob, list) else [ob]):
+            if not isinstance(st, dict): continue
+            cur = st.get('src', cur)
+            if not str(cur or '').startswith('bau:'): continue
+            m = M.get(cur[4:])
+            if m is None: err.append(f'Folie {i+1}: Modell "{cur}" steht nicht unter "models"'); continue
+            if m.get('kind') or m.get('file') or not isinstance(m.get('parts'), list): continue
+            ids = {str(p.get('id') or p.get('name') or '').lower() for p in m['parts'] if isinstance(p, dict)}
+            for f in ('hl', 'focus', 'labels', 'show'):
+                v = st.get(f)
+                for q in (v if isinstance(v, list) else [v] if isinstance(v, str) else []):
+                    q = str(q.get('part') or q.get('id')) if isinstance(q, dict) else str(q)
+                    if q and q != 'all' and q.lower() not in ids: err.append(f'Folie {i+1}: "{f}" nennt das Teil "{q}", das es in "{cur}" nicht gibt. Vorhanden: {", ".join(sorted(ids))}')
+    return err
 def json_deck(name, path):
     """JSON-Deck (Format stagelo-deck/1, docs/JSON.md) prüfen und in Deck-Quelltext für den allgemeinen Kern verwandeln."""
     try: spec = json.load(open(path, encoding='utf-8-sig'))  # utf-8-sig: auch Dateien mit BOM (Windows-Editor) lesen
@@ -219,6 +249,7 @@ def json_deck(name, path):
         if not sl.get('notes'): err.append(f'Folie {i+1}: "notes" (Sprechtext) fehlt')
         im = sl.get('img')
         if im and not re.match(r'data:|https?:', im) and im not in (spec.get('media') or {}): err.append(f'Folie {i+1}: Bild "{im}" steht nicht in "media"')
+    err += model_errors(spec)
     if err: sys.exit(f'{name}.json:\n  ' + '\n  '.join(err))
     # Bilder direkt als data:-Adresse in die Daten legen (die Präsentation läuft offline und ist eine einzige Datei)
     MIME = MIMES; embed_media(spec, name)
@@ -226,8 +257,7 @@ def json_deck(name, path):
     # Klappt das Laden nicht, bleibt die Adresse stehen (dann lädt die Präsentation sie beim Abspielen, mit Internet).
     for k, f in list(spec['media'].items()):
         if re.match(r'https?:', f): spec['media'][k] = fetch_data(f, MIME) or f
-    for st in obj_states(spec):
-        u = st.get('src')
+    for u in [st.get('src') for st in obj_states(spec)] + [m.get('file') for m in deck_models(spec)]:
         if isinstance(u, str) and re.match(r'https?:', u) and u not in spec['media']:
             d = fetch_data(u, MIME)
             if d: spec['media'][u] = d
@@ -275,7 +305,7 @@ def deck_style(styles, spec):
     return {**ds, 'css': ds['css'] + (NL + st['colors'] if st.get('colors') else '')}
 def player_parts():
     css_head = NL.join([BASE_P, rd('fx.css'), rd('fx2.css'), rd('looks.css'), rd('json.css')])
-    core = NL.join([rd('kit.js'), '__P_WORLD__', rd('objects.js'), rd('objects2.js'), rd('fx.js'), rd('fx2.js'), rd('formen.js'), rd('json.js'), rd('design.js'), '__P_DESIGN__', '__P_DECK__', rd('coreP.js')])
+    core = NL.join([rd('kit.js'), '__P_WORLD__', rd('objects.js'), rd('objects2.js'), rd('bau.js'), rd('fx.js'), rd('fx2.js'), rd('formen.js'), rd('json.js'), rd('design.js'), '__P_DESIGN__', '__P_DECK__', rd('coreP.js')])
     tpl = shell.replace('__COMMON__', common).replace('__THEME_CSS__', css_head + NL + '__P_STYLE__').replace('__CORE__', core)
     for t in ('__P_STYLE__', '__P_WORLD__', '__P_DESIGN__', '__P_DECK__', '__FONTFACES__', '__LANG__', '__TITLE__', '__HEADING__'):
         if tpl.count(t) != max(1, shell.count(t)): sys.exit(f'Vorlage: Platzhalter {t} kommt unerwartet oft vor')
@@ -310,7 +340,7 @@ def assemble(P, spec, data, deck_css=''):
 GALDIR = os.path.join(H, 'galerie')
 def to_english(x, texts, miss, key=''):
     """Beispiel-Deck auf Englisch: jeder sichtbare Text über engine/galerie/en.json. Technische Felder (layout, form, src eines Modells …) bleiben."""
-    if isinstance(x, dict): return {k: v if k in ('id', 'media', 'object', 'obj', 'format', 'design', 'layout', 'lang', 'url', 'accessed', 'img', 'part', 'form', 'country', 'color', 'off', 'd', 'fit', 'kind', 'build', 'depth') else to_english(v, texts, miss, k) for k, v in x.items()}
+    if isinstance(x, dict): return {k: v if k in ('id', 'media', 'models', 'object', 'obj', 'format', 'design', 'layout', 'lang', 'url', 'accessed', 'img', 'part', 'form', 'country', 'color', 'off', 'd', 'fit', 'kind', 'build', 'depth') else to_english(v, texts, miss, k) for k, v in x.items()}
     if isinstance(x, list): return [to_english(v, texts, miss, key) for v in x]
     if not isinstance(x, str) or not re.search(r'[^\W\d_]{2}|%|\d\.\d', x) or re.match(r'[\w ]*(lorem|dolor|amet|sit |sed do|ut enim|tempor)', x, re.I) or x == 'alle': return x
     if x not in texts: miss.add(x)
@@ -353,7 +383,7 @@ def export_player(dest):
     # Modell-Bibliothek: die App bettet "lib:NAME" selbst ein (JSONDeckBuilder.swift)
     os.makedirs(os.path.join(dest, 'library'))
     for f in sorted(os.listdir(LIBDIR)):
-        if f.endswith(('.glb', '.jpg')) or f == 'library.json': shutil.copy(os.path.join(LIBDIR, f), os.path.join(dest, 'library', f))
+        if f.endswith(('.glb', '.jpg', '.bin')) or f == 'library.json': shutil.copy(os.path.join(LIBDIR, f), os.path.join(dest, 'library', f))
     for k, v in P['fonts'].items(): w(f'fonts/{k}.css.txt', v)
     w('styles.json', json.dumps({k: {'fonts': v['fonts'], 'preload': v['preload'], 'colors': v.get('colors', '')} for k, v in P['styles'].items()}, ensure_ascii=False, indent=1))
     # Vorlagen-Galerie: Liste, Beispiel-Decks (baut die App selbst, wenn man "Beispiel ansehen" tippt) und Vorschaubilder
@@ -390,7 +420,7 @@ def build(name, src, meta, deck_css, world, is_json=False, three=False):
     wd = [open(os.path.join(A, 'world.js'), encoding='utf-8').read()] if world else []
     # three.js (0,8 MB) nur für Präsentationen mit echtem 3D-Modell (obj: 'model')
     if three: wd = wd + [open(os.path.join(A, 'three.js'), encoding='utf-8').read()]
-    parts = [rd('kit.js')] + wd + [rd('objects.js'), rd('objects2.js'), rd('fx.js'), rd('fx2.js')] + ([rd('formen.js'), rd('json.js'), rd('design.js')] if is_json else []) + [deck, rd('coreP.js')]
+    parts = [rd('kit.js')] + wd + [rd('objects.js'), rd('objects2.js'), rd('bau.js'), rd('fx.js'), rd('fx2.js')] + ([rd('formen.js'), rd('json.js'), rd('design.js')] if is_json else []) + [deck, rd('coreP.js')]
     write(name, page(meta['title'], fonts, NL.join(parts), css, meta.get('media'), name, lang))
 if only == '--gallery':
     # Beispiel-Decks der Galerie als HTML (für engine/previews.py). Ziel: checks/galerie (nicht im Repo, nicht in der App)

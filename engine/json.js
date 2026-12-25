@@ -180,7 +180,7 @@ function titleOf(s){const v=x=>x&&typeof x==='object'?(Array.isArray(x)?x[0]:x.t
 function fromJSON(spec){if(typeof spec==='string')spec=JSON.parse(spec);
   if(!spec||!Array.isArray(spec.slides))throw new Error('JSON-Deck braucht "slides" (Liste)');
   if(spec.design)return DESIGN.deck(spec);
-  if(OBJ.clip)OBJ.clip.media=spec.media||{};if(OBJ.model){OBJ.model.media=spec.media||{};OBJ.model.views=spec.views||{}}if(OBJ.earth)OBJ.earth.media=spec.media||{};
+  if(OBJ.clip)OBJ.clip.media=spec.media||{};BAU.deck(spec);if(OBJ.earth)OBJ.earth.media=spec.media||{};
   FLY=spec.letters?Object.assign({},spec.letters):null;LOW=spec.road?80:0;const fig=figures(spec);
   const ol=objLayer(spec),B=ol&&ol._B,slides=[];let cur=ol?Object.assign({},ol.state,{a:1}):null,lastPlace=null,prevWhere=null;
   spec.slides.forEach((s,i)=>{const lay=s.layout||(s.html?'custom':'text');if(!BUILD[lay])throw new Error(`Folie ${i+1}: unbekannte Vorlage "${lay}". Vorhanden: ${LAYOUTS.join(', ')}`);
@@ -190,7 +190,7 @@ function fromJSON(spec){if(typeof spec==='string')spec=JSON.parse(spec);
     /* Leitobjekt links: der ganze Inhalt rückt nach rechts, statt auf dem Objekt zu liegen */
     if(withObj&&(pl==='left'||pl.at==='left')||F.side==='left')html=`<div class="j-shift">${html}</div>`;
     let steps=Math.max(r.steps||0,s.steps||0,F.steps);const pn=pens(s,steps);steps=pn.steps;html+=F.html+pn.html;
-    const out={...F.set,dyn:{dots:FORM.dyn},road:s.road,html,notes:s.notes,questions:s.questions,speaker:s.speaker,title:titleOf(s)};
+    const out={...F.set,dyn:{dots:FORM.dyn},road:s.road,html,notes:s.notes,questions:s.questions,speaker:s.speaker,title:titleOf(s),live:s._live};
     if(ol){const ps=[].concat(s.obj||[]);steps=Math.max(steps,ps.length-1);const where=pl||lastPlace||'right';lastPlace=where;
       const states=[];const moved=JSON.stringify(where)!==JSON.stringify(prevWhere);prevWhere=where;for(let k=0;k<=Math.max(0,ps.length-1);k++){cur=Object.assign({},cur,placeState(where,B),ps[k]||{});delete cur._d;delete cur._dur;if(k===0&&moved&&i>0){cur._d=.3;cur._dur=1.2}if(!(ps[k]&&'a' in ps[k])&&!(PLACES[where]&&PLACES[where].a===0)&&!(typeof where==='object'&&where.a!=null))cur.a=ps[k]&&ps[k].a!=null?ps[k].a:(cur.a===0?1:cur.a);states.push(Object.assign({},cur))}
       out.obj=states.length>1?(k=>states[Math.min(k,states.length-1)]):states[0];if(s.camera)out.camera=s.camera}
@@ -202,7 +202,7 @@ function fromJSON(spec){if(typeof spec==='string')spec=JSON.parse(spec);
     layers.road=Object.assign({type:'road',look:'road'},R,{pal:{bg:c(P.bg),ink:c(P.ink),soft:c(P.soft),base:c(P.pale),done:c(K.mix(P.ink,P.bg,.1)),mid:K.css(P.bg,.75),car:c(FORM.col(R.color,'accent')),carText:c(FORM.col(R.color,'accent')),h1:c(K.mix(P.bg,tone,.07)),h2:c(K.mix(P.bg,tone,.13)),fd:v('--fd')||'sans-serif',fb:v('--fb')||'sans-serif',fw:v('--fdw')||'400'}})}
   if(ol)layers.obj=ol;for(const id of['shapes','line','dots'])if(fig.layers[id])layers[id]=fig.layers[id];
   /* Die Erd-Texturen (Solar System Scope) stehen unter CC BY 4.0: Sie müssen im Quellenverzeichnis stehen. Fehlt der Eintrag, hängt die Engine ihn selbst an. */
-  const sources=(spec.sources||[]).slice(),en=!/^de/i.test(spec.lang||'de');
+  const sources=BAU.quellen(spec),en=!/^de/i.test(spec.lang||'de');
   if(spec.object&&spec.object.obj==='earth'&&!sources.some(q=>/solar\s*system\s*scope/i.test(JSON.stringify(q))))
     sources.push({title:en?'Earth textures (day, night, clouds), licence CC BY 4.0':'Texturen der Erde (Tag, Nacht, Wolken), Lizenz CC BY 4.0',site:'Solar System Scope',url:'https://www.solarsystemscope.com/textures/',accessed:'2026-12-20'});
   return{id:spec.id||String(spec.title||'J').replace(/[^A-Za-z0-9]/g,'').slice(0,8)||'J',fonts:(spec.preload||[]).concat(spec.slides.some(s=>s.pen)?['600 52px Hand']:[]),stageClass:[spec.stageClass,spec.road&&'r-stage'].filter(Boolean).join(' '),layers,slides,

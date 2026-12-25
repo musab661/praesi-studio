@@ -299,7 +299,7 @@ draw(g,s,T,o){if(!begin(g,s))return;const al=cl(s.a),w=s.w,h=s.h,M=o.mem||{},C0=
    fade = weicher Rand; halo = Studiolicht auf der Wand dahinter (0 → 1, Farbe haloc; Standard kommt vom Style). Ein anderes src auf einer späteren Folie blendet zum neuen Modell über (das Objekt verwandelt sich). */
 const M3={r:null,m:{}};
 function m3R(){if(M3.r!==null)return M3.r;if(typeof THREE==='undefined'){M3.r=false;return false}
-  try{const c=document.createElement('canvas'),r=new THREE.WebGLRenderer({canvas:c,alpha:true,antialias:true});r.setPixelRatio(1);r.setClearColor(0,0);
+  try{const c=document.createElement('canvas'),r=new THREE.WebGLRenderer({canvas:c,alpha:true,antialias:true,stencil:true});r.localClippingEnabled=true;r.setPixelRatio(1);r.setClearColor(0,0);
     r.outputColorSpace=THREE.SRGBColorSpace;r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=1.05;
     const pm=new THREE.PMREMGenerator(r),env=pm.fromScene(new RoomEnvironment(),.04).texture;M3.r={r,c,env,W:0,H:0}}catch(e){M3.r=false}return M3.r}
 const m3Buf=url=>{try{if(url.startsWith('data:')){const bin=atob(url.slice(url.indexOf(',')+1)),u=new Uint8Array(bin.length);for(let n=0;n<bin.length;n++)u[n]=bin.charCodeAt(n);return u.buffer}}catch(e){}return null};
@@ -324,12 +324,14 @@ function m3Split(piv,hold,max){piv.updateMatrixWorld(true);const inv=piv.matrixW
       const m=new THREE.Mesh(g,q.o.material);m.frustumCulled=false;m.applyMatrix4(q.M);G.add(m);const P=g.attributes.position,I=g.index?g.index.array:null,t=I?I.length:P.count;for(let i=0,s=Math.max(1,Math.floor(t/260));i<t;i+=s){v.fromBufferAttribute(P,I?I[i]:i).applyMatrix4(q.M);pt.push(v.x-c.x,v.y-c.y,v.z-c.z)}n+=t/3}
     piv.add(G);return{n:u.n,g:G,c:[c.x,c.y,c.z],h:[h.x,h.y,h.z],pt,tris:n}})}
 function m3Model(src){if(M3.m[src])return M3.m[src];const R=m3R(),E={ok:false};M3.m[src]=E;if(!R)return E;
-  const url=(OBJ.model.media||{})[src]||src;
+  /* "bau:NAME": Modell aus dem Baukasten (bau.js), entweder dort gebaut oder eine Datei mit benannten Teilen */
+  const sp=src.startsWith('bau:')?(OBJ.model.bau||{})[src.slice(4)]:null;if(src.startsWith('bau:')&&!sp)throw new Error(`3D-Modell "${src}" steht nicht unter "models"`);const ref=sp&&sp.file||src;
+  const url=(OBJ.model.media||{})[ref]||ref,V0=(OBJ.model.views||{})[ref]||{},info=sp&&sp.file?Object.assign({},V0.parts,sp.parts):V0.parts;
   const done=g=>{const sc=new THREE.Scene();sc.environment=R.env;sc.environmentIntensity=.85;const root=g.scene,box=new THREE.Box3().setFromObject(root),sz=box.getSize(new THREE.Vector3()),ct=box.getCenter(new THREE.Vector3()),k=1/Math.max(sz.x,sz.y,sz.z);
     root.position.sub(ct);const piv=new THREE.Group(),hold=new THREE.Group();hold.scale.setScalar(k);hold.add(root);piv.add(hold);sc.add(piv);
     /* Licht wie im Fotostudio: Hauptlicht schräg vorne, Gegenlicht von hinten für leuchtende Kanten, wenig Grundlicht */
     const key=new THREE.DirectionalLight(0xfff4e8,2.3),rim=new THREE.DirectionalLight(0xdfe8ff,0);sc.add(key,rim);sc.add(new THREE.AmbientLight(0xffffff,.12));
-    const teile=OBJ.model.split?m3Split(piv,hold,OBJ.model.split):null;
+    const dyn=root.userData.dyn,teile=OBJ.model.split&&!sp?m3Split(piv,hold,OBJ.model.split):null,stk=!teile&&(sp||info||OBJ.model.stk)?BAU.teile(piv,hold,info,{explode:sp&&sp.explode||V0.explode,ein:sp&&!sp.file?k:1}):null;/* Einfarbige Körper brauchen weniger Licht als Scans mit Fototexturen, sonst werden ihre Farben blass */if(sp||info){let bunt=true;root.traverse(o=>{if([].concat(o.material||[]).some(m=>m.map))bunt=false});if(bunt){sc.environmentIntensity=.5;key.intensity=1.75}}
     const mats=[],wires=[],meshes=[],eb=new THREE.Box3();piv.traverse(o=>{if(o.isMesh)meshes.push(o)});
     meshes.forEach(o=>{const ms=[].concat(o.material);ms.forEach(m=>{if(mats.find(x=>x.m===m))return;
         /* Glas mit "transmission" sähe ohne Szene dahinter schwarz aus: als klares, spiegelndes Glas darstellen */
@@ -337,10 +339,12 @@ function m3Model(src){if(M3.m[src])return M3.m[src];const R=m3R(),E={ok:false};M
         const em=!!(m.emissiveMap||m.emissive&&m.emissive.getHex()>0&&m.emissiveIntensity>0);
         mats.push({m,c:m.color?m.color.clone():null,op:m.opacity,tr:m.transparent,dw:m.depthWrite,em,ei:m.emissiveIntensity||0})});
       if([].concat(o.material).some(m=>mats.find(x=>x.m===m&&x.em)))eb.expandByObject(o);
-      const wm=new THREE.MeshBasicMaterial({wireframe:true,transparent:true,opacity:0,depthWrite:false,color:0xffffff}),w=new THREE.Mesh(o.geometry,wm);w.visible=false;o.add(w);wires.push(w)});
+      if(o.userData.nowire)return;const wm=new THREE.MeshBasicMaterial({wireframe:true,transparent:true,opacity:0,depthWrite:false,color:0xffffff}),w=new THREE.Mesh(o.geometry,wm);w.visible=false;o.add(w);wires.push(w)});
     /* Mitte der leuchtenden Teile (Glühfaden, Flamme) für den Lichtschein */
     const glowAt=eb.isEmpty()?null:eb.getCenter(new THREE.Vector3()).sub(ct).multiplyScalar(k),amb=sc.children.find(x=>x.isAmbientLight);
-    Object.assign(E,{ok:true,teile,sc,piv,key,rim,amb,mats,wires,glowAt,meshes,orig:meshes.map(o=>o.material),lk:{},extras:[],dims:[sz.x*k,sz.y*k,sz.z*k],cam:new THREE.PerspectiveCamera(28,1,.01,50)});dispatchEvent(new Event('praesi-asset'))};
+    Object.assign(E,{ok:true,teile,sc,piv,key,rim,amb,mats,wires,glowAt,meshes,orig:meshes.map(o=>o.material),lk:{},extras:[],dims:[sz.x*k,sz.y*k,sz.z*k],stk,dyn,cam:new THREE.PerspectiveCamera(28,1,.01,50)});
+    /* Maße des zerlegten Modells: So weit geht die Kamera beim Zerlegen zurück. rad = halbe Größe des ganzen Modells */if(stk){const b=new THREE.Box3(),q=new THREE.Vector3();for(const t of stk){b.expandByPoint(q.copy(t.c).add(t.out).add(t.h));b.expandByPoint(q.copy(t.c).add(t.out).sub(t.h))}E.ex=['x','y','z'].map(a=>Math.max(Math.abs(b.min[a]),Math.abs(b.max[a]))*2);E.rad=Math.hypot(...E.dims)/2}dispatchEvent(new Event('praesi-asset'))};
+  if(sp&&!sp.file){Promise.resolve().then(()=>done({scene:BAU.make(sp,src.slice(4))})).catch(e=>console.error(e));return E}
   /* Eingebettete Modelle (data:) liest der Browser im Hintergrund, nur wenn er das nicht kann, Zeichen für Zeichen hier */
   try{const L=new GLTFLoader(),parse=b=>L.parse(b,'',done,e=>console.warn('Modell nicht lesbar',e));
     if(url.startsWith('data:'))fetch(url).then(r=>r.arrayBuffer()).catch(()=>m3Buf(url)).then(b=>b&&parse(b)).catch(e=>console.warn('Modell',e));else L.load(url,done,undefined,e=>console.warn('Modell nicht ladbar',e))}catch(e){console.warn('Modell',e)}return E}
@@ -355,7 +359,8 @@ async function m3Heat(sc,cam,mats,use){const R=m3R(),tx=new Set();for(const m of
 function m3Ready(key,s,now){const[src,look]=key.split('\n'),E=m3Model(src);if(!E.ok)return false;if(now)return true;const H=E.hot||(E.hot={});
   if(!H[look]){H[look]=1;const L=l3Mats(E,look);m3Heat(E.sc,E.cam,L.mats.flat(),()=>l3Use(E,look,s,0)).then(()=>{/* auch die Shader für Schatten und blasse Teile */if(E.teile&&look==='real')try{m3TeileEins(M3.r,E,{w:1920,h:1080,bg:[0,0,0],sil:{x:0,y:0,a:.1}},E.cam,new Map([[.5,E.teile]]));E.teile.forEach(t=>{t.g.visible=true})}catch(e){}H[look]=2})}return H[look]===2}
 /* Bild des Renderers mit weichem Rand auf die Bühne legen */
-function m3Put(g,R,W,H,x,y,w,h,f,round){f=cl(f,0,.45);
+function m3Put(g,R,W,H,x,y,w,h,f,round,left){f=cl(f,0,.45);
+  /* nur der linke Rand läuft weich aus (nah herangezoomt neben einem Text) */if(left>.004){const[t,q]=m3Tmp(R,W,H),b=W*Math.min(.4,left),gr=q.createLinearGradient(0,0,b,0);gr.addColorStop(0,'rgba(0,0,0,1)');gr.addColorStop(1,'rgba(0,0,0,0)');q.globalCompositeOperation='destination-out';q.fillStyle=gr;q.fillRect(0,0,b,H);g.drawImage(t,0,0,W,H,x-w/2,y-h/2,w,h);return}
   /* runder, weicher Ausschnitt (Erde nah herangezoomt: wie durch eine Linse, statt hart abgeschnitten) */
   if(round>.005){const[t,q]=m3Tmp(R,W,H);
     /* klare Kante (nur 1,5 % weich gegen Treppchen) und innen zum Rand hin etwas dunkler: wirkt wie eine gewölbte Linse, nicht wie ein verschwommener Fleck */
@@ -380,7 +385,7 @@ const m3Tmp=(R,W,H)=>{const t=R.t||(R.t=document.createElement('canvas'));if(t.w
    Leer = der Style entscheidet (CSS --look, sonst "real"). lc = Farbe des Looks (Leuchten, Linien, Ton), leer = passend zum Style
    (holo: --look-c oder Akzentfarbe, ink/toon: Schriftfarbe, clay: --look-c oder heller Ton). Ein anderer Look auf einer Folie blendet weich über. */
 const LOOKS={real:1,holo:1,toon:1,clay:1,ink:1,flat:1},LKC={};
-const lookOf=s=>{const v=String(s.look||'').trim();if(LOOKS[v])return v;if(LKC.look===undefined){const x=getComputedStyle(document.documentElement).getPropertyValue('--look').trim();LKC.look=LOOKS[x]?x:'real'}return LKC.look};
+const lookOf=s=>{const v=String(s.look||'').trim();if(LOOKS[v])return v;/* Modelle aus dem Baukasten haben eigene Farben, ein Style färbt sie nicht um */if(String(s.src||'').startsWith('bau:'))return'real';if(LKC.look===undefined){const x=getComputedStyle(document.documentElement).getPropertyValue('--look').trim();LKC.look=LOOKS[x]?x:'real'}return LKC.look};
 const lookCol=(s,look)=>{if(Array.isArray(s.lc)&&s.lc.length>2)return s.lc;if(LKC[look])return LKC[look];const cs=getComputedStyle(document.documentElement),g=n=>cs.getPropertyValue(n).trim(),ok=v=>/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(v)?v:'';
   const v=look==='holo'?ok(g('--look-c'))||ok(g('--accent'))||'#5FE1FF':look==='clay'?ok(g('--look-c'))||'#D9CCBA':ok(g('--ink'))||'#1d1d1f';return LKC[look]=K.rgb(v)};
 const bgLum=s=>{const b=Array.isArray(s.bg)&&s.bg.length>2?s.bg:null;return b?(.2126*b[0]+.7152*b[1]+.0722*b[2])/255:0};
@@ -417,12 +422,13 @@ function l3Extra(E,kind){const key='x_'+kind;if(E[key])return E[key];const S=l3S
     if(kind==='edges')x=new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry,28),S.line);else x=new THREE.Mesh(o.geometry,S.hull);
     x.visible=false;x.renderOrder=kind==='edges'?2:1;o.add(x);E.extras.push(x);return x});return E[key]}
 function l3Mats(E,look){if(E.lk[look])return E.lk[look];const S=l3Shared(),cache=new Map(),per=f=>E.orig.map(m=>[].concat(m).map(q=>{if(!cache.has(q))cache.set(q,f(q));return cache.get(q)})).map(a=>a.length>1?a:a[0]);
-  const L=E.lk[look]=look==='holo'?{mats:E.orig.map(()=>S.holo),show:['edges']}:
+  const L0=E.stk&&new Map(E.stk.flatMap(t=>t.M.map(m=>[m,t]))),L=E.lk[look]=look==='holo'?{mats:E.orig.map(()=>S.holo),show:['edges']}:
     look==='toon'?{mats:per(q=>new THREE.MeshToonMaterial({color:q.color?q.color.clone():0xffffff,map:q.map||null,gradientMap:S.grad,transparent:!!q.transparent,opacity:q.opacity??1,alphaTest:q.alphaTest||0})),show:['hull']}:
     look==='clay'?{mats:per(q=>{const m=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.9,metalness:0,normalMap:q.normalMap||null,envMapIntensity:.45});E.clay=E.clay||[];E.clay.push(m);return m}),show:[]}:
     look==='ink'?{mats:E.orig.map(()=>S.paper),show:['edges','hull']}:
     look==='flat'?{mats:per(q=>{const c0=l3Avg(q),lv=.2126*c0.r+.7152*c0.g+.0722*c0.b;if(lv<.07)c0.addScalar(.07-lv);/* sehr dunkle Flächen etwas anheben, sonst wird das Objekt zur Silhouette */
       const m=new THREE.MeshToonMaterial({color:c0,gradientMap:S.grad2,transparent:!!q.transparent,opacity:q.opacity??1,alphaTest:q.alphaTest||0});m.userData.c0=m.color.clone();E.flat=E.flat||[];E.flat.push(m);return m}),show:[]}:{mats:E.orig,show:[]};
+  if(L0&&look!=='real'&&look!=='holo'&&look!=='ink')for(const[q,m]of cache){const t=L0.get(q);if(t&&m!==q){m.transparent=true;m.clippingPlanes=[t.ebene];m.userData=Object.assign({},m.userData,{op:m.opacity,glas:q.userData.glas});BAU.farbig(m,t.U);t.M.push(m)}}
   L.show=L.show.flatMap(k=>l3Extra(E,k==='edges'?'edges':'hull'));return L}
 /* Look für einen Render-Durchgang einstellen (Materialien tauschen, Farben setzen) */
 function l3Use(E,look,s,T){const L=l3Mats(E,look);E.meshes.forEach((o,i)=>{o.material=L.mats[i]});E.extras.forEach(x=>{x.visible=false});L.show.forEach(x=>{x.visible=true});
@@ -480,10 +486,10 @@ function m3Teile(g,R,E,s,cam,W,H,al,look){const D=Math.PI/180,q=new THREE.Quater
 function m3View(E,s,src,w,h,spin,k){const cam=E.cam,V=(OBJ.model.views||{})[src]||{},rad=Math.PI/180,box=s.fitw>0;cam.aspect=w/h;
     /* Einzelteile: Die Kamera steht fest, eine Bildhöhe ist genau eine Einheit. Wo jedes Teil liegt, steht in s.parts */
     if(s.parts&&E.teile){E.piv.rotation.set(0,0,0);cam.position.set(0,0,.5/Math.tan(cam.fov*rad/2));cam.lookAt(0,0,0);if(cam.view)cam.view.enabled=false;cam.updateProjectionMatrix();return cam}
-    /* Bibliotheksmodelle haben eine gute Grundansicht (views); rotX, rotY, zoom, fx, fy im Deck gelten zusätzlich dazu */
+    cam.zoom=s._z||1;/* Bibliotheksmodelle haben eine gute Grundansicht (views); rotX, rotY, zoom, fx, fy im Deck gelten zusätzlich dazu */
     E.piv.rotation.set((s.rotX+(V.rotX||0))*rad,(s.rotY+(V.rotY||0)+(spin||0))*rad,0);
     /* fitw, fith: Das ganze Modell passt bei zoom 1 in einen Kasten dieser Größe (px), egal wie es gedreht ist. Sonst füllt es das Bild */
-    const half=box?Math.max(E.dims[1]*h/(s.fith||h*.8),Math.max(E.dims[0],E.dims[2])*h/s.fitw)*.5/(V.focus?V.zoom||1:1):Math.max(E.dims[1],E.dims[0]*h/w)*.5*1.12/(V.zoom||1);
+    const halb=D=>box?Math.max(D[1]*h/(s.fith||h*.8),Math.max(D[0],D[2])*h/s.fitw)*.5/(V.focus?V.zoom||1:1):Math.max(D[1],D[0]*h/w)*.5*1.12/(V.zoom||1),ex=E.ex&&s.explode>0?Math.min(1,s.explode):0,half=ex?halb(E.dims)*(1-ex)+Math.max(halb(E.dims),halb(E.ex))*ex:halb(E.dims);
     const fit=half/Math.tan(cam.fov*rad/2)/Math.max(.2,s.zoom*k),tx=s.fx+(box?0:V.fx||0),ty=s.fy+(box?0:V.fy||0);
     /* fx/fy zeigen auf einen Teil des Modells (so, wie er in der Grundansicht zu sehen ist), in Anteilen der größten Abmessung des Modells. Dreht sich das Modell, bleibt dieser Teil in der Mitte:
        Die Kamera folgt dem Punkt, statt auf eine leere Stelle zu schauen (z. B. Gamepad mit langem Kabel). */
@@ -491,11 +497,11 @@ function m3View(E,s,src,w,h,spin,k){const cam=E.cam,V=(OBJ.model.views||{})[src]
     /* view.focus = [x, y, z]: genauer Punkt im Modell (z. B. das Gamepad am Ende seines Kabels), um den sich alles dreht */
     if(V.focus){fp.set(V.focus[0]||0,V.focus[1]||0,V.focus[2]||0).applyQuaternion(E.piv.quaternion);fp.x+=s.fx;fp.y+=s.fy}
     else if(tx||ty){er.set((V.rotX||0)*rad,(V.rotY||0)*rad,0);qr.setFromEuler(er).invert();fp.applyQuaternion(qr).applyQuaternion(E.piv.quaternion)}
-    cam.position.set(fp.x,fp.y,fp.z+fit+(box?0:E.dims[2]/2));cam.lookAt(fp.x,fp.y,fp.z);
+    /* Blick auf ein Teil (focus) */if(s._f){er.set(0,0,0);qr.identity();fp.add((E.f2||(E.f2=new THREE.Vector3())).set(s._f[0],s._f[1],s._f[2]).applyQuaternion(E.piv.quaternion))}cam.position.set(fp.x,fp.y,fp.z+fit+(box?0:E.dims[2]/2));cam.lookAt(fp.x,fp.y,fp.z);
     /* ox, oy: Lage im Bild verschieben (Anteile von Breite und Höhe), ohne die Perspektive zu ändern */
     if(s.ox||s.oy)cam.setViewOffset(w,h,-s.ox*w,-s.oy*h,w,h);else{if(cam.view)cam.view.enabled=false;cam.updateProjectionMatrix()}return cam}
-OBJ.model={dur:1.8,turn:360,state:{x:960,y:540,w:800,h:900,rotY:0,rotX:0,spin:6,zoom:1,fx:0,fy:0,ox:0,oy:0,fitw:0,fith:0,light:-35,rim:.5,exp:1,emit:1,bloom:0,bloomc:'#FFC46B',halo:0,haloc:'#ffffff',tint:'#ffffff',tintA:0,wire:0,wirec:'#8FB8F2',shadow:.5,fade:.12,look:'',lc:'',hud:1,bg:'#ffffff',src:'',a:1},
-ease:{rotY:'eio',rotX:'eio',zoom:'soft',wire:'eio',emit:'eio',bloom:'eio',halo:'eio'},
+OBJ.model={dur:1.8,turn:360,state:{x:960,y:540,w:800,h:900,rotY:0,rotX:0,spin:6,zoom:1,fx:0,fy:0,ox:0,oy:0,fitw:0,fith:0,light:-35,rim:.5,exp:1,emit:1,bloom:0,bloomc:'#FFC46B',halo:0,haloc:'#ffffff',tint:'#ffffff',tintA:0,wire:0,wirec:'#8FB8F2',shadow:.5,fade:.12,look:'',lc:'',hud:1,bg:'#ffffff',explode:0,cut:0,cutdir:[0,0,1],hl:[],dim:.8,show:[],focus:'',fz:1,labels:[],labs:34,labside:'',labbox:[],flow:0,words:[],live:1,list:[],pendel:0,fadel:0,src:'',a:1},
+ease:{rotY:'eio',rotX:'eio',explode:'eio',cut:'eio',flow:'eio',zoom:'soft',wire:'eio',emit:'eio',bloom:'eio',halo:'eio'},
 init(){return{}},
 /* Für Beschriftungen am Modell. p = Punkt im Modell [x, y, z] → Lage auf der Bühne [x, y, Abstand zur Kamera]; hit = welcher Punkt des Modells liegt an dieser Stelle der Bühne (null: keiner).
    dims = Maße des Modells (größtes Maß 1), null solange es lädt */
@@ -504,10 +510,10 @@ dims(src){const R=m3R(),E=R&&src?m3Model(src):null;return E&&E.ok?E.dims:null},
 points(s,spin,P){const E=m3Model(s.src);if(!E.ok)return null;const cam=m3View(E,s,s.src,s.w,s.h,spin,1),v=new THREE.Vector3();E.piv.updateMatrixWorld(true);cam.updateMatrixWorld(true);return P.map(p=>{v.set(p[0],p[1],p[2]).applyMatrix4(E.piv.matrixWorld);const d=v.distanceTo(cam.position);v.project(cam);return[s.x+v.x*s.w/2,s.y-v.y*s.h/2,d]})},
 hit(s,spin,x,y){const E=m3Model(s.src);if(!E.ok)return null;const cam=m3View(E,s,s.src,s.w,s.h,spin,1);E.sc.updateMatrixWorld(true);cam.updateMatrixWorld(true);const r=M3.ray||(M3.ray=new THREE.Raycaster());r.setFromCamera(new THREE.Vector2((x-s.x)/s.w*2,(s.y-y)/s.h*2),cam);const q=r.intersectObjects(E.meshes,false)[0];if(!q)return null;const p=E.piv.worldToLocal(q.point.clone());return[p.x,p.y,p.z]},
 /* Von der Bühne aufgerufen, solange sich nichts bewegt: Zustände der nächsten Folien. true = fertig vorbereitet */
-warm(s,f){const R=m3R();if(!R||!s.src||!(s.a>0))return true;const W=Math.max(256,Math.min(1280,Math.ceil(s.w*f)));m3Grow(R,W,Math.max(64,Math.round(W*s.h/s.w)));return m3Ready(s.src+'\n'+lookOf(s),s)},
+warm(s,f){const R=m3R();if(!R||!s.src||!(s.a>0))return true;const W=Math.max(256,Math.min(1280,Math.ceil(s.w*f)));m3Grow(R,W,Math.max(64,Math.round(W*s.h/s.w)));if(!m3Ready(s.src+'\n'+lookOf(s),s))return false;const E=m3Model(s.src);if(E.dyn&&!E.dyn.bereit())return false;/* Linien der Beschriftung suchen, bevor geklickt wird */if(E.stk&&(s.labels===true||s.labels&&s.labels.length)){BAU.planOf(E,s,M3.g||(M3.g=document.createElement('canvas').getContext('2d')),q=>m3View(E,q,q.src,q.w,q.h,0,1),R)}return true},
 draw(g,s,T,o){if(!begin(g,s))return;const w=s.w,h=s.h,al=cl(s.a);
   if(o.measure){g.fillStyle='#000';g.fillRect(s.x-w/2,s.y-h/2,w,h);return}
-  const R=m3R(),M=o.mem||{},wsrc=(!o.stat&&o.to&&o.to.src)||s.src,want=wsrc?wsrc+'\n'+lookOf({look:(!o.stat&&o.to&&o.to.look)||s.look}):'';
+  const R=m3R(),M=o.mem||{},wsrc=(!o.stat&&o.to&&o.to.src)||s.src,want=wsrc?wsrc+'\n'+lookOf({src:wsrc,look:(!o.stat&&o.to&&o.to.look)||s.look}):'';
   /* Modellwechsel: jedes Modell hat seine eigene Sichtbarkeit a. Ein neues blendet erst ein, wenn es geladen ist, solange bleibt das alte ganz stehen. Wird mittendrin weitergeklickt, geht es von den sichtbaren Werten aus weiter */
   const inst=o.stat||o.t>=60,LS=M.ls||(M.ls=[]),rdy=k=>m3Ready(k,s,inst);let me=LS.find(q=>q.k===want);if(want&&!me)LS.push(me={k:want,a:0});
   if(inst)M.ls=me&&rdy(want)?[Object.assign(me,{a:1})]:me?[me]:[];
@@ -519,15 +525,18 @@ draw(g,s,T,o){if(!begin(g,s))return;const w=s.w,h=s.h,al=cl(s.a);
   if(s.shadow>.01&&ra>.004){g.save();g.translate(s.x,s.y+h*.47);g.scale(w*.42,h*.05);K.glow(g,0,0,1,[0,0,0],.45*s.shadow*ra,1);g.restore()}
   if(!R||!M.ls.length)return;
   const[W,H]=m3Size(g,R,w,h),rad=Math.PI/180;R.r.toneMappingExposure=1.05*Math.max(.2,s.exp);
-  const one=(key,alpha,k)=>{const[src,lk0]=key.split('\n'),look=lk0,E=m3Model(src);if(!E.ok||alpha<.01)return;const cam=m3View(E,s,src,w,h,o.spin,k);
+  const one=(key,alpha,k)=>{const[src,lk0]=key.split('\n'),look=lk0,E=m3Model(src);if(!E.ok||alpha<.01)return;if(s.pendel&&!o.stat)o={...o,spin:(o.spin||0)+s.pendel*Math.sin(T*.32)};const cam=m3View(E,s,src,w,h,o.spin,k);
     E.key.position.set(Math.sin(s.light*rad)*3,2.5,Math.cos(s.light*rad)*3);E.rim.position.set(-Math.sin(s.light*rad)*3,1.6,-3);E.rim.intensity=2.4*cl(s.rim,0,2);
     const tc=new THREE.Color(...s.tint.map(v=>v/255)),wa=cl(s.wire),em=Math.max(0,s.emit);
     E.mats.forEach(q=>{const m=q.m;if(q.c){m.color.copy(q.c).lerp(tc,cl(s.tintA))}m.transparent=q.tr||wa>.01;m.opacity=q.op*(1-.85*wa);m.depthWrite=q.dw&&wa<.5;if(q.em)m.emissiveIntensity=q.ei*em});
     E.wires.forEach(x=>{x.visible=wa>.01;x.material.opacity=.55*wa;x.material.color.setRGB(s.wirec[0]/255,s.wirec[1]/255,s.wirec[2]/255)});
     l3Use(E,look,s,o.stat?0:T);if(look==='holo'&&s.hud>.01)l3Hud(g,s,w,h,o.stat?0:T,al*alpha*cl(s.hud),lookCol(s,'holo'),true);
     if(s.parts&&E.teile){m3Teile(g,R,E,s,cam,W,H,al*alpha,look);return}
-    try{R.r.render(E.sc,cam);g.globalAlpha=al*alpha;m3Put(g,R,W,H,s.x,s.y,w,h,s.fade)}catch(e){}
+    let B=null;if(E.stk){const to=o.to||s;/* Beschriftungen zuerst planen: Das stellt das Modell kurz um */const view=q=>m3View(E,q,src,w,h,o.spin,k);if(to.labels&&(to.labels===true||to.labels.length)&&key===want){BAU.planOf(E,{...to,src},g,q=>m3View(E,q,src,w,h,0,1),R);R.r.setViewport(0,0,W,H);R.r.setScissor(0,0,W,H);R.r.setScissorTest(true);l3Use(E,look,s,o.stat?0:T)}
+      B=BAU.vor(E,s,to,M,o.stat||reduced||o.t>=60&&!o.dt?-1:o.dt||0,T);if(E.dyn)E.dyn.vor(E,s,to,B,B.dt,o);view(B.s);BAU.stellen(E,B.s,B.p,s.bg);BAU.fluss(E,s);if(E.dyn)E.dyn.stellen(E,B);if(look==='holo'||look==='ink')E.stk.forEach(t=>{if(t.v<.5)t.g.visible=false})}
+    try{R.r.render(E.sc,cam);g.globalAlpha=al*alpha;m3Put(g,R,W,H,s.x,s.y,w,h,s.fade,0,B?s.fadel*cl((B.s._z-1)*4):0)}catch(e){}
     if(look==='holo'&&s.hud>.01)l3Hud(g,s,w,h,o.stat?0:T,al*alpha*cl(s.hud),lookCol(s,'holo'));
+    if(B&&key===want){const to=o.to||s;BAU.schilder(g,E,B,s,{...to,src},cam,al*alpha,o,q=>m3View(E,q,src,w,h,0,1),R);if(E.dyn)E.dyn.ueber(g,E,B,B.s,to,cam,al*alpha,o)}
     /* Lichtschein um leuchtende Teile (Glühbirne an, Flamme), wie ein Blendenfleck in der Kamera */
     if(s.bloom>.01&&E.glowAt){const p=E.glowAt.clone().applyMatrix4(E.piv.matrixWorld).project(cam),gx=s.x-w/2+(p.x*.5+.5)*w,gy=s.y-h/2+(-p.y*.5+.5)*h;
       g.save();g.globalCompositeOperation='lighter';g.globalAlpha=al*alpha*cl(s.bloom);glow(g,gx,gy,Math.min(w,h)*.55,s.bloomc,1);glow(g,gx,gy,Math.min(w,h)*.16,s.bloomc,1);g.restore()}};

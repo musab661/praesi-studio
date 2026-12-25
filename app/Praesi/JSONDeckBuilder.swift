@@ -153,6 +153,14 @@ enum JSONDeckBuilder {
     static func libraryRefs(_ spec: [String: Any], object: String?) -> Set<String> {
         var refs = Set(objectStates(spec).compactMap { $0["src"] as? String }.filter { $0.hasPrefix("lib:") })
         if object == "earth" { refs.formUnion(earthTextures) }
+        // 3D-Baukasten ("models"): fertige Dateien ("file": "lib:NAME") und die Wortliste des Vektorraums
+        for case let model as [String: Any] in (spec["models"] as? [String: Any] ?? [:]).values {
+            if let file = model["file"] as? String, file.hasPrefix("lib:") { refs.insert(file) }
+            if model["kind"] as? String == "vectors" {
+                let lang = (model["lang"] as? String) ?? (spec["lang"] as? String) ?? "de"
+                refs.insert(lang.lowercased().hasPrefix("de") ? "lib:worte-de" : "lib:worte-en")
+            }
+        }
         return refs
     }
 
@@ -242,7 +250,7 @@ enum JSONDeckBuilder {
         func libraryData(_ ref: String) -> String? {
             let name = String(ref.dropFirst(4))
             guard ref.hasPrefix("lib:"), name.range(of: #"^[a-z0-9-]+$"#, options: .regularExpression) != nil else { return nil }
-            for (ext, mime) in [("glb", "model/gltf-binary"), ("jpg", "image/jpeg")] {
+            for (ext, mime) in [("glb", "model/gltf-binary"), ("jpg", "image/jpeg"), ("bin", "application/octet-stream")] {
                 if let data = try? Data(contentsOf: dir.appendingPathComponent("library/\(name).\(ext)")) {
                     return "data:\(mime);base64," + data.base64EncodedString()
                 }

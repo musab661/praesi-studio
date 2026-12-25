@@ -755,6 +755,129 @@
     "rotY": -14,
     "rotX": 10
    }
+  },
+  "herz": {
+   "file": "herz.glb",
+   "title": "Herz (zum Aufschneiden und Zerlegen)",
+   "topics": [
+    "Biologie",
+    "Medizin",
+    "Anatomie",
+    "Kreislauf",
+    "Sport"
+   ],
+   "source": "https://dbarchive.biosciencedbc.jp/en/bodyparts3d/",
+   "authors": [
+    "The Database Center for Life Science"
+   ],
+   "license": "CC BY 4.0",
+   "view": {
+    "rotY": 0,
+    "rotX": 0,
+    "credit": {
+     "title": {
+      "de": "BodyParts3D 4.0, 3D-Modell des Herzens (vereinfacht), Lizenz CC BY 4.0",
+      "en": "BodyParts3D 4.0, 3D model of the heart (simplified), licence CC BY 4.0"
+     },
+     "author": "The Database Center for Life Science",
+     "site": "BodyParts3D",
+     "url": "https://dbarchive.biosciencedbc.jp/en/bodyparts3d/",
+     "accessed": "2026-12-25"
+    },
+    "parts": {
+     "kammern": {
+      "name": {
+       "de": "Herzkammern",
+       "en": "Ventricles"
+      }
+     },
+     "vorhof-links": {
+      "name": {
+       "de": "Linker Vorhof",
+       "en": "Left atrium"
+      }
+     },
+     "vorhof-rechts": {
+      "name": {
+       "de": "Rechter Vorhof",
+       "en": "Right atrium"
+      }
+     },
+     "aorta": {
+      "name": {
+       "de": "Aorta",
+       "en": "Aorta"
+      }
+     },
+     "lungenarterie": {
+      "name": {
+       "de": "Lungenarterie",
+       "en": "Pulmonary artery"
+      }
+     },
+     "lungenvenen": {
+      "name": {
+       "de": "Lungenvenen",
+       "en": "Pulmonary veins"
+      }
+     },
+     "hohlvene-oben": {
+      "name": {
+       "de": "Obere Hohlvene",
+       "en": "Superior vena cava"
+      }
+     },
+     "hohlvene-unten": {
+      "name": {
+       "de": "Untere Hohlvene",
+       "en": "Inferior vena cava"
+      }
+     },
+     "kranzarterien": {
+      "name": {
+       "de": "Herzkranzarterien",
+       "en": "Coronary arteries"
+      }
+     },
+     "kranzvenen": {
+      "name": {
+       "de": "Herzkranzvenen",
+       "en": "Cardiac veins"
+      }
+     },
+     "mitralklappe": {
+      "name": {
+       "de": "Mitralklappe",
+       "en": "Mitral valve"
+      }
+     },
+     "trikuspidalklappe": {
+      "name": {
+       "de": "Trikuspidalklappe",
+       "en": "Tricuspid valve"
+      }
+     },
+     "aortenklappe": {
+      "name": {
+       "de": "Aortenklappe",
+       "en": "Aortic valve"
+      }
+     },
+     "pulmonalklappe": {
+      "name": {
+       "de": "Pulmonalklappe",
+       "en": "Pulmonary valve"
+      }
+     },
+     "papillarmuskeln": {
+      "name": {
+       "de": "Papillarmuskeln",
+       "en": "Papillary muscles"
+      }
+     }
+    }
+   },
+   "kb": 1250
   }
  }
 }

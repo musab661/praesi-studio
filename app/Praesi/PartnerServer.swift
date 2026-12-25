@@ -23,7 +23,7 @@ final class PartnerServer {
     let code = String(Int.random(in: 1000...9999))
     private(set) var status: Status = .starting
     var connectedDevices: Int { eventClients.count }
-    /// Darf der Partner weiterschalten (Folie, Umfrage, Video)? Sonst sieht er nur mit.
+    /// Darf der Partner weiterschalten (Folie, Umfrage, Video, Wörter)? Sonst sieht er nur mit.
     var allowControl = true
 
     /// Aktueller Stand der Präsentation (für den Start des Partners und für Antworten auf "ask")
@@ -357,7 +357,7 @@ final class PartnerServer {
             // Jemand kommt dazu und fragt nach dem Stand: sofort antworten
             sendToEventClients("data: \(stateMessage())\n\n")
         }
-        if ["state", "poll", "video"].contains(type) && !allowControl {
+        if ["state", "poll", "video", "live"].contains(type) && !allowControl {
             // Nur zuschauen: Der Partner springt zurück auf den aktuellen Stand
             sendToEventClients("data: \(stateMessage())\n\n")
             return
@@ -374,6 +374,7 @@ final class PartnerServer {
             object["h"] = yes
             object["c"] = total
         }
+        if !state.live.isEmpty { object["live"] = state.live }
         if let deckID { object["deck"] = deckID }
         guard let data = try? JSONSerialization.data(withJSONObject: object),
               let json = String(data: data, encoding: .utf8) else { return "{}" }

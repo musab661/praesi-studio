@@ -32,6 +32,7 @@ const UIL=/^de/i.test(window.__praesiUI||navigator.language||'de')?'de':'en',UI_
   'Text größer':'Larger text',
   'Uhr auf 0':'Reset clock',
   'Ja-Stimmen':'Yes votes',
+  'Wörter eingeben':'Enter words','Wort eingeben':'Enter a word','Zeigen':'Show','Wörter der Folie':'Words of the slide','Leeren':'Clear','Fertig':'Done','Entfernen':'Remove','„{0}“ steht nicht in der Wortliste.':'“{0}” is not in the word list.','Meinst du':'Did you mean','Höchstens 8 Wörter. Tippe auf ×, um eins zu entfernen.':'8 words at most. Tap × to remove one.','Das erste Wort ist der Vergleich. Tippe auf ein anderes, um damit zu vergleichen.':'The first word is the reference. Tap another one to compare with it.','Die Wortliste lädt noch.':'The word list is still loading.',
   'Klasse':'Class',
   'Zurück':'Back',
   'Weiter':'Next',
@@ -138,8 +139,8 @@ if(QS.length&&!Core.htmlSlides){const show0=Core.show.bind(Core),stat0=Core.rend
   const off=(st,anim)=>{st.classList.remove('q-on');st.querySelectorAll(':scope>.q-over').forEach(q=>{q._gone=true;if(!anim||reduced){q.remove();return}glide(q,'q',{o:0},{duration:600,easing:EZ.out,done:()=>q.remove()})})};
   Core.show=(st,i,dir,k,now)=>{if(isQ(i)){over(st,i,!now,dir);return null}const was=!!st.querySelector(':scope>.q-over'),key=i+':'+(k||0);off(st,!now);if(was&&st._qb===key)return null;st._qb=key;return show0(st,i,dir,k,now)};
   Core.renderStatic=(st,i,k)=>{off(st,false);if(isQ(i)){stat0(st,base,stepsOf(base));over(st,i,false);return}stat0(st,i,k)}}
-/* Startposition von außen (App lädt eine Ansicht mitten im Vortrag neu): window.__praesiStart={idx,step,h,c} */
-{const s0=window.__praesiStart;if(s0&&Number.isInteger(s0.idx)&&s0.idx>=0&&s0.idx<Core.slides.length){state={idx:s0.idx,step:Math.min(Math.max(0,s0.step|0),stepsOf(s0.idx))};if(typeof s0.c==='number')poll={c:s0.c,h:Math.max(0,Math.min(s0.c,s0.h|0))}}}
+/* Startposition von außen (App lädt eine Ansicht mitten im Vortrag neu): window.__praesiStart={idx,step,h,c,live} */
+{const s0=window.__praesiStart;if(s0&&Number.isInteger(s0.idx)&&s0.idx>=0&&s0.idx<Core.slides.length){state={idx:s0.idx,step:Math.min(Math.max(0,s0.step|0),stepsOf(s0.idx))};if(typeof s0.c==='number')poll={c:s0.c,h:Math.max(0,Math.min(s0.c,s0.h|0))};if(s0.live&&typeof BAU!=='undefined')BAU.LIVE.w=s0.live}}
 const stages=new Set();
 const ro=new ResizeObserver(()=>stages.forEach(fit));
 function fit(st){const b=st.parentElement;if(!b)return;const s=Math.min(b.clientWidth/1920,b.clientHeight/1080)||.01;st.style.transform=`translate(-50%,-50%) scale(${s})`;if(st._redraw)st._redraw()}
@@ -390,6 +391,7 @@ function renderPres(now){
   $('#count').textContent=U('Folie {0} von {1}',i+1,Core.slides.length)+(stepsOf(i)?U(', Klick {0} von {1}',k,stepsOf(i)):'');
   $('#stitle').textContent=slideTitle(i);
   $('#pollCtl').style.display=Core.slides[i].poll?'flex':'none';$('#pollH').textContent=poll.h;$('#pollC').textContent=poll.c;
+  liveCtl();
   $('#vidBtn').style.display=Core.video?'':'none';
   document.documentElement.style.setProperty('--nfs',Math.round(nfsNow()*.62)+'px');
   showNotes();showFaq();tick();
@@ -447,6 +449,26 @@ function tick(){const e=secs(),t=$('#timer');t.textContent=clk(e);t.classList.to
   if(m!==pMode){pMode=m;if(PLAN.opt)showNotes()}}
 function toggleTimer(force){const on=force===undefined?!tRun:force;if(on===tRun)return;if(on)tStart=Date.now();else tAcc+=Date.now()-tStart;tRun=on;tick()}
 function setPoll(h,c){c=Math.max(4,Math.min(40,c));poll={c,h:Math.max(0,Math.min(c,h))};renderPres();send({type:'poll',h:poll.h,c:poll.c})}
+/* ---------- Wörter live eingeben (3D-Vektorraum, bau.js) ----------
+   Nur auf Folien, auf denen ein Vektorraum steht. Die Wörter gehen wie die Umfrage an alle Ansichten: {type:'live', i: Folie, w: [Wörter] | null (wieder die Wörter der Folie)} */
+const liveOn=()=>typeof BAU!=='undefined'&&Core.slides[state.idx]&&Core.slides[state.idx].live;
+/* Was steht gerade da? Live eingegebene Wörter, sonst die der Folie bei diesem Klick */
+const liveNow=()=>{const i=state.idx;if(BAU.LIVE.w[i])return BAU.LIVE.w[i].slice();const o=Core.slides[i].obj,s=typeof o==='function'?o(state.step):o;return BAU.woerter(BAU.worte(liveOn()),{words:s&&s.words},i)};
+function setLive(w){BAU.LIVE.set(state.idx,w);send({type:'live',i:state.idx,w});liveCtl()}
+function liveCtl(){const on=!!liveOn(),P=$('#live');$('#liveBtn').style.display=on?'':'none';if(!on){if(!P.hidden)liveShut();return}if(P.hidden)return;
+  const L=liveNow(),W=$('#liveW');W.replaceChildren(...L.map((w,j)=>{const s=el('span',j?'':'ref'),b=el('button','',w),x=el('button','x','×');b.type=x.type='button';x.setAttribute('aria-label',U('Entfernen')+' '+w);b.onclick=()=>setLive([w,...liveNow().filter(q=>q!==w)]);x.onclick=()=>setLive(liveNow().filter(q=>q!==w));s.append(b,x);return s}));
+  $('#liveBack').style.visibility=BAU.LIVE.w[state.idx]?'':'hidden'}
+const liveTip=(t,L=[])=>{const e=$('#liveTip');e.replaceChildren(...(t?[el('span','',t)]:[]),...L.map(w=>{const b=el('button','tbtn',w);b.type='button';b.onclick=()=>liveAdd(w);return b}))};
+function liveAdd(t){const q=BAU.worte(liveOn()),f=$('#liveIn');if(!q.ok){liveTip(U('Die Wortliste lädt noch.'));return}const w=BAU.wort(q,t),L=liveNow();
+  if(!w){const r=BAU.rat(q,t);liveTip(U('„{0}“ steht nicht in der Wortliste.',t.trim())+(r.length?' '+U('Meinst du'):''),r);return}
+  if(!L.includes(w)&&L.length>=8){liveTip(U('Höchstens 8 Wörter. Tippe auf ×, um eins zu entfernen.'));return}
+  f.value='';liveTip(L.length?U('Das erste Wort ist der Vergleich. Tippe auf ein anderes, um damit zu vergleichen.'):'');if(!L.includes(w))setLive([...L,w])}
+function liveShut(){$('#live').hidden=true;$('#liveBtn').classList.remove('on');$('#liveIn').blur();/* Safari schiebt die Seite für die Tastatur hoch */scrollTo(0,0)}
+function liveInit(){const f=$('#liveIn');f.placeholder=U('Wort eingeben');f.setAttribute('aria-label',U('Wort eingeben'));
+  $('#liveBtn').onclick=()=>{if(!$('#live').hidden){liveShut();return}$('#live').hidden=false;$('#liveBtn').classList.add('on');BAU.worte(liveOn());liveTip('');liveCtl();f.focus()};
+  $('#liveF').onsubmit=e=>{e.preventDefault();if(f.value.trim())liveAdd(f.value)};f.onblur=()=>scrollTo(0,0);
+  f.oninput=()=>{const q=liveOn()&&BAU.worte(liveOn()),t=f.value.trim();if(!q||!q.ok||t.length<2){liveTip('');return}const w=BAU.wort(q,t);liveTip('',w&&w.toLowerCase()===t.toLowerCase()?[]:BAU.rat(q,t))};
+  $('#liveBack').onclick=()=>{liveTip('');setLive(null)};$('#liveClear').onclick=()=>{liveTip('');setLive([])};$('#liveClose').onclick=liveShut;addEventListener('praesi-worte',()=>{if(mode==='presenter')liveCtl()})}
 /* Farben der Präsentation für die Bedienung: Schrift auf dem Akzent (Weiter-Knopf) schwarz oder weiß, Akzent als Schrift nur mit genug Kontrast */
 function themeUI(){const cv=document.createElement('canvas').getContext('2d'),cs=getComputedStyle(document.documentElement);
   const rgb=v=>{cv.fillStyle='#000';cv.fillStyle=v.trim()||'#000';const h=cv.fillStyle;if(h[0]==='#')return[1,3,5].map(j=>parseInt(h.slice(j,j+2),16));const m=h.match(/[\d.]+/g)||[0,0,0];return m.slice(0,3).map(Number)};
@@ -478,10 +500,10 @@ function startPresenter(){
   $('#qa').onclick=e=>{if(e.target.id==='qa'||e.target.id==='qaClose')$('#qa').style.display='none'};
   const sp=Core.speakers||[],ws=$('#who');if(sp.length){ws.style.display='';ws.append(new Option(U('Skript: alle'),''),...sp.map(s=>new Option(U('Skript: {0}',s),s)));ws.value=sp.includes(who)?who:'';who=ws.value;
     ws.onchange=()=>{who=ws.value;try{localStorage.setItem('praesi-who-'+Core.id,who)}catch(_){}showNotes()}}else who='';
-  renderPres();
+  liveInit();renderPres();
   let rz=0;const RO=new ResizeObserver(()=>{cancelAnimationFrame(rz);rz=requestAnimationFrame(()=>{showNotes();showFaq()})});RO.observe($('#say'));RO.observe($('#faq'));
   let sx=null;p.addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});
-  p.addEventListener('touchend',e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx;sx=null;if(e.target.closest('#notes,#nnote,#qcards,#faq,.p-tools,button'))return;if(dx<-60){toggleTimer(true);go(nextOf(state))}else if(dx>60)go(prevOf(state))});
+  p.addEventListener('touchend',e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx;sx=null;if(e.target.closest('#notes,#nnote,#qcards,#faq,.p-tools,#live,button'))return;if(dx<-60){toggleTimer(true);go(nextOf(state))}else if(dx>60)go(prevOf(state))});
   /* Erst fragen, ob schon jemand vorträgt (z. B. Partner kommt mitten im Vortrag dazu). Nur wenn niemand antwortet, gilt der eigene Stand. */
   send({type:'ask'});setTimeout(()=>{if(!synced)sendState()},700);
 }
@@ -506,9 +528,12 @@ const NATIVE=!!(window.webkit&&window.webkit.messageHandlers&&window.webkit.mess
 if(!NATIVE)try{bc=new BroadcastChannel('praesi-'+Core.id);bc.onmessage=e=>handle(e.data)}catch(_){}
 fetch('sync/ping',{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{if(t.trim()==='ok'){server=true;const es=new EventSource('sync/events');es.onopen=()=>{sseOk=true};es.onerror=()=>{sseOk=false};es.onmessage=e=>{try{handle(JSON.parse(e.data))}catch(_){}}}}).catch(()=>{});
 function send(m){m.from=ID;m.deck=Core.id;try{bc&&bc.postMessage(m)}catch(_){}try{if(NATIVE)window.webkit.messageHandlers.praesi.postMessage(JSON.stringify(m))}catch(_){}if(server)fetch('sync/msg',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(m)}).catch(()=>{})}
-function sendState(){send({type:'state',idx:state.idx,step:state.step,h:poll.h,c:poll.c})}
+const liveAll=()=>typeof BAU!=='undefined'&&Object.keys(BAU.LIVE.w).length?{live:BAU.LIVE.w}:{};
+function sendState(){send({type:'state',idx:state.idx,step:state.step,h:poll.h,c:poll.c,...liveAll()})}
 function handle(m){if(!m||m.from===ID||(m.deck&&m.deck!==Core.id))return;
   if((m.type==='state'||m.type==='poll')&&typeof m.c==='number'){const ch=m.h!==poll.h||m.c!==poll.c;poll={h:m.h,c:m.c};if(ch&&mode==='audience'&&Core.pollChanged)Core.pollChanged(aStage);if(ch&&mode==='presenter'&&m.type==='poll')renderPres()}
+  /* Live-Wörter: einzeln beim Eintippen, komplett mit jedem Stand (für Geräte, die später dazukommen) */
+  if(typeof BAU!=='undefined'){if(m.type==='live'&&Number.isInteger(m.i)){BAU.LIVE.set(m.i,Array.isArray(m.w)?m.w.map(String).slice(0,8):null);if(mode==='presenter')liveCtl()}else if(m.type==='state'&&m.live&&typeof m.live==='object'&&BAU.LIVE.alle(m.live)&&mode==='presenter')liveCtl()}
   if(m.type==='state'){synced=true;if(m.idx!==state.idx||(m.step||0)!==state.step)apply({idx:m.idx,step:m.step||0})}
   else if(m.type==='hello')peers[m.role]=Date.now();
   else if(m.type==='ask'){if(mode==='presenter')sendState()}
@@ -521,11 +546,11 @@ function status(){const ok=Date.now()-(peers.audience||0)<5000,a=$('#stAud'),way
   a.textContent=U(ok?'Publikum verbunden':'Publikum nicht verbunden');a.className='chip '+(ok?'ok':'bad');a.title=U('Weg: {0}',way);$('#stWay').textContent=U('Weg: {0}',way)}
 let wl=null;async function wake(){try{wl=await navigator.wakeLock.request('screen')}catch(_){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&mode)wake()});
-document.addEventListener('keydown',e=>{if(!mode||mode==='pdf')return;if(['ArrowRight','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();if(mode==='presenter')toggleTimer(true);go(nextOf(state))}else if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){e.preventDefault();go(prevOf(state))}});
+document.addEventListener('keydown',e=>{if(!mode||mode==='pdf')return;/* Beim Tippen schaltet keine Taste weiter */if(e.target&&e.target.closest&&e.target.closest('#live')){if(e.key==='Escape')liveShut();return}if(['ArrowRight','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();if(mode==='presenter')toggleTimer(true);go(nextOf(state))}else if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){e.preventDefault();go(prevOf(state))}});
 const ready=(document.fonts&&document.fonts.load?Promise.all((Core.fonts||[]).map(f=>document.fonts.load(f))):Promise.resolve()).catch(()=>{});
 $('#goAud').onclick=()=>ready.then(startAudience);$('#goPres').onclick=()=>ready.then(startPresenter);$('#goPdf').onclick=()=>{history.replaceState(null,'','#pdf');ready.then(startPDF)};
 $('#startHint').textContent=U(bc?'Zwei Fenster im selben Safari verbinden sich direkt. Andere Geräte brauchen den Server auf deinem PC.':'Dieser Browser kann keine zwei Fenster direkt verbinden.');
 if(location.hash==='#publikum')ready.then(startAudience);else if(location.hash==='#referent')ready.then(startPresenter);else if(location.hash==='#pdf')ready.then(startPDF);
 /* Lesezugang für die automatische Prüfung (engine/check.py) */
-window.__praesi={core:Core,fx:typeof FX==='undefined'?null:FX,busy:()=>{const st=aStage||cStage;return Core.busy&&st?Core.busy(st):MO.busy()},get state(){return{idx:state.idx,step:state.step}},get mode(){return mode},lang:LANG,quellen:QS,sourcesTitle:Core.sourcesTitle||QL.h,
+window.__praesi={core:Core,fx:typeof FX==='undefined'?null:FX,busy:()=>{const st=aStage||cStage;return Core.busy&&st?Core.busy(st):MO.busy()},get state(){return{idx:state.idx,step:state.step}},get mode(){return mode},get live(){return typeof BAU==='undefined'?null:{w:BAU.LIVE.w,ok:!!liveOn()&&BAU.worte(liveOn()).ok}},lang:LANG,quellen:QS,sourcesTitle:Core.sourcesTitle||QL.h,
   sources:()=>(Core.sources||[]).map(s=>{const e=qEntry(s);return{...e,text:qText(e)}})};
