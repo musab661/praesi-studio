@@ -1,6 +1,6 @@
 /* @style {"fonts": ["bricolage"], "preload": ["700 100px Bricolage", "500 40px Bricolage"]} */
 /* Echte, blasse Landkarte, über die geflogen wird, mit roter Route von Ort zu Ort. Passt zu: Erdkunde, Länder, Reisen, Klima, Natur, Migration, Entdecker, Handelswege */
-:root{--bg:#DCE8EA;--see:#DCE8EA;--w1:#E2ECEE;--w2:#E9F1F2;--netz:#CFDFE2;--land:#F8F6F0;--hell:#F3DDA6;--rand:#C3CBC4;--ink:#14323B;--mute:#46626B;--soft:#506A72;--accent:#B53A2B;--startbg:#DCE8EA;--startink:#14323B;--fd:Bricolage;--fdw:750;--fb:Bricolage;--h-track:-.03em}
+:root{--bg:#CBDEE3;--see:#CBDEE3;--w1:#D6E5E9;--w2:#E2EDEF;--netz:#BDD3D9;--land:#F8F6F0;--hell:#F3DDA6;--rand:#B3BEB6;--ink:#14323B;--mute:#46626B;--soft:#506A72;--accent:#B53A2B;--startbg:#CBDEE3;--startink:#14323B;--fd:Bricolage;--fdw:750;--fb:Bricolage;--h-track:-.03em}
 /* Mit "wild": true kräftige Karte und Text auf Schildern */
 :root:where(.wild){--bg:#A9CFD6;--see:#A9CFD6;--w1:#BADAE0;--w2:#CBE5E9;--netz:#8FBCC5;--land:#F4F1E4;--hell:#FFD36B;--rand:#8A9A8C;--soft:#7C949B;--accent:#D7372C;--startbg:#A9CFD6}
 :root:not(.wild) .d-karte :is(.gr,.hd){font-weight:660}:root:not(.wild) .d-karte .zahl{font-weight:660}

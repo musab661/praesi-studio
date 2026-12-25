@@ -57,7 +57,7 @@ init(st){return{st}},
 show(st,S,id,L,i,k,dir,first){st._dir=first?0:dir;S.i=i;S.k=k;return 3},
 update(st,S,id,L,s,t,T,dt){alle(S,dt,!dt||reduced)},
 paint(g,S){g.fillStyle=K.css(S.C||(S.C=DESIGN.col('--tisch')));g.fillRect(0,0,1920,1080);if(!S.st)return;
-  /* weicher Schatten des Blatts auf dem Tisch */for(const e of S.st.querySelectorAll(':scope>.slide'))if(e._f)for(const p of e._f.E){if(!p.vis)continue;const q=[[p.x,p.y],[p.x+p.w,p.y],[p.x+p.w,p.y+p.H],[p.x,p.y+p.H]].map(([x,y])=>{if(!p.W)return[x,y];const v=p.W.transformPoint(new DOMPoint(x,y,0,1));return[v.x/v.w,v.y/v.w]});g.save();g.translate(4,10);g.lineJoin='round';g.beginPath();q.forEach((v,j)=>j?g.lineTo(v[0],v[1]):g.moveTo(v[0],v[1]));g.closePath();for(const[w,a]of[[44,.03],[30,.04],[18,.05],[8,.07]]){g.strokeStyle=`rgba(24,32,44,${a})`;g.lineWidth=w;g.stroke()}g.restore()}},
+  /* weicher Schatten des Blatts auf dem Tisch. Ein Feld, das sich wegklappt, nimmt seinen Schatten vorher mit */for(const e of S.st.querySelectorAll(':scope>.slide'))if(e._f)for(const p of e._f.E){if(!p.vis)continue;const q=[[p.x,p.y],[p.x+p.w,p.y],[p.x+p.w,p.y+p.H],[p.x,p.y+p.H]].map(([x,y])=>{if(!p.W)return[x,y];const v=p.W.transformPoint(new DOMPoint(x,y,0,1));return[v.x/v.w,v.y/v.w]});g.save();g.translate(4,10);g.lineJoin='round';g.beginPath();q.forEach((v,j)=>j?g.lineTo(v[0],v[1]):g.moveTo(v[0],v[1]));g.closePath();for(const[w,a]of[[44,.03],[30,.04],[18,.05],[8,.07]]){g.strokeStyle=`rgba(24,32,44,${a*K.clamp((89.9-p.a)/14)})`;g.lineWidth=w;g.stroke()}g.restore()}},
 stat(S,id,L,i,k){S.i=i;S.k=k;if(S.st)alle(S,0,true)}}),
 way(){return{base:0,
 /* Gedrucktes ist mit dem Feld da. Nur Quellen und Quellenangaben blenden ein */

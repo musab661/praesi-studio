@@ -62,7 +62,9 @@ function bits(W){if(!X_.wild)return[];const r=K.rng(23),L=[];for(let i=0;i<W.n;i
 /* ---------- Text und Licht ---------- */
 const texts=el=>[...el.querySelectorAll('.d-b')];
 /* Licht: Ein weicher Kreis geht vom Lot aus und macht den Text sichtbar */
-const shine=(e,x,ox)=>{e._l=x;let v='';if(x<.9999){const R=Math.hypot(e.offsetWidth,e.offsetHeight/2)+260,r=x*R;v=`radial-gradient(circle at ${ox}px 50%,#000 ${Math.max(0,r-240).toFixed(1)}px,transparent ${Math.max(.1,r).toFixed(1)}px)`}e.style.webkitMaskImage=v;e.style.maskImage=v};
+/* Weite des Lichts nach der wirklichen Breite des Textes, sonst rast es bei kurzen Zeilen über sie hinweg */
+const breit=e=>{if(e._bw)return e._bw;const r=document.createRange();r.selectNodeContents(e);const w=r.getBoundingClientRect().width/(e.getBoundingClientRect().width||1)*e.offsetWidth;return e._bw=Math.min(e.offsetWidth,w||e.offsetWidth)};
+const shine=(e,x,ox)=>{e._l=x;let v='';if(x<.9999){const R=Math.hypot(breit(e)+90,e.offsetHeight/2)+250,r=x*R;v=`radial-gradient(circle at ${ox}px 50%,#000 ${Math.max(0,r-240).toFixed(1)}px,transparent ${Math.max(.1,r).toFixed(1)}px)`}e.style.webkitMaskImage=v;e.style.maskImage=v};
 const light=(e,to,dur,o)=>{const ox=e.style.textAlign==='right'?e.offsetWidth+90:-90;return flow(e,'licht',to,dur,x=>shine(e,x[0],ox),o)};
 const lift=(sec,k)=>{for(const e of sec.querySelectorAll('.d-b[data-ys]')){const y=e.dataset.ys.split(',').map(Number),to=y[Math.min(k,y.length-1)];if(e._y===to)continue;const now=e._y==null||sec._still;e._y=to;flow(e,'y',to,now?0:1200,x=>{e.style.top=x[0].toFixed(2)+'px'},{ease:DROP})}};
 const focus=(sec,q,now)=>{for(const e of sec.querySelectorAll('.d-b[data-foc]')){const f=q.foc||0,to=f&&+e.dataset.foc!==f?.8:1;if(e._fo===to)continue;const first=e._fo==null;e._fo=to;glide(e.firstElementChild,'dim',{o:to},{duration:first||now?0:700,easing:EZ.in,flat:true})}};
@@ -120,7 +122,7 @@ paint(g,S,L,t,T,stat){const W=W0,cy=S.y,ox=S.lx,css=K.css,AC=S.ac||(S.ac=DESIGN.
 way:()=>({base:900,
 /* Beim Folienwechsel liegt der Text schon in seiner Schicht. Nur auf einen Klick (und ganz am Anfang) macht das Licht ihn sichtbar */
 in(e,dl,dir,first){if(!e.classList.contains('d-b')){if(first)glide(e,'in',{},{from:{o:0},duration:500,delay:dl,flat:true});return}if(first===false)return;const F=e._flow&&e._flow.licht;light(e,1,first?1500:1000,{from:F&&F.on?undefined:0,dl:first?dl*.7:dl,ease:SHINE})},
-out(e){light(e,0,420,{ease:K.bez(.5,0,.8,.5),done(){fade(e,false,0,0)}})},
+out(e){light(e,0,500,{ease:K.bez(.45,0,.55,1),done(){fade(e,false,0,0)}})},
 leave(){},back(){},
 still(st,el,i,k){el._still=true;lift(el,k);focus(el,DESIGN.stOf(i,k),true);el._still=false;/* Beim Vergleich rückt die ganze Folie mit dem Lot */const dx=DESIGN.stOf(i,k).lx-X_.home[i];el._t=null;el.style.transform=dx?`translate(${dx}px,0)`:''},
 step(st,el,k){lift(el,k);focus(el,DESIGN.stOf(el._i,k))}})

@@ -9,7 +9,7 @@ Zuerst lesen, wenn du an diesem Auftrag weiterarbeitest. Immer nur **eine Phase 
 | 3 | Wirklich verschiedene Stile | fertig, PR 14 gemergt (23.12.2026) |
 | 3b | Galerie aufräumen: alte 28 raus, zehn neue Designs, Kategorien, „Schlicht“ | fertig, PR 14 gemergt (23.12.2026), Musab: „gefallen mir an sich, sind aber nicht endgültig“ |
 | 3c | Galerie nach Aussehen sortieren, 6 Vorlagen pro Kategorie | Runde 1 (Schlicht, Bewegte Formen, je 6): gebaut und in der Cloud geprüft, iPad-Test von Musab offen. Runde 2, Teil 1 (PR 17) gemergt, Rückmeldung dazu in PR 18. Runde 2: Liste am 24.12. freigegeben, eine Kategorie nach der anderen. Papier & Handgemacht (6) und das zerlegbare 3D-Modell gebaut, iPad-Test offen. PR 18 gemergt. Laut & Plakativ (6, PR 19) gemergt, iPad-Test offen. Digital (6) gebaut, iPad-Test offen. Danach: der Rest von Kamera & Raum (Zoom, Museum) |
-| 3d | Vorlagen beruhigen, „Digital“ wird „Technologie“ | Schritt a freigegeben, Schritt b (Technologie, Papierschnitt) gebaut am 24.12.2026, wartet auf Musabs iPad-Test. Schritt c erst nach seinem Go. PR 20 nicht mergen, Umbau auf demselben Branch. Zoom, Museum und Phase 4 pausieren |
+| 3d | Vorlagen beruhigen, „Digital“ wird „Technologie“ | Schritt a freigegeben, Schritt b (Technologie, Papierschnitt) und Schritt c, Runde 1 (Schlicht, Bewegte Formen) mit PR 20 am 25.12.2026 gemergt. Runde 2 (Papier & Handgemacht, Kamera & Raum) gebaut am 25.12.2026. iPad-Test von Musab offen. Zoom, Museum und Phase 4 pausieren |
 | 4 | Interaktive 3D-Modelle | pausiert, bis 3d fertig ist, erst nach Musabs Go |
 | 5 | Skill praesi-studio anpassen, zwei Test-Präsentationen | offen |
 
@@ -376,16 +376,15 @@ In den Vorlagen ist insgesamt zu viel los (Farben, Kontrast, großer Text, Objek
 - nur auf Wunsch: chat, editor, desktop, pixel, anzeigetafel
 - fertig in Schritt b: netz, netz3d, schichten, cockpit (heißt in der Galerie „Leuchtring“), leiterbahn, techhell, papierschnitt
 - fertig in Schritt c, Runde 1 (Schlicht, Bewegte Formen): tageslicht, nachtlicht, kacheln, trennlinie, faden, tropfen (alle mit `"wild": true` für die laute Fassung), dazu die Kleinigkeiten bei klartext, gliederung, punkt, magazin und lesbarer gesagter Text bei schwarm, wellen
-- noch offen (Schritt c, Runde 2: Papier & Handgemacht, Kamera & Raum):
-  - tafel nur Kontrast; buch Text bei 5 Punkten größer; pinnwand Text auf den Zetteln größer
-  - aquarell: ein Farbfleck statt drei, blasser (wild); faltplan: wenig Gelb, Titel kleiner, Falze nicht hinter Text (wild)
-  - karte: blasser, keine Kästen hinter dem Titel, nur eine Route (wild); tiefenfahrt: Punkte kleiner, Partikel weg, feinere Skala (wild)
-  - vitrine: höchstens 3 Zeilen, sonst Liste daneben, winziger Text weg; einzelteile nur Text und Kontrast; fenster nur Kontrast
+- fertig in Schritt c, Runde 2 (Papier & Handgemacht, Kamera & Raum):
+  - ruhig als Standard, laut mit `"wild": true`: aquarell (ein blauer Fleck neben dem Text), faltplan (weißes Blatt, Gelb nur als Streifen, keine Falze hinter Text), karte (blass, Text ohne Kästen auf weichem Schleier oder Blatt, nur der Weg zum aktuellen Ort), tiefenfahrt (kleinere Schrift, keine Partikel, feines Lot)
+  - vitrine: höchstens drei Texte am Modell, ab vier eine Liste daneben; einzelteile: kleinere Schrift, besserer Kontrast; 3D unverändert. Beide ohne laute Fassung
+  - tafel, fenster: nur Kontrast; buch: Text bei 5 Punkten größer; pinnwand: größere Zettel und Schrift
 - Gilt für alle aus Schritt c: Gesagte Stichpunkte sind auf hellem Grund zu blass (gemessen 1,8:1 bis 2,4:1), Ziel mindestens 4,5:1.
 
 **Stand im Code nach Schritt b**
 - `DESIGN.grund()` in `design.js` liefert ruhige Folienvorlagen für Designs, deren Element neben dem Text steht. Schritt c kann sie mitbenutzen.
-- `"wild"`: laut auf Wunsch bei papierschnitt, cockpit, tageslicht, nachtlicht, kacheln, trennlinie, faden und tropfen, ruhig auf Wunsch (`false`) bei comic und schwerkraft.
+- `"wild"`: laut auf Wunsch bei papierschnitt, cockpit, tageslicht, nachtlicht, kacheln, trennlinie, faden, tropfen, aquarell, faltplan, karte und tiefenfahrt, ruhig auf Wunsch (`false`) bei comic und schwerkraft.
 - Behoben: `fit()` in `design.js` lief endlos, wenn die größte Schrift Kommastellen hatte. Laufband blieb dadurch bei 5 Stichpunkten hängen (steckt in jeder IPA von builds\2026-12-24-4 und -5).
 - `DESIGN.balken()` in `design.js`: Balken wechseln Platz, Länge und Farbe weich, auch von Diagramm zu Diagramm und beim Verlassen der Folie.
 
@@ -407,3 +406,8 @@ In den Vorlagen ist insgesamt zu viel los (Farben, Kontrast, großer Text, Objek
 - Nebenbei behoben: Quellenfolie von Trennlinie zeigte die Zeile „Alle Links abgerufen am …“ nicht. `previews.py` wartet jetzt, bis alle Bilder der Übersicht geladen sind.
 
 **Nicht geprüft (Runde 1):** echtes iPad und Fernseher.
+
+**Geprüft (Schritt c, Runde 2, Cloud)**
+@@PRUEF@@
+
+**Nicht geprüft (Runde 2):** echtes iPad und Fernseher.
