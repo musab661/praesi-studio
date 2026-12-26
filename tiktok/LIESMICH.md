@@ -1,20 +1,22 @@
 # TikToks für Stagelo
 
-`film.py` macht aus einer fertigen Präsentation ein Hochkant-Video (1080 × 1920, ohne Ton): oben die Folien, unten die Referentenansicht. Alles sind echte Aufnahmen der Engine.
+## Format „Dein Referat als Note 6, 4, 2, 1“
+`noten/noten.py` baut ein Hochkant-Video (1080 × 1920, 13 s, mit eigenem Ton): drei Folien, die immer besser werden, dann bildfüllend die echte Präsentation aus der Engine.
 
-- Ganzes Video: `python tiktok/film.py tiktok/skripte/kernreaktor.json video.mp4` (rund 2,5 Minuten für 20 Sekunden Video)
-- Nur einzelne Bilder: `python tiktok/film.py tiktok/skripte/kernreaktor.json --bilder 0.1,2,5 ordner`
+1. Präsentation ohne Titel und Beschriftung bauen: `noten/kernreaktor.json` nach `engine/decks/zz-qa-tiktok1.json` kopieren, dann `python engine/build.py zz-qa-tiktok1`
+2. Einzelbilder prüfen: `python tiktok/noten/noten.py decks/zz-qa-tiktok1.html x --bilder 0.1,3,6 ordner`
+3. Video: `python tiktok/noten/noten.py decks/zz-qa-tiktok1.html video.mp4` (rund 2 Minuten)
 
-Braucht ffmpeg, Pillow und die Schrift Inter unter `/usr/share/fonts/opentype/inter/`, läuft also in der Cloud, nicht auf dem Windows-PC.
+Für ein anderes Thema: Folien in `noten.html`, Klicks und Kamera oben in `noten.py`. Braucht ffmpeg, Pillow, numpy.
 
-## Regeln für ein neues Video
-1. Ein Video, eine Idee, 12 bis 20 Sekunden. Im ersten Bild steht schon etwas Interessantes, der erste Klick kommt vor 0,5 s.
-2. Schulthema, das viele kennen. Fakten nur aus einer Präsentation mit Quellen.
-3. Der Hook ist ein kurzer Satz über das Referat, nicht über „ich habe eine App gebaut“ (das erreicht App-Bauer statt Schüler).
-4. Nichts behaupten, was nicht stimmt: keine erfundenen Nutzerzahlen, Noten, Bewertungen oder Reaktionen. Musab nichts erzählen lassen, was er nicht erlebt hat.
-5. Musik und Bilder nur mit passender Lizenz. Das Video bleibt ohne Ton, den Sound wählt Musab beim Hochladen.
-6. Nicht zweimal hintereinander dasselbe Fach oder derselbe Hook.
-7. Vor dem Abgeben Bilder ansehen: Text lesbar, nichts verdeckt. Rechts und unten liegen bei TikTok Knöpfe und Beschreibung.
+## Regeln für jedes Video
+1. **Kein Erklärvideo.** Das erste Format (Folie oben, Referentenansicht unten, ruhig durchgeklickt) hat Musab am 26.12.2026 abgelehnt: kein Hook, kein Engagement.
+2. Das erste Bild muss ohne Ton und ohne Vorwissen in einer Sekunde sitzen: großes Wort, knallige Farbe, etwas, das Schüler kennen oder peinlich finden.
+3. Ein Grund, bis zum Ende zu schauen (Steigerung, Rangliste, offene Frage), alle 1 bis 2 Sekunden etwas Neues.
+4. Die Animation bildfüllend zeigen, nicht als kleine 16:9-Folie. Das Beste kommt zuletzt.
+5. Am Ende eine Frage, auf die man in einem Wort antworten kann. Höchstens 15 Sekunden.
+6. Nichts behaupten, was nicht stimmt: keine erfundenen Noten, Nutzer oder Reaktionen, nicht „live gefilmt“ schreiben.
+7. Nur eigene oder frei lizenzierte Musik und Bilder. Rechts und unten Platz für die TikTok-Knöpfe lassen.
 
 ## Hochladen
 Macht Musab selbst. TikTok sperrt Videos aus nicht geprüften Programmen auf „privat“ und lässt Programme nur für die eigenen Konten laut [Richtlinien](https://developers.tiktok.com/doc/content-sharing-guidelines) nicht zu.
