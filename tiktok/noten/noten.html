@@ -1,0 +1,49 @@
+<!doctype html><html lang="de"><meta charset="utf-8"><style>
+@font-face{font-family:A;src:url(../../engine/assets/fonts/Archivo-VF.woff2);font-weight:100 900;font-stretch:62% 125%}
+@font-face{font-family:C;src:url(../../engine/assets/fonts/ComicNeue-Bold.woff2)}
+*{box-sizing:border-box;margin:0}body{width:1080px;height:1920px;overflow:hidden;font-family:A;background:#000}
+.s{position:absolute;inset:0;visibility:hidden;overflow:hidden}
+.s.on{visibility:visible}
+#n6{background:#E5322D}#n4{background:#F2A51E}#n2{background:#1F9D61}
+.top{position:absolute;left:0;right:0;top:170px;text-align:center;color:#fff;font-weight:800;font-size:76px;letter-spacing:-.02em}
+.note{position:absolute;left:0;right:0;top:248px;text-align:center;color:#fff;font-weight:900;font-stretch:115%;font-size:250px;line-height:1;letter-spacing:-.05em}
+.on .note{animation:slam .3s cubic-bezier(.2,1.5,.4,1) both}@keyframes slam{from{transform:scale(2.6) rotate(-9deg);opacity:0}}
+#n6.on .note{animation:none}
+.f{position:absolute;left:40px;top:590px;width:1000px;height:750px;overflow:hidden;background:#fff;box-shadow:0 30px 70px #0006}
+.on .f{animation:in .35s cubic-bezier(.2,1.3,.4,1) both,zoom 2.2s linear both}@keyframes in{from{translate:0 160px;rotate:5deg}}@keyframes zoom{from{scale:1}to{scale:1.05}}
+#n6 .f{rotate:-2.5deg}#n4 .f{rotate:1.5deg}
+.dots{position:absolute;top:1430px;left:60px;right:160px;display:flex;justify-content:center;gap:28px}
+.dots b{width:104px;height:104px;border-radius:50%;border:7px solid #fff;color:#fff;font-size:58px;font-weight:900;display:grid;place-items:center;opacity:.6}
+.dots b.x{background:#fff;color:#111;opacity:1}
+/* Note 6 */
+#n6 .f{background:linear-gradient(135deg,#29f 0,#7f4 55%,#fe3 100%);font-family:C;color:#e010c0}
+#n6 h1{position:absolute;left:0;right:0;top:14px;text-align:center;font-size:104px;white-space:nowrap}
+#n6 h1 span{display:inline-block;-webkit-text-stroke:3px #222;background:linear-gradient(#f00,#fa0,#ff0,#0c0,#06f);-webkit-background-clip:text;color:transparent;filter:drop-shadow(6px 6px 0 #0007)}#n6.on h1 span{animation:fly .45s both}
+@keyframes fly{from{transform:translateY(-300px) rotate(300deg)}}
+#n6 p{position:absolute;left:24px;top:160px;width:610px;font-size:25.5px;line-height:1.16;color:#fff600;text-shadow:1px 1px 0 #0009}
+#n6 .e{position:absolute;font-size:190px;line-height:1}
+#n6 .e1{right:62px;top:170px;transform:scale(1.35,.8);animation:sp 1.1s linear infinite}@keyframes sp{to{transform:scale(1.35,.8) rotate(360deg)}}
+#n6 .e2{right:60px;top:390px;transform:scale(.8,1.2)}
+#n6 .q{position:absolute;left:24px;bottom:14px;font-size:38px;color:#e00}
+#n6 .d{position:absolute;right:18px;bottom:10px;font-size:46px;color:#90f;animation:bl .5s steps(2) infinite}@keyframes bl{50%{opacity:0}}
+/* Note 4 */
+#n4 .f{font-family:Arimo,Liberation Sans,Arial,sans-serif;color:#222}
+#n4 h1{font-weight:400;font-size:76px;text-align:center;margin-top:54px}
+#n4 li{font-size:44px;margin:0 0 24px;line-height:1.2}#n4 ul{margin:52px 60px 0 110px}
+#n4 small{position:absolute;right:28px;bottom:20px;font-size:24px;color:#777}
+/* Note 2 */
+#n2 .f{background:#F6F3EC;color:#17352A}
+#n2 h1{position:absolute;left:64px;top:120px;width:540px;font-size:74px;line-height:1;font-weight:800;letter-spacing:-.03em}
+#n2 p{position:absolute;left:64px;top:486px;width:480px;font-size:36px;line-height:1.3}
+#n2 i{position:absolute;right:0;top:0;bottom:0;width:400px;background:#20252B url(reaktor.png) center/cover}
+</style><body>
+<div class="s" id="n6"><div class="top">Dein Referat als</div><div class="note">Note 6</div><div class="f"><h1></h1>
+<p>Ein Kernreaktor ist eine Anlage in der eine Kernspaltungsreaktion kontrolliert abläuft. Kernreaktoren werden in Kernkraftwerken zur Stromerzeugung eingesetzt. Dabei wird Wärme frei und mit der Wärme wird Wasser erhitzt und der Dampf treibt dann eine Turbine an und die Turbine treibt einen Generator an und der Generator macht dann Strom. Es gibt verschiedene Arten von Reaktoren zum Beispiel Druckwasserreaktoren und Siedewasserreaktoren und auch noch andere. Im Reaktor sind Brennelemente und Steuerstäbe und Wasser. Das Wasser ist wichtig weil es kühlt. Die Steuerstäbe sind auch wichtig. In Deutschland gibt es keine Atomkraftwerke mehr die laufen aber in anderen Ländern schon. Das ist ein sehr spannendes Thema und</p>
+<div class="e e1">☢️</div><div class="e e2">🏭</div><div class="q">Quelle: Google</div><div class="d">Danke fürs zuhören!!!</div></div>
+<div class="dots"><b class="x">6</b><b>4</b><b>2</b><b>?</b></div></div>
+<div class="s" id="n4"><div class="top">Dein Referat als</div><div class="note">Note 4</div><div class="f"><h1>Der Kernreaktor</h1><ul><li>Allgemeines</li><li>Aufbau eines Kernreaktors</li><li>Kernspaltung (Uran-235)</li><li>Vorteile und Nachteile</li><li>Fazit</li></ul><small>Folie 2 von 24</small></div>
+<div class="dots"><b>6</b><b class="x">4</b><b>2</b><b>?</b></div></div>
+<div class="s" id="n2"><div class="top">Dein Referat als</div><div class="note">Note 2</div><div class="f"><h1>Wie ein Kern&shy;reaktor Wärme macht</h1><p>Neutronen spalten Uran. Wasser nimmt die Wärme mit.</p><i></i></div>
+<div class="dots"><b>6</b><b>4</b><b class="x">2</b><b>?</b></div></div>
+<script>document.querySelector('#n6 h1').innerHTML=[...'KERNREAKTOHR'].map((c,i)=>`<span style="animation-delay:${.05+i*.07}s">${c}</span>`).join('');
+window.show=id=>{document.querySelectorAll('.s').forEach(s=>s.classList.toggle('on',s.id===id))}</script></body></html>
