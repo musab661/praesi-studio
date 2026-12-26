@@ -16,7 +16,9 @@ Ergebnis in checks/NAME/:
 FEHLER muss behoben werden. WARNUNG ist sehr wahrscheinlich ein Problem (Bild ansehen). HINWEIS: prüfen, ob gewollt.
 Geprüft: JavaScript-Fehler (auch bei schnellem Vor- und Zurückklicken), Text außerhalb der Folie oder sehr nah am Rand,
 überlappende Texte, Text auf Grafik, zu kleine Schrift, zu viel Text, Sprechtext pro Klick, Zahlen ohne Quelle,
-Quellenverzeichnis (vorhanden, letzte Folie, Einträge vollständig, passend zur Quellen-Stufe, Quellenzeilen passen zum Verzeichnis).
+Quellenverzeichnis (vorhanden, letzte Folie, Einträge vollständig, passend zur Quellen-Stufe, Quellenzeilen passen zum Verzeichnis),
+dazu Ursachen für Fehler, die nur auf dem iPad zu sehen sind (CSS-Übergänge, große Verläufe ohne Korn).
+Alles auf einmal (bauen, dieses Skript, Bewegungen, Sprünge): python engine/pruefen.py NAME
 Braucht nur Python und Microsoft Edge oder Google Chrome (läuft unsichtbar im Hintergrund)."""
 import base64, glob, html, json, os, re, shutil, socket, struct, subprocess, sys, tempfile, time, urllib.request
 
@@ -112,6 +114,8 @@ class Browser:
         """PDF über den eingebauten Druck des Browsers (über die Fernsteuerung lässt Edge nicht drucken)."""
         if os.path.exists(path): os.remove(path)
         subprocess.run([self.exe, '--headless=new', '--disable-gpu', '--no-pdf-header-footer', '--virtual-time-budget=8000',
+                        # Fenster so breit wie eine Seite und doppelt fein, sonst sind 3D-Modelle und Fotos auf den Zeichenflächen unscharf
+                        '--window-size=1400,900', '--force-device-scale-factor=2',
                         '--user-data-dir=' + tempfile.mkdtemp(prefix='praesi-pdf-'), '--print-to-pdf=' + os.path.abspath(path), url] + self.extra(), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=180)
         if not os.path.exists(path) or os.path.getsize(path) < 1000: raise RuntimeError('PDF konnte nicht erstellt werden')
     def close(self): self.proc.kill()
@@ -212,6 +216,7 @@ def check(b, name, mid=False):
             lang = ('Gedankenstrich', 'Gegensatzformel')  # Sprachregeln gelten nicht für Titel im Quellenverzeichnis
             report += [f'WARNUNG {where}: {m}' for m in r.get('warn', []) if not (s['quellen'] and m.startswith(lang))]
             report += [f'HINWEIS {where}: {m}' for m in r.get('hint', []) if not (s['quellen'] and m.startswith(lang))]
+            if k == s['steps']: report += [f'{m.split(" ", 1)[0]} Folie {i+1}: {m.split(" ", 1)[1]}' for m in b.js(SAFARI) or []]
             if keys and not s['quellen']:
                 report += [f'HINWEIS {where}: Quellenzeile passt zu keinem Eintrag im Quellenverzeichnis: "{t[:60]}"' for t in r.get('srcT', []) if not src_match(t, keys)]
     # Robustheit: schnell zurück und wieder vor klicken (Bewegungen werden unterbrochen)
@@ -227,6 +232,19 @@ def check(b, name, mid=False):
     sheet(b, d, tiles)
     info['spoken'] = spoken
     return report, tiles, info
+
+# Ursachen, die auf dem iPad (Safari) springen oder Stufen zeigen, im Prüfbrowser aber nicht zu sehen sind. Darum wird nach der Ursache gesucht, nicht nach dem Bild:
+# CSS-Übergänge und CSS-Animationen (bleiben in Safari unter Kästen stehen und springen am Ende) und große weiche Verläufe ohne Korn (Ringe und Kanten).
+# Verläufe direkt auf .stage rechnet softBg (common.js) selbst um. Angaben in px sind Kanten und Muster, keine weichen Flächen.
+SAFARI = r"""(()=>{const st=document.querySelector('#aud .stage');if(!st)return[];const sc=st.getBoundingClientRect().width/1920,out=new Set();
+st.querySelectorAll('*').forEach(e=>['','::before','::after'].forEach(p=>{const c=getComputedStyle(e,p||null);if(p&&(c.content==='none'||c.content==='normal'))return;
+  const n=(e.tagName.toLowerCase()+(e.getAttribute('class')?'.'+e.getAttribute('class').trim().split(/\s+/)[0]:'')+p);
+  if(c.transitionProperty!=='none'&&c.transitionDuration.split(',').some(t=>parseFloat(t)>0))out.add(`FEHLER ${n} hat einen CSS-Übergang (transition). Auf dem iPad bleibt er stehen und springt am Ende: Bewegung nur über flow/glide`);
+  if(c.animationName!=='none')out.add(`WARNUNG ${n} hat eine CSS-Animation (${c.animationName}). Auf dem iPad kann sie springen: Bewegung nur über flow/glide`);
+  const r=e.getBoundingClientRect(),w=p?parseFloat(c.width):r.width/sc,h=p?parseFloat(c.height):r.height/sc;
+  if(w>=900&&h>=450)for(const g of c.backgroundImage.match(/(?:repeating-)?(?:linear|radial|conic)-gradient\((?:[^()]|\([^()]*\))*\)/g)||[]){
+    if(g.startsWith('repeating')||/\dpx/.test(g.replace(/^.*? at [^,]*,/,''))||new Set(g.match(/rgba?\([^)]*\)/g)||[]).size<2)continue;
+    out.add(`WARNUNG ${n} hat einen großen Verlauf ohne Korn. Auf dem iPad zeigt er Stufen: als Hintergrund der Bühne setzen oder mit K.soft/K.glow zeichnen`)}}));return[...out]})()"""
 
 LEVELS = ('web', 'mixed', 'academic')
 def kind(s):

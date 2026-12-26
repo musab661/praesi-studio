@@ -8,7 +8,9 @@ const LAYOUTS=['title','number','text','big','quote','question','compare','cards
 /* ---------- Text ---------- */
 const esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
 /* kleine Auszeichnung: **Akzent**, ==Markierung== (für fx "mark"), Zeilenumbruch \n */
-const md=t=>esc(t).replace(/\*\*(.+?)\*\*/g,'<span class="acc">$1</span>').replace(/==(.+?)==/g,'<mark>$1</mark>').replace(/\[\[(.+?)\]\]/g,(m,a)=>`<span data-fx="slot" data-v="${a}">${a.split('|')[0]}</span>`).replace(/\n/g,'<br>');
+/* Zahl und Einheit bleiben in einer Zeile (75 %, 326 °C) */
+const EINH=/(\d) (?=(?:%|‰|€|\$|°C?|km²?|m[²³]?|cm|mm|kg|g|t|l|s|h|bar|[kMGT]?Wh?|Uhr|Mio\.|Mrd\.)(?![\wäöüß]))/g;
+const md=t=>esc(t).replace(EINH,'$1\u00a0').replace(/\*\*(.+?)\*\*/g,'<span class="acc">$1</span>').replace(/==(.+?)==/g,'<mark>$1</mark>').replace(/\[\[(.+?)\]\]/g,(m,a)=>`<span data-fx="slot" data-v="${a}">${a.split('|')[0]}</span>`).replace(/\n/g,'<br>');
 const plain=t=>String(t??'').replace(/\[\[(.+?)\]\]/g,(m,a)=>a.split('|').reduce((x,y)=>y.length>x.length?y:x,'')).replace(/\*\*|==/g,'');
 /* Schriftgröße schätzen, damit Text in w Pixel Breite auf höchstens `lines` Zeilen passt (cw = mittlere Zeichenbreite in em) */
 function fit(t,w,max,min,lines,cw){cw=cw||.55;const s=plain(t),parts=s.split('\n'),n=Math.max(1,...parts.map(p=>p.length)),word=Math.max(1,...s.split(/\s+/).map(x=>x.length));

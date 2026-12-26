@@ -27,12 +27,13 @@ description: Änderungen an der Präsentations-Engine (engine/*.js, shell.html, 
 Musab will schnelle Runden, ohne dass Fehler in `main` landen (24.12.2026). Darum zwei Stufen: wenig beim Bauen, alles Betroffene einmal vor dem Merge.
 
 **Beim Bauen** (pro geänderter Vorlage, erst wenn sie fertig aussieht):
-- `python engine/bogen.py NAME 2-5` zum Ansehen (Sekunden).
+- `python engine/bogen.py NAME 2-5` zum Ansehen (Sekunden). Mit 3D-Modell `--fertig` dazu, sonst dauert es Minuten.
 - `python engine/check.py NAME` (~1 Min.).
 - Nur wenn sich Bewegung geändert hat: `python engine/snap.py NAME --vor` (nur vorwärts, geht schneller).
 - Nach einem Fix nur das Deck und die Prüfung wiederholen, die den Fehler gezeigt hat.
 
 **Vor dem Merge** (genau einmal, wenn am Code nichts mehr geändert wird, im Hintergrund):
+- `python engine/pruefen.py NAME` macht für ein Deck alles in einem Lauf (Auswahl, bauen, `check`, `motion`, `snap`). Ein neues Design immer mit einem Diagramm, einem Anteil und mindestens acht Quellen testen: Genau das fehlte im Beispiel von `modell`, darum fielen fehlende Balken erst im echten Deck auf.
 - `check.py` und das volle `snap.py` (vor, zurück, schnell) für jede neue oder geänderte Vorlage.
 - Gemeinsamer Code geändert (`common.js`, `coreP.js`, `fx*.js`, `objects*.js`, `design.js`, `json.js`, `formen.js`): zusätzlich 3 ältere Decks, die genau diesen Code benutzen.
 - Bewegung geändert: `python engine/motion.py NAME` und 2 bis 3 Übergänge in der Safari-Engine (WebKitGTK), weil Chromium die iPad-Fehler nicht zeigt.

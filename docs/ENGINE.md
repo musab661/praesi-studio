@@ -19,10 +19,11 @@
 - `engine/design.js` + `engine/designs/`: **Designs** (`docs/DESIGNS.md`): 43 Bauweisen (38 in der Galerie, 5 nur auf Wunsch) mit eigenem Aufbau, eigener Bewegung, eigenem Folienübergang und eigenem durchgehenden Element, im JSON-Deck mit `"design": "NAME"`.
 - `engine/decks/NAME.js` (+ optional `NAME.css`, Medien in `engine/decks/NAME/`): eine Präsentation als Code (nur noch für Sonderfälle, die JSON nicht kann). Neu: `engine/decks/NAME.json`.
 - `engine/build.py` baut alles nach `decks/`: eine HTML-Datei pro Präsentation, Schriften und Medien eingebettet, offline lauffähig.
-- `engine/motion.py` prüft jeden Übergang und Klick etwa 60-mal pro Sekunde: Überlappung von Alt und Neu, Leitobjekt über Text, Sprünge, Aufblitzen (`python engine/motion.py NAME`, Bericht in `checks/NAME/bewegung.txt`).
+- `engine/motion.py` prüft jeden Übergang und Klick etwa 60-mal pro Sekunde: Überlappung von Alt und Neu, Leitobjekt über Text, Sprünge, Aufblitzen. Text, der an einer Kante abgeschnitten ist (`clip-path: polygon`, Design `trennlinie`), zählt nur dort, wo er zu sehen ist (`python engine/motion.py NAME`, Bericht in `checks/NAME/bewegung.txt`).
 - `engine/snap.py` spielt jede Bewegung mit angehaltener Uhr Bild für Bild ab (vor, zurück, schnell geklickt): harte Sprünge, Aufblitzen, abgeschnittene Buchstaben (`python engine/snap.py NAME`, Bericht in `checks/NAME/spruenge.txt`). `engine/testdeck_bewegung.py` baut dafür ein Testdeck mit einer Folie pro Effekt.
-- `engine/bogen.py` macht in Sekunden ein Blatt mit kleinen Bildern jeder Folie und jedes Klicks, auf Wunsch mit Zwischenbildern (`python engine/bogen.py NAME 2-5 300,900,1500`, Ergebnis `checks/NAME/bogen.jpg`).
+- `engine/bogen.py` macht in Sekunden ein Blatt mit kleinen Bildern jeder Folie und jedes Klicks, auf Wunsch mit Zwischenbildern (`python engine/bogen.py NAME 2-5 300,900,1500`, Ergebnis `checks/NAME/bogen.jpg`). `--fertig` springt direkt zu den fertigen Bildern und nimmt drei Browser zugleich, das ist der Weg für Decks mit 3D-Modell.
 - `engine/galerie/`: Vorlagen-Galerie für den Startbildschirm der App: `galerie.json` (Kategorien, welches Design in welche, Beispiel-Deck) und `previews/NAME.jpg` (Vorschaubilder, gemacht von `engine/previews.py`). Siehe „Vorlagen-Galerie“.
+- `engine/pruefen.py` ruft alles nacheinander auf (Auswahl, bauen, check, motion, snap) und zeigt nur, was zu tun ist. `engine/wahl.py` zeigt, welche Designs und Modelle schon benutzt wurden, und zählt in einem Deck Vorlagen und Effekte nach.
 - `engine/check.py` klickt Präsentationen automatisch durch, prüft sie, macht Bilder und auf Wunsch das PDF für die Lehrkraft (nur die Folien).
 - Ältere Präsentationen mit eigenem Kern (Beispiele, nicht für neue Präsentationen): `coreX.js` (Sternbild), `coreY.js` (Roadtrip), `coreZ.js` (Schrift). Sie stehen in `build.py` unter `LEGACY`.
 
@@ -307,6 +308,8 @@ Alle Ebenen bleiben über die ganze Präsentation bestehen und verwandeln sich. 
 - **HINWEIS**: Zahl ohne sichtbare Quelle, Quellenzeile passt zu keinem Eintrag im Verzeichnis, sehr kurzer Sprechtext, `sourceLevel` fehlt, Wikipedia als Quelle, doppelter Link.
 - `--pdf`: `handouts/NAME.pdf` für die Lehrkraft: nur die Folien, jede fertig aufgebaut auf einer Seite (16:9, 960 × 540 pt), ohne Sprechtext. Gedruckt aus der Ansicht `#pdf`, Text bleibt Text. Dazu `handouts/NAME-quellen.txt`.
 - `--sprechtext`: zusätzlich `handouts/NAME-sprechtext.pdf` zum Üben (jede Folie mit ausformuliertem Sprechtext, Rückfragen, Quellen). `--mid`: zusätzlich je ein Bild mitten in der Bewegung.
+- `python engine/pruefen.py NAME [3-5] [--schnell]`: alles in einem Lauf, Ergebnis in `checks/NAME/pruefung.txt`.
+- `check.py` sucht auch die Ursachen von Fehlern, die nur Safari zeigt (`SAFARI` im Skript): CSS-Übergänge, CSS-Animationen und große weiche Verläufe ohne Korn. Am Bild ist das nicht zu prüfen: Chromium körnt Verläufe selbst, dort sehen sie immer sauber aus.
 - `python engine/snap.py NAME` (mit `--vor` nur vorwärts, `3-5,8` nur diese Folien, `--referent` für die Referentenansicht): findet harte Sprünge, Aufblitzen und abgeschnittene Buchstaben in den Zwischenbildern. **Nach jeder Änderung an Bewegungen laufen lassen.** Was dort „in Safari“ heißt, sieht man auf dem PC in Edge oder Chrome nicht, auf dem iPad schon.
 - Was die Prüfung nicht sieht: ob das Konzept gut ist, ob es einen klaren Fokus gibt, ob die Bewegung schön ist. Dafür die Bilder ansehen.
 

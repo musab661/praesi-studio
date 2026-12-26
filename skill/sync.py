@@ -15,7 +15,7 @@ import base64, json, os, shutil, sys, zipfile
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 SK = os.path.join(ROOT, 'skill', 'praesi-studio')
 J = os.path.join
-ENGINE = ['shell.html', 'common.js', 'kit.js', 'objects.js', 'objects2.js', 'bau.js', 'fx.js', 'fx.css', 'fx2.js', 'fx2.css', 'looks.css', 'formen.js', 'json.js', 'json.css', 'design.js', 'coreP.js', 'build.py', 'check.py', 'motion.py', 'snap.py', 'bogen.py', 'lib.py']
+ENGINE = ['shell.html', 'common.js', 'kit.js', 'objects.js', 'objects2.js', 'bau.js', 'fx.js', 'fx.css', 'fx2.js', 'fx2.css', 'looks.css', 'formen.js', 'json.js', 'json.css', 'design.js', 'coreP.js', 'build.py', 'check.py', 'pruefen.py', 'wahl.py', 'motion.py', 'snap.py', 'bogen.py', 'lib.py']
 FONTS = ['display.ttf', 'body.ttf', 'montserrat.ttf', 'world.js', 'three.js']  # world.js: Ländergrenzen für Erde, Globus und K.world; three.js: 3D (model, earth)
 PACK = ('scripts/engine/designs/', 'scripts/engine/styles/', 'scripts/engine/assets/fonts/')  # in den ZIP-Dateien zusammen in paket.json, build.py packt sie aus
 MAX_FILES = 200  # Grenze beim Hochladen auf claude.ai
