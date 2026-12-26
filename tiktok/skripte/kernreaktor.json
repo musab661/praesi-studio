@@ -1,0 +1,11 @@
+{
+ "deck": "/mnt/project-files/phase-5/kernreaktor.html",
+ "start": [2, 0],
+ "klicks": [0.3, 4.9, 7.7, 9.6, 11.4, 13.2, 15.4],
+ "dauer": 20,
+ "hook": "So sieht ein Referat\nin meiner App aus",
+ "ipad_ab": 3.0,
+ "oben": "Das sieht die Klasse",
+ "unten": "Und das sehe nur ich",
+ "ende": "Folg mir, wenn du sie testen willst"
+}
