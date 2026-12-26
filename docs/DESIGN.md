@@ -20,13 +20,17 @@ Diese Regeln habe ich Claude Schritt für Schritt beigebracht. Sie gelten für j
 - Formwechsel, Farbwechsel, Hervorheben und Rest zurücknehmen: Was schon besprochen ist, tritt zurück (wird blasser), das Neue steht vorn. Wo es passt: ruhige Dauerbewegung oder interaktive Elemente.
 - Nicht ständig Bewegung. Bewegung hat einen Grund.
 
-## Leitobjekt (in jeder Präsentation)
-- **Jede Präsentation hat ein Leitobjekt:** einen Gegenstand, der zum Thema und Kontext passt und konstant durch die ganze Präsentation da ist und animiert wird. Beispiele: eine Taschenuhr bei Zeit und Geschichte, ein Mikroskop bei Biologie, die Erde bei Globalisierung, eine Marmorbüste bei Antike oder Philosophie, eine Glühbirne bei Erfindungen.
-- **Das Leitobjekt ist echt, nicht gezeichnet.** Ein echtes 3D-Modell (Bibliothek in `engine/library/`, eigene `.glb` oder eine Adresse zu einer `.glb`), die Erde oder ein echtes Video. Claude zeichnet keine Objekte mehr selbst (keine Formen aus Kreisen und Rechtecken): Die sahen nach „Basic Shapes“ und nach KI aus.
+## Durchgehendes Element (in jeder Präsentation)
+- **Jede Präsentation hat ein Element, das sich durch das Ganze zieht und sich dabei weiterentwickelt** (22.12.2026). Das kann ein 3D-Modell oder ein Bild sein, muss aber nicht: eine Linie, ein Punktenetz, eine Form, eine Zahl, eine Kamerafahrt gehen genauso. Auch innerhalb einer Präsentation wechselt der Folienaufbau.
+- **Was es ist, entscheidet das Thema,** nicht die Gewohnheit. Nicht immer links Text und rechts ein Modell, nicht immer dasselbe Design.
+- **3D-Modelle nur, wenn sie etwas erklären.** Dann mit dem Modell, das wirklich zum Thema passt: gebaut oder geladen, zerlegbar, aufschneidbar, beschriftet (25.12.2026). Sie dürfen auch nur auf einzelnen Folien vorkommen.
+
+**Wenn es ein Gegenstand ist (Leitobjekt):**
+- Er passt zum Thema und Kontext, ist durch die ganze Präsentation da und wird animiert. Beispiele: eine Taschenuhr bei Zeit und Geschichte, ein Mikroskop bei Biologie, die Erde bei Globalisierung, eine Marmorbüste bei Antike oder Philosophie, eine Glühbirne bei Erfindungen.
+- **Das Leitobjekt ist echt, nicht gezeichnet.** Ein echtes 3D-Modell (Bibliothek in `engine/library/`, eigene `.glb`, eine Adresse zu einer `.glb` oder für Technik, Schichten und Prinzipien der 3D-Baukasten), die Erde oder ein echtes Video. Claude zeichnet keine Objekte mehr selbst (keine Formen aus Kreisen und Rechtecken): Die sahen nach „Basic Shapes“ und nach KI aus.
 - **Echt heißt nicht foto-realistisch.** Hyperrealistisch wirkt schnell tot. Dasselbe Modell gibt es in mehreren Looks, passend zur Präsentation: Foto (`real`), Hologramm wie Jarvis (`holo`), Comic/Fantasy (`toon`), Skulptur (`clay`), Strichzeichnung (`ink`), flache Illustration wie „Roadtrip“ (`flat`); die Erde als Satellitenbild, Hologramm oder flache Illustration. Der Style bringt einen passenden Look mit (`JSON.md`, „Looks“).
-- **Nicht jede Präsentation braucht ein 3D-Objekt.** Das System ist allgemein: Wenn kein Gegenstand zum Thema passt, tragen Typografie, Zahlen, Diagramme, Bilder und Effekte die Präsentation (wie bei „Roadtrip“).
 - Das Objekt **spielt mit**: Es reagiert auf den Inhalt jeder Folie (dreht sich zu einem Detail, zoomt hinein, das Licht wechselt, die Glühbirne geht an, die Erde dreht sich zum Land), statt nur Deko in der Ecke zu sein. Es wandert, wenn der Text Platz braucht, und bleibt dabei dasselbe Objekt. Es darf sich in ein anderes verwandeln (Überblendung, z. B. Fernseher → Laptop für „Medien im Wandel“).
-- Passt kein Modell aus der Bibliothek, wird ein echtes dazugeholt (kostenlos, freie Lizenz: Poly Haven mit `python engine/lib.py add …`, Videos von Pexels), nie selbst gezeichnet.
+- Passt kein Modell aus der Bibliothek, wird es mit dem 3D-Baukasten gebaut (Technik, Schichten, Prinzipien) oder ein echtes dazugeholt (kostenlos, freie Lizenz: Poly Haven mit `python engine/lib.py add …`, Videos von Pexels). Organisches wird nie nachgebaut.
 - Dazu Effekte direkt auf der Folie, wo sie etwas bedeuten: Text, der sich selbst tippt und korrigiert, eine Fallblatt-Anzeige, ein Zählwerk, Buchstaben, die sich zu einem neuen Wort umbauen, ein Spotlight, das den Blick lenkt.
 - Schriften passend zum Thema wählen (Fraktur für Gutenberg, Schreibmaschine für Akten, Kreide für Schule), aber immer gut lesbar. Fließtext in einer Schrift, die man auch hinten im Raum liest.
 

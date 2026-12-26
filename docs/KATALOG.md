@@ -1,6 +1,6 @@
 # Katalog: welcher Baustein wofür
 
-Die Engine hat jetzt weit über 100 Bausteine. Das ist nur dann ein Vorteil, wenn pro Präsentation **wenige, passende** gewählt werden. Diese Datei sagt, wie. Technische Details stehen in `ENGINE.md`, der Geschmack in `DESIGN.md` (der hat Vorrang).
+Die Engine hat jetzt weit über 100 Bausteine. Das ist nur dann ein Vorteil, wenn pro Präsentation **wenige, passende** gewählt werden. Diese Datei sagt, wie. Sie gilt für den **klassischen Weg ohne `design`**. Mit einem Design (`DESIGNS.md`, der Normalfall) braucht man hier nur Abschnitt 2a, die Modell-Bibliothek. Technische Details stehen in `ENGINE.md`, der Geschmack in `DESIGN.md` (der hat Vorrang).
 
 ## 1. Auswahl in fünf Schritten (Reihenfolge einhalten)
 
@@ -129,7 +129,7 @@ Der Folienaufbau darf und soll wechseln: `figure` (ganze Breite), `number` und `
 
 ## 3. Styles: welcher wann
 
-**Vorher `design` wählen** (`DESIGNS.md`): Die sieben Designs unterscheiden sich im ganzen Aufbau. Ein Style ist mit `design` nur noch die Farbwelt, ohne `design` steht er für den klassischen Aufbau.
+**Vorher prüfen, ob ein `design` besser passt** (`DESIGNS.md`): Designs unterscheiden sich im ganzen Aufbau. Ein Style ist mit `design` nur noch die Farbwelt, ohne `design` steht er für den klassischen Aufbau.
 
 Erst Epoche und Fach, dann Stimmung. Styles verändern Farbe, Schrift, Hintergrund und das Studiolicht hinter dem Leitobjekt, nicht die Bewegung. Dunkle Styles (`museum`, `space`, `luxury`, `deco`, `neon`, `hud`) lassen 3D-Modelle am stärksten wirken, wie im Fotostudio. Jeder Style bringt einen Look für das Leitobjekt mit (Foto, Hologramm, Comic, Ton, Strich, flach; `JSON.md`, „Looks“).
 
@@ -238,3 +238,52 @@ Leitobjekte nur aus der Bibliothek (`lib:NAME`, Abschnitt 2a) oder dem 3D-Baukas
 5. Wechseln die Layouts, ohne das Raster zu brechen?
 6. Würde dieses Deck neben den Beispiel-Decks eigenständig aussehen?
 7. Ist das Leitobjekt echt (Bibliothek, Erde, Video) und nirgends selbst gezeichnet?
+
+## 8. Klassischer Weg: Darstellung, Klick-Techniken, Stolpersteine
+
+| Inhalt | Darstellung |
+|---|---|
+| Mengen, Menschen, Anteile von Gruppen | `dots`: Einheiten mit `r0` (Fläche passt zur Menge), verschmelzen und teilen |
+| Teil vom Ganzen | `shapes`: `K.pieShapes` → `K.barShapes` (gleiche keys) |
+| Verlauf über Zeit | `shapes` mit `open: true` und `K.chart`, oder `thread`. Keine Zeitstrahl-Optik |
+| Ort, Land, Region | `K.geo` mit echten Koordinaten → `dots` (`K.inside`) oder `shapes` (`pg`) |
+| Weg, Prozess, Ursache → Wirkung | `thread`, Linien zwischen `dots`-Einheiten |
+| Beziehungen, Netzwerk | `dots` mit `lines` |
+| Atmosphäre, Tiefe | `field` und `camera` |
+| Schlüsselbegriff, der wiederkehrt | `data-id`: wandert und verwandelt sich |
+| Thema mit einem typischen Gegenstand | Leitobjekt `model` mit `lib:NAME` (echtes 3D-Modell) |
+| Aufbau, Innenleben, Schichten, „wie funktioniert …“ | 3D-Baukasten: Modell für das Thema bauen, aufschneiden, zerlegen, beschriften |
+| Bedeutung, Ähnlichkeit von Wörtern, KI-Sprachmodelle | Vektorraum (`kind: "vectors"`), Wörter live eingeben |
+| Land, Region, Weltgeschichte | Leitobjekt `earth` (dreht sich zum Land, hebt es hervor) |
+| Irrtum → Korrektur, Begriff wandelt sich | `data-fx="type"` mit `data-mode="strike"`, `data-fx="letters"` |
+| Zahl wächst, Ort oder Jahr wechselt | `data-fx="roll"`, `data-fx="flap"` |
+| Frage → Antwort, Detail zeigen | `data-fx="flip"`, `data-fx="spot"` |
+
+Die sechs Klick-Techniken aus DESIGN.md:
+1. **Daneben aufbauen:** neue Einheiten oder Flächen mit `from` lösen sich vom Bestehenden.
+2. **Platz machen und neu skalieren:** gleiche keys, neue Lage und Größe pro Klick (`k => ...`).
+3. **Verwandeln:** dieselben Daten als Raster, Ring, Balken oder Torte.
+4. **Hineinzoomen:** `camera` pro Klick, der Rest wird blass (`a`).
+5. **Anmerkung einzeichnen:** `.draw`-Pfade in `data-step`, Linien in `dots`, Faden-Stücke.
+6. **Fokus wechseln:** Fokusfarbe auf einem Element, Grau auf dem Rest, beim Klick tauschen.
+
+**Gestaltung**
+- **Farben:** Hintergrund, Textfarbe, ein bis zwei Akzente, dazu ein Grau für alles Zurückgenommene. Ruhig, nie grell. Abgeleitet aus der Stimmung des Themas, nicht jedes Mal Blau auf Weiß. Gleiche Farbe = gleiche Bedeutung, durch die ganze Präsentation.
+- **Hintergrund:** hell, dunkel oder farbig, passend zum Konzept.
+- **Bilder:** Ein Look für alle Bilder (`img-*` aus `looks.css`, z. B. alle `img-duotone` oder alle `img-mono img-grain`). Uneinheitlich behandelte Bilder sind das deutlichste Vorlagen-Zeichen.
+- **Schriften:** Eine charaktervolle Überschriften-Schrift plus eine ruhige Text-Schrift aus der Tabelle in ENGINE.md (`references/schriften.jpg` zeigt die ersten 33, dazu neu: `atkinson`, `news`, `archivo`, `plexmono`). Wähle nach Thema und Epoche: `garamond`/`playfair` für Religion, Literatur, Geschichte; `fraktur` für Gutenberg und Mittelalter (nur kurze Titel); `roman` für die Antike; `typewriter` für Akten und Zeitgeschichte; `chalk` für Schule; `pixel`/`terminal` für Computer; `wide` für Technik und Raumfahrt; `arabic` für arabische Zitate. Schriften mit „nur groß“ nie für Fließtext. Nicht immer `display` und `body` nehmen: Das ist der Standard und wird schnell zum Einheitslook.
+- **Größen:**
+  - Überschriften 110–200 px, Schlüsselzahlen bis 300 px
+  - Beschriftungen 36–56 px, Text mindestens 30 px
+  - Quellen 22 px
+- **Raster:** großzügige Ränder (links und rechts etwa 150–200 px), wenige feste Kanten, an denen alles ausgerichtet ist.
+
+**Stolpersteine**
+- **`dots`:** `n` ist fest für die ganze Präsentation, jede Einheit braucht mindestens ein Teilchen. Gut sind 200–600, fürs iPad höchstens etwa 800.
+- **`thread`:** 1200–2000 Punkte. Stücke in Zeichenreihenfolge, Verbindungsstücke `'pale'`. Verbindungen nicht durch Text führen.
+- **`shapes`:** Gleicher key = Verwandlung. Mehr als etwa 40 Flächen gleichzeitig wird unruhig.
+- **Text:** Ohne `data-in` springt er sofort herein. Gib jedem Text ein `data-in` mit 100–300 ms Abstand. Text gehört ins HTML, nie auf die Zeichenfläche: So bleibt er scharf und die Prüfung sieht ihn.
+- **Leitobjekt:** Es darf Text nie verdecken. Plane seinen Platz pro Folie (meist rechte Hälfte, x 1250–1400) und schieb es kleiner an den Rand, wenn eine Folie Platz braucht. Das Studiolicht dahinter bringt der Style mit. Prüfe es mit `check.py --mid` auch mitten in der Bewegung.
+- **Effekte (`data-fx`):** Ein Effekt-Element mit `data-in` braucht keinen weiteren Text daneben im selben Element. `flip` braucht feste Breite und Höhe. Das Spotlight dunkelt auch den Text ab: Lass den Satz, über den du sprichst, im Licht, oder setz das Licht erst, wenn der Text gelesen ist.
+- **Neue Effekte (`fx2.js`):** Bild-, Daten- und SVG-Effekte brauchen feste Breite und Höhe. `lens`-Koordinaten sind Pixel **im Element**, nicht auf der Bühne. `signal` und `ping` bewegen sich dauerhaft: höchstens eins pro Folie. `glitch`, `stamp`, `tiles`, `neon` nur an Wendepunkten. `race`-, `waffle`- und Zahlen-Effekte zeigen nur belegte Werte (Quellenzeile!).
+- **Gezeichnete Leitobjekte (`objects.js`, `objects2.js`):** nicht mehr verwenden, nur noch für alte Decks da. Bibliothek, Erde oder Video nehmen.

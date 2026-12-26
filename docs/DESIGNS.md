@@ -11,9 +11,53 @@ Ein **Design** bestimmt, wie eine Präsentation gebaut ist: wo Text steht, was s
 - Dieselbe Vorlage sieht beim zweiten Mal anders aus als beim ersten. Vorlagen trotzdem abwechseln.
 - `object`, `dots`, `line`, `shapes`, `road`, `field` und `place` gehören zum klassischen Aufbau. Designs bringen ihr Element selbst mit und lesen davon nur, was unten steht.
 
-## Welches Design passt
+## Vom Thema zum Design
 
-Nicht immer dasselbe nehmen. Erst das Thema ansehen (gibt es Orte, einen Gegenstand, viele Zahlen, zwei Seiten, Kapitel?), dann das Design wählen. Wenn der Vortrag selbst wirken soll oder unklar ist, was passt: eins aus „Schlicht“.
+Nicht vom Aussehen ausgehen („was sieht gut aus?“), sondern vom Inhalt: **Welche Form haben die Informationen?** Das Design ist richtig, wenn sein Element diese Form zeigt. Erst die Zeile suchen, die den Kern des Vortrags trifft, nicht nur eine einzelne Folie.
+
+| Der Kern des Vortrags ist … | zuerst ansehen | auch möglich | 3D |
+|---|---|---|---|
+| ein Gegenstand mit Innenleben, Schichten, „wie funktioniert …“ | `modell` | `einzelteile`, `tiefenfahrt`, `leiterbahn` | trägt alles: für das Thema bauen |
+| ein Gegenstand von außen: Fund, Kunstwerk, Gerät, Erfindung | `vitrine` | `museum`, `magazin` | trägt alles: Bibliothek oder `.glb` |
+| ein unsichtbares Prinzip: Molekül, Vektorraum, neuronales Netz | `modell` | `schichten`, `netz3d`, `schwarm` | trägt alles, wenn es ein Erklärmodell gibt |
+| Orte, Wege, Ausbreitung | `karte` | `faltplan`, `fenster`, klassisch mit `earth` | nur, wenn der Globus selbst etwas zeigt |
+| Größenordnungen, Ursache hinter der Ursache | `zoom` | `tiefenfahrt`, `papierschnitt` | höchstens einmal |
+| Tiefe oder Rückblick: Meer, Boden, Ausgrabung, Vorgeschichte | `tiefenfahrt` | `zoom`, `buch` | einmal als Fundstück |
+| zwei Seiten: Streitfrage, vorher und nachher, Vergleich | `trennlinie` | `tropfen`, `techhell`, `klartext` | nein |
+| Anteile, Umfragen, Mengen | `kacheln` | `tropfen`, `techhell`, `schwarm` (Show) | nein |
+| ein Verlauf über Jahre, eine Entwicklung | `faden` | `tageslicht`, `buch`, `karte` | nein |
+| ein Leben, eine Person | `buch` | `faden`, `magazin`, `museum`, `pinnwand` (Show) | höchstens einmal |
+| ein Ablauf in festen Schritten | `faltplan` | `leiterbahn`, `schichten`, `tafel` | höchstens einmal |
+| Zusammenhänge, Akteure, Abhängigkeiten | `netz` | `netz3d`, `pinnwand` (Show), `gliederung` | nein |
+| eine Herleitung, eine Rechnung | `tafel` | `techhell`, `klartext` | nein |
+| ein Text: Gedicht, Rede, Roman | `nachtlicht` | `buch`, `magazin`, `punkt` | nein |
+| Bilder: Reportage, Epoche, Kunst | `fenster` | `museum`, `magazin`, `aquarell` | nein |
+| Natur, Wasser, Klima, Landschaft | `aquarell` | `tageslicht`, `tropfen`, `papierschnitt` | nur mit eigenem Aufbau zum Zeigen |
+| Gefühle, Gesundheit, Erziehung | `tageslicht` | `papierschnitt`, `tropfen`, `klartext` | nein |
+| Begriffe und Argumente: Recht, Ethik, Politik | `klartext` | `gliederung`, `punkt`, `trennlinie` | nein |
+| Klang, Schwingung, Energie | `wellen` (Show, hier passt es) | `cockpit`, `techhell` | nein |
+
+„Zuerst ansehen“ ist ein Startpunkt, kein Automatismus. So wird entschieden:
+
+1. **Drei Kandidaten** aufschreiben, aus mindestens zwei Kategorien.
+2. **Aussortieren**, was an einer dieser Fragen scheitert:
+   - Zeigt das Element den Inhalt, oder bewegt es sich nur daneben? Satz ergänzen: „Der Faden (die Kante, das Feld …) **ist** hier …“
+   - Ist das Material da, das in der Spalte „Braucht“ steht (Fotos, Orte, Modell, Zahlen)?
+   - Passt es zu Raum und Anlass? Heller Raum mit schwachem Beamer: kein `nachtlicht`, `netz3d`, `cockpit`, `leiterbahn`, `modell` ohne Not. Ernstes Thema: nichts Verspieltes.
+   - War es bei einer der letzten Präsentationen schon dran? (`python engine/wahl.py`) Dann nur, wenn kein anderer Kandidat ähnlich gut passt.
+3. Bleiben zwei gleich gute, das nehmen, auf das man **nicht** als Erstes gekommen wäre. Der erste Einfall ist fast immer der, den jede Präsentation zu dem Thema hat.
+
+**3D ist eine eigene Entscheidung**, unabhängig vom Design:
+
+| | wann | wie |
+|---|---|---|
+| **3D trägt alles** | Man versteht das Thema besser, wenn man den Gegenstand sieht, dreht, aufschneidet oder zerlegt, und das auf mindestens jeder zweiten Folie | `modell`, `vitrine`, `einzelteile` |
+| **3D einmal** | Ein einziger Moment braucht den Gegenstand | `tiefenfahrt` mit `obj` auf einer Folie |
+| **kein 3D** | Alles andere, also die meisten Themen: Zahlen, Argumente, Texte, Verläufe, Zusammenhänge | jedes andere Design |
+
+Gegenprobe: Würde ohne das Modell ein Stück Erklärung fehlen? Wenn nur etwas Hübsches fehlt, kein 3D. Ein Megafon bei „Demokratie“ oder eine Glühbirne bei „Ideen“ ist Deko.
+
+## Alle Designs
 
 Die Kategorien sind dieselben wie in der Galerie der App und nach Aussehen sortiert, nicht nach Thema. Designs einer Kategorie sind Geschwister: gleiche Grundidee, aber eigener Aufbau, eigene Schrift und eigene Bewegung.
 
@@ -150,7 +194,7 @@ Beispiele: `engine/decks/demo-NAME.json`. Alle haben nur Platzhalter-Text: Aufba
 
 **anzeigetafel.** Alles steht in Großbuchstaben auf Klappen. Nur kurze Texte: Überschriften bis etwa 40 Zeichen, Punkte bis etwa 45. `cards` stehen untereinander wie Abfahrten, links das Stichwort (kurz, z. B. eine Uhrzeit oder Jahreszahl), rechts der Text. `fx` wirkt hier nicht.
 
-**trennlinie.** Ein Anteil teilt die Fläche: `"value": "71 %"` = 71 % des Bildschirms. Mehrere Werte (`["20 %", "45 %"]`) schieben die Kante pro Klick, die Zahl steht immer auf der größeren Seite.
+**trennlinie.** Ein Anteil teilt die Fläche: `"value": "71 %"` = 71 % des Bildschirms. Mehrere Werte (`["20 %", "45 %"]`) schieben die Kante pro Klick, die Zahl steht immer auf der größeren Seite. `cards` mit kurzen Köpfen (höchstens 5 Zeichen: „14“, „1970“) zeigt sie groß auf der Kante, ideal für Altersgrenzen, Jahre und Mengen.
 
 **schwarm.** `"dots": {"n": 1500}` am Deck ändert die Zahl der Punkte (höchstens 2600). Zahlen, Balken, Anteile und Fotos entstehen aus denselben Punkten.
 
@@ -164,7 +208,7 @@ Beispiele: `engine/decks/demo-NAME.json`. Alle haben nur Platzhalter-Text: Aufba
 - Gut zerlegen lassen sich `microscope`, `multimeter`, `camera`, `compass`, `oillamp`, `gamepad` und `bulb`. `watch`, `laptop` und `circuit` gehen, haben aber viele winzige Teile. `"parts": 6` am `object` begrenzt die Zahl der Teile (Standard 8), kleine werden dann zusammengelegt.
 - Die Teile sind die Teile des 3D-Modells, kein technischer Plan. Behauptungen über den Aufbau immer mit einer Quelle prüfen.
 
-**modell.** Der Ort für den 3D-Baukasten (`JSON.md`): Unter `models` das passende Modell zum Thema bauen, `"object": {"obj": "model", "state": {"src": "bau:NAME"}}`, pro Klick ein Befehl in `obj`.
+**modell.** Der Ort für den 3D-Baukasten (`JSON.md`): Unter `models` das passende Modell zum Thema bauen, `"object": {"obj": "model", "state": {"src": "bau:NAME"}}`, pro Klick ein Befehl in `obj`. Balken (`chart`) und Anteile (`"33 %"`, `meter`) zeichnet das Design links neben dem Modell, auf der Quellenfolie steht das Modell klein oben rechts.
 - `stage` zeigt das Modell groß mit Überschrift (für Schnitt, Zerlegen, Beschriftung, Vektorraum). Sonst steht es rechts neben dem Text, bei `compare` über den beiden Seiten, bei `image` blendet es aus.
 - Auf jeder neuen Folie steht das Modell wieder ganz und ohne Beschriftung da. Innerhalb einer Folie gilt jeder Klick zusätzlich zu den vorigen.
 - Bei `text` zu jedem Punkt das Teil hervorheben, um das es geht: `"obj": [{"cut": 0.5, "hl": ["kathode"], "labels": ["kathode"]}, {"hl": ["anode"], "labels": ["anode"]}]`.

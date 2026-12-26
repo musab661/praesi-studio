@@ -1,0 +1,406 @@
+{
+ "format": "stagelo-deck/1",
+ "title": "Wählen ab 16?",
+ "lang": "de",
+ "design": "trennlinie",
+ "sourceLevel": "mixed",
+ "concept": "Das durchgehende Element ist die Kante zwischen zwei Flächen: Sie ist die Altersgrenze. Sie lässt sich verschieben, so wie 1970, sie teilt Deutschland bei den Ländern genau in der Mitte, kippt bei den Argumenten erst zur einen, dann zur anderen Seite und zeigt bei der Umfrage, wie viele sie bei 18 lassen wollen. Am Ende steht sie wieder offen da, und das Publikum soll sagen, wo sie hingehört.",
+ "sources": [
+  {
+   "title": "Wählen ab 16? Pro und Contra",
+   "author": "Thorsten Faas, Anton Könneke",
+   "site": "Bundeszentrale für politische Bildung",
+   "date": "2021-09-17",
+   "url": "https://www.bpb.de/shop/zeitschriften/apuz/jugend-und-protest-2021/340349/waehlen-ab-16/",
+   "accessed": "2026-12-25"
+  },
+  {
+   "title": "Grundgesetz, Artikel 38 und 79",
+   "short": "Grundgesetz Art. 79",
+   "site": "Gesetze im Internet",
+   "url": "https://www.gesetze-im-internet.de/gg/art_38.html",
+   "accessed": "2026-12-25"
+  },
+  {
+   "title": "Wahlalter 16 in NRW",
+   "site": "Deutscher Bundesjugendring",
+   "date": "2026-01-19",
+   "url": "https://www.dbjr.de/artikel/wahlalter-16-in-nrw-eine-verfassungsaenderung-mit-bundespolitischer-bedeutung",
+   "accessed": "2026-12-25"
+  },
+  {
+   "title": "Landtagswahl 2026: In diesen Bundesländern darf man ab 16 wählen",
+   "site": "t-online",
+   "date": "2026-01-10",
+   "url": "https://www.t-online.de/nachrichten/deutschland/innenpolitik/id_101043728/landtagswahl-2026-in-diesen-bundeslaendern-darf-man-ab-16-waehlen.html",
+   "accessed": "2026-12-25"
+  },
+  {
+   "title": "Mehrheit der Bürger lehnt Senkung des Wahlalters ab",
+   "author": "epd",
+   "site": "evangelisch.de",
+   "date": "2025-01-30",
+   "url": "https://www.evangelisch.de/inhalte/238838/30-01-2025/umfrage-mehrheit-der-buerger-lehnt-senkung-des-wahlalters-ab",
+   "accessed": "2026-12-25"
+  },
+  {
+   "title": "Europawahl 2024: Jüngere gingen häufiger zur Wahl",
+   "site": "Die Bundeswahlleiterin",
+   "date": "2025-01-24",
+   "url": "https://bundeswahlleiterin.de/info/presse/mitteilungen/europawahl-2024/07_25_ergebnisse-rws.html",
+   "accessed": "2026-12-25"
+  },
+  {
+   "title": "Parlamentskorrespondenz Nr. 413",
+   "site": "Parlament Österreich",
+   "date": "2026-05-11",
+   "url": "https://www.parlament.gv.at/aktuelles/pk/jahr_2026/pk0413",
+   "accessed": "2026-12-25"
+  },
+  {
+   "title": "Wählen ab 16: sinnvoll oder nicht?",
+   "site": "deutschland.de",
+   "date": "2026-01-14",
+   "url": "https://www.deutschland.de/de/topic/politik/wahlalter-senken-pro-und-contra",
+   "accessed": "2026-12-25"
+  },
+  {
+   "title": "Wahlrecht ab 16: Pro und Contra zur Absenkung des Wahlalters",
+   "site": "bundestagwahlumfrage.de",
+   "url": "https://bundestagwahlumfrage.de/ratgeber/wahlsystem/wahlrecht-ab-16/",
+   "accessed": "2026-12-25"
+  }
+ ],
+ "questions": [
+  {
+   "q": "Was ist deine eigene Meinung?",
+   "a": "Hier deine eigene Meinung einsetzen und mit einem Argument von der Folie begründen."
+  },
+  {
+   "q": "Dürfen 16-Jährige bei der Europawahl wählen?",
+   "a": "Ja, in Deutschland zum ersten Mal 2024."
+  },
+  {
+   "q": "Wollen Jugendliche das überhaupt?",
+   "a": "Die Umfragen widersprechen sich, je nachdem, wie gefragt wird. Eine klare Antwort habe ich nicht gefunden."
+  },
+  {
+   "q": "Welche Partei würde profitieren?",
+   "a": "Das habe ich nicht untersucht. Außerdem ist es kein gutes Argument: Ob jemand wählen darf, sollte nicht davon abhängen, wen er wählt."
+  }
+ ],
+ "slides": [
+  {
+   "layout": "title",
+   "title": "Wählen ab 16?",
+   "sub": "Wo die Altersgrenze liegt und was für und gegen eine Änderung spricht",
+   "notes": {
+    "short": "• Bundestag: ab 18\n• Soll das so bleiben?",
+    "long": "Wer nächstes Jahr 16 oder 17 ist, darf den Bundestag nicht wählen. Die Frage ist, ob das so bleiben soll. Darüber wird in Deutschland seit Jahren gestritten, und beide Seiten haben gute Argumente.\nIch zeige euch heute, wo die Altersgrenze liegt, wie sie dorthin gekommen ist und was man aus Ländern weiß, die sie verschoben haben. Entscheiden müsst ihr am Ende selbst."
+   }
+  },
+  {
+   "layout": "cards",
+   "title": "Was darf man ab wann?",
+   "cards": [
+    {
+     "head": "14",
+     "text": "Religion selbst wählen"
+    },
+    {
+     "head": "16",
+     "text": "Landtag wählen, in manchen Ländern"
+    },
+    {
+     "head": "18",
+     "text": "Bundestag wählen"
+    }
+   ],
+   "src": "Quellen: bpb 2021; Grundgesetz Art. 38",
+   "notes": [
+    {
+     "short": "• Religion: selbst entscheiden mit 14",
+     "long": "Eine Altersgrenze ist immer eine Entscheidung, und in Deutschland liegt sie je nach Thema woanders. Mit 14 darf man selbst bestimmen, welcher Religion man angehört."
+    },
+    {
+     "short": "• Landtag: in manchen Ländern 16",
+     "long": "Mit 16 darf man in einigen Bundesländern schon den Landtag wählen. Und bei der Europawahl 2024 durfte man in Deutschland zum ersten Mal ab 16 abstimmen."
+    },
+    {
+     "short": "• Bundestag: 18, Grundgesetz Art. 38",
+     "long": "Für den Bundestag gilt 18. Das steht direkt im Grundgesetz, in Artikel 38. Deshalb kann man es auch nicht einfach mit einem normalen Gesetz ändern. Dazu komme ich später."
+    }
+   ],
+   "questions": [
+    {
+     "q": "Was heißt Religionsmündigkeit?",
+     "a": "Ab 14 entscheidet man selbst über seine Religionszugehörigkeit, also zum Beispiel über einen Kirchenaustritt."
+    },
+    {
+     "q": "Und bei Kommunalwahlen?",
+     "a": "Dort gilt in elf Bundesländern 16, also in mehr Ländern als bei Landtagswahlen. Stand Juni 2026."
+    }
+   ]
+  },
+  {
+   "layout": "number",
+   "kind": "meter",
+   "title": "Landtag ab 16",
+   "value": 8,
+   "max": 16,
+   "suf": " von 16",
+   "label": "Bundesländern haben es beschlossen, NRW ab 2027",
+   "src": "Quellen: Bundesjugendring 2026; t-online 2026",
+   "notes": {
+    "short": "• 8 von 16 Ländern\n• NRW: beschlossen, ab 2027",
+    "long": "Bei den Landtagswahlen ist Deutschland genau in der Mitte geteilt. Acht von 16 Ländern haben 16 beschlossen. Als letztes kam Nordrhein-Westfalen dazu, im Dezember 2025. Dort gilt es zum ersten Mal bei der Landtagswahl 2027.\nIn den anderen acht Ländern wartet man bis 18. Ob du mit 16 wählen darfst, hängt also davon ab, wo du wohnst."
+   },
+   "questions": [
+    {
+     "q": "Welche acht Länder sind das?",
+     "a": "Baden-Württemberg, Berlin, Brandenburg, Bremen, Hamburg, Mecklenburg-Vorpommern, Schleswig-Holstein und ab 2027 Nordrhein-Westfalen."
+    },
+    {
+     "q": "Wer hat in Nordrhein-Westfalen zugestimmt?",
+     "a": "CDU, SPD, Grüne und FDP. Es ging um die Landesverfassung, deshalb war eine Zweidrittelmehrheit nötig."
+    }
+   ]
+  },
+  {
+   "layout": "text",
+   "title": "Die Grenze wurde schon einmal verschoben",
+   "points": [
+    "Vorher: wählen ab 21",
+    "1970: wählen ab 18",
+    "1975: auch gewählt werden ab 18"
+   ],
+   "src": "Quelle: bpb, Aus Politik und Zeitgeschichte 2021",
+   "notes": [
+    {
+     "short": "• Bis 1970: 21 Jahre",
+     "long": "Die Grenze stand auch nicht immer bei 18. In der Bundesrepublik durfte man früher erst mit 21 wählen."
+    },
+    {
+     "short": "• 1970: 18, ohne Gegenstimme",
+     "long": "1970 hat der Bundestag das auf 18 gesenkt. Es gab keine einzige Gegenstimme."
+    },
+    {
+     "short": "• Gewählt werden: erst später 18",
+     "long": "Selbst gewählt werden durfte man mit 18 aber noch nicht. Das kam erst fünf Jahre später. Merkt euch das, denn genau dieser Unterschied ist heute wieder ein Streitpunkt."
+    }
+   ]
+  },
+  {
+   "layout": "compare",
+   "title": "Was sagen beide Seiten?",
+   "left": {
+    "head": "Dafür",
+    "points": [
+     "Tragen schon Verantwortung",
+     "Am längsten betroffen",
+     "Viele sind engagiert"
+    ]
+   },
+   "right": {
+    "head": "Dagegen",
+    "points": [
+     "Rechte und Pflichten zusammen",
+     "Volljährig erst mit 18",
+     "Zweifel an der Reife"
+    ]
+   },
+   "src": "Quelle: bpb 2021",
+   "notes": [
+    {
+     "short": "• Pro links, Contra rechts",
+     "long": "Schauen wir uns die stärksten Argumente beider Seiten an."
+    },
+    {
+     "short": "• Schon Verantwortung: Religion, Strafrecht\n• Entscheidungen betreffen Junge lange\n• Viele engagieren sich",
+     "long": "Dafür spricht: Jugendliche tragen schon Verantwortung. Ab 14 entscheiden sie über ihre Religion und können für Straftaten verurteilt werden. Viele engagieren sich politisch. Und von Entscheidungen, zum Beispiel über Klima oder Rente, sind sie am längsten betroffen."
+    },
+    {
+     "short": "• Rechte und Pflichten zusammen\n• Volljährig = voll verantwortlich\n• Reife",
+     "long": "Dagegen spricht: Rechte und Pflichten gehören zusammen. Volljährig ist man mit 18, erst dann darf man Verträge allein abschließen und haftet voll. Warum sollte man über das ganze Land mitentscheiden, bevor man für sich selbst voll verantwortlich ist? Dazu kommt der Zweifel, ob alle mit 16 reif genug sind."
+    }
+   ],
+   "questions": [
+    {
+     "q": "Welche Partei will was?",
+     "a": "SPD, Grüne und Linke sind für 16 bei der Bundestagswahl, Union und AfD dagegen. In den Ländern ist es anders: In Nordrhein-Westfalen hat auch die CDU zugestimmt."
+    }
+   ]
+  },
+  {
+   "layout": "text",
+   "title": "Sind 16-Jährige reif genug?",
+   "points": [
+    "Befragt: 15- bis 24-Jährige",
+    "Wissen und Interesse: praktisch gleich",
+    "Gilt für zwei Länder, 2019"
+   ],
+   "src": "Quelle: Faas/Könneke, bpb 2021",
+   "notes": [
+    {
+     "short": "• Studie 2019, Brandenburg und Sachsen\n• 15 bis 24 Jahre",
+     "long": "Über die Reife kann man streiten, oder man misst nach. Das haben Forscher 2019 gemacht, nach den Landtagswahlen in Brandenburg und Sachsen. Sie haben junge Leute zwischen 15 und 24 befragt."
+    },
+    {
+     "short": "• Wissen, Interesse: praktisch gleich",
+     "long": "Das Ergebnis: Beim politischen Wissen und beim Interesse waren die 16- und 17-Jährigen praktisch gleichauf mit den 18- bis 24-Jährigen."
+    },
+    {
+     "short": "• Grenze der Studie: kein Vergleich mit Älteren hier",
+     "long": "Wichtig ist, was das nicht heißt. Es zeigt nicht, dass jeder mit 16 bereit ist. Es zeigt nur, dass zwischen 17 und 18 kein großer Sprung passiert. Die Studie gilt außerdem nur für zwei Länder."
+    }
+   ],
+   "questions": [
+    {
+     "q": "Von wem ist die Studie?",
+     "a": "Jugendwahlstudie 2019 von Thorsten Faas und Team. Er und Anton Könneke beschreiben sie im bpb-Artikel."
+    }
+   ]
+  },
+  {
+   "layout": "question",
+   "question": "Wie viele Erwachsene wollen, dass man mindestens 18 sein muss?",
+   "notes": {
+    "short": "• Handzeichen: unter 50? über 50?",
+    "long": "Jetzt seid ihr dran. Anfang 2025 wurden gut tausend Erwachsene gefragt, ab wann man wählen dürfen soll. Was schätzt ihr: Wie viel Prozent wollen, dass man mindestens 18 sein muss? Hebt die Hand, wer glaubt, es ist mehr als die Hälfte.\n@8"
+   }
+  },
+  {
+   "layout": "number",
+   "value": "64 %",
+   "label": "wollen mindestens 18. Für 16 sind 29 %.",
+   "src": "Umfrage unter 1.026 Erwachsenen. Quelle: epd, Januar 2025",
+   "notes": {
+    "short": "• 64 % mindestens 18\n• 29 % ab 16\n• 18 bis 29: 30 %, 30 bis 39: 39 %",
+    "long": "Es sind 64 Prozent, also fast zwei Drittel. Für 16 waren 29 Prozent.\nÜberraschend ist, wer dafür ist. Bei den 18- bis 29-Jährigen waren es nur 30 Prozent, also kaum mehr als im Durchschnitt. Am höchsten war die Zustimmung bei den 30- bis 39-Jährigen mit 39 Prozent. Die 16- und 17-Jährigen selbst wurden aber gar nicht gefragt."
+   },
+   "questions": [
+    {
+     "q": "Wer hat die Umfrage gemacht?",
+     "a": "Das Institut Bonsai im Auftrag der Kindernothilfe, 1.026 Volljährige, veröffentlicht Ende Januar 2025. Die Kindernothilfe ist selbst für ein niedrigeres Wahlalter, das Ergebnis lief also gegen ihr Interesse."
+    }
+   ]
+  },
+  {
+   "layout": "chart",
+   "title": "Wer ging zur Europawahl 2024?",
+   "suf": " %",
+   "dec": 0,
+   "max": 100,
+   "bars": [
+    {
+     "label": "16 bis 20",
+     "value": 60.3,
+     "hl": true
+    },
+    {
+     "label": "21 bis 24",
+     "value": 57.7
+    },
+    {
+     "label": "25 bis 29",
+     "value": 60.4
+    },
+    {
+     "label": "60 bis 69",
+     "value": 68.9
+    }
+   ],
+   "src": "Beteiligung nach Alter in Jahren. Quelle: Bundeswahlleiterin 2025",
+   "notes": {
+    "short": "• 16 bis 20: 60,3 %\n• 21 bis 24: 57,7 %\n• 60 bis 69: 68,9 %\n• gesamt 64,7 %",
+    "long": "Und gehen Jugendliche überhaupt hin, wenn sie dürfen? Bei der Europawahl 2024 durften in Deutschland zum ersten Mal alle ab 16 wählen. Von den 16- bis 20-Jährigen waren es rund 60 Prozent. Das sind mehr als bei den 21- bis 24-Jährigen, aber weniger als bei den 60- bis 69-Jährigen. Insgesamt lag die Beteiligung bei knapp 65 Prozent.\nEinen eigenen Wert nur für 16 und 17 gibt es in dieser Statistik nicht."
+   },
+   "questions": [
+    {
+     "q": "Woher weiß man das, Wahlen sind doch geheim?",
+     "a": "Aus der repräsentativen Wahlstatistik. In ausgewählten Wahlbezirken wird nach Altersgruppen gezählt, ob jemand gewählt hat. Einzelne Personen erkennt man dabei nicht."
+    }
+   ]
+  },
+  {
+   "layout": "compare",
+   "title": "Was passierte in Österreich?",
+   "left": {
+    "head": "2008: rund 79 %",
+    "points": [
+     "16- und 17-Jährige wählen fast so oft wie alle"
+    ]
+   },
+   "right": {
+    "head": "2013: 63 %",
+    "points": [
+     "Alle zusammen: rund 75 %"
+    ]
+   },
+   "src": "Nationalratswahlen. Quelle: Parlament Österreich 2026",
+   "notes": [
+    {
+     "short": "• Österreich: 16 seit 2007, bundesweit",
+     "long": "Am meisten kann man von Österreich lernen. Dort darf man seit 2007 schon mit 16 das nationale Parlament wählen."
+    },
+    {
+     "short": "• 2008: fast wie alle, rund 79 %",
+     "long": "Bei der ersten Wahl 2008 lief das sehr gut. Die 16- und 17-Jährigen haben fast genauso oft gewählt wie alle anderen, das waren rund 79 Prozent."
+    },
+    {
+     "short": "• 2013: 63 % gegen rund 75 %\n• Forscher: kaum Vorteile, kaum Schaden",
+     "long": "2013 war der Abstand größer. Da kamen 63 Prozent der Jungen, insgesamt waren es rund 75.\nForscher haben 2024 Bilanz gezogen: Die erhofften Vorteile gab es kaum. Aber einen deutlichen Schaden hat man auch nicht gefunden. Beide Seiten hatten also mehr erwartet, als eingetreten ist."
+    }
+   ],
+   "questions": [
+    {
+     "q": "Woher kommt diese Bilanz?",
+     "a": "Aus einer Auswertung der österreichischen Wahlstudie AUTNES. Das österreichische Parlament hat die Ergebnisse im Mai 2026 zusammengefasst."
+    }
+   ]
+  },
+  {
+   "layout": "quote",
+   "quote": "Wer politische Entscheidungen legitimiert, soll auch selbst dafür Verantwortung tragen können – also kandidieren dürfen.",
+   "author": "Susann Kreutzmann, Neue Zürcher Zeitung",
+   "src": "Quelle: deutschland.de, Januar 2026",
+   "notes": {
+    "short": "• Kreutzmann, NZZ: wer wählt, soll auch kandidieren\n• in NRW: kandidieren erst ab 18",
+    "long": "Hier kommt der Streitpunkt von 1970 zurück. Susann Kreutzmann von der Neuen Zürcher Zeitung sagt: Wer mitentscheidet, soll auch kandidieren dürfen. In Nordrhein-Westfalen darf man ab 2027 zum Beispiel mit 16 wählen, aber erst mit 18 gewählt werden.\nDie Gegenseite sieht es so: Shayan Mirmoayedi von der Initiative „Jugend wählt“ sagt, das Wahlrecht ab 16 kann Frustration abbauen und zu mehr Engagement führen."
+   },
+   "questions": [
+    {
+     "q": "Warum zeigst du nur ein Zitat?",
+     "a": "Die Gegenposition steht im selben Artikel, ich habe sie vorgelesen: Mirmoayedi erwartet weniger Frustration und mehr Engagement."
+    }
+   ]
+  },
+  {
+   "layout": "big",
+   "text": "Für 16 bräuchte es zwei Drittel in Bundestag und Bundesrat.",
+   "src": "Quelle: Grundgesetz Art. 79",
+   "notes": {
+    "short": "• Grundgesetz ändern: zwei Drittel\n• Bundestag UND Bundesrat\n• Union und AfD dagegen",
+    "long": "Damit sich für den Bundestag etwas ändert, muss das Grundgesetz geändert werden. Dafür braucht man zwei Drittel im Bundestag und zwei Drittel im Bundesrat. SPD, Grüne und Linke sind dafür, Union und AfD sind dagegen. Ohne die Union reicht es also nicht. In dieser Wahlperiode ist eine Änderung deshalb unwahrscheinlich."
+   },
+   "questions": [
+    {
+     "q": "Wann könnte es frühestens kommen?",
+     "a": "Das weiß niemand. Es hängt davon ab, ob sich eine Zweidrittelmehrheit findet, also vor allem an der Union."
+    }
+   ]
+  },
+  {
+   "layout": "question",
+   "question": "Wo würdest du die Grenze ziehen?",
+   "notes": {
+    "short": "• Wissen: Reife kein großer Sprung, Wirkung klein\n• Bleibt: Wertfrage",
+    "long": "Was nehmen wir mit? Bei Wissen und Interesse sieht man zwischen 17 und 18 keinen großen Sprung. Und in Österreich ist weder viel besser noch viel schlechter geworden.\nDie Zahlen entscheiden den Streit also nicht. Übrig bleibt eine Wertfrage: Ist euch wichtiger, dass möglichst viele Betroffene mitreden? Oder dass Rechte und Pflichten zur selben Zeit beginnen? Mich interessiert, was ihr denkt: Wo würdet ihr die Grenze ziehen?"
+   }
+  }
+ ],
+ "sourcesNotes": {
+  "short": "• Danke\n• Diskussion",
+  "long": "Das sind meine Quellen. Danke fürs Zuhören. Dann hätte ich jetzt gern eure Meinung."
+ }
+}
