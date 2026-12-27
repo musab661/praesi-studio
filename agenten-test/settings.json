@@ -1,0 +1,8 @@
+{"hooks":{
+"SessionStart":[{"hooks":[{"type":"command","command":"node \"$CLAUDE_PROJECT_DIR/agenten-test/report.js\""}]}],
+"UserPromptSubmit":[{"hooks":[{"type":"command","command":"node \"$CLAUDE_PROJECT_DIR/agenten-test/report.js\""}]}],
+"SubagentStart":[{"hooks":[{"type":"command","command":"node \"$CLAUDE_PROJECT_DIR/agenten-test/report.js\""}]}],
+"SubagentStop":[{"hooks":[{"type":"command","command":"node \"$CLAUDE_PROJECT_DIR/agenten-test/report.js\""}]}],
+"Stop":[{"hooks":[{"type":"command","command":"node \"$CLAUDE_PROJECT_DIR/agenten-test/report.js\""}]}],
+"SessionEnd":[{"hooks":[{"type":"command","command":"node \"$CLAUDE_PROJECT_DIR/agenten-test/report.js\""}]}]
+}}
