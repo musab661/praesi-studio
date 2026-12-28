@@ -15,7 +15,7 @@ Zuerst lesen, wenn du an diesem Auftrag weiterarbeitest. Immer nur **eine Phase 
 
 ## Regeln für alle Phasen (von Musab)
 - Die 3D-Darstellung ist gut und bleibt. Gründlich arbeiten, Zeit ist egal.
-- Nur relevante Dateien und Abschnitte lesen (erst suchen), gezielt editieren, **keine Subagents**.
+- Nur relevante Dateien und Abschnitte lesen (erst suchen), gezielt editieren, Subagents nur nach den Regeln in `CLAUDE.md`.
 - Prüfen möglichst per Skript. Screenshots nur gezielt und klein.
 - Ursache beheben, nicht kaschieren. Fixes allgemein in der Engine, nicht in einzelnen Decks.
 - Nicht auf dem echten iPad gelaufen = ungetestet.
