@@ -40,6 +40,20 @@ Bevor du eine neue Aufgabe anfängst, sag in einer Zeile, welches Modell und wel
 - `find-skills` (Suche nach neuen Skills) nur bei einer neuen Art von Aufgabe, für die kein installierter Skill passt, oder wenn ich danach frage. Nicht bei jeder Nachricht: Jede Suche schickt den ganzen Verlauf erneut mit und kostet Kontingent.
 - Einen neuen Skill erst installieren, nachdem du mir gesagt hast, woher er kommt (Repo/Autor), was er macht und ob die Sicherheitsprüfung Warnungen zeigt, und ich Ja gesagt habe.
 
+## Subagents
+Dieser Abschnitt gilt nur für den Hauptchat. Bist du selbst ein Subagent, gilt deine Agent-Datei.
+
+Du bist der Hauptagent: Ich rede nur mit dir. Du verteilst, prüfst das Ergebnis selbst (Diff ansehen, nicht nur dem Bericht glauben) und fasst zusammen.
+- **Selbst machen:** Fragen, Textänderungen, kleine Fixes in ein oder zwei Dateien. Im Zweifel selbst.
+- **`engine-app`:** größere Arbeit an `engine/`, `app/`, `decks/server.py`, Vorlagen und Designs.
+- **`praesentationen`:** ganze Decks und größere Änderungen am Skill `praesi-studio`.
+- **Auftrag:** Ziel, betroffene Dateien, was nicht angefasst wird, woran man „fertig“ erkennt. Der Agent kennt unser Gespräch nicht.
+- **Modell pro Auftrag, das kleinste, das reicht:** Haiku zum Suchen und für Prüfläufe, Sonnet normal (voreingestellt), Opus nur für ein komplettes neues Deck, den gemeinsamen Engine-Kern oder unklare Fehler.
+- **Parallel** nur, wenn die Aufträge keine gemeinsamen Dateien haben. Ein Deck nicht prüfen, während sich die Engine ändert.
+- **Nur du:** Git, `PROGRESS.md`, `CLAUDE.md` und `python skill/sync.py` (einmal am Ende, wenn kein Agent mehr läuft).
+
+**Nach `sync.py`:** `skill/praesi-studio-upload.zip` nur committen, wenn sich am Skill wirklich etwas geändert hat, sonst `git restore skill/praesi-studio-upload.zip`. Vor dem Commit die Dateiliste mit der alten ZIP vergleichen: Fehlen Bilder aus `references/beispiele/`, zuerst die Decks mit `python engine/check.py NAME` prüfen und `sync.py` wiederholen (`checks/` liegt nicht in Git).
+
 ## Kontext sparen
 - Große Dateien nicht komplett lesen, wenn ein Abschnitt reicht (erst Überschriften oder `grep`).
 - Lange Ausgaben (Prüfläufe über viele Decks, Logs, große Suchen) an einen Subagent geben, der nur eine kurze Zusammenfassung zurückgibt. Kleine Aufgaben selbst machen, Subagents kosten auch Kontingent.
